@@ -1,0 +1,400 @@
+/**
+ * The canonical Help Center types (platform spec §4.4, SPEC-HELP-CENTER-PLATFORM-261209.md).
+ *
+ * ONE SOURCE: rello-ui and every app import these (`import type { … } from "@rello-platform/help-content"`) and never
+ * redeclare them (platform CLAUDE.md "Type discipline"). Pure types: nothing here runs.
+ *
+ * Three groups:
+ *   1. The published bundle an app reads (HelpBundle and what it holds).
+ *   2. What an app hands the components or records (load result, footer, Start here, stats, events, shot config).
+ *   3. The authored files in this repo (front matter, apps/topics/glossary/synonyms yaml), checked by `schema.ts`.
+ */
+export declare const HELP_BUNDLE_SCHEMA_VERSION: 1;
+export type HelpArticleType = "getting-started" | "how-to" | "explainer" | "faq" | "troubleshooting";
+export type HelpAudience = "everyone" | "owner" | "officer";
+export type HelpCalloutKind = "before-you-start" | "good-to-know" | "tip" | "troubleshooting";
+export interface HelpPlan {
+    key: string;
+    name: string;
+    onSale: boolean;
+}
+/**
+ * The names substituted into every string of an app's bundle. `app` and `helpTitle` come from `apps/<app>.yaml`;
+ * `supportName` and `supportEmail` always come from PLATFORM_BRAND ("Rallyroo Support", R-15), never from the app.
+ */
+export interface HelpNames {
+    app: string;
+    helpTitle: string;
+    supportName: string;
+    supportEmail: string;
+}
+export type HelpInline = {
+    t: "text";
+    v: string;
+} | {
+    t: "strong" | "em";
+    c: HelpInline[];
+} | {
+    t: "code";
+    v: string;
+}
+/** An on-screen label, shown bold, exactly as the screen has it. */
+ | {
+    t: "ui";
+    v: string;
+} | {
+    t: "link";
+    href: string;
+    c: HelpInline[];
+    external: boolean;
+} | {
+    t: "article";
+    slug: string;
+    c: HelpInline[];
+} | {
+    t: "term";
+    term: string;
+    c: HelpInline[];
+};
+/** A marking laid on top of a picture, never drawn into it (R-7). Positions are fractions (0–1) of the image. */
+export interface HelpMarker {
+    /** The number in a circle; boxes usually have none. */
+    n?: number;
+    kind: "circle" | "box";
+    x: number;
+    y: number;
+    /** Boxes only. */
+    w?: number;
+    /** Boxes only. */
+    h?: number;
+}
+export interface HelpImageVariant {
+    src: string;
+    w: number;
+    h: number;
+}
+export interface HelpImage {
+    id: string;
+    alt: string;
+    desktop: HelpImageVariant;
+    phone?: HelpImageVariant;
+    markers: HelpMarker[];
+    /** A drawn stand-in until the runner shoots the real screen; shown with a "Stand-in" label (M2). */
+    standIn: boolean;
+    /** ISO time of the capture; null for a stand-in. */
+    shotAt: string | null;
+}
+export interface HelpStep {
+    title: string;
+    body: HelpBlock[];
+    shotId?: string;
+}
+export type HelpBlock = {
+    t: "p";
+    c: HelpInline[];
+} | {
+    t: "h2";
+    id: string;
+    c: HelpInline[];
+} | {
+    t: "ul" | "ol";
+    items: HelpInline[][];
+} | {
+    t: "steps";
+    items: HelpStep[];
+} | {
+    t: "callout";
+    kind: HelpCalloutKind;
+    title?: string;
+    c: HelpBlock[];
+} | {
+    t: "qa";
+    q: HelpInline[];
+    a: HelpBlock[];
+} | {
+    t: "figure";
+    imageId: string;
+    caption?: HelpInline[];
+};
+export type HelpVideo = {
+    status: "coming-soon";
+} | {
+    status: "ready";
+    src: string;
+    captions: string;
+    poster?: string;
+    transcript: HelpBlock[];
+};
+export interface HelpArticle {
+    slug: string;
+    title: string;
+    type: HelpArticleType;
+    topic: string;
+    plans: string[];
+    routes: string[];
+    audience: HelpAudience;
+    lastChecked: string;
+    checkedAt: string;
+    readMinutes: number;
+    /** Committer date of the last commit that touched the article file (computed by the build, never typed). */
+    updatedAt: string;
+    quickAnswer: HelpInline[];
+    path: string[];
+    body: HelpBlock[];
+    video: HelpVideo | null;
+    related: string[];
+    shortLink: string | null;
+}
+export interface HelpTopic {
+    key: string;
+    title: string;
+    blurb: string;
+    order: number;
+    featured: string[];
+}
+export interface HelpGlossaryTerm {
+    term: string;
+    meaning: string;
+    aliases: string[];
+    seeAlso: string | null;
+}
+/** MiniSearch options stored beside the serialized index, so the reader loads it with the options it was built with. */
+export interface HelpSearchOptions {
+    idField: "slug";
+    fields: string[];
+    storeFields: string[];
+    searchOptions: {
+        prefix: boolean;
+        fuzzy: number;
+        combineWith: "AND" | "OR";
+        boost: Record<string, number>;
+    };
+}
+export interface HelpBundle {
+    schemaVersion: typeof HELP_BUNDLE_SCHEMA_VERSION;
+    app: string;
+    commit: string;
+    commitTime: string;
+    builtAt: string;
+    names: HelpNames;
+    plans: HelpPlan[];
+    topics: HelpTopic[];
+    articles: HelpArticle[];
+    glossary: HelpGlossaryTerm[];
+    images: Record<string, HelpImage>;
+    /** Route pattern → article slugs, ordered. The one source for "Help for this page" (R-6). */
+    routes: Record<string, string[]>;
+    search: {
+        index: unknown;
+        options: HelpSearchOptions;
+    };
+}
+/** `/<app>/current.json`: the per-app pointer, moved last on publish (R-1, R-3). */
+export interface HelpPointer {
+    schemaVersion: typeof HELP_BUNDLE_SCHEMA_VERSION;
+    app: string;
+    commit: string;
+    commitTime: string;
+    builtAt: string;
+    bundlePath: string;
+    bundleSha256: string;
+    articleCount: number;
+}
+export interface HelpSearchHit {
+    slug: string;
+    title: string;
+    topic: string;
+    score: number;
+    matchedTerms: string[];
+}
+/** Why a load did not give a fresh bundle. "invalid" covers bad JSON, a sha256 mismatch, a wrong app, an unknown schema version, and a missing base URL. */
+export type HelpLoadFailure = {
+    kind: "network" | "timeout";
+} | {
+    kind: "http";
+    status: number;
+} | {
+    kind: "invalid";
+    detail: string;
+};
+/** Unknown is never empty (R-4): each case has its own status. */
+export type HelpLoadResult = {
+    status: "ok";
+    bundle: HelpBundle;
+    checkedAt: string;
+} | {
+    status: "stale";
+    bundle: HelpBundle;
+    checkedAt: string;
+    failure: HelpLoadFailure;
+} | {
+    status: "unavailable";
+    failure: HelpLoadFailure;
+};
+/** The Help Center footer line "Help content <sha7> · updated <age>" (+ "· couldn't refresh"), R-3. */
+export interface HelpFooterInfo {
+    commit: string;
+    builtAt: string;
+    stale: boolean;
+}
+/** One Setup Guide step on the Help Center home (R-14 D-10): each step links to its how-to article when it has one. */
+export interface HelpStartHereStep {
+    label: string;
+    done: boolean;
+    articleSlug: string | null;
+}
+/** "Start here" (M1): the app's Setup Guide steps for the user's plan, plus "Read the full guide" (R-14 D-10). */
+export interface HelpStartHere {
+    planName: string;
+    steps: HelpStartHereStep[];
+    /** That plan's getting-started article (FACTS ★1–★4); null leaves the "Read the full guide" link out. */
+    guideSlug: string | null;
+}
+/** `/<app>/stats.json` from the help Worker's view counter (R-13). Unreadable → the "Popular this week" section is left out. */
+export interface HelpStats {
+    app: string;
+    /** ISO week, e.g. "2026-W50". */
+    week: string;
+    generatedAt: string;
+    top: {
+        slug: string;
+        views: number;
+    }[];
+}
+/** The article a person read, carried with a "Message us" hand-off (R-6); the app puts it in its own request field. */
+export interface HelpArticleRef {
+    slug: string;
+    title: string;
+}
+/** A "Was this helpful?" answer: written only on the person's tap, in the app's own store (R-10). */
+export interface HelpFeedbackEvent {
+    kind: "helpful";
+    app: string;
+    slug: string;
+    helpful: boolean;
+    /** "What were you looking for?" (≤ 1000 characters), only after "No". */
+    note: string | null;
+    bundleCommit: string;
+    clientEventId: string;
+}
+/** A search that found nothing: recorded on Enter or blur, once per distinct query, never per keystroke (R-10). */
+export interface HelpSearchMissEvent {
+    kind: "search-zero";
+    app: string;
+    /** Trimmed, lowercased, ≤ 100 characters. */
+    query: string;
+    surface: "center" | "bubble";
+    bundleCommit: string;
+    clientEventId: string;
+}
+export type HelpEvent = HelpFeedbackEvent | HelpSearchMissEvent;
+export type HelpShotWidthName = "desktop" | "phone";
+export interface HelpShotMarkerSpec {
+    n?: number;
+    kind: "circle" | "box";
+    /** A CSS selector that must match exactly one element; its box becomes the marker position. */
+    target: string;
+}
+export type HelpShotStep = {
+    click: string;
+} | {
+    waitFor: string;
+} | {
+    fill: string;
+    value: string;
+} | {
+    press: string;
+};
+export interface HelpShot {
+    id: string;
+    /** A key of `HelpShotList.personas`. */
+    persona: string;
+    /** App path the shot starts from. */
+    path: string;
+    steps: HelpShotStep[];
+    alt: string;
+    markers: HelpShotMarkerSpec[];
+    /** Selectors covered before capture: rates, dates, counts (R-7). */
+    mask: string[];
+    widths: HelpShotWidthName[];
+}
+export interface HelpShotList {
+    app: string;
+    /** Where the app runs locally, from the app's own config, never hard-coded in the runner (R-14 D-3). PFP: http://localhost with port 3006. */
+    baseUrl: string;
+    port: number;
+    /** The dev-only route that proves the app runs on the demo branch; 404 outside its guard (R-14 D-4). PFP: /api/dev/help-shoot-mode. */
+    modeProbePath: string;
+    /**
+     * The dev-only persona sign-in; the runner adds `?persona=<value>`. PFP's spec names /api/dev/help-shoot-session.
+     * null: the app signs the persona in by its own dev bypass for the whole run (R-15 G-5 prefers reusing PFP's
+     * getDevSession bypass), and the runner shoots one persona per run.
+     */
+    signInPath: string | null;
+    widths: Record<HelpShotWidthName, {
+        width: number;
+        height: number;
+    }>;
+    /** Persona key → the value the sign-in takes (PFP: megan-signature, megan-rates, megan-cyr, megan-cyr-team-owner). */
+    personas: Record<string, string>;
+    shots: HelpShot[];
+}
+/**
+ * `apps/<app>.yaml`: the only place an app's own words live. There is no support name or address here on purpose:
+ * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15, Kelly 11-30), so the build reads
+ * them from `@rello-platform/slugs` (`HELP_SUPPORT`), and the schema refuses a `supportName`/`supportEmail` key.
+ */
+export interface HelpAppConfig {
+    app: string;
+    name: string;
+    helpTitle: string;
+    /** Names this app's text may contain besides its own (R-8). */
+    otherBrandsAllowed: string[];
+    plans: Record<string, {
+        name: string;
+        onSale: boolean;
+    }>;
+}
+export interface HelpShotRef {
+    id: string;
+    standIn?: boolean;
+    /** Overrides the runner's manifest positions (stand-ins, illustrations). */
+    markers?: HelpMarker[];
+}
+export type HelpVideoFrontMatter = "coming-soon" | {
+    src: string;
+    captions: string;
+    transcript: string;
+    poster?: string;
+};
+/** An article's front matter, as authored (platform spec §4.1). */
+export interface HelpArticleFrontMatter {
+    title: string;
+    type: HelpArticleType;
+    topic: string;
+    plans: string[];
+    routes: string[];
+    audience: HelpAudience;
+    lastChecked: string;
+    checkedAt: string;
+    quickAnswer: string;
+    path: string[];
+    shots: HelpShotRef[];
+    video: HelpVideoFrontMatter | null;
+    related: string[];
+    shortLink: string | null;
+}
+export interface HelpTopicsFile {
+    app: string;
+    topics: HelpTopic[];
+}
+export interface HelpGlossaryFile {
+    app: string;
+    terms: HelpGlossaryTerm[];
+}
+/** `synonyms/_shared.yaml` has no app; `synonyms/<app>.yaml` names its app. */
+export interface HelpSynonymsFile {
+    app: string | null;
+    synonyms: Record<string, string[]>;
+}
+//# sourceMappingURL=types.d.ts.map

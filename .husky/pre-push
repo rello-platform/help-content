@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+# Pre-push gate (platform CLAUDE.md axis-1; GitHub Actions are retired). A red step refuses the push.
+# --no-verify is forbidden unless Kelly authorizes it. A clone without `npm run hooks` has NO gate:
+# `npm test` fails until core.hooksPath is .husky, so an unwired clone is caught on its first test run.
+#
+# Shape copied from @rello-platform/upgrade-content's hook: tag gate and lockfile gate from
+# github:rello-platform/scripts, then typecheck, compile, stale dist/, tests, consumer test, lint, content.
+set -e
+
+# Read git's ref list once, before anything else can drain stdin.
+_refs=$(cat)
+
+# ── tag pushes: version = tag, and the tag's dist/ is fresh ─────────────────
+if printf '%s\n' "$_refs" | grep -q 'refs/tags/'; then
+  for _tag in $(printf '%s\n' "$_refs" | awk '{print $1}' | grep '^refs/tags/v' | sed 's#refs/tags/##'); do
+    node scripts/check-version-tag.mjs "$_tag"
+  done
+  printf '%s\n' "$_refs" | npx --yes "github:rello-platform/scripts#v0.20.0" tag-dist-gate
+fi
+
+# ── every push ──────────────────────────────────────────────────────────────
+# Railway and Trigger.dev containers can't fetch git+ssh; refuse a lockfile that resolves through it.
+npx --yes "github:rello-platform/scripts#v0.20.0" check-lockfile-ssh
+npm run typecheck
+npm run compile
+if [ -n "$(git status --porcelain -- dist)" ]; then
+  echo "pre-push: committed dist/ is stale. Run 'npm run compile' and commit dist/." >&2
+  git status --porcelain -- dist >&2
+  exit 1
+fi
+npm test
+npm run test:consumer
+npm run lint
+# The content check: every article, topic, glossary and synonym file against the schema.
+npm run check:content
+echo "pre-push OK"

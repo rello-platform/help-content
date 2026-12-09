@@ -1,0 +1,35 @@
+# The six topic cards on the Help Center home, in M1's order and words (approved mockup M1, R-2).
+# featured: the articles shown on the card. Only articles that exist may be listed; the cards fill as articles land.
+app: pathfinder-pro
+topics:
+  - key: plan-billing
+    title: Your plan & billing
+    blurb: Plans, upgrades, your card and cancelling
+    order: 1
+    featured: []
+  - key: email-signature
+    title: Email Signature
+    blurb: Your signature with today's rates in every email
+    order: 2
+    featured: []
+  - key: rates
+    title: Rates
+    blurb: Your lenders, your comp and the rates you show
+    order: 3
+    featured:
+      - put-your-rates-on-your-website
+  - key: check-your-rate
+    title: Check Your Rate Add-on
+    blurb: The page where clients price their own loan
+    order: 4
+    featured: []
+  - key: leads-pipeline
+    title: Leads & pipeline
+    blurb: Where leads land and what they tell you
+    order: 5
+    featured: []
+  - key: account-settings
+    title: Account & settings
+    blurb: Sign-in, branding and your data
+    order: 6
+    featured: []

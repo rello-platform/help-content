@@ -82,7 +82,7 @@ export declare function validateAppConfig(raw: unknown, file: string): Checked<H
 export declare function validateTopicsFile(raw: unknown, file: string): Checked<HelpTopicsFile>;
 /** `glossary/<app>.yaml`. A term may not repeat another term or alias (case-insensitive). */
 export declare function validateGlossaryFile(raw: unknown, file: string): Checked<HelpGlossaryFile>;
-/** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys are lowercase; each lists ≥ 1 word. */
+/** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys and words are lowercase with no outer spaces; each lists ≥ 1 word. */
 export declare function validateSynonymsFile(raw: unknown, file: string): Checked<HelpSynonymsFile>;
 export declare const FRONT_MATTER_KEYS: readonly string[];
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */

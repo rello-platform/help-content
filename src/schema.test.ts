@@ -267,6 +267,14 @@ describe("app, topics, glossary and synonyms files", () => {
     refused(r.issues, "synonyms.Comp", /lowercase/);
     assert.ok(validateSynonymsFile({ synonyms: { "sign in": ["log in"] } }, "synonyms/_shared.yaml").ok);
   });
+
+  it("refuses a synonym word with outer spaces (HA-41), and keeps an inner space", () => {
+    const r = validateSynonymsFile({ synonyms: { "sign in": [" log in ", "log on"] } }, "synonyms/_shared.yaml");
+    assert.ok(!r.ok);
+    refused(r.issues, "synonyms.sign in[0]", /outer spaces/);
+    assert.equal(r.issues.length, 1, JSON.stringify(r.issues));
+    assert.ok(validateSynonymsFile({ synonyms: { "sign in": ["log in"] } }, "synonyms/_shared.yaml").ok);
+  });
 });
 
 describe("help events (R-10; PFP validates its POST body with this)", () => {

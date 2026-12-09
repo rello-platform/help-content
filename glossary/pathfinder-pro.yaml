@@ -68,6 +68,6 @@ terms:
   - term: Standard lender
     meaning: "A lender {{app}} already collects sheets for."
   - term: Standard assumptions
-    meaning: "The platform's sample borrower when yours doesn't fit a loan type (760 credit, $400k, 30-day lock)."
+    meaning: "{{app}}'s sample borrower when yours doesn't fit a loan type (760 credit, $400k, 30-day lock)."
   - term: Web address
     meaning: "<name>.pathfinder-pro.app/check-your-rate/."

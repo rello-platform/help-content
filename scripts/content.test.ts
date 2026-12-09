@@ -95,6 +95,36 @@ describe("the loader", () => {
   });
 });
 
+describe("a synonym word with outer spaces (HA-41)", () => {
+  it("is refused, naming the file and the line", () => {
+    const dir = mkdtempSync(join(tmpdir(), "help-content-synonyms-"));
+    try {
+      for (const d of ["apps", "topics", "glossary", "synonyms", "articles/pathfinder-pro"]) mkdirSync(join(dir, d), { recursive: true });
+      writeFileSync(join(dir, "apps/pathfinder-pro.yaml"), "app: pathfinder-pro\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n");
+      writeFileSync(join(dir, "topics/pathfinder-pro.yaml"), "app: pathfinder-pro\ntopics:\n  - key: rates\n    title: Rates\n    blurb: Your lenders\n    order: 1\n");
+      writeFileSync(join(dir, "glossary/pathfinder-pro.yaml"), "app: pathfinder-pro\nterms: []\n");
+      writeFileSync(join(dir, "synonyms/pathfinder-pro.yaml"), "app: pathfinder-pro\nsynonyms:\n  comp: [lender-paid]\n");
+      const shared = [
+        "synonyms:", // 1
+        "  sign in:", // 2
+        "    - log on", // 3
+        '    - " log in "', // 4
+      ].join("\n");
+      writeFileSync(join(dir, "synonyms/_shared.yaml"), shared + "\n");
+      const c = loadApp(dir, "pathfinder-pro", TODAY);
+      const hit = c.issues.filter((i) => i.file.endsWith("synonyms/_shared.yaml"));
+      assert.equal(hit.length, 1, JSON.stringify(c.issues));
+      assert.equal(hit[0]?.path, "synonyms.sign in[1]");
+      assert.equal(hit[0]?.line, 4);
+      assert.match(hit[0]?.message ?? "", /outer spaces/);
+      // The refused file is not kept: only the app's own synonyms reach the library.
+      assert.deepEqual(c.library?.synonyms.map((f) => f.app), ["pathfinder-pro"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("the pre-push hook is wired (a clone without it pushes ungated)", () => {
   it("has core.hooksPath = .husky", { skip: process.env.GITHUB_ACTIONS === "true" ? "GitHub Actions checkout: hooks are a local-machine gate" : false }, () => {
     let value = "";

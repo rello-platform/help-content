@@ -343,7 +343,7 @@ export function validateGlossaryFile(raw, file) {
     }
     return done(out, { app, terms });
 }
-/** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys are lowercase; each lists ≥ 1 word. */
+/** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys and words are lowercase with no outer spaces; each lists ≥ 1 word. */
 export function validateSynonymsFile(raw, file) {
     const out = new Issues(file);
     if (!isObj(raw)) {
@@ -377,6 +377,8 @@ export function validateSynonymsFile(raw, file) {
             for (const e of entries) {
                 if (e.value !== e.value.toLowerCase())
                     out.add(join(p, e.index), "words must be lowercase");
+                if (e.value.trim() !== e.value)
+                    out.add(join(p, e.index), "words must have no outer spaces"); // HA-41
             }
             synonyms[key] = values(entries);
         }

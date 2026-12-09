@@ -13,11 +13,11 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `glossary/<app>.yaml` | "Words to know" and dotted-underline definitions. |
 | `synonyms/_shared.yaml`, `synonyms/<app>.yaml` | Everyday words → the words articles use, for search. |
 | `articles/<app>/<slug>.md` | One article: YAML front matter, then the body (`:::step`, `:::callout` blocks). |
-| `shots/`, `images/` | Empty until P-8 (screenshot runner) fills them. |
+| `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
 | `src/` | The package: `types.ts` (every help type) and `schema.ts` (the validators). |
 | `scripts/` | `check-content.ts` (run by the hook), the loader, the consumer test. |
 
-Later units add the bundle build (P-2), the loader and search entries (P-3), the Worker (P-5) and the shot runner (P-8).
+Later units add the bundle build (P-2), publishing through the Worker (P-3), the loader and search entries (P-4), the preview (P-8), the shot runner (P-9) and measurement (P-10).
 
 ## Use the package
 

@@ -1,0 +1,744 @@
+/**
+ * The content schema (platform spec §4.1): pure validators over plain objects. No file system, no YAML, no React.
+ * `scripts/load-content.ts` reads the files and maps each issue's `path` back to a line number.
+ *
+ * Every check REFUSES: an unknown key is an issue, never ignored. Each validator returns `{ ok: true, value }`, with
+ * defaults filled in, or `{ ok: false, issues }` listing every issue it found, not just the first.
+ */
+import { APP_SLUGS, PLATFORM_BRAND } from "@rello-platform/slugs";
+// ─── Constants (exported: the build, the loader and apps read the same rules) ────────────────────────────────────
+export const ARTICLE_TYPES = ["getting-started", "how-to", "explainer", "faq", "troubleshooting"];
+export const AUDIENCES = ["everyone", "owner", "officer"];
+/** Types that belong to a screen, so they must name at least one route. */
+export const ROUTED_TYPES = ["how-to", "troubleshooting"];
+/** lowercase-hyphenated, ≤ 80 characters (the file name). */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SLUG_MAX = 80;
+/** An app path: segments of lowercase-hyphen words or `[name]`, optionally `?tab=<word>` (PFP's only query routing). */
+export const ROUTE_PATTERN = /^(?:\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-zA-Z][a-zA-Z0-9]*\]))+(?:\?tab=[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
+/** e.g. `pfp.account-menu.open`: at least two parts joined by `.`, each lowercase-hyphenated. */
+export const SHOT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
+export const PLAN_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const TOPIC_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SHORT_LINK_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
+/** A git commit SHA, 7–40 hex characters. */
+export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
+/** The plan list meaning every plan. Reserved: no app may name a plan "all". */
+export const ALL_PLANS = "all";
+export const LIMITS = {
+    titleMin: 8,
+    titleMax: 90,
+    quickAnswerWords: 60,
+    pathMin: 2,
+    pathMax: 7,
+    pathItemMax: 40,
+    relatedMax: 6,
+    markerNumberMax: 20,
+    featuredMax: 5,
+    glossaryMeaningWords: 30,
+    nameMax: 60,
+    blurbMax: 120,
+    noteMax: 1000,
+    queryMax: 100,
+    clientEventIdMax: 100,
+};
+/**
+ * A how-to title starts with one of these (PLAN line 81: "Title starts with a verb for how-tos"). Grow the list in the
+ * same PR as the article that needs a new verb; the refusal message names this constant.
+ */
+export const HOW_TO_VERBS = [
+    "Add", "Ask", "Cancel", "Change", "Check", "Choose", "Connect", "Copy", "Create", "Delete", "Download", "Duplicate",
+    "Edit", "Export", "Find", "Fix", "Get", "Give", "Have", "Hide", "Import", "Invite", "Make", "Match", "Move", "Open",
+    "Pick", "Put", "Remove", "Rename", "Request", "Reset", "Resubscribe", "Run", "Save", "See", "Send", "Set", "Share",
+    "Show", "Sign", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Use", "Write",
+];
+/** Who answers support in every app (R-15, Kelly 11-30): read from PLATFORM_BRAND, never typed. */
+export const HELP_SUPPORT = Object.freeze({
+    supportName: `${PLATFORM_BRAND.name} Support`,
+    supportEmail: PLATFORM_BRAND.supportEmail,
+});
+class Issues {
+    file;
+    list = [];
+    constructor(file) {
+        this.file = file;
+    }
+    add(path, message) {
+        this.list.push({ file: this.file, path, message });
+    }
+}
+function isObj(v) {
+    return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function join(base, key) {
+    if (typeof key === "number")
+        return `${base}[${key}]`;
+    return base ? `${base}.${key}` : key;
+}
+/** Refuses keys outside `allowed`. */
+function onlyKeys(o, allowed, base, out) {
+    for (const k of Object.keys(o)) {
+        if (!allowed.includes(k))
+            out.add(join(base, k), `unknown key "${k}" (allowed: ${allowed.join(", ")})`);
+    }
+}
+function words(s) {
+    const t = s.trim();
+    return t ? t.split(/\s+/).length : 0;
+}
+function str(o, key, base, out, opts = {}) {
+    const v = o[key];
+    const p = join(base, key);
+    if (v === undefined || v === null) {
+        out.add(p, "is required");
+        return undefined;
+    }
+    if (typeof v !== "string") {
+        out.add(p, `must be text, got ${Array.isArray(v) ? "a list" : typeof v}`);
+        return undefined;
+    }
+    const t = v.trim();
+    if (t.length === 0) {
+        out.add(p, "is empty");
+        return undefined;
+    }
+    if (t !== v)
+        out.add(p, "has leading or trailing spaces");
+    if (opts.min !== undefined && opts.max !== undefined && (t.length < opts.min || t.length > opts.max)) {
+        out.add(p, `must be ${opts.min}–${opts.max} characters (is ${t.length})`);
+    }
+    else if (opts.max !== undefined && t.length > opts.max) {
+        out.add(p, `must be at most ${opts.max} characters (is ${t.length})`);
+    }
+    return t;
+}
+function oneOf(o, key, allowed, base, out) {
+    const v = o[key];
+    const p = join(base, key);
+    if (v === undefined || v === null) {
+        out.add(p, "is required");
+        return undefined;
+    }
+    if (typeof v !== "string" || !allowed.includes(v)) {
+        out.add(p, `must be one of ${allowed.join(" | ")} (got ${JSON.stringify(v)})`);
+        return undefined;
+    }
+    return v;
+}
+/** A list of strings; refuses non-lists, non-strings, empty strings and duplicates. Returns [value, index] pairs. */
+function strList(v, p, out) {
+    if (!Array.isArray(v)) {
+        out.add(p, `must be a list, got ${v === null ? "null" : typeof v}`);
+        return undefined;
+    }
+    const seen = new Set();
+    const result = [];
+    v.forEach((item, index) => {
+        if (typeof item !== "string" || item.trim() === "") {
+            out.add(join(p, index), "must be non-empty text");
+            return;
+        }
+        if (seen.has(item)) {
+            out.add(join(p, index), `duplicate "${item}"`);
+            return;
+        }
+        seen.add(item);
+        result.push({ value: item, index });
+    });
+    return result;
+}
+const values = (list) => (list ?? []).map((e) => e.value);
+function isCalendarDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s))
+        return false;
+    const d = new Date(`${s}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+function isHttpsUrl(s) {
+    try {
+        return new URL(s).protocol === "https:";
+    }
+    catch {
+        return false;
+    }
+}
+function fraction(v, p, out) {
+    if (typeof v !== "number" || !Number.isFinite(v)) {
+        out.add(p, "must be a number from 0 to 1");
+        return undefined;
+    }
+    if (v < 0 || v > 1) {
+        out.add(p, `must be from 0 to 1 (a fraction of the picture), got ${v}`);
+        return undefined;
+    }
+    return v;
+}
+function done(out, value) {
+    return out.list.length === 0 ? { ok: true, value } : { ok: false, issues: out.list };
+}
+/** Folds case and spaces, for "this term repeats that one" checks. */
+function fold(s) {
+    return s.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function isAppSlug(s) {
+    return APP_SLUGS.includes(s);
+}
+// ─── App, topics, glossary, synonyms ─────────────────────────────────────────────────────────────────────────────
+const APP_KEYS = ["app", "name", "helpTitle", "otherBrandsAllowed", "plans"];
+const SUPPORT_KEYS = ["supportName", "supportEmail"];
+/** `apps/<app>.yaml`. The file name must be `<app>.yaml`. */
+export function validateAppConfig(raw, file) {
+    const out = new Issues(file);
+    if (!isObj(raw)) {
+        out.add("", "must be a mapping of keys");
+        return done(out, raw);
+    }
+    for (const k of SUPPORT_KEYS) {
+        if (k in raw) {
+            out.add(k, `must not be set: support is "${HELP_SUPPORT.supportName}" at PLATFORM_BRAND.supportEmail in every app (R-15); the build reads it from @rello-platform/slugs`);
+        }
+    }
+    const rest = Object.fromEntries(Object.entries(raw).filter(([k]) => !SUPPORT_KEYS.includes(k)));
+    onlyKeys(rest, APP_KEYS, "", out);
+    const app = str(raw, "app", "", out);
+    if (app !== undefined) {
+        if (!isAppSlug(app))
+            out.add("app", `"${app}" is not in APP_SLUGS (@rello-platform/slugs)`);
+        const base = file.split("/").pop() ?? file;
+        if (base !== `${app}.yaml`)
+            out.add("app", `"${app}" does not match the file name ${base} (expected ${app}.yaml)`);
+    }
+    const name = str(raw, "name", "", out, { max: LIMITS.nameMax });
+    const helpTitle = str(raw, "helpTitle", "", out, { max: LIMITS.nameMax });
+    const otherBrandsAllowed = raw.otherBrandsAllowed === undefined ? [] : values(strList(raw.otherBrandsAllowed, "otherBrandsAllowed", out));
+    const plans = {};
+    if (!isObj(raw.plans)) {
+        out.add("plans", "is required: a mapping of plan key → { name, onSale }");
+    }
+    else {
+        const entries = Object.entries(raw.plans);
+        if (entries.length === 0)
+            out.add("plans", "must list at least one plan");
+        for (const [key, plan] of entries) {
+            const p = join("plans", key);
+            if (key === ALL_PLANS) {
+                out.add(p, `"${ALL_PLANS}" is reserved (an article's plans: [all] means every plan)`);
+                continue;
+            }
+            if (!PLAN_KEY_PATTERN.test(key))
+                out.add(p, "plan key must be lowercase-hyphenated");
+            if (!isObj(plan)) {
+                out.add(p, "must be { name, onSale }");
+                continue;
+            }
+            onlyKeys(plan, ["name", "onSale"], p, out);
+            const planName = str(plan, "name", p, out, { max: LIMITS.nameMax });
+            if (typeof plan.onSale !== "boolean")
+                out.add(join(p, "onSale"), "must be true or false");
+            if (planName !== undefined && typeof plan.onSale === "boolean")
+                plans[key] = { name: planName, onSale: plan.onSale };
+        }
+        if (entries.length > 0 && !Object.values(plans).some((p) => p.onSale))
+            out.add("plans", "at least one plan must be on sale");
+    }
+    return done(out, { app: app ?? "", name: name ?? "", helpTitle: helpTitle ?? "", otherBrandsAllowed, plans });
+}
+function fileApp(raw, out) {
+    const app = str(raw, "app", "", out);
+    if (app !== undefined && !isAppSlug(app))
+        out.add("app", `"${app}" is not in APP_SLUGS (@rello-platform/slugs)`);
+    return app ?? "";
+}
+/** `topics/<app>.yaml`. */
+export function validateTopicsFile(raw, file) {
+    const out = new Issues(file);
+    if (!isObj(raw)) {
+        out.add("", "must be a mapping with app and topics");
+        return done(out, raw);
+    }
+    onlyKeys(raw, ["app", "topics"], "", out);
+    const app = fileApp(raw, out);
+    const topics = [];
+    if (!Array.isArray(raw.topics) || raw.topics.length === 0) {
+        out.add("topics", "must be a non-empty list");
+    }
+    else {
+        const keys = new Set();
+        raw.topics.forEach((t, i) => {
+            const p = join("topics", i);
+            if (!isObj(t)) {
+                out.add(p, "must be { key, title, blurb, order, featured }");
+                return;
+            }
+            onlyKeys(t, ["key", "title", "blurb", "order", "featured"], p, out);
+            const key = str(t, "key", p, out);
+            if (key !== undefined) {
+                if (!TOPIC_KEY_PATTERN.test(key))
+                    out.add(join(p, "key"), "topic key must be lowercase-hyphenated");
+                if (keys.has(key))
+                    out.add(join(p, "key"), `duplicate topic key "${key}"`);
+                keys.add(key);
+            }
+            const title = str(t, "title", p, out, { max: LIMITS.nameMax });
+            const blurb = str(t, "blurb", p, out, { max: LIMITS.blurbMax });
+            const order = typeof t.order === "number" && Number.isInteger(t.order) && t.order >= 1 ? t.order : undefined;
+            if (order === undefined)
+                out.add(join(p, "order"), "must be a whole number from 1");
+            const featured = t.featured === undefined ? [] : values(strList(t.featured, join(p, "featured"), out));
+            if (featured.length > LIMITS.featuredMax)
+                out.add(join(p, "featured"), `must list 0–${LIMITS.featuredMax} articles`);
+            topics.push({ key: key ?? "", title: title ?? "", blurb: blurb ?? "", order: order ?? 0, featured });
+        });
+    }
+    return done(out, { app, topics });
+}
+/** `glossary/<app>.yaml`. A term may not repeat another term or alias (case-insensitive). */
+export function validateGlossaryFile(raw, file) {
+    const out = new Issues(file);
+    if (!isObj(raw)) {
+        out.add("", "must be a mapping with app and terms");
+        return done(out, raw);
+    }
+    onlyKeys(raw, ["app", "terms"], "", out);
+    const app = fileApp(raw, out);
+    const terms = [];
+    if (!Array.isArray(raw.terms)) {
+        out.add("terms", "must be a list");
+    }
+    else {
+        const seen = new Map();
+        raw.terms.forEach((t, i) => {
+            const p = join("terms", i);
+            if (!isObj(t)) {
+                out.add(p, "must be { term, meaning, aliases?, seeAlso? }");
+                return;
+            }
+            onlyKeys(t, ["term", "meaning", "aliases", "seeAlso"], p, out);
+            const term = str(t, "term", p, out, { max: LIMITS.nameMax });
+            const meaning = str(t, "meaning", p, out);
+            if (meaning !== undefined && words(meaning) > LIMITS.glossaryMeaningWords) {
+                out.add(join(p, "meaning"), `must be at most ${LIMITS.glossaryMeaningWords} words (is ${words(meaning)})`);
+            }
+            const aliasList = t.aliases === undefined ? [] : strList(t.aliases, join(p, "aliases"), out) ?? [];
+            let seeAlso = null;
+            if (t.seeAlso !== undefined && t.seeAlso !== null) {
+                const s = str(t, "seeAlso", p, out);
+                if (s !== undefined && !SLUG_PATTERN.test(s))
+                    out.add(join(p, "seeAlso"), "must be an article slug");
+                seeAlso = s ?? null;
+            }
+            if (term !== undefined) {
+                const names = [[term, join(p, "term")], ...aliasList.map((a) => [a.value, join(join(p, "aliases"), a.index)])];
+                for (const [n, np] of names) {
+                    const f = fold(n);
+                    const prior = seen.get(f);
+                    if (prior !== undefined)
+                        out.add(np, `"${n}" repeats ${prior}`);
+                    else
+                        seen.set(f, `"${n}" (${np})`);
+                }
+            }
+            terms.push({ term: term ?? "", meaning: meaning ?? "", aliases: values(aliasList), seeAlso });
+        });
+    }
+    return done(out, { app, terms });
+}
+/** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys and words are lowercase with no outer spaces; each lists ≥ 1 word. */
+export function validateSynonymsFile(raw, file) {
+    const out = new Issues(file);
+    if (!isObj(raw)) {
+        out.add("", "must be a mapping with synonyms (and app, except _shared.yaml)");
+        return done(out, raw);
+    }
+    onlyKeys(raw, ["app", "synonyms"], "", out);
+    const shared = (file.split("/").pop() ?? "") === "_shared.yaml";
+    let app = null;
+    if (shared) {
+        if (raw.app !== undefined)
+            out.add("app", "_shared.yaml applies to every app and names none");
+    }
+    else {
+        app = fileApp(raw, out);
+    }
+    const synonyms = {};
+    if (!isObj(raw.synonyms)) {
+        out.add("synonyms", "must be a mapping of word → list of words");
+    }
+    else {
+        for (const [key, list] of Object.entries(raw.synonyms)) {
+            const p = join("synonyms", key);
+            if (key === "" || key !== key.toLowerCase() || key.trim() !== key)
+                out.add(p, "the word must be lowercase with no outer spaces");
+            if (!Array.isArray(list) || list.length === 0) {
+                out.add(p, "must list at least one word");
+                continue;
+            }
+            const entries = strList(list, p, out) ?? [];
+            for (const e of entries) {
+                if (e.value !== e.value.toLowerCase())
+                    out.add(join(p, e.index), "words must be lowercase");
+                if (e.value.trim() !== e.value)
+                    out.add(join(p, e.index), "words must have no outer spaces"); // HA-41
+            }
+            synonyms[key] = values(entries);
+        }
+    }
+    return done(out, { app, synonyms });
+}
+// ─── Front matter ────────────────────────────────────────────────────────────────────────────────────────────────
+export const FRONT_MATTER_KEYS = [
+    "title", "type", "topic", "plans", "routes", "audience", "lastChecked", "checkedAt", "quickAnswer", "path", "shots",
+    "video", "related", "shortLink",
+];
+function validateMarker(m, p, out) {
+    if (!isObj(m)) {
+        out.add(p, "must be { n?, kind, x, y, w?, h? }");
+        return undefined;
+    }
+    onlyKeys(m, ["n", "kind", "x", "y", "w", "h"], p, out);
+    const kind = oneOf(m, "kind", ["circle", "box"], p, out);
+    const x = fraction(m.x, join(p, "x"), out);
+    const y = fraction(m.y, join(p, "y"), out);
+    let n;
+    if (m.n !== undefined) {
+        if (typeof m.n !== "number" || !Number.isInteger(m.n) || m.n < 1 || m.n > LIMITS.markerNumberMax) {
+            out.add(join(p, "n"), `must be a whole number from 1 to ${LIMITS.markerNumberMax}`);
+        }
+        else
+            n = m.n;
+    }
+    const withN = n === undefined ? {} : { n };
+    if (kind === "circle") {
+        if (m.w !== undefined || m.h !== undefined) {
+            out.add(p, "a circle has no w or h");
+            return undefined;
+        }
+        return x === undefined || y === undefined ? undefined : { ...withN, kind, x, y };
+    }
+    if (kind === "box") {
+        if (m.w === undefined || m.h === undefined) {
+            out.add(p, "a box needs w and h");
+            return undefined;
+        }
+        const w = fraction(m.w, join(p, "w"), out);
+        const h = fraction(m.h, join(p, "h"), out);
+        if (w === undefined || h === undefined || x === undefined || y === undefined)
+            return undefined;
+        if (w === 0 || h === 0) {
+            out.add(p, "a box needs w and h above 0");
+            return undefined;
+        }
+        if (x + w > 1 + 1e-9 || y + h > 1 + 1e-9) {
+            out.add(p, "the box must sit inside the picture (x + w ≤ 1, y + h ≤ 1)");
+            return undefined;
+        }
+        return { ...withN, kind, x, y, w, h };
+    }
+    return undefined;
+}
+function validateShots(v, out) {
+    if (v === undefined || v === null)
+        return [];
+    if (!Array.isArray(v)) {
+        out.add("shots", "must be a list of { id, standIn?, markers? }");
+        return [];
+    }
+    const ids = new Set();
+    const shots = [];
+    v.forEach((s, i) => {
+        const p = join("shots", i);
+        if (!isObj(s)) {
+            out.add(p, "must be { id, standIn?, markers? }");
+            return;
+        }
+        onlyKeys(s, ["id", "standIn", "markers"], p, out);
+        const id = str(s, "id", p, out);
+        if (id !== undefined) {
+            if (!SHOT_ID_PATTERN.test(id))
+                out.add(join(p, "id"), `"${id}" is not a shot id (e.g. pfp.account-menu.open)`);
+            else if (ids.has(id))
+                out.add(join(p, "id"), `duplicate shot "${id}"`);
+            ids.add(id);
+        }
+        if (s.standIn !== undefined && typeof s.standIn !== "boolean")
+            out.add(join(p, "standIn"), "must be true or false");
+        let markers;
+        if (s.markers !== undefined) {
+            if (!Array.isArray(s.markers))
+                out.add(join(p, "markers"), "must be a list");
+            else {
+                markers = s.markers
+                    .map((m, j) => validateMarker(m, join(join(p, "markers"), j), out))
+                    .filter((m) => m !== undefined);
+            }
+        }
+        shots.push({ id: id ?? "", ...(s.standIn === true ? { standIn: true } : {}), ...(markers ? { markers } : {}) });
+    });
+    return shots;
+}
+function validateVideo(v, type, out) {
+    if (v === undefined || v === null) {
+        if (type === "how-to")
+            out.add("video", "every how-to has a video slot: set video: coming-soon (PLAN line 33)");
+        return null;
+    }
+    if (v === "coming-soon")
+        return "coming-soon";
+    if (!isObj(v)) {
+        out.add("video", "must be coming-soon or { src, captions, transcript, poster? }");
+        return null;
+    }
+    onlyKeys(v, ["src", "captions", "transcript", "poster"], "video", out);
+    const src = str(v, "src", "video", out);
+    const captions = str(v, "captions", "video", out);
+    const transcript = str(v, "transcript", "video", out);
+    const poster = v.poster === undefined ? undefined : str(v, "poster", "video", out);
+    for (const [k, val] of [["src", src], ["captions", captions], ["poster", poster]]) {
+        if (val !== undefined && !isHttpsUrl(val))
+            out.add(join("video", k), "must be an https: link");
+    }
+    if (src === undefined || captions === undefined || transcript === undefined)
+        return null;
+    return { src, captions, transcript, ...(poster !== undefined ? { poster } : {}) };
+}
+/** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */
+export function validateFrontMatter(raw, file, ctx) {
+    const out = new Issues(file);
+    if (!isObj(raw)) {
+        out.add("", "front matter must be a mapping of keys");
+        return done(out, raw);
+    }
+    onlyKeys(raw, FRONT_MATTER_KEYS, "", out);
+    const type = oneOf(raw, "type", ARTICLE_TYPES, "", out);
+    const title = str(raw, "title", "", out, { min: LIMITS.titleMin, max: LIMITS.titleMax });
+    if (title !== undefined && type === "how-to") {
+        const first = title.split(/\s+/)[0] ?? "";
+        if (!HOW_TO_VERBS.includes(first))
+            out.add("title", `a how-to title starts with a verb from HOW_TO_VERBS (got "${first}")`);
+    }
+    const topic = str(raw, "topic", "", out);
+    if (topic !== undefined && !ctx.topicKeys.has(topic))
+        out.add("topic", `"${topic}" is not a topic in topics/${ctx.app.app}.yaml`);
+    let plans = [];
+    if (raw.plans === undefined || raw.plans === null) {
+        out.add("plans", "is required: plan keys from apps/<app>.yaml, or [all]");
+    }
+    else {
+        const list = strList(raw.plans, "plans", out);
+        plans = values(list);
+        if (Array.isArray(raw.plans) && raw.plans.length === 0)
+            out.add("plans", "must list at least one plan, or [all]");
+        if (plans.includes(ALL_PLANS)) {
+            if (plans.length > 1)
+                out.add("plans", "[all] stands alone");
+        }
+        else if (list) {
+            for (const e of list) {
+                if (!(e.value in ctx.app.plans))
+                    out.add(join("plans", e.index), `"${e.value}" is not a plan in apps/${ctx.app.app}.yaml`);
+            }
+            const known = plans.filter((k) => k in ctx.app.plans);
+            if (known.length > 0 && known.length === plans.length && !known.some((k) => ctx.app.plans[k]?.onSale)) {
+                out.add("plans", "lists only plans that are not on sale; add the on-sale plan the same screen serves (R-11)");
+            }
+        }
+    }
+    let routes = [];
+    if (raw.routes !== undefined && raw.routes !== null) {
+        const list = strList(raw.routes, "routes", out);
+        routes = values(list);
+        for (const e of list ?? []) {
+            if (!ROUTE_PATTERN.test(e.value)) {
+                out.add(join("routes", e.index), `"${e.value}" is not an app path (e.g. /dashboard/rates, /dashboard/loan-programs/[slug], /dashboard/settings?tab=billing)`);
+            }
+        }
+    }
+    if (type !== undefined && ROUTED_TYPES.includes(type) && routes.length === 0 && !out.list.some((i) => i.path.startsWith("routes"))) {
+        out.add("routes", `a ${type} needs at least one route (the screen it belongs to)`);
+    }
+    const audience = oneOf(raw, "audience", AUDIENCES, "", out);
+    const lastChecked = str(raw, "lastChecked", "", out);
+    if (lastChecked !== undefined) {
+        if (!isCalendarDate(lastChecked))
+            out.add("lastChecked", `"${lastChecked}" is not a calendar date (YYYY-MM-DD)`);
+        else if (lastChecked > ctx.today)
+            out.add("lastChecked", `${lastChecked} is in the future (today ${ctx.today})`);
+    }
+    let checkedAt;
+    if (typeof raw.checkedAt === "number") {
+        out.add("checkedAt", "must be quoted: YAML read this SHA as a number");
+    }
+    else {
+        checkedAt = str(raw, "checkedAt", "", out);
+        if (checkedAt !== undefined && !COMMIT_PATTERN.test(checkedAt))
+            out.add("checkedAt", `"${checkedAt}" is not a commit SHA (7–40 lowercase hex)`);
+    }
+    const quickAnswer = str(raw, "quickAnswer", "", out);
+    if (quickAnswer !== undefined && words(quickAnswer) > LIMITS.quickAnswerWords) {
+        out.add("quickAnswer", `must be at most ${LIMITS.quickAnswerWords} words (is ${words(quickAnswer)})`);
+    }
+    let path = [];
+    if (raw.path !== undefined && raw.path !== null) {
+        const list = strList(raw.path, "path", out);
+        path = values(list);
+        if (Array.isArray(raw.path) && (raw.path.length < LIMITS.pathMin || raw.path.length > LIMITS.pathMax)) {
+            out.add("path", `must have ${LIMITS.pathMin}–${LIMITS.pathMax} steps`);
+        }
+        for (const e of list ?? []) {
+            if (e.value.length > LIMITS.pathItemMax)
+                out.add(join("path", e.index), `must be at most ${LIMITS.pathItemMax} characters`);
+        }
+    }
+    const shots = validateShots(raw.shots, out);
+    const video = validateVideo(raw.video, type, out);
+    let related = [];
+    if (raw.related !== undefined && raw.related !== null) {
+        const list = strList(raw.related, "related", out);
+        related = values(list);
+        if (Array.isArray(raw.related) && raw.related.length > LIMITS.relatedMax)
+            out.add("related", `must list 0–${LIMITS.relatedMax} articles`);
+        for (const e of list ?? []) {
+            if (!SLUG_PATTERN.test(e.value))
+                out.add(join("related", e.index), `"${e.value}" is not an article slug`);
+        }
+    }
+    let shortLink = null;
+    if (raw.shortLink !== undefined && raw.shortLink !== null) {
+        const s = str(raw, "shortLink", "", out);
+        if (s !== undefined && !SHORT_LINK_PATTERN.test(s))
+            out.add("shortLink", `"${s}" is not a short link (3–40 of a-z, 0-9, -)`);
+        shortLink = s ?? null;
+    }
+    return done(out, {
+        title: title ?? "",
+        type: type ?? "how-to",
+        topic: topic ?? "",
+        plans,
+        routes,
+        audience: audience ?? "everyone",
+        lastChecked: lastChecked ?? "",
+        checkedAt: checkedAt ?? "",
+        quickAnswer: quickAnswer ?? "",
+        path,
+        shots,
+        video,
+        related,
+        shortLink,
+    });
+}
+// ─── Across files ────────────────────────────────────────────────────────────────────────────────────────────────
+/** Checks one app's files together: slugs, links between articles, featured and seeAlso, and that every file is this app's. */
+export function validateLibrary(lib) {
+    const issues = [];
+    const app = lib.app.app;
+    const add = (file, path, message) => issues.push({ file, path, message });
+    const owned = [
+        ["topics", lib.topics.app],
+        ["glossary", lib.glossary.app],
+        ...lib.synonyms.filter((s) => s.app !== null).map((s) => ["synonyms", s.app]),
+    ];
+    for (const [kind, fileAppSlug] of owned) {
+        if (fileAppSlug !== app)
+            add(`${kind}/${fileAppSlug ?? "?"}.yaml`, "app", `belongs to "${fileAppSlug}", but this library is ${app}`);
+    }
+    const slugs = new Set();
+    const shortLinks = new Map();
+    for (const a of lib.articles) {
+        if (!SLUG_PATTERN.test(a.slug) || a.slug.length > SLUG_MAX) {
+            add(a.file, "slug", `"${a.slug}" is not a slug: the file name must be lowercase-hyphenated, ≤ ${SLUG_MAX} characters`);
+        }
+        if (slugs.has(a.slug))
+            add(a.file, "slug", `duplicate slug "${a.slug}"`);
+        slugs.add(a.slug);
+        const sl = a.frontMatter.shortLink;
+        if (sl !== null) {
+            const prior = shortLinks.get(sl);
+            if (prior !== undefined)
+                add(a.file, "shortLink", `duplicate short link "${sl}" (also ${prior})`);
+            else
+                shortLinks.set(sl, a.file);
+        }
+    }
+    for (const a of lib.articles) {
+        a.frontMatter.related.forEach((r, i) => {
+            if (r === a.slug)
+                add(a.file, join("related", i), "an article cannot relate to itself");
+            else if (!slugs.has(r))
+                add(a.file, join("related", i), `no article "${r}" in articles/${app}/`);
+        });
+    }
+    lib.topics.topics.forEach((t, i) => {
+        t.featured.forEach((s, j) => {
+            if (!slugs.has(s))
+                add(`topics/${app}.yaml`, join(join(join("topics", i), "featured"), j), `no article "${s}" in articles/${app}/`);
+        });
+    });
+    lib.glossary.terms.forEach((t, i) => {
+        if (t.seeAlso !== null && !slugs.has(t.seeAlso))
+            add(`glossary/${app}.yaml`, join(join("terms", i), "seeAlso"), `no article "${t.seeAlso}" in articles/${app}/`);
+    });
+    return issues;
+}
+// ─── Help events (R-10) ──────────────────────────────────────────────────────────────────────────────────────────
+/** Validates a `HelpFeedbackEvent` or `HelpSearchMissEvent` body exactly (PFP's POST /api/help/events reads this). */
+export function validateHelpEvent(raw) {
+    const out = new Issues("event");
+    if (!isObj(raw)) {
+        out.add("", "must be an object");
+        return done(out, raw);
+    }
+    const kind = oneOf(raw, "kind", ["helpful", "search-zero"], "", out);
+    const common = ["kind", "app", "bundleCommit", "clientEventId"];
+    const app = str(raw, "app", "", out);
+    if (app !== undefined && !isAppSlug(app))
+        out.add("app", `"${app}" is not in APP_SLUGS`);
+    const bundleCommit = str(raw, "bundleCommit", "", out);
+    if (bundleCommit !== undefined && !COMMIT_PATTERN.test(bundleCommit))
+        out.add("bundleCommit", "must be a commit SHA (7–40 lowercase hex)");
+    const clientEventId = str(raw, "clientEventId", "", out, { max: LIMITS.clientEventIdMax });
+    if (kind === "helpful") {
+        onlyKeys(raw, [...common, "slug", "helpful", "note"], "", out);
+        const slug = str(raw, "slug", "", out);
+        if (slug !== undefined && !SLUG_PATTERN.test(slug))
+            out.add("slug", "must be an article slug");
+        if (typeof raw.helpful !== "boolean")
+            out.add("helpful", "must be true or false");
+        let note = null;
+        if (raw.note !== undefined && raw.note !== null) {
+            if (typeof raw.note !== "string")
+                out.add("note", "must be text or null");
+            else if (raw.note.length > LIMITS.noteMax)
+                out.add("note", `must be at most ${LIMITS.noteMax} characters (is ${raw.note.length})`);
+            else
+                note = raw.note.trim() === "" ? null : raw.note.trim();
+        }
+        if (note !== null && raw.helpful === true)
+            out.add("note", 'a note goes only with helpful: false ("What were you looking for?")');
+        return done(out, {
+            kind,
+            app: app ?? "",
+            slug: slug ?? "",
+            helpful: raw.helpful === true,
+            note,
+            bundleCommit: bundleCommit ?? "",
+            clientEventId: clientEventId ?? "",
+        });
+    }
+    if (kind === "search-zero") {
+        onlyKeys(raw, [...common, "query", "surface"], "", out);
+        const query = str(raw, "query", "", out, { max: LIMITS.queryMax });
+        if (query !== undefined && query !== query.toLowerCase())
+            out.add("query", "must be lowercase (the app lowercases it before sending)");
+        const surface = oneOf(raw, "surface", ["center", "bubble"], "", out);
+        return done(out, {
+            kind,
+            app: app ?? "",
+            query: query ?? "",
+            surface: surface ?? "center",
+            bundleCommit: bundleCommit ?? "",
+            clientEventId: clientEventId ?? "",
+        });
+    }
+    // `kind` was missing or unknown, so `out` already holds that issue and this value is never returned as ok.
+    return done(out, raw);
+}

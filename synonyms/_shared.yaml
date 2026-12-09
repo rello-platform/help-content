@@ -1,0 +1,22 @@
+# Everyday words → the words articles use, for every app's search (platform spec §4.2 step 6).
+synonyms:
+  sign in:
+    - log in
+    - login
+    - sign-in link
+  log in:
+    - sign in
+  password:
+    - sign-in link
+  bill:
+    - billing
+    - card
+  invoice:
+    - billing
+  cancel:
+    - plan
+    - billing
+  upgrade:
+    - plan
+  price:
+    - plan

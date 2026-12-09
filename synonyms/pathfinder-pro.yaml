@@ -1,0 +1,37 @@
+# PathfinderPro words → article words (M1 examples: "website rates" finds the Rate Widget).
+# Spelling mistakes ("signture") are handled by fuzzy search, not listed here.
+app: pathfinder-pro
+synonyms:
+  website rates:
+    - rate widget
+  embed:
+    - rate widget
+  widget:
+    - rate widget
+  rates on my site:
+    - rate widget
+  signature:
+    - email signature
+  comp:
+    - lender-paid
+    - borrower-paid
+    - how you're paid
+  compensation:
+    - lender-paid
+    - borrower-paid
+  lpc:
+    - lender-paid
+  bpc:
+    - borrower-paid
+  cyr:
+    - check your rate
+  quote page:
+    - check your rate
+  leads:
+    - quotes
+    - pipeline
+  scenario:
+    - sample borrower
+    - default assumptions
+  rate sheet:
+    - lender

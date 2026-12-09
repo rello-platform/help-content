@@ -1,0 +1,26 @@
+# PathfinderPro's own words for its help bundle (platform spec §4.1).
+# No support name or address here: support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app
+# (KA-RULINGS R-15, Kelly 11-30). The build reads them from @rello-platform/slugs; the schema refuses the keys.
+app: pathfinder-pro
+name: PathfinderPro
+# Accepted by the Rallyroo KA (R-15): the bubble panel title.
+helpTitle: PathfinderPro Help
+otherBrandsAllowed: []
+# Keys the front matter uses. PFP maps its plan state to these (SPEC-HELP-CENTER-PFP §5 pfpHelpPlanKeys).
+# Plans on sale: FACTS-PFP-HELP-261209.md §1.2 (live pricing page, 2026-12-09 18:19Z). Full is not on sale (R-11).
+plans:
+  signature:
+    name: Signature
+    onSale: true
+  rates:
+    name: Rates
+    onSale: true
+  check-your-rate:
+    name: Check Your Rate
+    onSale: true
+  check-your-rate-team:
+    name: Check Your Rate Team
+    onSale: true
+  full:
+    name: Full PathfinderPro
+    onSale: false

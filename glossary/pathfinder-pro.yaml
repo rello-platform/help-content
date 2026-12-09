@@ -1,0 +1,73 @@
+# "Words to know" and the dotted-underline definitions (PLAN §6). Source: FACTS-PFP-HELP-261209.md §4.5 (30 terms,
+# screen sources in its §2). "{{app}}" is replaced with the app's name by the build (apps/pathfinder-pro.yaml).
+# seeAlso names an article only once it exists; more links are added as articles land.
+app: pathfinder-pro
+terms:
+  - term: APR
+    meaning: "The yearly cost of the loan including certain fees, not only the interest rate. No APR means {{app}} won't show the rate."
+    aliases: [annual percentage rate]
+  - term: Borrower-paid (BPC)
+    meaning: "You're paid by the borrower at closing; the rate stays at the lender's par and your fee shows as points."
+    aliases: [BPC, borrower-paid]
+  - term: Check Your Rate
+    meaning: "Your web page where borrowers price their own loan and become your lead."
+  - term: Company look
+    meaning: "On Check Your Rate Team, the owner's default style for every officer's page."
+  - term: Contact for pricing
+    meaning: "No usable price for that loan type right now."
+  - term: Custom Assumptions
+    meaning: "A sample borrower for one loan type that replaces your default for it."
+  - term: Default Assumptions
+    meaning: "The one borrower your rates are priced for: loan amount, down payment, credit score, occupancy, purpose, property type, lock."
+    aliases: [sample borrower]
+  - term: Extra signature
+    meaning: "A $5-a-month signature for a loan officer who doesn't sign in."
+  - term: Late
+    meaning: "A lender hasn't sent a new sheet by the end of the next business day. A warning only."
+  - term: Lender-paid (LPC)
+    meaning: "You're paid by the lender; your markup raises the rate shown."
+    aliases: [LPC, lender-paid]
+  - term: LLPA (price adjustment)
+    meaning: "Points a lender adds or removes for credit score, down payment, loan size, property and more."
+    aliases: [LLPA, price adjustment]
+  - term: Lock period
+    meaning: "How long the rate is held: 15, 30, 45 or 60 days."
+  - term: LTV
+    meaning: "Loan-to-value: the loan as a % of the home's value (100 − down payment %)."
+    aliases: [loan-to-value]
+  - term: Main page
+    meaning: "Your Check Your Rate page at /check-your-rate/; it holds your address and domain and can't be deleted."
+  - term: Market average
+    meaning: "The national average rate, shown on your own screens when no lender of yours prices a loan type. Never your rate."
+  - term: Markup
+    meaning: "Your lender-paid pay, in points (0 to 9.9999)."
+  - term: NMLS
+    meaning: "Your licence number. Your personal NMLS is required for Check Your Rate to go live."
+  - term: Page on
+    meaning: "The switch that publishes your Check Your Rate page."
+  - term: Par
+    meaning: "The rate whose price is closest to zero points."
+  - term: Points
+    meaning: "Upfront cost as a % of the loan. Negative points are a lender credit."
+    aliases: [lender credit]
+  - term: Rate Check by Text
+    meaning: "Agents text RATE CHECK and the home's details to your number and get your rate back."
+  - term: Rate sheet
+    meaning: "A lender's daily price list. {{app}} collects them for you."
+  - term: Rate Watch
+    meaning: "Emails that keep a borrower up to date on their rate."
+  - term: Rate Widget
+    meaning: "Your live rates on your own website."
+    seeAlso: put-your-rates-on-your-website
+  - term: Ready to quote
+    meaning: "The information checklist on Go Live. It never blocks your page."
+  - term: Reprice
+    meaning: "A lender changed prices mid-day; shown as \"Lender posted a reprice\"."
+  - term: Setup Guide
+    meaning: "The step-by-step guide docked beside your screens."
+  - term: Standard lender
+    meaning: "A lender {{app}} already collects sheets for."
+  - term: Standard assumptions
+    meaning: "{{app}}'s sample borrower when yours doesn't fit a loan type (760 credit, $400k, 30-day lock)."
+  - term: Web address
+    meaning: "<name>.pathfinder-pro.app/check-your-rate/."

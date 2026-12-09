@@ -1,0 +1,52 @@
+{
+  "name": "@rello-platform/help-content",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Help Center content for every Rello Platform app, and the canonical help types, content schema, bundle build, loader and search helper.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "compile": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint .",
+    "hooks": "git config core.hooksPath .husky",
+    "test": "tsx --test src/*.test.ts scripts/*.test.ts",
+    "test:consumer": "node scripts/consumer-test.mjs",
+    "check:content": "tsx scripts/check-content.ts",
+    "build": "npm run compile && npm run check:content"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rello-platform/help-content.git"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@rello-platform/slugs": "github:rello-platform/slugs#v0.18.0"
+  },
+  "devDependencies": {
+    "@rello-platform/eslint-config": "github:rello-platform/eslint-config#v0.4.0",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
+  }
+}

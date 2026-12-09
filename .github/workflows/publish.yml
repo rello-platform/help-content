@@ -1,0 +1,46 @@
+# Publish to GitHub Packages on a pushed v* tag ONLY (platform CLAUDE.md carve-out 9: a rello-platform/* package
+# repo's publish.yml triggered only by a pushed v* tag). No branch, schedule or pull-request trigger: content goes
+# live through the bundle build (Workers Builds, platform spec §4.3), never through this workflow.
+name: Publish to GitHub Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tag gate compares against the newest v* tag below this one; depth 1 fetches no tags.
+          fetch-depth: 0
+
+      # Node 22 before anything runs npm: .npmrc engine-strict + engines.node ">=22 <23" refuse other versions.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+
+      # Backstop for a tag made in the web UI or pushed without the hook; the hook runs the same script first.
+      - name: Verify tag matches package.json version
+        run: node scripts/check-version-tag.mjs "${GITHUB_REF_NAME}"
+
+      - name: Tag gate - dist freshness + manifest regression
+        run: |
+          SHA=$(git rev-parse HEAD)
+          printf 'refs/tags/%s %s refs/tags/%s %s\n' \
+            "${GITHUB_REF_NAME}" "$SHA" "${GITHUB_REF_NAME}" "$SHA" \
+            | npx --yes "github:rello-platform/scripts#v0.20.0" tag-dist-gate
+
+      - run: npm ci
+      - run: npm run compile
+      - run: npm test
+      - run: npm run check:content
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

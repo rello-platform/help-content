@@ -22,10 +22,10 @@ const TSC = join(REPO, "node_modules", "typescript", "bin", "tsc");
 const RUNTIME_EXPORTS = [
   "HELP_BUNDLE_SCHEMA_VERSION",
   "ALL_PLANS", "ARTICLE_TYPES", "AUDIENCES", "ROUTED_TYPES", "FRONT_MATTER_KEYS", "HOW_TO_VERBS", "LIMITS", "HELP_SUPPORT",
-  "COMMIT_PATTERN", "PLAN_KEY_PATTERN", "ROUTE_PATTERN", "SHORT_LINK_PATTERN", "SHOT_ID_PATTERN", "SLUG_MAX",
-  "SLUG_PATTERN", "TOPIC_KEY_PATTERN",
-  "validateAppConfig", "validateFrontMatter", "validateGlossaryFile", "validateHelpEvent", "validateLibrary",
-  "validateSynonymsFile", "validateTopicsFile",
+  "COMMIT_PATTERN", "GUIDE_KEY_PATTERN", "PLAN_KEY_PATTERN", "ROUTE_PATTERN", "SHORT_LINK_PATTERN", "SHOT_ID_PATTERN",
+  "SLUG_MAX", "SLUG_PATTERN", "TOPIC_KEY_PATTERN",
+  "validateAppConfig", "validateFrontMatter", "validateGlossaryFile", "validateGoTo", "validateHelpEvent",
+  "validateLibrary", "validateSynonymsFile", "validateTopicsFile",
 ];
 
 const RUNTIME_CHECK = `
@@ -58,6 +58,7 @@ import {
   type HelpStats, type HelpArticleRef, type HelpEvent, type HelpFeedbackEvent, type HelpSearchMissEvent,
   type HelpShotList, type HelpShot, type HelpShotStep, type HelpAppConfig, type HelpArticleFrontMatter,
   type HelpTopicsFile, type HelpGlossaryFile, type HelpSynonymsFile, type HelpNames, type HelpPlan,
+  type HelpGoTo, type HelpStep, type HelpImage,
 } from "${PKG}";
 
 const result: Checked<HelpEvent> = validateHelpEvent({});
@@ -75,6 +76,11 @@ declare const shots: HelpShotList;
 const port: number = shots.port;
 const signIn: string | null = shots.signInPath;
 const names: HelpNames | undefined = undefined;
+// R-19: a step may carry goTo; a stand-in image may have no picture yet.
+const goTo: HelpGoTo = { path: "/dashboard/rate-widget", guide: "rate-widget-new" };
+const goStep: HelpStep = { title: "Start a new widget", body: [], goTo };
+const standIn: HelpImage = { id: "pfp.rate-widget.list", alt: null, desktop: null, markers: [], standIn: true, shotAt: null };
+void goStep; void standIn;
 // The types are real, not \`any\`: each of these must be a compile error.
 // @ts-expect-error a Start-here step must carry articleSlug
 const noSlug: HelpStartHereStep = { label: "x", done: false };

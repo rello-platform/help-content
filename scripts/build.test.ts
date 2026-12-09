@@ -1,0 +1,459 @@
+/**
+ * P-2: the content build (platform spec §4.2, §6 P-2). Every refusal has a fixture that the build refuses, and the
+ * allowed cases have a fixture the build accepts, so a guard broken either way turns a named test red.
+ */
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { after, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import MiniSearch from "minisearch";
+import { PLATFORM_BRAND } from "@rello-platform/slugs";
+import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
+import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const TODAY = "2026-12-09";
+const GIT: GitInfo = {
+  commit: "0123456789abcdef0123456789abcdef01234567",
+  commitTime: "2026-12-09T23:11:57.000Z",
+  updatedAt: () => "2026-12-09T20:00:00.000Z",
+};
+
+// ─── Fixture tree ────────────────────────────────────────────────────────────────────────────────────────────────
+
+const dirs: string[] = [];
+after(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
+const APP_FILES: Record<string, string> = {
+  "pathfinder-pro": "app: pathfinder-pro\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n  signature:\n    name: Signature\n    onSale: true\n",
+  rello: "app: rello\nname: Rallyroo\nhelpTitle: Rallyroo Help\nplans:\n  core:\n    name: Core\n    onSale: true\n",
+  "home-ready": "app: home-ready\nname: HomeReady\nhelpTitle: HomeReady Help\nplans:\n  basic:\n    name: Basic\n    onSale: true\n",
+};
+
+interface ArticleOpts {
+  title?: string;
+  type?: string;
+  plans?: string;
+  routes?: string;
+  shots?: string;
+  quickAnswer?: string;
+  body: string;
+}
+
+function article(o: ArticleOpts): string {
+  return [
+    "---",
+    `title: ${o.title ?? "Save your rate widget"}`,
+    `type: ${o.type ?? "how-to"}`,
+    "topic: rates",
+    `plans: ${o.plans ?? "[rates]"}`,
+    `routes: ${o.routes ?? "[/dashboard/rate-widget]"}`,
+    "audience: everyone",
+    'lastChecked: "2026-12-09"',
+    'checkedAt: "f2fc9ff5cb"',
+    `quickAnswer: ${o.quickAnswer ?? "Open the page and press Save."}`,
+    ...(o.shots ? [o.shots] : []),
+    "video: coming-soon",
+    "---",
+    "",
+    o.body,
+    "",
+  ].join("\n");
+}
+
+interface FixtureOpts {
+  app?: string;
+  articles: Record<string, string>;
+  otherApps?: string[];
+  appFile?: string;
+  glossary?: string;
+  synonyms?: string;
+  manifest?: { json: unknown; files: Record<string, Buffer> };
+}
+
+function fixture(o: FixtureOpts): string {
+  const app = o.app ?? "pathfinder-pro";
+  const dir = mkdtempSync(join(tmpdir(), "help-content-build-"));
+  dirs.push(dir);
+  for (const d of ["apps", "topics", "glossary", "synonyms", `articles/${app}`]) mkdirSync(join(dir, d), { recursive: true });
+  writeFileSync(join(dir, `apps/${app}.yaml`), o.appFile ?? APP_FILES[app] ?? "");
+  for (const other of o.otherApps ?? []) writeFileSync(join(dir, `apps/${other}.yaml`), APP_FILES[other] ?? "");
+  writeFileSync(join(dir, `topics/${app}.yaml`), `app: ${app}\ntopics:\n  - key: rates\n    title: Rates\n    blurb: Your lenders\n    order: 1\n`);
+  writeFileSync(
+    join(dir, `glossary/${app}.yaml`),
+    o.glossary ?? `app: ${app}\nterms:\n  - term: Default Assumptions\n    meaning: "The sample borrower behind your rates."\n    aliases: [sample borrower]\n`,
+  );
+  writeFileSync(join(dir, "synonyms/_shared.yaml"), "synonyms:\n  sign in: [log in]\n");
+  writeFileSync(join(dir, `synonyms/${app}.yaml`), o.synonyms ?? `app: ${app}\nsynonyms:\n  website rates: [rate widget]\n`);
+  for (const [slug, md] of Object.entries(o.articles)) writeFileSync(join(dir, `articles/${app}/${slug}.md`), md);
+  if (o.manifest) {
+    mkdirSync(join(dir, `images/${app}`), { recursive: true });
+    writeFileSync(join(dir, `images/${app}/manifest.json`), JSON.stringify(o.manifest.json));
+    for (const [name, bytes] of Object.entries(o.manifest.files)) writeFileSync(join(dir, `images/${app}/${name}`), bytes);
+  }
+  return dir;
+}
+
+function build(o: FixtureOpts): AppBuild {
+  return buildApp(fixture(o), o.app ?? "pathfinder-pro", { today: TODAY, git: GIT });
+}
+
+/** One article with this body, built. */
+function buildBody(body: string, extra: Partial<FixtureOpts> = {}): AppBuild {
+  return build({ articles: { "save-your-widget": article({ body }) }, ...extra });
+}
+
+function refusedBy(b: AppBuild, rule: string, message: RegExp): void {
+  const hit = b.issues.find((i) => i.rule === rule && message.test(i.message));
+  assert.ok(hit, `expected a "${rule}" refusal matching ${message}; got ${JSON.stringify(b.issues, null, 1)}`);
+  assert.equal(b.bundle, null, "a refused build writes no bundle");
+}
+
+function accepted(b: AppBuild): HelpBundle {
+  assert.deepEqual(b.issues, [], "expected 0 refusals");
+  assert.ok(b.bundle, "expected a bundle");
+  return b.bundle;
+}
+
+function inlineText(c: HelpInline[]): string {
+  return c.map((i) => ("v" in i ? i.v : "c" in i ? inlineText(i.c) : "")).join("");
+}
+
+function blocksText(blocks: HelpBlock[]): string {
+  return blocks
+    .map((b) => {
+      switch (b.t) {
+        case "p":
+        case "h2":
+          return inlineText(b.c);
+        case "ul":
+        case "ol":
+          return b.items.map(inlineText).join(" ");
+        case "steps":
+          return b.items.map((s) => `${s.title} ${blocksText(s.body)}`).join(" ");
+        case "callout":
+          return blocksText(b.c);
+        case "qa":
+          return `${inlineText(b.q)} ${blocksText(b.a)}`;
+        case "figure":
+          return b.caption ? inlineText(b.caption) : "";
+      }
+    })
+    .join(" ");
+}
+
+function onlyArticle(bundle: HelpBundle): HelpArticle {
+  assert.equal(bundle.articles.length, 1);
+  const a = bundle.articles[0];
+  assert.ok(a);
+  return a;
+}
+
+// ─── R-15 brand words (R-8 as amended), a fixture each way ───────────────────────────────────────────────────────
+
+describe("brand words in a separately sold app (PathfinderPro): refused", () => {
+  it("refuses the legacy name Rello, naming the file and line", () => {
+    const body = "Open the menu and press Save.\n\nAsk Rello for more.";
+    const b = buildBody(body);
+    refusedBy(b, "brand", /"Rello"/);
+    const md = article({ body });
+    const want = md.split("\n").findIndex((l) => l.includes("Ask Rello")) + 1;
+    const hit = b.issues.find((i) => i.rule === "brand");
+    assert.equal(hit?.file, "articles/pathfinder-pro/save-your-widget.md");
+    assert.equal(hit?.line, want);
+  });
+
+  it("refuses the legacy domain hellorello", () => {
+    refusedBy(buildBody("Open hellorello.com and press Save."), "brand", /hellorello/);
+  });
+
+  it("refuses a bare Rallyroo", () => {
+    refusedBy(buildBody("Rallyroo saves your widget when you press Save."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses hellorallyroo.com typed in the text (the address comes from the template)", () => {
+    refusedBy(buildBody("Write to support@hellorallyroo.com if Save fails."), "brand", /hellorallyroo/);
+  });
+
+  it("refuses another app's name, read from that app's apps/<app>.yaml", () => {
+    refusedBy(buildBody("Your HomeReady page shows the same rates.", { otherApps: ["home-ready"] }), "brand", /"HomeReady"/);
+  });
+
+  it("refuses a brand word outside articles: a glossary meaning", () => {
+    const glossary = "app: pathfinder-pro\nterms:\n  - term: Par\n    meaning: \"The rate Rallyroo shows with no points.\"\n";
+    refusedBy(buildBody("Open the page and press Save.", { glossary }), "brand", /"Rallyroo"/);
+  });
+});
+
+describe("brand words: allowed", () => {
+  it("allows the exact phrase Rallyroo Support, typed or through {{support}}", () => {
+    const bundle = accepted(buildBody("Still stuck? Ask Rallyroo Support.\n\n{{support}} answers within a day."));
+    assert.match(blocksText(onlyArticle(bundle).body), /Ask Rallyroo Support\. Rallyroo Support answers within a day\./);
+  });
+
+  it("allows the template-supplied support address: names carries PLATFORM_BRAND.supportEmail", () => {
+    const bundle = accepted(buildBody("Open the page and press Save."));
+    assert.equal(bundle.names.supportEmail, PLATFORM_BRAND.supportEmail);
+    assert.equal(bundle.names.supportName, `${PLATFORM_BRAND.name} Support`);
+    assert.equal(bundle.names.app, "PathfinderPro");
+  });
+
+  it("allows Rallyroo in the hub's own bundle (rello), and still refuses Rello there", () => {
+    const md = (body: string) => article({ body, plans: "[core]", routes: "[/dashboard/settings]" });
+    accepted(build({ app: "rello", articles: { "save-your-widget": md("Rallyroo saves your settings when you press Save.") } }));
+    const b = build({ app: "rello", articles: { "save-your-widget": md("Rello saves your settings when you press Save.") } });
+    refusedBy(b, "brand", /"Rello"/);
+  });
+
+  it("allows another app's name listed in otherBrandsAllowed", () => {
+    const appFile = `${APP_FILES["pathfinder-pro"]}otherBrandsAllowed: [HomeReady]\n`;
+    accepted(buildBody("Your HomeReady page shows the same rates.", { otherApps: ["home-ready"], appFile }));
+  });
+});
+
+// ─── Tokens, HTML, links ─────────────────────────────────────────────────────────────────────────────────────────
+
+describe("name tokens", () => {
+  it("substitutes {{app}} and {{plan:<key>}}", () => {
+    const bundle = accepted(buildBody("{{app}} keeps it on the {{plan:rates}} plan."));
+    assert.match(blocksText(onlyArticle(bundle).body), /^PathfinderPro keeps it on the Rates plan\.$/);
+  });
+
+  it("refuses a {{ left after substitution", () => {
+    refusedBy(buildBody("Press {{app to start."), "token", /\{\{/);
+  });
+
+  it("refuses an unknown token", () => {
+    refusedBy(buildBody("Today's {{price}} shows here."), "token", /unknown token \{\{price\}\}/);
+  });
+
+  it("refuses a plan key the app does not have", () => {
+    refusedBy(buildBody("It comes with the {{plan:gold}} plan."), "token", /plan:gold/);
+  });
+
+  it("turns {{term:…}} into a glossary term, and refuses a term the glossary lacks", () => {
+    const bundle = accepted(buildBody("Priced for your {{term:Default Assumptions|sample borrower}}."));
+    const p = onlyArticle(bundle).body[0];
+    assert.ok(p && p.t === "p");
+    assert.deepEqual(p.c[1], { t: "term", term: "Default Assumptions", c: [{ t: "text", v: "sample borrower" }] });
+    refusedBy(buildBody("Priced for your {{term:Par rate}}."), "token", /glossary/);
+  });
+});
+
+describe("raw HTML", () => {
+  it("refuses inline HTML", () => {
+    refusedBy(buildBody("Press <b>Save</b> now."), "html", /raw HTML/);
+  });
+
+  it("refuses an HTML block", () => {
+    refusedBy(buildBody("<div>Press Save.</div>"), "html", /raw HTML/);
+  });
+});
+
+describe("links: the allowlist", () => {
+  it("refuses a javascript: link", () => {
+    refusedBy(buildBody("[Open it](javascript:alert(1)) now."), "link", /javascript:/);
+  });
+
+  it("refuses http:, a protocol-relative link and a data: link", () => {
+    refusedBy(buildBody("[Open it](http://example.com) now."), "link", /http:/);
+    refusedBy(buildBody("[Open it](//example.com/x) now."), "link", /example\.com/);
+    refusedBy(buildBody("[Open it](data:text/html,hi) now."), "link", /data:/);
+  });
+
+  it("allows https:, mailto:, tel:, an app path and [[slug]]", () => {
+    const other = article({ title: "Turn on your lenders", body: "Open My Rates and press Turn on." });
+    const body =
+      "See [the guide](https://example.com/guide), [write](mailto:help@example.com), [call](tel:+18015550100), " +
+      "[your rates](/dashboard/rates) and [[turn-on-your-lenders]].";
+    const bundle = accepted(build({ articles: { "save-your-widget": article({ body }), "turn-on-your-lenders": other } }));
+    const a = bundle.articles.find((x) => x.slug === "save-your-widget");
+    const p = a?.body[0];
+    assert.ok(p && p.t === "p");
+    const links = p.c.filter((i) => i.t === "link" || i.t === "article");
+    assert.deepEqual(
+      links.map((l) => (l.t === "link" ? [l.href, l.external] : [l.slug, inlineText(l.c)])),
+      [
+        ["https://example.com/guide", true],
+        ["mailto:help@example.com", false],
+        ["tel:+18015550100", false],
+        ["/dashboard/rates", false],
+        ["turn-on-your-lenders", "Turn on your lenders"],
+      ],
+    );
+  });
+
+  it("refuses [[slug]] for an article that does not exist", () => {
+    refusedBy(buildBody("Next, read [[no-such-article]]."), "article-link", /no-such-article/);
+  });
+});
+
+// ─── Reading level and banned words (PLAN line 81) ───────────────────────────────────────────────────────────────
+
+describe("reading level and banned words", () => {
+  it("refuses a banned word in the body", () => {
+    refusedBy(buildBody("Just press Save."), "banned-word", /"just"/i);
+  });
+
+  it("refuses a banned word anywhere: a glossary meaning", () => {
+    const glossary = "app: pathfinder-pro\nterms:\n  - term: Par\n    meaning: \"Simply the rate with no points.\"\n";
+    refusedBy(buildBody("Open the page and press Save.", { glossary }), "banned-word", /"simply"/i);
+  });
+
+  it("refuses an article of 80+ words above grade 8", () => {
+    const hard =
+      "Comprehensive documentation regarding institutional configuration necessitates considerable organizational deliberation. ";
+    refusedBy(buildBody(hard.repeat(12)), "reading-level", /grade/);
+  });
+
+  it("leaves out an article under 80 words, however hard", () => {
+    accepted(buildBody("Comprehensive documentation necessitates considerable organizational deliberation."));
+  });
+});
+
+// ─── Shots and the image manifest ────────────────────────────────────────────────────────────────────────────────
+
+describe("shots", () => {
+  const stepWith = (shot: string) => `:::step{title="Open the page" shot="${shot}"}\nPress **Save**.\n:::`;
+
+  it("refuses a step shot the front matter does not list", () => {
+    refusedBy(buildBody(stepWith("pfp.rate-widget.list")), "shot", /pfp\.rate-widget\.list/);
+  });
+
+  it("refuses a listed shot that is neither in images/<app>/manifest.json nor a stand-in", () => {
+    const md = article({ body: stepWith("pfp.rate-widget.list"), shots: "shots:\n  - id: pfp.rate-widget.list" });
+    refusedBy(build({ articles: { "save-your-widget": md } }), "shot", /manifest/);
+  });
+
+  it("carries a stand-in with no picture yet, and a real shot from the manifest with a content-addressed src", () => {
+    const webp = Buffer.from("RIFF fake webp bytes for the test");
+    const sha8 = createHash("sha256").update(webp).digest("hex").slice(0, 8);
+    const manifest = {
+      json: {
+        shots: {
+          "pfp.rate-widget.list": {
+            alt: "The Rate Widget page with one widget.",
+            shotAt: "2026-12-09T18:00:00.000Z",
+            markers: [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }],
+            desktop: { file: "pfp.rate-widget.list.desktop.abcd1234.webp", w: 2880, h: 1800 },
+          },
+        },
+      },
+      files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
+    };
+    const body = `${stepWith("pfp.rate-widget.list")}\n\n${stepWith("pfp.account-menu.open")}`;
+    const shots = "shots:\n  - id: pfp.rate-widget.list\n  - id: pfp.account-menu.open\n    standIn: true";
+    const bundle = accepted(build({ articles: { "save-your-widget": article({ body, shots }) }, manifest }));
+    assert.deepEqual(bundle.images["pfp.rate-widget.list"], {
+      id: "pfp.rate-widget.list",
+      alt: "The Rate Widget page with one widget.",
+      desktop: { src: `/pathfinder-pro/img/${sha8}.webp`, w: 2880, h: 1800 },
+      markers: [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }],
+      standIn: false,
+      shotAt: "2026-12-09T18:00:00.000Z",
+    });
+    assert.deepEqual(bundle.images["pfp.account-menu.open"], {
+      id: "pfp.account-menu.open",
+      alt: null,
+      desktop: null,
+      markers: [],
+      standIn: true,
+      shotAt: null,
+    });
+  });
+});
+
+// ─── R-19: a step's goTo ─────────────────────────────────────────────────────────────────────────────────────────
+
+describe("a step's goTo (R-19)", () => {
+  it("passes goTo into the bundle", () => {
+    const body = ':::step{title="Start a new widget" goTo="/dashboard/rate-widget" guide="rate-widget-new"}\nPress **+ New rate widget**.\n:::';
+    const bundle = accepted(buildBody(body));
+    const steps = onlyArticle(bundle).body[0];
+    assert.ok(steps && steps.t === "steps");
+    assert.deepEqual(steps.items[0]?.goTo, { path: "/dashboard/rate-widget", guide: "rate-widget-new" });
+    assert.deepEqual(steps.items[0]?.body, [{ t: "p", c: [{ t: "text", v: "Press " }, { t: "ui", v: "+ New rate widget" }, { t: "text", v: "." }] }]);
+  });
+
+  it("refuses a goTo whose path is not an app route, or with no guide", () => {
+    refusedBy(buildBody(':::step{title="Start" goTo="https://evil.example" guide="x"}\nPress Save.\n:::'), "go-to", /app path/);
+    refusedBy(buildBody(':::step{title="Start" goTo="/dashboard/rates"}\nPress Save.\n:::'), "go-to", /guide/);
+  });
+});
+
+// ─── Search (M1's two examples) ──────────────────────────────────────────────────────────────────────────────────
+
+describe("search", () => {
+  function searchSlugs(bundle: HelpBundle, q: string): string[] {
+    const o = bundle.search.options;
+    const ms = MiniSearch.loadJSON(JSON.stringify(bundle.search.index), { idField: o.idField, fields: o.fields, storeFields: o.storeFields });
+    let hits = ms.search(q, o.searchOptions);
+    if (hits.length === 0) hits = ms.search(q, { ...o.searchOptions, combineWith: "OR" });
+    return hits.map((h) => String(h.id));
+  }
+
+  const signature = article({
+    title: "Create and design your email signature",
+    plans: "[signature]",
+    routes: "[/dashboard/signature]",
+    body: "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
+  });
+  const real = readFileSync(join(ROOT, "articles/pathfinder-pro/put-your-rates-on-your-website.md"), "utf8");
+
+  it('finds the signature article for the typo "signture", from the serialized index', () => {
+    const bundle = accepted(build({ articles: { "create-and-design-your-email-signature": signature, "put-your-rates-on-your-website": real } }));
+    assert.equal(searchSlugs(bundle, "signture")[0], "create-and-design-your-email-signature");
+  });
+
+  it('finds the Rate Widget article for "website rates"', () => {
+    const bundle = accepted(build({ articles: { "create-and-design-your-email-signature": signature, "put-your-rates-on-your-website": real } }));
+    assert.equal(searchSlugs(bundle, "website rates")[0], "put-your-rates-on-your-website");
+  });
+});
+
+// ─── The repo's own content, determinism, the pointer ────────────────────────────────────────────────────────────
+
+describe("the repo's content", () => {
+  const git = readGit(ROOT);
+
+  it("builds pathfinder-pro with 0 refusals: 1 article, its route in the route map", () => {
+    const bundle = accepted(buildApp(ROOT, "pathfinder-pro", { today: TODAY, git }));
+    assert.equal(bundle.articles.length, 1);
+    assert.deepEqual(bundle.routes["/dashboard/rate-widget"], ["put-your-rates-on-your-website"]);
+    assert.equal(bundle.commit, git.commit);
+    assert.equal(bundle.builtAt, git.commitTime);
+  });
+
+  it("is deterministic: two runs give byte-identical bundle.json and current.json", () => {
+    const one = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git: readGit(ROOT) });
+    const two = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git: readGit(ROOT) });
+    assert.ok(one.bundleJson && one.pointerJson);
+    assert.equal(one.bundleJson, two.bundleJson);
+    assert.equal(one.pointerJson, two.pointerJson);
+  });
+
+  it("writes dist/<app>/{bundle,current}.json; the pointer names the bundle's sha256 and path", () => {
+    const b = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git });
+    const out = mkdtempSync(join(tmpdir(), "help-content-out-"));
+    dirs.push(out);
+    writeBuild(out, b);
+    const bundleBytes = readFileSync(join(out, "pathfinder-pro/bundle.json"));
+    assert.equal(bundleBytes.toString("utf8"), b.bundleJson);
+    const pointer = JSON.parse(readFileSync(join(out, "pathfinder-pro/current.json"), "utf8")) as Record<string, unknown>;
+    assert.deepEqual(pointer, {
+      schemaVersion: 1,
+      app: "pathfinder-pro",
+      commit: git.commit,
+      commitTime: git.commitTime,
+      builtAt: git.commitTime,
+      bundlePath: `/pathfinder-pro/v/${git.commit}/bundle.json`,
+      bundleSha256: createHash("sha256").update(bundleBytes).digest("hex"),
+      articleCount: 1,
+    });
+  });
+});

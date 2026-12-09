@@ -14,6 +14,7 @@ import type {
   HelpEvent,
   HelpGlossaryFile,
   HelpGlossaryTerm,
+  HelpGoTo,
   HelpMarker,
   HelpShotRef,
   HelpSynonymsFile,
@@ -38,6 +39,8 @@ export const ROUTE_PATTERN = /^(?:\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-zA-Z][a-zA-
 export const SHOT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 export const PLAN_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const TOPIC_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** A step's goTo guide key (R-19): the app's `data-guide="<key>"`, lowercase-hyphenated. */
+export const GUIDE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SHORT_LINK_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 /** A git commit SHA, 7–40 hex characters. */
 export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
@@ -377,6 +380,9 @@ export function validateGlossaryFile(raw: unknown, file: string): Checked<HelpGl
         out.add(join(p, "meaning"), `must be at most ${LIMITS.glossaryMeaningWords} words (is ${words(meaning)})`);
       }
       const aliasList = t.aliases === undefined ? [] : strList(t.aliases, join(p, "aliases"), out) ?? [];
+      for (const a of aliasList) {
+        if (a.value.trim() !== a.value) out.add(join(join(p, "aliases"), a.index), "aliases must have no outer spaces");
+      }
       let seeAlso: string | null = null;
       if (t.seeAlso !== undefined && t.seeAlso !== null) {
         const s = str(t, "seeAlso", p, out);
@@ -715,6 +721,32 @@ export function validateLibrary(lib: HelpLibrary): SchemaIssue[] {
     if (t.seeAlso !== null && !slugs.has(t.seeAlso)) add(`glossary/${app}.yaml`, join(join("terms", i), "seeAlso"), `no article "${t.seeAlso}" in articles/${app}/`);
   });
   return issues;
+}
+
+// ─── A step's goTo (R-19) ────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Checks the shape of a step's `goTo` (R-19): `path` in the front matter's route syntax, `guide` lowercase-hyphen.
+ * `base` is the issue path of the step (the build passes e.g. `step`). Whether the guide key exists on the page is the
+ * app's runtime check, so no app list lives here.
+ */
+export function validateGoTo(raw: unknown, file: string, base: string): Checked<HelpGoTo> {
+  const out = new Issues(file);
+  const p = join(base, "goTo");
+  if (!isObj(raw)) {
+    out.add(p, "must be { path, guide }");
+    return done(out, raw as HelpGoTo);
+  }
+  onlyKeys(raw, ["path", "guide"], p, out);
+  const path = str(raw, "path", p, out);
+  if (path !== undefined && !ROUTE_PATTERN.test(path)) {
+    out.add(join(p, "path"), `"${path}" is not an app path (e.g. /dashboard/rate-widget, /dashboard/settings?tab=billing)`);
+  }
+  const guide = str(raw, "guide", p, out);
+  if (guide !== undefined && !GUIDE_KEY_PATTERN.test(guide)) {
+    out.add(join(p, "guide"), `"${guide}" must be the app's data-guide key: lowercase-hyphenated`);
+  }
+  return done(out, { path: path ?? "", guide: guide ?? "" });
 }
 
 // ─── Help events (R-10) ──────────────────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import type { HelpAppConfig, HelpArticleFrontMatter, HelpArticleType, HelpAudience, HelpEvent, HelpGlossaryFile, HelpSynonymsFile, HelpTopicsFile } from "./types.js";
+import type { HelpAppConfig, HelpArticleFrontMatter, HelpArticleType, HelpAudience, HelpEvent, HelpGlossaryFile, HelpGoTo, HelpSynonymsFile, HelpTopicsFile } from "./types.js";
 export declare const ARTICLE_TYPES: readonly HelpArticleType[];
 export declare const AUDIENCES: readonly HelpAudience[];
 /** Types that belong to a screen, so they must name at least one route. */
@@ -12,6 +12,8 @@ export declare const ROUTE_PATTERN: RegExp;
 export declare const SHOT_ID_PATTERN: RegExp;
 export declare const PLAN_KEY_PATTERN: RegExp;
 export declare const TOPIC_KEY_PATTERN: RegExp;
+/** A step's goTo guide key (R-19): the app's `data-guide="<key>"`, lowercase-hyphenated. */
+export declare const GUIDE_KEY_PATTERN: RegExp;
 export declare const SHORT_LINK_PATTERN: RegExp;
 /** A git commit SHA, 7–40 hex characters. */
 export declare const COMMIT_PATTERN: RegExp;
@@ -89,6 +91,12 @@ export declare const FRONT_MATTER_KEYS: readonly string[];
 export declare function validateFrontMatter(raw: unknown, file: string, ctx: FrontMatterContext): Checked<HelpArticleFrontMatter>;
 /** Checks one app's files together: slugs, links between articles, featured and seeAlso, and that every file is this app's. */
 export declare function validateLibrary(lib: HelpLibrary): SchemaIssue[];
+/**
+ * Checks the shape of a step's `goTo` (R-19): `path` in the front matter's route syntax, `guide` lowercase-hyphen.
+ * `base` is the issue path of the step (the build passes e.g. `step`). Whether the guide key exists on the page is the
+ * app's runtime check, so no app list lives here.
+ */
+export declare function validateGoTo(raw: unknown, file: string, base: string): Checked<HelpGoTo>;
 /** Validates a `HelpFeedbackEvent` or `HelpSearchMissEvent` body exactly (PFP's POST /api/help/events reads this). */
 export declare function validateHelpEvent(raw: unknown): Checked<HelpEvent>;
 //# sourceMappingURL=schema.d.ts.map

@@ -1,6 +1,6 @@
 {
   "name": "@rello-platform/help-content",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Help Center content for every Rello Platform app, and the canonical help types, content schema, bundle build, loader and search helper.",
   "main": "dist/index.js",
@@ -13,7 +13,9 @@
     }
   },
   "files": [
-    "dist",
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/*.d.ts.map",
     "src",
     "README.md"
   ],
@@ -28,7 +30,7 @@
     "test": "tsx --test src/*.test.ts scripts/*.test.ts",
     "test:consumer": "node scripts/consumer-test.mjs",
     "check:content": "tsx scripts/check-content.ts",
-    "build": "npm run compile && npm run check:content"
+    "build": "tsx scripts/build.ts"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -43,10 +45,17 @@
   },
   "devDependencies": {
     "@rello-platform/eslint-config": "github:rello-platform/eslint-config#v0.4.0",
+    "@types/mdast": "4.0.4",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
+    "mdast-util-directive": "3.2.1",
+    "minisearch": "7.2.0",
+    "remark-directive": "4.0.0",
+    "remark-parse": "11.0.0",
+    "syllable": "5.0.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "unified": "11.0.5",
     "yaml": "^2.9.1"
   }
 }

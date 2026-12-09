@@ -75,8 +75,10 @@ export interface HelpImageVariant {
 }
 export interface HelpImage {
     id: string;
-    alt: string;
-    desktop: HelpImageVariant;
+    /** From the shot list (via the runner's manifest). null only for a stand-in with no picture yet. */
+    alt: string | null;
+    /** null: a stand-in with no picture yet (P-9 and the shot list supply it); the step shows no picture. */
+    desktop: HelpImageVariant | null;
     phone?: HelpImageVariant;
     markers: HelpMarker[];
     /** A drawn stand-in until the runner shoots the real screen; shown with a "Stand-in" label (M2). */
@@ -84,10 +86,20 @@ export interface HelpImage {
     /** ISO time of the capture; null for a stand-in. */
     shotAt: string | null;
 }
+/**
+ * "Take me there" (R-19): `path` is an app route in the front matter's route syntax; `guide` is the app's existing
+ * `data-guide="<key>"` attribute (the Setup Guide's markers). Whether the key exists on the page is the app's runtime
+ * job: when it doesn't, the link is left out.
+ */
+export interface HelpGoTo {
+    path: string;
+    guide: string;
+}
 export interface HelpStep {
     title: string;
     body: HelpBlock[];
     shotId?: string;
+    goTo?: HelpGoTo;
 }
 export type HelpBlock = {
     t: "p";

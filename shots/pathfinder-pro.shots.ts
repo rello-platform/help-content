@@ -12,6 +12,7 @@
  * R-69 C: the six drawings of other companies' screens (pfp.illustration.paste-code, .gmail-signature,
  * .outlook-signature, .apple-mail-signature, .cname-record and .billing-portal) left their articles: no truthful
  * screenshot is possible, so the step text carries them. The shots below are 79 of the old 85.
+ * R-76: pfp.checkout.page (the public checkout) is shot inside a persona run, because /checkout reads no session.
  *
  * Wave 1 (★1–★10, FACTS-PFP-HELP-261209 §4.0): the shots below this list's first are the ones whose markers target a
  * hook in PathfinderPro's STAR_SHOT_HOOKS (src/lib/help-shoot/star-shots.ts @ 3648dc36), or that need no marker (a
@@ -25,7 +26,7 @@
  *   pfp.my-rates.todays-rates (Today's rates sits below the first screen; no data-help), pfp.email-signature.copy-panel
  *   and .rate-view (the editor's Add to Email and Style steps open on a click with no hook), pfp.cyr.nmls-required (needs
  *   a persona with no personal NMLS), pfp.setup.not-finished and .still-setting-up (need an account whose setup didn't
- *   finish), pfp.checkout.page (the public checkout; no persona sign-in applies).
+ *   finish).
  *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing and pfp.cyr.domain-status. They are
  *   stand-ins on this branch so the two lists don't both define them.
  * Wave 2a (H-1..H-11, FACTS §2A-§2B): one new shot has a real target, pfp.settings.people-signature (the People
@@ -292,6 +293,18 @@ export default {
       // R-59: the owner's lenders section is 1128 px at 1440 wide (a1-145), taller than the 900 px view; 1300 fits it
       // with the runner's 80 px of headroom (1208) and 92 px to spare. The phone picture keeps 844 and scrolls to its top.
       height: { desktop: 1300 },
+    },
+    {
+      // R-69 D, R-76: the public checkout with no query (every plan). It reads no session (PathfinderPro
+      // src/app/checkout/page.tsx:25-27 @ 4841c1d5), so the Rates run draws the page a visitor sees. Local dev app only.
+      id: "pfp.checkout.page",
+      persona: "rates",
+      path: "/checkout",
+      steps: [],
+      alt: "The checkout page, listing every plan under the heading Show borrowers the numbers early. You choose Monthly or Yearly and enter your email. The plans sit in three groups: Start here, Check Your Rate and The full workstation.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
     },
   ],
 } satisfies HelpShotList;

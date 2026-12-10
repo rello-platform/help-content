@@ -10,6 +10,8 @@
   it (HA-161); every WebSocket is closed unconnected (HA-162); masked replaced elements (canvas, img, video, iframe,
   svg, …) are filled too (HA-163); the probe's 5 s deadline covers the body (HA-160); a hidden marker target fails
   the shot (HA-164).
+- Audit HA-10b (R-39): every hop of a redirect chain is checked before anything is fulfilled; another origin, a loop
+  or more than 10 redirects aborts the request with one named line (HA-230).
 - `shots/pathfinder-pro.shots.ts` with the spec's one shot, `pfp.account-menu.open`.
 - The build prints `NEEDS A LOOK` lines from `images/<app>/needs-a-look.json` (a report, never a refusal).
 - devDependencies `playwright` 1.65.1 and `pixelmatch` 8.0.0, both exact. `npm run test:shoot` (the browser tests

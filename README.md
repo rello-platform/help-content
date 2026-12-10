@@ -65,8 +65,11 @@ production or on a timer. Commit what it writes as a normal pull request.
   WebSocket is closed unconnected and printed as `ABORTED WEBSOCKET …` (a still picture needs none; a dev server's
   reload socket is refused too).
 - **Only the app the probe checked.** A request to any other origin (scheme, host and port) is aborted and printed,
-  redirects included: the runner reads a redirect before the browser follows it. `data:`, `blob:` and `about:` stay
-  in the page. After each navigation and step the page must still be on that origin, or the shot fails and its old
+  through every hop of a redirect chain: the runner walks the chain itself and checks each `Location` before it is
+  requested. A hop to another origin, a loop or more than 10 redirects aborts the request and prints one
+  `ABORTED GET <hop> … a redirect chain from <url> …` line. A navigation still ends on the chain's real final URL (the
+  browser re-follows the hops the runner already checked); any other request gets the checked final answer.
+  `data:`, `blob:` and `about:` stay in the page. After each navigation and step the page must still be on that origin, or the shot fails and its old
   files stay.
 - **Personas.** With `signInPath: null` the app signs itself in as one persona for the whole run (PathfinderPro's
   `getDevSession` bypass), and shots for other personas are printed as `SKIPPED`. With a `signInPath`, each persona

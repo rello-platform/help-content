@@ -25,7 +25,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type APIResponse, type Browser, type Page, type Route } from "playwright";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpMarker, HelpShot, HelpShotList, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
@@ -68,6 +68,11 @@ export interface ShootOptions {
   /** Shot id → slugs of the articles that use it, for needs-a-look.json. */
   articleUses?: Record<string, string[]>;
   fetch?: typeof fetch;
+  /**
+   * How Chromium starts; default `chromium.launch()`. Tests only: the guard tests pass a flag so a loopback second app
+   * is reachable the way a public origin would be (Chromium's local-network check otherwise blocks some hops first).
+   */
+  launch?: () => Promise<Browser>;
   now?: () => Date;
   log?: (line: string) => void;
 }
@@ -562,6 +567,39 @@ async function readMarkers(page: Page, shot: HelpShot, size: { width: number; he
   return out;
 }
 
+/** The most redirects one request may follow (R-39); the 11th is refused. */
+export const MAX_REDIRECTS = 10;
+
+type Walked = { first: APIResponse; last: APIResponse } | { refused: string; target: string };
+
+/**
+ * HA-230: fetches a GET and every redirect after it through the route, never letting Playwright follow, and checks each
+ * Location before it is requested: on the probed origin, not seen before in this chain, and at most MAX_REDIRECTS.
+ * Returns the first and the last answer, or why the chain was refused and the hop it would have requested.
+ */
+async function walkRedirects(route: Route, start: string, offOrigin: (url: string) => boolean): Promise<Walked> {
+  const first = await route.fetch({ maxRedirects: 0 });
+  let last = first;
+  let at = start;
+  const seen = new Set([start]);
+  for (let hops = 1; ; hops++) {
+    const location = last.status() >= 300 && last.status() < 400 ? last.headers()["location"] : undefined;
+    if (location === undefined) return { first, last };
+    let next: string;
+    try {
+      next = new URL(location, at).href;
+    } catch {
+      return { refused: `has a Location that is not a URL (${JSON.stringify(location)} at ${at})`, target: location };
+    }
+    if (offOrigin(next)) return { refused: `reaches another origin than the probed ${new URL(start).origin} at hop ${hops}`, target: next };
+    if (seen.has(next)) return { refused: `loops: hop ${hops} returns to ${next}`, target: next };
+    if (hops > MAX_REDIRECTS) return { refused: `has more than ${MAX_REDIRECTS} redirects`, target: next };
+    seen.add(next);
+    at = next;
+    last = await route.fetch({ url: next, maxRedirects: 0 });
+  }
+}
+
 async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
   const size = ctx.list.widths[width];
   const probed = new URL(ctx.origin).origin;
@@ -610,20 +648,21 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
           await route.abort("blockedbyclient");
           return;
         }
-        // HA-161: the browser follows a redirect without asking the route again, so the runner fetches the answer
-        // itself, without following, and refuses a Location on another origin before anything is sent there.
-        const response = await route.fetch({ maxRedirects: 0 });
-        const location = response.status() >= 300 && response.status() < 400 ? response.headers()["location"] : undefined;
-        if (location !== undefined) {
-          const next = new URL(location, req.url()).href;
-          if (offOrigin(next)) {
-            ctx.aborted.push(`GET ${next}`);
-            ctx.log(`ABORTED GET ${next} (${shot.id} ${width}): a redirect from ${req.url()} to another origin than the probed ${probed}`);
-            await route.abort("blockedbyclient");
-            return;
-          }
+        // HA-161, HA-230 (R-39): the browser follows a redirect without asking the route again, at every hop. So the
+        // runner walks the whole chain itself, one hop at a time without following, and checks every Location before
+        // anything is fulfilled: another origin, a loop or more than MAX_REDIRECTS hops aborts the request.
+        const walked = await walkRedirects(route, req.url(), offOrigin);
+        if ("refused" in walked) {
+          ctx.aborted.push(`GET ${walked.target}`);
+          ctx.log(`ABORTED GET ${walked.target} (${shot.id} ${width}): a redirect chain from ${req.url()} ${walked.refused}`);
+          await route.abort("blockedbyclient");
+          return;
         }
-        await route.fulfill({ response });
+        // A navigation gets the first answer (the 3xx itself, when there was one), so the page ends on the chain's real
+        // final URL; the browser then re-follows the checked hops without the route (R-39's accepted residual: the
+        // probed app answering one of those GETs differently the second time). Any other request gets the checked
+        // final answer itself and is never redirected by the browser at all.
+        await route.fulfill({ response: req.isNavigationRequest() ? walked.first : walked.last });
       } catch (err) {
         console.error(`[shoot] routing ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(err)}`);
         // Never left hanging: a request the runner could not check is aborted (the step or the shot then fails).
@@ -753,7 +792,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
 
   let browser: Browser;
   try {
-    browser = await chromium.launch();
+    browser = await (opts.launch ?? (() => chromium.launch()))();
   } catch (err) {
     log(`SHOOT FAILED app=${list.app}: Chromium did not start (${message(err)}); run \`npx playwright install --only-shell chromium\``);
     return run;

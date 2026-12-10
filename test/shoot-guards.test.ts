@@ -4,6 +4,7 @@
  * (`npm run test:shoot`).
  *
  * - HA-161: nothing leaves the probed origin (a redirect, a click, a picture); a page that ends up elsewhere fails.
+ * - HA-230: the same through every hop of a redirect chain; a loop or more than 10 redirects is refused.
  * - HA-162: no WebSocket reaches the app.
  * - HA-163: a masked canvas cannot change the picture.
  * - HA-164: a marker target that is not visible fails the shot.
@@ -18,6 +19,7 @@ import type { AddressInfo, Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
+import { chromium } from "playwright";
 import { runShoot, type ShootRun } from "../scripts/shoot-core.js";
 import type { HelpShot, HelpShotList } from "../src/types.js";
 
@@ -25,7 +27,7 @@ const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
 const SHOT = "guard.page";
 
-type Kind = "plain" | "link" | "picture" | "ws" | "canvas";
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas";
 interface State {
   kind: Kind;
   /** The canvas's fill colour. */
@@ -57,15 +59,17 @@ function page(s: State, otherOrigin: string): string {
         ? `<a id="away" href="${otherOrigin}/away">Somewhere else</a>`
         : s.kind === "picture"
           ? `<img id="pic" alt="" width="20" height="20" src="${otherOrigin}/pixel.png">`
-          : "";
+          : s.kind === "chain-picture"
+            ? `<img id="pic" alt="" width="20" height="20" src="/img-out">`
+            : "";
   const ws =
     s.kind === "ws"
       ? `var w=new WebSocket("ws://"+location.host+"/socket");w.onopen=function(){w.send("audit-save");};w.onerror=function(){};`
       : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Guard fixture</title><style>
 body{margin:0;background:#fff;font:16px sans-serif}#holder{${s.holderCss}}#target{width:50px;height:40px;background:#16a34a;${s.targetCss}}#ready{display:none}
-</style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div>
-<script>document.getElementById("go").onclick=function(){${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
+</style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div><div id="at-final" style="display:none">final</div>
+<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
 }
 
 /** A WebSocket handshake and the first text frames, by hand: enough to count what a page delivers. */
@@ -127,12 +131,31 @@ async function startApps(): Promise<Apps> {
       res.end();
       return;
     }
+    // HA-230: redirect chains. Each hop is on the demo app until the last one says otherwise.
+    const hop = CHAINS[path] ?? (/^\/n\/([1-9][0-9]*)$/.exec(path) ? `/n/${Number(path.slice(3)) - 1}` : undefined);
+    if (hop !== undefined) {
+      res.writeHead(302, { Location: hop.replace("{other}", otherOrigin) });
+      res.end();
+      return;
+    }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     res.end(page(state, otherOrigin));
   });
   demo.server.on("upgrade", (req: IncomingMessage, socket: Socket) => acceptWebSocket(req, socket, ws));
   return { state, demo: { port: demo.port, origin: `http://127.0.0.1:${demo.port}` }, other: { port: other.port, origin: otherOrigin, visits }, ws };
 }
+
+/** HA-230 chains: path → Location (`{other}` is the second app). `/n/<k>` redirects k times, to `/n/0`. */
+const CHAINS: Record<string, string> = {
+  "/chain-out": "/chain-mid",
+  "/chain-mid": "{other}/chain-end",
+  "/img-out": "/img-mid",
+  "/img-mid": "{other}/pixel-chain.png",
+  "/two-hop": "/two-mid",
+  "/two-mid": "/final",
+  "/loop-a": "/loop-b",
+  "/loop-b": "/loop-a",
+};
 
 function shot(over: Partial<HelpShot> = {}): HelpShot {
   return {
@@ -161,9 +184,17 @@ function list(s: HelpShot = shot()): HelpShotList {
   };
 }
 
+/**
+ * Both apps are on 127.0.0.1. Chromium's local-network-access check blocks some redirect hops between them on its own
+ * (a picture's or a frame's last hop failed with ERR_FAILED / ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS), which a
+ * public second origin would not do. With it off, only the runner can stop a request reaching the second app, so the
+ * request counts below can fail.
+ */
+const launch = () => chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
+
 async function shoot(s: HelpShot = shot(), day = 10): Promise<ShootRun & { lines: string[] }> {
   const lines: string[] = [];
-  const run = await runShoot({ root, list: list(s), articleUses: { [SHOT]: ["guard-article"] }, now: () => new Date(`2026-12-${day}T06:00:00Z`), log: (l) => lines.push(l) });
+  const run = await runShoot({ root, list: list(s), articleUses: { [SHOT]: ["guard-article"] }, launch, now: () => new Date(`2026-12-${day}T06:00:00Z`), log: (l) => lines.push(l) });
   return { ...run, lines };
 }
 
@@ -222,6 +253,61 @@ describe("HA-161: nothing leaves the probed origin", () => {
     assert.deepEqual(apps.other.visits, []);
     assert.ok(run.aborted.includes(`GET ${apps.other.origin}/pixel.png`), JSON.stringify(run.aborted));
     assert.ok(run.lines.some((l) => l.startsWith(`ABORTED GET ${apps.other.origin}/pixel.png `)), run.lines.join("\n"));
+  });
+});
+
+describe("HA-230: every hop of a redirect chain stays on the probed origin", () => {
+  const chainLine = (run: { lines: string[] }, target: string, why: RegExp): void => {
+    const line = run.lines.find((l) => l.startsWith(`ABORTED GET ${target} `));
+    assert.ok(line, `no ABORTED GET ${target} line in:\n${run.lines.join("\n")}`);
+    assert.match(line, /a redirect chain from /);
+    assert.match(line, why);
+  };
+
+  test("navigation A → A' → B: the shot fails, the second app gets 0 requests, one named line, the old files stay", async () => {
+    assert.equal((await shoot()).code, 0);
+    const before = manifestText();
+    const run = await shoot(shot({ path: "/chain-out", steps: [], markers: [] }), 11);
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.equal(run.failed[0]?.id, SHOT);
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    chainLine(run, `${apps.other.origin}/chain-end`, /another origin/);
+    assert.equal(manifestText(), before);
+  });
+
+  test("a picture A → A' → B: aborted and printed, the second app gets 0 requests, the shot itself still runs", async () => {
+    apps.state.kind = "chain-picture";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    assert.ok(run.aborted.includes(`GET ${apps.other.origin}/pixel-chain.png`), JSON.stringify(run.aborted));
+    chainLine(run, `${apps.other.origin}/pixel-chain.png`, /another origin/);
+  });
+
+  test("control: a same-origin two-hop navigation still shoots, and the page ends on the last hop's URL", async () => {
+    // #at-final shows only when location.pathname is /final, so waiting for it proves page.url() is the last hop.
+    const run = await shoot(shot({ path: "/two-hop", steps: [{ waitFor: "#at-final" }] }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.aborted, []);
+  });
+
+  test("a redirect loop is refused with one named line", async () => {
+    const run = await shoot(shot({ path: "/loop-a", steps: [], markers: [] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    chainLine(run, `${apps.demo.origin}/loop-a`, /loops/);
+    assert.deepEqual(apps.other.visits, []);
+  });
+
+  test("a chain of 11 redirects is refused with one named line", async () => {
+    const run = await shoot(shot({ path: "/n/11", steps: [], markers: [] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    chainLine(run, `${apps.demo.origin}/n/0`, /more than 10 redirects/);
+  });
+
+  test("control: a chain of exactly 10 redirects is followed and the shot passes", async () => {
+    const run = await shoot(shot({ path: "/n/10" }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.aborted, []);
   });
 });
 

@@ -613,3 +613,29 @@ describe("R-23: an https link with a username or password", () => {
     accepted(buildBody("[Open it](https://example.com/people/@sam) now."));
   });
 });
+
+describe("HA-46: a link's address never breaks the visible run around it", () => {
+  it("refuses a brand word split across a link's right edge", () => {
+    refusedBy(buildBody("Ask [Ral](https://example.invalid/guide)lyroo for help."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a banned word split across a link's right edge", () => {
+    refusedBy(buildBody("This is [ob](https://example.invalid/guide)viously clear."), "banned-word", /"obviously"/);
+  });
+
+  it("allows Rallyroo Support when the link ends after Rallyroo (it reads as the allowed phrase)", () => {
+    accepted(buildBody("Ask [Rallyroo](https://example.invalid/guide) Support."));
+  });
+
+  it("refuses a brand word split across a link's left edge (auditor's control)", () => {
+    refusedBy(buildBody("Ask Ral[lyroo](https://example.invalid/guide) for help."), "brand", /"Rallyroo"/);
+  });
+
+  it("allows a link labelled Rallyroo Support (auditor's control)", () => {
+    accepted(buildBody("Ask [Rallyroo Support](https://example.invalid/guide)."));
+  });
+
+  it("still scans the address on its own: a brand word in the host is refused", () => {
+    refusedBy(buildBody("Open [the guide](https://rallyroo.example.invalid/guide) now."), "brand", /"Rallyroo"/);
+  });
+});

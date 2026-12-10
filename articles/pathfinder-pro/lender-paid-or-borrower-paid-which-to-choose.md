@@ -4,6 +4,8 @@
 # No default pay: rate-sheets/serve-comp.ts:9-15. Winner by lowest 5-year cost: wave 1 ★10 source (cross-lender-best.ts,
 # total-cost-ranking.ts, unchanged 3648dc36 → 1fc4004b). FACTS asks for one numeric example: left out, because the code
 # holds no worked example and an invented rate or fee would be a number neither the code nor R-43 holds.
+# Team member branch (R-44 / HA-260): rates/my-rates-simple/MyRatesSimple.tsx:56-59 (owner-only cards), TeamLendersCard.tsx
+# :315 (editable only when Unlocked), :441-444 "Set my own pay", :507-583 OwnPayForm ("How you're paid", "Save my pay").
 title: "Lender-paid or borrower-paid: which to choose"
 type: explainer
 topic: rates
@@ -21,10 +23,13 @@ shots:
     standIn: true
   - id: pfp.my-rates.pay-editor
     standIn: true
+  - id: pfp.my-rates.team-lenders-member
+    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made
   - what-late-lender-posted-a-reprice-market-average-and-contact-for-pricing-mean
+  - whose-rates-show-on-a-team
 shortLink: lpc-or-bpc
 ---
 
@@ -61,12 +66,26 @@ So the same pay can make a different lender win, depending on how you're paid by
 
 ## Change how you're paid for a lender
 
+These steps are for Signature, Rates, Check Your Rate, and the owner on Check Your Rate Team. A loan officer on a team, see the next part.
+
 :::step{title="Open the lender's pay" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
 Open **My Rates** from the menu. Under **Your lenders**, press the lender's name. Its pay settings open.
 :::
 
 :::step{title="Choose and save" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
 Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. Press **Save compensation**. If the lender is off, the button reads **Save and turn on**.
+:::
+
+## On a team: set your own pay (loan officers)
+
+On Check Your Rate Team, loan officers see **Your company's lenders** on **My Rates**. If your owner chose **Locked**, you use the company's pay and can't change it. If your owner chose **Unlocked**, you can set your own. See [[whose-rates-show-on-a-team]].
+
+:::step{title="Open your company's lenders" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
+Open **My Rates** from the menu. Under **Your company's lenders**, find the lender. Press **Set my own pay**.
+:::
+
+:::step{title="Choose and save your pay" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
+Under **How you're paid**, choose **Lender-paid** or **Borrower-paid**, and type your amount. Press **Save my pay**. Your pay changes only your own quotes.
 :::
 
 :::callout{kind="good-to-know"}

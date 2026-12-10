@@ -150,3 +150,56 @@ synonyms:
     - match my design
   my old signature:
     - match my design
+  # Added in wave 2b (H-12–H-23).
+  custom domain:
+    - own domain
+  domain:
+    - own domain
+  dns:
+    - own domain
+    - cname
+  cname:
+    - own domain
+  logo:
+    - style
+    - company look
+  colors:
+    - style
+    - company look
+  colours:
+    - style
+    - company look
+  branding:
+    - company look
+    - style
+  apply link:
+    - apply-now link
+  application link:
+    - apply-now link
+  text:
+    - rate check by text
+  sms:
+    - rate check by text
+  trial:
+    - free trial
+  downgrade:
+    - change your plan
+  switch plan:
+    - change your plan
+  card:
+    - manage billing
+  export:
+    - download my data
+  backup:
+    - download my data
+  license:
+    - licensed states
+  licence:
+    - licensed states
+  lock lenders:
+    - locked
+    - unlocked
+  another page:
+    - new page
+  landing page:
+    - new page

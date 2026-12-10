@@ -7,10 +7,11 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { after, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
 import { PLATFORM_BRAND } from "@rello-platform/slugs";
+import { emitBundle } from "../src/build/bundle.js";
 import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
 import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
 
@@ -403,7 +404,11 @@ describe("search", () => {
     routes: "[/dashboard/signature]",
     body: "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
   });
-  const real = readFileSync(join(ROOT, "articles/pathfinder-pro/put-your-rates-on-your-website.md"), "utf8");
+  // Read in before(): a renamed article would throw at registration and silently drop this suite.
+  let real: string;
+  before(() => {
+    real = readFileSync(join(ROOT, "articles/pathfinder-pro/put-your-rates-on-your-website.md"), "utf8");
+  });
 
   it('finds the signature article for the typo "signture", from the serialized index', () => {
     const bundle = accepted(build({ articles: { "create-and-design-your-email-signature": signature, "put-your-rates-on-your-website": real } }));
@@ -419,7 +424,12 @@ describe("search", () => {
 // ─── The repo's own content, determinism, the pointer ────────────────────────────────────────────────────────────
 
 describe("the repo's content", () => {
-  const git = readGit(ROOT);
+  // In before(), never at registration: a throw here fails these tests (exit 1) instead of silently dropping them
+  // (DISCOVERED-HELP-CONTENT-DESCRIBE-THROW-DROPS-TESTS-EXIT-0; a checkout with no commit makes readGit throw).
+  let git: GitInfo;
+  before(() => {
+    git = readGit(ROOT);
+  });
 
   it("builds pathfinder-pro with 0 refusals: 1 article, its route in the route map", () => {
     const bundle = accepted(buildApp(ROOT, "pathfinder-pro", { today: TODAY, git }));
@@ -637,5 +647,113 @@ describe("HA-46: a link's address never breaks the visible run around it", () =>
 
   it("still scans the address on its own: a brand word in the host is refused", () => {
     refusedBy(buildBody("Open [the guide](https://rallyroo.example.invalid/guide) now."), "brand", /"Rallyroo"/);
+  });
+});
+
+// ─── The build checks its own output before writing (R-31, DISCOVERED-HELP-CONTENT-BUILD-DOES-NOT-ASSERT-ITS-OWN-BLOCKS) ─
+
+describe("the build checks every block and inline it emits (R-31)", () => {
+  let good: HelpBundle;
+  before(() => {
+    good = accepted(buildBody("A plain paragraph."));
+  });
+  const clone = (b: HelpBundle): HelpBundle => JSON.parse(JSON.stringify(b)) as HelpBundle;
+  const text = (v: string): HelpInline => ({ t: "text", v });
+  /** One article holding every block and inline kind, each well formed. */
+  const everyKind = (): Partial<HelpArticle> => ({
+    quickAnswer: [text("Quick."), { t: "strong", c: [text("bold")] }, { t: "code", v: "x" }, { t: "ui", v: "Save" }],
+    body: [
+      { t: "p", c: [text("p"), { t: "em", c: [text("em")] }, { t: "link", href: "https://example.com", c: [text("l")], external: true }] },
+      { t: "h2", id: "a-heading", c: [text("A heading")] },
+      { t: "ul", items: [[text("one")], [{ t: "article", slug: "other", c: [text("other")] }]] },
+      { t: "ol", items: [[{ t: "term", term: "comp", c: [text("comp")] }]] },
+      { t: "steps", items: [{ title: "Open it", body: [{ t: "p", c: [text("Open.")] }], shotId: "pfp.a.b", goTo: { path: "/dashboard/rates", guide: "rates" } }, { title: "Close it", body: [] }] },
+      { t: "callout", kind: "tip", title: "Tip", c: [{ t: "p", c: [text("t")] }] },
+      { t: "callout", kind: "good-to-know", c: [] },
+      { t: "qa", q: [text("Why?")], a: [{ t: "p", c: [text("Because.")] }] },
+      { t: "figure", imageId: "pfp.a.b", caption: [text("cap")] },
+      { t: "figure", imageId: "pfp.a.c" },
+    ],
+    video: { status: "ready", src: "https://example.com/v.mp4", captions: "https://example.com/v.vtt", transcript: [{ t: "p", c: [text("Said.")] }] },
+  });
+  const withArticle = (over: Partial<HelpArticle> | Record<string, unknown>): HelpBundle => {
+    const b = clone(good);
+    Object.assign(b.articles[0] as object, over);
+    return b;
+  };
+  const fileOf = (b: HelpBundle) => `articles/${b.app}/${b.articles[0]?.slug ?? "?"}.md`;
+
+  it("a hand-made article whose body has one unknown kind and one null is refused, both named; nothing is emitted", () => {
+    const body = [...(good.articles[0]?.body ?? [])];
+    const n = body.length;
+    const bad = withArticle({ body: [...body, { t: "marquee", c: [] }, null] });
+    const out = emitBundle(bad);
+    assert.equal(out.bundleJson, null);
+    assert.equal(out.pointer, null);
+    assert.equal(out.pointerJson, null);
+    assert.deepEqual(
+      out.issues.map((i) => [i.file, i.line, i.path, i.rule]),
+      [
+        [fileOf(bad), null, `body[${n}]`, "output"],
+        [fileOf(bad), null, `body[${n + 1}]`, "output"],
+      ],
+    );
+    assert.match(out.issues[0]?.message ?? "", /unknown block kind "marquee"/);
+    assert.match(out.issues[1]?.message ?? "", /null/);
+  });
+
+  it("an article with every block and inline kind, well formed, passes (positive control)", () => {
+    const out = emitBundle(withArticle(everyKind()));
+    assert.deepEqual(out.issues, []);
+    assert.ok(out.bundleJson && out.pointerJson);
+  });
+
+  it("the real compiled bundle passes, and emitBundle gives the build's own bytes", () => {
+    const b = buildBody("A plain paragraph.");
+    const out = emitBundle(accepted(b));
+    assert.deepEqual(out.issues, []);
+    assert.equal(out.bundleJson, b.bundleJson);
+    assert.equal(out.pointerJson, b.pointerJson);
+  });
+
+  it("refuses a missing or wrong-typed field anywhere: steps, callouts, qa answers, transcripts, inlines", () => {
+    type Case = [string, (a: Record<string, any>) => void, string, RegExp];
+    const cases: Case[] = [
+      ["quick answer text", (a) => (a.quickAnswer[0].v = 3), "quickAnswer[0].v", /string/],
+      ["quick answer null", (a) => (a.quickAnswer[1] = null), "quickAnswer[1]", /null/],
+      ["unknown inline", (a) => (a.body[0].c[0] = { t: "blink", v: "x" }), "body[0].c[0]", /unknown inline kind "blink"/],
+      ["em without c", (a) => delete a.body[0].c[1].c, "body[0].c[1].c", /list/],
+      ["link external", (a) => (a.body[0].c[2].external = "yes"), "body[0].c[2].external", /true or false/],
+      ["link href", (a) => (a.body[0].c[2].href = null), "body[0].c[2].href", /string/],
+      ["h2 id", (a) => delete a.body[1].id, "body[1].id", /string/],
+      ["list item", (a) => (a.body[2].items[1] = "one"), "body[2].items[1]", /list/],
+      ["article slug", (a) => (a.body[2].items[1][0].slug = 7), "body[2].items[1][0].slug", /string/],
+      ["term", (a) => delete a.body[3].items[0][0].term, "body[3].items[0][0].term", /string/],
+      ["step title", (a) => delete a.body[4].items[0].title, "body[4].items[0].title", /string/],
+      ["step body block", (a) => (a.body[4].items[0].body[0] = { t: "video" }), "body[4].items[0].body[0]", /unknown block kind "video"/],
+      ["step shotId", (a) => (a.body[4].items[0].shotId = 1), "body[4].items[0].shotId", /string/],
+      ["step goTo", (a) => (a.body[4].items[0].goTo = { path: "/x" }), "body[4].items[0].goTo.guide", /string/],
+      ["step null", (a) => (a.body[4].items[1] = null), "body[4].items[1]", /null/],
+      ["callout kind", (a) => (a.body[5].kind = "warning"), "body[5].kind", /callout kind/],
+      ["callout title", (a) => (a.body[5].title = 5), "body[5].title", /string/],
+      ["callout content", (a) => (a.body[6].c = [null]), "body[6].c[0]", /null/],
+      ["qa answer", (a) => (a.body[7].a[0] = { t: "p", c: "Because." }), "body[7].a[0].c", /list/],
+      ["qa question", (a) => delete a.body[7].q, "body[7].q", /list/],
+      ["figure imageId", (a) => (a.body[8].imageId = 2), "body[8].imageId", /string/],
+      ["figure caption", (a) => (a.body[8].caption = [null]), "body[8].caption[0]", /null/],
+      ["transcript", (a) => (a.video.transcript[0] = { t: "p" }), "video.transcript[0].c", /list/],
+      ["video", (a) => (a.video = { status: "ready", src: "x", captions: "y" }), "video.transcript", /list/],
+      ["video status", (a) => (a.video = { status: "soon" }), "video", /coming-soon/],
+      ["body not a list", (a) => (a.body = {}), "body", /list/],
+    ];
+    for (const [name, mutate, path, message] of cases) {
+      const a = everyKind() as Record<string, any>;
+      mutate(a);
+      const out = emitBundle(withArticle(a));
+      assert.equal(out.bundleJson, null, name);
+      assert.deepEqual(out.issues.map((i) => i.path), [path], name);
+      assert.equal(out.issues[0]?.rule, "output", name);
+      assert.match(out.issues[0]?.message ?? "", message, name);
+    }
   });
 });

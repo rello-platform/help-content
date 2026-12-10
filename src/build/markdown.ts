@@ -32,7 +32,9 @@ export type BuildRule =
   | "banned-word"
   | "reading-level"
   | "shot"
-  | "go-to";
+  | "go-to"
+  /** The build's own output failed its check (R-31): a compiler bug, never a content fix. */
+  | "output";
 
 export interface CompileContext {
   file: string;

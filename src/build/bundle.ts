@@ -13,6 +13,7 @@ import {
   type HelpArticleType,
   type HelpBlock,
   type HelpBundle,
+  type HelpCalloutKind,
   type HelpGlossaryTerm,
   type HelpImage,
   type HelpImageVariant,
@@ -291,16 +292,157 @@ export function buildBundle(input: BuildInput): BuildResult {
     routes,
     search: buildSearch(articles, library.synonyms, glossary),
   };
+  const out = emitBundle(bundle);
+  if (out.issues.length > 0) return { issues: out.issues, bundle: null, bundleJson: null, pointer: null, pointerJson: null, stats, notes };
+  return { issues, bundle, bundleJson: out.bundleJson, pointer: out.pointer, pointerJson: out.pointerJson, stats, notes };
+}
+
+export interface EmittedBundle {
+  issues: BuildIssue[];
+  bundleJson: string | null;
+  pointer: HelpPointer | null;
+  pointerJson: string | null;
+}
+
+// ─── The build checks its own output (R-31) ──────────────────────────────────────────────────────────────────────
+// The compiler emits blocks from typed code, so a null or an unknown kind here means a compiler bug. The check sits
+// with the writer that can be wrong, not with every reader: the loader stays shallow (R-29) so a new block kind under
+// the same schemaVersion never strands older apps on stale help (R-31).
+
+const BLOCK_KINDS = ["p", "h2", "ul", "ol", "steps", "callout", "qa", "figure"] as const;
+const INLINE_KINDS = ["text", "strong", "em", "code", "ui", "link", "article", "term"] as const;
+const CALLOUT_KINDS: readonly HelpCalloutKind[] = ["before-you-start", "good-to-know", "tip", "troubleshooting"];
+
+type Problem = { path: string; problem: string };
+type Node = Record<string, unknown>;
+
+const isNode = (v: unknown): v is Node => typeof v === "object" && v !== null && !Array.isArray(v);
+const at = (path: string, key: string | number) => (typeof key === "number" ? `${path}[${key}]` : `${path}.${key}`);
+
+function str(o: Node, key: string, path: string, out: Problem[], optional = false): void {
+  if (optional && o[key] === undefined) return;
+  if (typeof o[key] !== "string") out.push({ path: at(path, key), problem: `${JSON.stringify(o[key]) ?? "missing"} where a string belongs` });
+}
+
+function inlines(v: unknown, path: string, out: Problem[]): void {
+  if (!Array.isArray(v)) return void out.push({ path, problem: `${JSON.stringify(v) ?? "missing"} where a list of inlines belongs` });
+  v.forEach((n, i) => inline(n, at(path, i), out));
+}
+
+function inline(n: unknown, path: string, out: Problem[]): void {
+  if (!isNode(n)) return void out.push({ path, problem: `${JSON.stringify(n) ?? "missing"} (null or not an object) where an inline belongs` });
+  if (!(INLINE_KINDS as readonly unknown[]).includes(n.t)) return void out.push({ path, problem: `unknown inline kind ${JSON.stringify(n.t)}` });
+  switch (n.t) {
+    case "text":
+    case "code":
+    case "ui":
+      return str(n, "v", path, out);
+    case "link":
+      str(n, "href", path, out);
+      if (typeof n.external !== "boolean") out.push({ path: at(path, "external"), problem: `${JSON.stringify(n.external) ?? "missing"} where true or false belongs` });
+      break;
+    case "article":
+      str(n, "slug", path, out);
+      break;
+    case "term":
+      str(n, "term", path, out);
+      break;
+  }
+  inlines(n.c, at(path, "c"), out);
+}
+
+function blocks(v: unknown, path: string, out: Problem[]): void {
+  if (!Array.isArray(v)) return void out.push({ path, problem: `${JSON.stringify(v) ?? "missing"} where a list of blocks belongs` });
+  v.forEach((n, i) => block(n, at(path, i), out));
+}
+
+function block(n: unknown, path: string, out: Problem[]): void {
+  if (!isNode(n)) return void out.push({ path, problem: `${JSON.stringify(n) ?? "missing"} (null or not an object) where a block belongs` });
+  if (!(BLOCK_KINDS as readonly unknown[]).includes(n.t)) return void out.push({ path, problem: `unknown block kind ${JSON.stringify(n.t)}` });
+  switch (n.t) {
+    case "p":
+      return inlines(n.c, at(path, "c"), out);
+    case "h2":
+      str(n, "id", path, out);
+      return inlines(n.c, at(path, "c"), out);
+    case "ul":
+    case "ol":
+      if (!Array.isArray(n.items)) return void out.push({ path: at(path, "items"), problem: `${JSON.stringify(n.items) ?? "missing"} where a list of items belongs` });
+      return n.items.forEach((item, i) => inlines(item, at(at(path, "items"), i), out));
+    case "steps":
+      if (!Array.isArray(n.items)) return void out.push({ path: at(path, "items"), problem: `${JSON.stringify(n.items) ?? "missing"} where a list of steps belongs` });
+      return n.items.forEach((s, i) => step(s, at(at(path, "items"), i), out));
+    case "callout":
+      if (!(CALLOUT_KINDS as readonly unknown[]).includes(n.kind)) out.push({ path: at(path, "kind"), problem: `${JSON.stringify(n.kind) ?? "missing"} is not a callout kind (${CALLOUT_KINDS.join(", ")})` });
+      str(n, "title", path, out, true);
+      return blocks(n.c, at(path, "c"), out);
+    case "qa":
+      inlines(n.q, at(path, "q"), out);
+      return blocks(n.a, at(path, "a"), out);
+    case "figure":
+      str(n, "imageId", path, out);
+      if (n.caption !== undefined) inlines(n.caption, at(path, "caption"), out);
+      return;
+  }
+}
+
+function step(s: unknown, path: string, out: Problem[]): void {
+  if (!isNode(s)) return void out.push({ path, problem: `${JSON.stringify(s) ?? "missing"} (null or not an object) where a step belongs` });
+  str(s, "title", path, out);
+  blocks(s.body, at(path, "body"), out);
+  str(s, "shotId", path, out, true);
+  if (s.goTo !== undefined) {
+    if (!isNode(s.goTo)) out.push({ path: at(path, "goTo"), problem: `${JSON.stringify(s.goTo)} where { path, guide } belongs` });
+    else {
+      str(s.goTo, "path", at(path, "goTo"), out);
+      str(s.goTo, "guide", at(path, "goTo"), out);
+    }
+  }
+}
+
+/** Every block and inline an emitted article carries: quick answer, body (steps, callouts, qa answers), video transcript. */
+export function checkEmittedArticle(article: unknown): Problem[] {
+  const out: Problem[] = [];
+  if (!isNode(article)) return [{ path: "", problem: `${JSON.stringify(article)} where an article belongs` }];
+  inlines(article.quickAnswer, "quickAnswer", out);
+  blocks(article.body, "body", out);
+  const video = article.video;
+  if (video !== null) {
+    if (!isNode(video) || (video.status !== "coming-soon" && video.status !== "ready")) out.push({ path: "video", problem: `${JSON.stringify(video) ?? "missing"} is not null, coming-soon or a ready video` });
+    else if (video.status === "ready") {
+      str(video, "src", "video", out);
+      str(video, "captions", "video", out);
+      blocks(video.transcript, "video.transcript", out);
+    }
+  }
+  return out;
+}
+
+/**
+ * The last step before the bytes: check every block and inline the compiler emitted (on the serialized form, so the
+ * check sees exactly what is written), then point at the bundle. Any problem is a named "output" refusal and nothing
+ * is emitted.
+ */
+export function emitBundle(bundle: HelpBundle): EmittedBundle {
   const bundleJson = stableStringify(bundle);
+  const written = JSON.parse(bundleJson) as { app: string; articles: unknown[] };
+  const issues: BuildIssue[] = [];
+  written.articles.forEach((a, i) => {
+    const slug = isNode(a) && typeof a.slug === "string" ? a.slug : `#${i}`;
+    for (const p of checkEmittedArticle(a)) {
+      issues.push({ file: `articles/${written.app}/${slug}.md`, line: null, path: p.path, rule: "output", message: `the build emitted ${p.path}: ${p.problem}. This is a compiler bug; nothing is written` });
+    }
+  });
+  if (issues.length > 0) return { issues, bundleJson: null, pointer: null, pointerJson: null };
   const pointer: HelpPointer = {
     schemaVersion: HELP_BUNDLE_SCHEMA_VERSION,
-    app,
-    commit: input.commit,
-    commitTime: input.commitTime,
-    builtAt: input.commitTime,
-    bundlePath: `/${app}/v/${input.commit}/bundle.json`,
+    app: bundle.app,
+    commit: bundle.commit,
+    commitTime: bundle.commitTime,
+    builtAt: bundle.builtAt,
+    bundlePath: `/${bundle.app}/v/${bundle.commit}/bundle.json`,
     bundleSha256: createHash("sha256").update(bundleJson, "utf8").digest("hex"),
-    articleCount: articles.length,
+    articleCount: bundle.articles.length,
   };
-  return { issues, bundle, bundleJson, pointer, pointerJson: stableStringify(pointer), stats, notes };
+  return { issues: [], bundleJson, pointer, pointerJson: stableStringify(pointer) };
 }

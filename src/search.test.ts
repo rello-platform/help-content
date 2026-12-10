@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "../scripts/build.js";
 import { buildSearch } from "./build/search.js";
@@ -76,7 +76,12 @@ beforeEach(() => {
 afterEach(() => errors.mock.restore());
 
 describe("createHelpSearch", () => {
-  const real = realBundle();
+  // In before(), never at registration: if the fixture build refused, a throw here would silently drop all 9 tests
+  // (DISCOVERED-HELP-CONTENT-DESCRIBE-THROW-DROPS-TESTS-EXIT-0); from before() it fails them, exit 1.
+  let real: HelpBundle;
+  before(() => {
+    real = realBundle();
+  });
 
   it('"signture" (a typo) finds the signature article first', () => {
     const hits = createHelpSearch(real)("signture");

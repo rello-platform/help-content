@@ -66,14 +66,16 @@ class Origin {
 
   constructor(readonly base: string) {}
 
-  publish(commit: string, opts: { body?: string; sha?: string; app?: string } = {}): void {
+  /** `articleCount` is the pointer's raw value (R-29 checks it); it defaults to 1, bundleFor's article count. */
+  publish(commit: string, opts: { body?: string; sha?: string; app?: string; articleCount?: unknown } = {}): void {
     const body = opts.body ?? JSON.stringify(bundleFor(commit));
     const bundlePath = `/${APP}/v/${commit}/bundle.json`;
     this.bundles.set(bundlePath, body);
     this.pointer = {
       schemaVersion: 1, app: opts.app ?? APP, commit, commitTime: "2026-12-10T00:00:00.000Z", builtAt: "2026-12-10T00:00:00.000Z",
-      bundlePath, bundleSha256: opts.sha ?? sha256(body), articleCount: 1,
+      bundlePath, bundleSha256: opts.sha ?? sha256(body), articleCount: ("articleCount" in opts ? opts.articleCount : 1) as number,
     };
+    if ("articleCount" in opts && opts.articleCount === undefined) delete (this.pointer as Partial<HelpPointer>).articleCount;
   }
 
   get currentCalls(): number {
@@ -445,6 +447,75 @@ describe("createHelpLoader", () => {
   it("get() never rejects: a fetch that throws a non-Error is a network failure", async () => {
     const l = createHelpLoader({ appSlug: APP, baseUrl: freshBase(), fetch: (async () => { throw "boom"; }) as unknown as typeof fetch });
     assert.deepEqual(await l.get(), { status: "unavailable", failure: { kind: "network" } });
+  });
+
+  // ─── HA-82 / HA-83 (R-29): a correctly hashed bundle that isn't usable is invalid, never ok ─────────────────────
+  // Each body below is published under its own correct sha256, so only the usability check can refuse it. Cold →
+  // unavailable; warm → stale with the last good bundle kept. A zero-article bundle under articleCount 0 stays ok (R-23).
+
+  // `pointerOnly`: current.json itself is refused, so the bundle is never fetched.
+  const unusable: { name: string; body: (c: string) => Record<string, unknown>; articleCount?: unknown; pointerOnly?: true }[] = [
+    { name: "articles [] under articleCount 1", body: (c) => ({ ...bundleFor(c), articles: [] }) },
+    { name: "articles [null]", body: (c) => ({ ...bundleFor(c), articles: [null] }) },
+    { name: "articles [{}]", body: (c) => ({ ...bundleFor(c), articles: [{}] }) },
+    { name: "an article missing body", body: (c) => ({ ...bundleFor(c), articles: bundleFor(c).articles.map(({ body: _b, ...rest }) => rest) }) },
+    { name: "an article whose slug is not a string", body: (c) => ({ ...bundleFor(c), articles: bundleFor(c).articles.map((a) => ({ ...a, slug: 7 })) }) },
+    { name: "an article missing title", body: (c) => ({ ...bundleFor(c), articles: bundleFor(c).articles.map(({ title: _t, ...rest }) => rest) }) },
+    { name: "routes with a non-array value", body: (c) => ({ ...bundleFor(c), routes: { "/dashboard/rate-widget": "article-2222" } }) },
+    { name: "search with no index", body: (c) => ({ ...bundleFor(c), search: { options: bundleFor(c).search.options } }) },
+    { name: "a pointer articleCount of 2 over a 1-article bundle", body: (c) => ({ ...bundleFor(c) }), articleCount: 2 },
+    { name: "a pointer articleCount of -1", body: (c) => ({ ...bundleFor(c), articles: [] }), articleCount: -1, pointerOnly: true },
+    { name: "a pointer articleCount of 1.5", body: (c) => ({ ...bundleFor(c) }), articleCount: 1.5, pointerOnly: true },
+    { name: 'a pointer articleCount of "1"', body: (c) => ({ ...bundleFor(c) }), articleCount: "1", pointerOnly: true },
+    { name: "a pointer with no articleCount", body: (c) => ({ ...bundleFor(c) }), articleCount: undefined, pointerOnly: true },
+    // HA-83: correctly hashed, but the bundle names another commit than the pointer.
+    { name: "a bundle naming another commit than the pointer", body: () => ({ ...bundleFor(C1) }) },
+  ];
+
+  for (const u of unusable) {
+    const opts = (c: string) => ({ body: JSON.stringify(u.body(c)), ...("articleCount" in u ? { articleCount: u.articleCount } : {}) });
+
+    it(`usable-bundle check, cold: ${u.name} → unavailable (invalid)`, async () => {
+      const { origin, loader } = setup();
+      origin.publish(C2, opts(C2));
+      const r = await loader.get();
+      assert.equal(r.status, "unavailable");
+      assert.equal(r.status === "unavailable" && r.failure.kind, "invalid");
+      assert.equal(origin.calls.length, u.pointerOnly ? 1 : 2, u.pointerOnly ? "a bad current.json must stop before the bundle" : "the bundle is fetched");
+    });
+
+    it(`usable-bundle check, warm: ${u.name} → stale, the last good bundle kept`, async () => {
+      const { origin, clock, loader } = setup();
+      origin.publish(C1);
+      assert.equal((await loader.get()).status, "ok");
+      origin.publish(C2, opts(C2));
+      clock.t += FRESH;
+      const r = await loader.get();
+      assert.equal(r.status, "stale");
+      assert.equal(bundleOf(r).commit, C1);
+      assert.equal(bundleOf(r).articles.length, 1);
+      assert.equal(r.status === "stale" && r.failure.kind, "invalid");
+    });
+  }
+
+  it("R-23 control, cold: a 0-article bundle under articleCount 0 → ok", async () => {
+    const { origin, loader } = setup();
+    origin.publish(C2, { body: JSON.stringify(bundleFor(C2, { articles: [], routes: {} })), articleCount: 0 });
+    const r = await loader.get();
+    assert.equal(r.status, "ok");
+    assert.equal(bundleOf(r).articles.length, 0);
+  });
+
+  it("R-23 control, warm: a 0-article bundle under articleCount 0 replaces the last one → ok", async () => {
+    const { origin, clock, loader } = setup();
+    origin.publish(C1);
+    await loader.get();
+    origin.publish(C2, { body: JSON.stringify(bundleFor(C2, { articles: [], routes: {} })), articleCount: 0 });
+    clock.t += FRESH;
+    const r = await loader.get();
+    assert.equal(r.status, "ok");
+    assert.equal(bundleOf(r).commit, C2);
+    assert.equal(bundleOf(r).articles.length, 0);
   });
 
   it("throws on import in a browser (typeof window !== 'undefined')", async () => {

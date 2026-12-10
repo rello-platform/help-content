@@ -13,8 +13,11 @@
  *   - `GET <base>/<app>/current.json`, `cache: "no-store"`, `If-None-Match: <ETag>` when a bundle is cached.
  *   - 304 → ok. 200 with the cached commit → ok. Small identity read; the bundle is not fetched again
  *     (`large-rows-per-request`).
- *   - 200 with a new commit → `GET <base><bundlePath>`; its sha256 must equal `bundleSha256`, and its `app` and
- *     `schemaVersion` must be ours. Only then is the cache swapped (bundle, commit and ETag together).
+ *   - 200 with a new commit → `GET <base><bundlePath>`; its sha256 must equal `bundleSha256`, its `app`,
+ *     `schemaVersion` and `commit` must match, and it must be usable (R-29, HA-82): `articles.length` equals the
+ *     pointer's `articleCount` (a whole number ≥ 0; 0 is valid, R-23), every article has a string `slug` and `title`
+ *     and an array `body`, every `routes` value is a list, and `search.index` is there. Only then is the cache
+ *     swapped (bundle, commit and ETag together).
  *
  * Outcomes (R-4, never an empty bundle for a failure):
  *   - `ok`: the current bundle; `checkedAt` is this check.
@@ -101,6 +104,10 @@ function pointerOf(raw, appSlug) {
         throw invalid("current.json has no bundlePath");
     if (typeof raw.bundleSha256 !== "string" || !SHA256_PATTERN.test(raw.bundleSha256))
         throw invalid("current.json has no bundleSha256");
+    // R-29: the count the bundle must carry. 0 is valid (R-23: a known-empty app publishes zero articles).
+    if (typeof raw.articleCount !== "number" || !Number.isInteger(raw.articleCount) || raw.articleCount < 0) {
+        throw invalid(`current.json has articleCount ${JSON.stringify(raw.articleCount)}, not a whole number ≥ 0`);
+    }
     return raw;
 }
 function bundleOf(raw, appSlug, pointer) {
@@ -114,6 +121,19 @@ function bundleOf(raw, appSlug, pointer) {
         throw invalid(`the bundle names commit ${JSON.stringify(raw.commit)}, current.json ${pointer.commit}`);
     if (!Array.isArray(raw.articles) || !isObject(raw.routes) || !isObject(raw.search))
         throw invalid("the bundle has no articles, routes or search");
+    // HA-82 / R-29: a correctly hashed bundle must also be usable, or it would replace the last good one with an empty
+    // or broken Help Center. Consistency with the pointer, not a minimum count: 0 articles under articleCount 0 is valid.
+    if (raw.articles.length !== pointer.articleCount) {
+        throw invalid(`the bundle has ${raw.articles.length} articles, current.json says ${pointer.articleCount}`);
+    }
+    const bad = raw.articles.findIndex((a) => !isObject(a) || typeof a.slug !== "string" || typeof a.title !== "string" || !Array.isArray(a.body));
+    if (bad !== -1)
+        throw invalid(`the bundle's articles[${bad}] is not an article (string slug and title, array body)`);
+    const badRoute = Object.keys(raw.routes).find((k) => !Array.isArray(raw.routes[k]));
+    if (badRoute !== undefined)
+        throw invalid(`the bundle's routes[${JSON.stringify(badRoute)}] is not a list`);
+    if (!isObject(raw.search.index))
+        throw invalid("the bundle has no search index");
     return raw;
 }
 /** One loader per app; all loaders for the same `baseUrl|appSlug` share one cache. */

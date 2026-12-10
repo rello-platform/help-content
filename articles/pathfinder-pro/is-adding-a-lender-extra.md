@@ -18,6 +18,7 @@ quickAnswer: >-
   No. Asking us to add a lender is free today. On **My Rates**, press **Request a lender** and tell us which lender and
   where its rate sheets come from.
 related:
+  - ask-us-to-add-a-lender
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made
 shortLink: faq-lender-cost
@@ -25,5 +26,5 @@ shortLink: faq-lender-cost
 
 ## More
 
-- The form shows no fee, and sending it doesn't charge you.
+- The form shows no fee, and sending it doesn't charge you. See [[ask-us-to-add-a-lender]] for what to fill in.
 - On Check Your Rate Team, only the owner can request a lender. As a loan officer, ask your owner.

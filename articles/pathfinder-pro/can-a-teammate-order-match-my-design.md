@@ -18,6 +18,7 @@ quickAnswer: >-
   No. Only your account's owner or an admin can order **Match my design**. Anyone else sees "Only your account's owner
   or an admin can manage billing." in place of the button. Ask your owner or an admin to send it.
 related:
+  - have-us-match-your-current-signature-design
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature
 shortLink: faq-match-design-who
@@ -25,4 +26,5 @@ shortLink: faq-match-design-who
 
 ## More
 
+- See [[have-us-match-your-current-signature-design]] for how the owner or an admin sends a request.
 - Check Your Rate plans don't include the email signature, so a Check Your Rate Team loan officer doesn't see **Match my design**.

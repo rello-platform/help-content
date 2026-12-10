@@ -47,6 +47,15 @@
  *   pfp.plan-ended (needs a persona whose plan has ended; none exists).
  *   Drawings, not screens: pfp.illustration.cname-record (another company's DNS screen) and .billing-portal (the
  *   payment provider's page).
+ *
+ * Wave 2c (E-1..E-10, FACTS-PFP-HELP-261209 §4.2; PathfinderPro @ 1fc4004b): pfp.account-menu.cyr circles the menu's
+ * locked Email Signature item (data-guide="nav:locked:email-signature", UserMenu.tsx:164) and pfp.my-rates.team-choice
+ * boxes My Rates' lenders section, which holds "Lenders and pricing for your team" for the owner (MyRatesSimple.tsx:115,
+ * 126). Still stand-ins only, waiting on a hook or a persona PathfinderPro doesn't have yet:
+ *   pfp.my-rates.todays-rates (no data-help on the Today's rates table), pfp.settings.rate-watch (the Rate Watch line on
+ *   Billing has no data-help and its count no data-help-mask), pfp.settings.cyr-trial (the running trial's card on
+ *   Billing has no data-help, and no persona has a running trial). E-1, E-7, E-8 and E-10 also name wave 2b's stand-ins
+ *   pfp.upgrade.signature, .cyr-confirm, pfp.plan-ended and pfp.my-rates.team-lenders-member by the same ids.
  */
 import type { HelpShotList } from "../src/types.js";
 
@@ -251,6 +260,29 @@ export default {
       steps: [],
       alt: "Settings and Billing with the Billing tab open: your usage and the Manage billing button.",
       markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.account-menu.cyr",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
+      alt: "PathfinderPro's menu on the Check Your Rate plan. Check Your Rate, Pipeline (Quotes) and My Rates open; Rate Widget and Email Signature show a lock.",
+      markers: [
+        { n: 1, kind: "circle", target: "[data-help='account-menu-button']" },
+        { n: 2, kind: "circle", target: "[role='menu'] [data-guide='nav:locked:email-signature']" },
+      ],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.team-choice",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "My Rates for a Check Your Rate Team owner. Lenders and pricing for your team offers Locked and Unlocked, above Your lenders.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='lenders']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },

@@ -203,3 +203,37 @@ synonyms:
     - new page
   landing page:
     - new page
+  # Added in wave 2c (E-1..E-10).
+  pricing:
+    - what each plan includes
+  plans:
+    - what each plan includes
+  starter:
+    - full pathfinderpro
+  coming soon:
+    - full pathfinderpro
+  commission:
+    - lender-paid
+    - borrower-paid
+  stale:
+    - late
+  average rate:
+    - market average
+  checklist:
+    - get started
+  re-copy:
+    - copy again
+  recopy:
+    - copy again
+  rate emails:
+    - rate watch
+  reminder:
+    - free trial
+  expired:
+    - plan ended
+  lapsed:
+    - plan ended
+  whose rates:
+    - rate source
+  borrower view:
+    - check your rate

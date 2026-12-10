@@ -1,0 +1,84 @@
+---
+# FACTS-PFP-HELP-261209 E-9 (§2C "What the borrower sees"). Checked at PathfinderPro origin/main 1fc4004b.
+# The borrower page is drawn outside PathfinderPro (check-your-rate/CyrPreview.tsx:3-6), so this article says only what
+# PathfinderPro sends it and receives back. Look: check-your-rate/site-config.ts:289-309 (default words) and the editor's
+# Titles & Paragraph and Style steps. Questions: api/intakes/from-spoke/cyr-quote-mapping.ts:5-30 (the answers PathfinderPro
+# receives; no co-borrower, gift funds or second loan). Options: lib/pipeline-quotes.ts:34-38, 98-108. States:
+# check-your-rate/readiness.ts:94-95. Cache: api/public/check-your-rate/site/route.ts:76, 94. Preview: CyrPreview.tsx:4.
+# LEFT OUT (the page's own words are not in PathfinderPro): the question wording, the consent and disclosure text, and
+# what the page says when it is off. "No credit check" is quoted only as the editor's default paragraph.
+# Team member (R-47): company look settings/CompanyLookSection.tsx:1-10 (owner edits, others read-only); page field wins;
+# "Use company look" check-your-rate/CheckYourRateEditor.tsx:2146.
+title: What borrowers see on your Check Your Rate page
+type: explainer
+topic: check-your-rate
+plans: [check-your-rate, check-your-rate-team]
+routes: [/dashboard/check-your-rate]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  Borrowers answer a few questions about the loan they want. Then they see real prices from your lenders, with your
+  pay, each with an APR. To get the details, they give their name, email and phone, and the quote lands in your
+  Pipeline. Your page quotes in every state.
+shots:
+  - id: pfp.cyr.pages-list
+    standIn: true
+  - id: pfp.pipeline.quotes
+    standIn: true
+related:
+  - put-your-check-your-rate-page-live-and-share-it
+  - find-the-borrowers-who-priced-a-loan-on-your-page
+  - how-the-rates-your-clients-see-are-made
+  - rate-watch-what-your-borrowers-get
+shortLink: borrower-view
+---
+
+## Your look and your words
+
+The page shows what you set in the editor: your title, your top paragraph, the card's title and words, your logo (or your company name), your colors and your fonts.
+
+- On Check Your Rate Team, each loan officer has their own page. It starts from the **Company look**: the logo, colors and fonts your account owner sets. Anything you set on your own page wins. **Use company look** goes back to the company's.
+- Your top paragraph starts as: "Sick of seeing generic rates? Get one that's specific to you and your buying needs, with no credit check." You can change it.
+
+## The questions
+
+Borrowers say whether they want to buy or refinance. Then they give:
+
+- the price and down payment, or for a refinance, the home's value, what they owe, and any cash out;
+- the ZIP code, how they'll use the home, and the kind of home;
+- a credit range, not an exact score;
+- whether they or their spouse served in the military.
+
+They are never asked about a co-borrower, gift funds or a second loan.
+
+## The prices
+
+The page uses the same lenders and pay as your other rates. The borrower's own answers take the place of your sample borrower. See [[how-the-rates-your-clients-see-are-made]].
+
+A quote can show more than one option, such as a lower cost now or a lower monthly payment. Each option shows:
+
+- the rate and the {{term:APR}};
+- the monthly payment and the monthly total;
+- the closing cost, or the lender credit;
+- the loan term.
+
+Your page quotes in every state. Your license numbers only decide which state disclosure shows on a quote.
+
+## When they ask for the details
+
+To get the details, the borrower gives a name, email and phone. The quote then lands in **Pipeline (Quotes)**, under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
+
+::figure{image="pfp.pipeline.quotes" caption="A borrower's quote in Pipeline, under Quotes."}
+
+## See it for yourself
+
+:::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Open **Check Your Rate** from the menu. On your main page's row, press **Open page**. Price a loan the way a borrower would.
+:::
+
+:::callout{kind="good-to-know"}
+- The **Live preview** in the editor shows your page's look with sample numbers. Open your page to see real prices.
+- A change you make reaches your live page in about a minute.
+- Your page shows to borrowers only while **Page on** is switched on.
+:::

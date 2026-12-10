@@ -1,0 +1,76 @@
+---
+# FACTS-PFP-HELP-261209 E-3 (§1.4 step table). Checked at PathfinderPro origin/main 1fc4004b.
+# Steps per plan: gateway/setup-progress.ts:188 (BASE) and :194-226 (stepIdsFor); order setup-guide/step-ids.ts:43-56.
+# "Checks off when" lines: dashboard/setup/setup-steps.ts:41, 63-78, and upgrade-content v0.18.0 src/pfp.ts:277 (rate widget).
+# Code vs screen: the licensed-states step checks off when at least one licensed state is saved (setup-progress.ts
+# compliance case), while its line says "your disclosures are saved". The article says what is checked.
+# The unknown state's screen words contain a word the build refuses (DISCOVERED by wave 1), so they are described, not quoted.
+# Team member (R-47): gateway/setup-progress.ts stepIdsFor (team step owner-only), readBatch lenders read by tenantId
+# (the company's lenders); no Add a lender for a member (MyRatesSimple.tsx:56-59).
+# HA-445 (R-55, as R-51 HA-366): visible legend "Licensed states" (compliance/ComplianceSettingsForm.tsx:395; :408 is the aria-label).
+title: What your Get started steps check
+type: explainer
+topic: account-settings
+plans: [all]
+routes: [/dashboard/setup]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  Each step on Get started checks off by itself when its details are saved. You never tick it. Do the steps in any
+  order. A step that couldn't be checked this time hasn't failed: open the page again in a minute.
+shots:
+  - id: pfp.get-started.rates
+    standIn: true
+  - id: pfp.get-started.cyr
+    standIn: true
+related:
+  - get-started-with-signature
+  - get-started-with-rates
+  - get-started-with-check-your-rate
+  - get-started-with-check-your-rate-team
+shortLink: setup-steps
+---
+
+## How a step checks off
+
+{{app}} looks at what you have saved. When a step's details are saved, its circle checks off. Nothing can be ticked by hand. Press **›** on a step to go to the spot where you save it.
+
+::figure{image="pfp.get-started.rates" caption="Get started on the Rates plan, with eight steps."}
+
+## What each step checks
+
+- **Add your Licensing Info and Logo:** your personal NMLS number, your company NMLS number and your logo are saved.
+- **Help clients see your best rates:** your sample borrower is saved. That is a loan amount, down payment, credit score, occupancy, purpose, property type and rate lock.
+- **Set assumptions for any rate:** every loan type your lenders have rates for has assumptions. They can be its own, or your default where it fits.
+- **Turn on your lenders:** at least one lender is turned on.
+- **Set how you're paid:** your pay is saved for a lender you turned on.
+- **Confirm your licensed states:** at least one state is saved under **Licensed states**. The step's line says "your disclosures are saved".
+- **Put your rates on your website:** your widget is first seen on your website.
+- **Add rates to your email signature:** your signature is saved.
+- **Set up Check Your Rate:** your page is turned on and saved.
+- **Send yourself a test quote:** one quote from your page has come in.
+- **Invite your loan officers:** one of your loan officers has a sign-in on your account.
+
+## Which steps your plan has
+
+- **Signature:** 6 steps. Not "Set assumptions for any rate", the website step or the Check Your Rate steps.
+- **Rates:** 8 steps. Not the Check Your Rate steps.
+- **Check Your Rate:** 8 steps. Not the website step or the signature step.
+- **Check Your Rate Team:** the same 8. The account owner also gets **Invite your loan officers**, so 9.
+- **A loan officer on Check Your Rate Team:** the 8. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
+- On Signature or Rates with Check Your Rate added, **Set up Check Your Rate** and **Send yourself a test quote** join the list.
+
+::figure{image="pfp.get-started.cyr" caption="Get started on the Check Your Rate plan."}
+
+## When a step can't be checked
+
+- **A step says it couldn't check.** We couldn't read that step this time. It doesn't count as done, and it doesn't mean the step failed. Open the page again in a minute.
+- **"Still being set up":** your account is still being made. Try again in a minute.
+- **"Didn't finish setting up. Open it to try again or contact us":** open that step and press **Try again**. If you still see it, contact us.
+- **"Add your personal NMLS in Identity first — your page can't go live without it":** your Check Your Rate page can't go live yet. Save your personal NMLS under **Add your Licensing Info and Logo** first.
+
+:::callout{kind="good-to-know"}
+- The Setup Guide on the right walks the same steps. On Get started, press **Show the list here** to make it small.
+- A step stays checked as long as its details stay saved.
+:::

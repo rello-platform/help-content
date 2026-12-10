@@ -1,0 +1,67 @@
+---
+# FACTS-PFP-HELP-261209 E-4 (§2B My Rates cards; "How a rate a client sees is made" points 7-9). Checked at
+# PathfinderPro origin/main 1fc4004b. Chip lines: rates/my-rates-simple/board2-shared.tsx:61-80 (freshnessLine).
+# Table rows: my-rates-simple/TodaysRatesTable.tsx:36-64 (toDisplayRow), :152, :159. Late rule:
+# rate-sheets/tenant-lender-freshness.ts:20-33; 30-minute reprice window: rate-sheets/freshness-states.ts:4; 7-day limit
+# then the market average: freshness-states.ts:8. Code vs FACTS: a late lender's chip names the sheet's day
+# ("Yesterday's sheet", "Last sheet <date>") and reads "Late" only when that day can't be read.
+title: What "Late", "Lender posted a reprice", "Market average" and "Contact for pricing" mean
+type: explainer
+topic: rates
+plans: [all]
+routes: [/dashboard/rates]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  Late is a warning: no new rate sheet came in, but your rates still show. "Lender posted a reprice" means the lender
+  changed prices today, and the rate still shows. "Market average" fills in when no lender of yours prices that loan.
+  "Contact for pricing" means there is no usable price right now.
+shots:
+  - id: pfp.my-rates.lenders
+    standIn: true
+  - id: pfp.my-rates.todays-rates
+    standIn: true
+related:
+  - how-the-rates-your-clients-see-are-made
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - lender-paid-or-borrower-paid-which-to-choose
+shortLink: rate-status
+---
+
+You see these words on **My Rates**: under each lender in **Your lenders**, and in the **Today's rates** table.
+
+::figure{image="pfp.my-rates.lenders" caption="Your lenders on My Rates. The line under each lender says how fresh its rates are."}
+
+## Under each lender
+
+- **"Updated"** and a time, or **"Rates in":** a current {{term:rate sheet}} came in. The time is when it came.
+- **"Yesterday's sheet"** or **"Last sheet"** and a date: the lender is {{term:Late}}. No new sheet came by the end of the next business day. Sometimes this reads **"Late"**.
+- **"No rates yet":** this lender hasn't sent a sheet yet.
+
+Late is only a warning. The lender's last sheet keeps pricing your rates for up to 7 days. After that, the lender's rates stop showing until a new sheet comes in.
+
+## In Today's rates
+
+::figure{image="pfp.my-rates.todays-rates" caption="Today's rates on My Rates. The From column names the lender, or says Market average."}
+
+- **"Lender posted a reprice":** the lender changed its prices during the day, and the new sheet is on its way. The rate still shows. This note lasts up to 30 minutes.
+- **"Market average"** in **From**: no lender you turned on priced this loan type. The row shows the national {{term:Market average|market average}} instead. It is never your rate, and your website widget never shows it as yours. Its APR and points show "—".
+- **"Contact for pricing"** in **Rate**: there is no usable price for this loan type right now. No rate shows for it.
+- **"Set comp for"** and a lender's name in **From**: that lender has no pay saved. Save its pay to show a rate.
+
+## Why a loan says "Contact for pricing"
+
+{{app}} won't show a rate it can't stand behind. Common reasons:
+
+- The loan has no {{term:APR}}. No APR means no rate.
+- A lender has no pay saved.
+- No current sheet prices that loan for your sample borrower.
+
+:::callout{kind="troubleshooting"}
+### Every row says "Market average".
+None of your lenders is on, or none prices these loans. You also see **Add a lender to show your own rates**. Turn on more lenders. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+
+### A lender has been late for days.
+Its last sheet prices your rates for up to 7 days. Other lenders you turned on keep competing. If one lender stays late, turning on more lenders keeps your rates showing.
+:::

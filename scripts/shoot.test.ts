@@ -1,0 +1,115 @@
+/**
+ * The screenshot runner's pure parts (no browser): arguments, the shot list's shape, the base check, and the
+ * needs-a-look file the build prints. The browser tests are test/shoot.test.ts (`npm run test:shoot`).
+ */
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import pfp from "../shots/pathfinder-pro.shots.js";
+import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
+import { checkBase, parseShootArgs, validateShotList } from "./shoot-core.js";
+
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+describe("parseShootArgs", () => {
+  test("reads --app, --only, --db-branch and --branch-expires", () => {
+    assert.deepEqual(parseShootArgs(["--app", "pathfinder-pro"]), { ok: true, value: { app: "pathfinder-pro" } });
+    assert.deepEqual(parseShootArgs(["--app", "pathfinder-pro", "--only", "pfp.account-menu.open", "--db-branch", "br-cool-sun-123", "--branch-expires", "2026-12-17T00:00:00Z"]), {
+      ok: true,
+      value: { app: "pathfinder-pro", only: "pfp.account-menu.open", dbBranch: "br-cool-sun-123", branchExpires: "2026-12-17T00:00:00.000Z" },
+    });
+  });
+
+  test("refuses a missing app, a flag with no value, an unknown flag, a bad expiry", () => {
+    for (const argv of [[], ["--app"], ["--app", "--only"], ["--app", "pathfinder-pro", "--force"], ["--app", "pathfinder-pro", "--branch-expires", "soon"], ["--app", "pathfinder-pro", "--app", "x"], ["--app", "Path Finder"]]) {
+      const r = parseShootArgs(argv);
+      assert.equal(r.ok, false, JSON.stringify(argv));
+    }
+  });
+});
+
+describe("validateShotList", () => {
+  test("PathfinderPro's shot list is valid", () => {
+    const r = validateShotList(pfp, "pathfinder-pro");
+    assert.equal(r.ok, true, r.ok ? "" : r.errors.join("\n"));
+  });
+
+  test("refuses the wrong app, a bad port, a shot without desktop, an unknown persona, a duplicate id, an empty alt, a bad step", () => {
+    const cases: [string, (l: Record<string, any>) => void, RegExp][] = [
+      ["other app", (l) => (l.app = "harvest-home"), /app/],
+      ["port", (l) => (l.port = 0), /port/],
+      ["probe path", (l) => (l.modeProbePath = "api/x"), /modeProbePath/],
+      ["phone only", (l) => (l.shots[0].widths = ["phone"]), /desktop/],
+      ["persona", (l) => (l.shots[0].persona = "nobody"), /persona/],
+      ["duplicate", (l) => l.shots.push(clone(l.shots[0])), /duplicate/],
+      ["alt", (l) => (l.shots[0].alt = " "), /alt/],
+      ["step", (l) => (l.shots[0].steps = [{ hover: "x" }]), /steps\[0\]/],
+      ["marker target", (l) => (l.shots[0].markers = [{ kind: "circle", target: "" }]), /target/],
+      ["marker kind", (l) => (l.shots[0].markers = [{ kind: "arrow", target: "a" }]), /kind/],
+      ["shot id", (l) => (l.shots[0].id = "Menu Open"), /id/],
+      ["width size", (l) => (l.widths.phone = { width: 390.5, height: 844 }), /widths\.phone/],
+    ];
+    for (const [name, mutate, message] of cases) {
+      const l = clone(pfp) as Record<string, any>;
+      mutate(l);
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), message, name);
+    }
+  });
+});
+
+describe("checkBase", () => {
+  test("accepts localhost and 127.0.0.1 and joins the port", () => {
+    assert.deepEqual(checkBase({ baseUrl: "http://localhost", port: 3006 }), { ok: true, value: "http://localhost:3006" });
+    assert.deepEqual(checkBase({ baseUrl: "http://127.0.0.1/", port: 4000 }), { ok: true, value: "http://127.0.0.1:4000" });
+  });
+
+  test("refuses every other host, a port in the base, a path, credentials", () => {
+    for (const baseUrl of ["http://example.com", "http://localhost.example.com", "http://127.0.0.2", "http://[::1]", "http://localhost:3006", "http://localhost/app", "http://a@localhost", "http://localhost?x=1", "file:///tmp", "not a url"]) {
+      assert.equal(checkBase({ baseUrl, port: 3006 }).ok, false, baseUrl);
+    }
+  });
+});
+
+describe("needs-a-look.json", () => {
+  let root = "";
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "help-look-"));
+    mkdirSync(join(root, "images", "pathfinder-pro"), { recursive: true });
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  test("the build prints one NEEDS A LOOK line per entry, with the articles", () => {
+    writeNeedsALook(root, "pathfinder-pro", [
+      { id: "pfp.b", width: "phone", changed: 0.0345, file: "pfp.b.phone.12345678.webp", articles: ["two"] },
+      { id: "pfp.a", width: "desktop", changed: null, file: "pfp.a.desktop.abcdef12.webp", articles: ["one", "two"] },
+    ]);
+    assert.deepEqual(needsALookLines(root, "pathfinder-pro"), [
+      "NEEDS A LOOK pathfinder-pro pfp.a desktop: new picture → images/pathfinder-pro/pfp.a.desktop.abcdef12.webp · articles: one, two",
+      "NEEDS A LOOK pathfinder-pro pfp.b phone: 3.45 % changed → images/pathfinder-pro/pfp.b.phone.12345678.webp · articles: two",
+    ]);
+  });
+
+  test("an empty list or no file prints nothing", () => {
+    writeNeedsALook(root, "pathfinder-pro", []);
+    assert.deepEqual(needsALookLines(root, "pathfinder-pro"), []);
+    assert.deepEqual(needsALookLines(root, "no-such-app"), []);
+  });
+
+  test("an unreadable file is a line, never a throw", () => {
+    writeFileSync(needsALookPath(root, "pathfinder-pro"), "{ not json");
+    const lines = needsALookLines(root, "pathfinder-pro");
+    assert.equal(lines.length, 1);
+    assert.match(lines[0] ?? "", /^NEEDS A LOOK pathfinder-pro: images\/pathfinder-pro\/needs-a-look\.json can't be read/);
+    writeFileSync(needsALookPath(root, "pathfinder-pro"), JSON.stringify({ app: "pathfinder-pro", shots: [{ id: 3 }] }));
+    assert.match(needsALookLines(root, "pathfinder-pro")[0] ?? "", /can't be read/);
+  });
+
+  test("an entry with no articles says so", () => {
+    writeNeedsALook(root, "pathfinder-pro", [{ id: "pfp.c", width: "desktop", changed: 0.5, file: "pfp.c.desktop.00000000.webp", articles: [] }]);
+    assert.match(needsALookLines(root, "pathfinder-pro")[0] ?? "", /articles: none yet$/);
+  });
+});

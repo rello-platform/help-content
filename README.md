@@ -45,7 +45,47 @@ A step can carry "Take me there" (R-19): `:::step{title="…" goTo="/dashboard/r
 `guide` is the app's `data-guide` key; the app leaves the link out when the key isn't on the page.
 
 The last line is `BUILD <app>: <n> articles, <n> terms, <n> shots (<n> stand-in), grade max <x>, <n> refusals`.
-Paste it in the PR body.
+Paste it in the PR body. After it, one `NEEDS A LOOK <app> <shot> <width>: …` line per entry in the screenshot
+runner's `images/<app>/needs-a-look.json`. Those lines are a report for the reviewer, never a refusal.
+
+## Shoot the screens (P-9)
+
+`npm run shoot -- --app <app> [--only <shotId>] [--db-branch <br-…>] [--branch-expires <ISO>]` shoots the screens
+listed in `shots/<app>.shots.ts` (typed `satisfies HelpShotList`) into `images/<app>/` (spec §4.6). Run it by hand
+for each wave of articles, against the app running on your own machine on its demo branch. Never run it against
+production or on a timer. Commit what it writes as a normal pull request.
+
+- **It refuses before opening a browser** when the base isn't `http://localhost` or `http://127.0.0.1` (the port
+  comes from the list's `port`), or when the app's mode probe (`modeProbePath`; PathfinderPro:
+  `/api/dev/help-shoot-mode`) does not answer 200 naming a Neon branch. A 404 means the app is outside its dev
+  guard. A redirect, or a `--db-branch` that isn't the branch the app reports, is also refused. Otherwise the first
+  line is the mode line: `SHOOT app=… base=… db=<branch> branch-expires=<ISO|not-given> mode=demo-branch`. The
+  runner only prints the branch id; it never creates or deletes branches.
+- **Writes can't leave the browser.** Every request that isn't a GET is aborted and printed as `ABORTED …`.
+- **Personas.** With `signInPath: null` the app signs itself in as one persona for the whole run (PathfinderPro's
+  `getDevSession` bypass), and shots for other personas are printed as `SKIPPED`. With a `signInPath`, each persona
+  signs in with `GET <signInPath>?persona=<value>`.
+- **Markers** are read from each target's box as fractions of the desktop picture and written into
+  `images/<app>/manifest.json`. Nothing is drawn into the pixels. A target matching 0 or 2+ elements fails that shot,
+  and its old pictures and manifest entry stay. The manifest holds one marker list per shot, measured at desktop.
+- **Masks.** Every `[data-help-mask]` element (`rate`, `date`, `count`, `time`; R-27) and every selector in the shot's
+  `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
+  in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
+- **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
+  `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
+- **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).
+  - Over 2 % of pixels changed (or a new shot): the new picture is written and listed in
+    `images/<app>/needs-a-look.json` with the articles that use it.
+  - 2 % or less: the old file stays, unless a marker moved by more than 0.5 % of the picture. Then the new picture
+    is written so that picture and markers agree, but it isn't listed.
+  - The list holds this run's entries only. Files the manifest no longer names are deleted. On a full run, manifest
+    entries for shots no longer in the shot list are dropped.
+- Exit 0 when every shot it ran was shot; 1 when refused or when a shot failed; 2 for bad arguments or a bad list.
+
+Chromium is Playwright's headless shell. It is a devDependency with no install script, so `npm ci` downloads no
+browser (Workers Builds and publish.yml stay browser-free). `npm run test:shoot` installs it on first use
+(`npx playwright install --only-shell chromium`, about 200 MB under `~/Library/Caches/ms-playwright`). Then it runs
+the browser tests against `test/fixture-app/`.
 
 ## Publishing (P-3): every push to main, no step to remember
 
@@ -127,8 +167,9 @@ per change of state.
 ## Before you push
 
 `npm install`, then `npm run hooks` once per clone (sets `core.hooksPath` to `.husky`; `npm test` fails until it is
-set). The pre-push hook runs typecheck, compile, stale-`dist/` check, tests, the consumer test, lint and the content
-check. It runs the tests through `scripts/strict-test.mjs`, which refuses any `not ok` line even when the exit
+set). The pre-push hook runs typecheck, compile, stale-`dist/` check, tests, the screenshot runner's browser tests
+(`npm run test:shoot`), the consumer test, lint and the content check. It runs both test commands through
+`scripts/strict-test.mjs`, which refuses any `not ok` line even when the exit
 code is 0 (a `describe()` that throws while registering drops its tests and exits 0 on Node 22); only a real
 `# TODO` / `# SKIP` directive is excepted, never a test name that contains one. Put setup that can
 throw in `before()`, never in a `describe` callback. Never `--no-verify`.

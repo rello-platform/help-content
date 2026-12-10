@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (P-9: screenshot runner; repo tooling, not in the package)
+
+- `npm run shoot -- --app <app> [--only <shotId>] [--db-branch <id>] [--branch-expires <ISO>]`
+  (`scripts/shoot.ts`, `scripts/shoot-core.ts`; spec §4.6). It covers the mode line and its refusals, aborting every
+  non-GET request, markers as fractions, masks over every `[data-help-mask]` kind painted in the page, WebP q80 at
+  2×/3×, the 2 % pixelmatch check, `needs-a-look.json` and deleting unnamed files.
+- `shots/pathfinder-pro.shots.ts` with the spec's one shot, `pfp.account-menu.open`.
+- The build prints `NEEDS A LOOK` lines from `images/<app>/needs-a-look.json` (a report, never a refusal).
+- devDependencies `playwright` 1.65.1 and `pixelmatch` 8.0.0, both exact. `npm run test:shoot` (the browser tests
+  against `test/fixture-app/`) is now in the pre-push hook. `npm test` stays browser-free.
+
 ## 0.3.1 (P-4 follow-ups; R-31)
 
 - **The build checks its own output.** Before a bundle is written, `emitBundle` (src/build/bundle.ts) walks every

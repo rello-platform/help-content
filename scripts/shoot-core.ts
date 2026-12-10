@@ -1,0 +1,733 @@
+/**
+ * The screenshot runner (unit P-9, platform spec §4.6; R-7, R-14 D-3/D-4, R-15 G-5, R-27).
+ *
+ * It shoots an app running on the operator's own machine against a demo database branch, never production:
+ *   1. The base URL must be localhost or 127.0.0.1 (the port comes from the shot list), and the app's mode probe must
+ *      answer 200 naming a Neon branch (`helpShoot.dbBranch`). Anything else is refused before a browser starts.
+ *   2. The mode line is the first line of every run that shoots:
+ *      `SHOOT app=<app> base=<base> db=<branch> branch-expires=<ISO|not-given> mode=demo-branch`.
+ *   3. Each shot runs in a fresh browser context per width. Every request that is not a GET is aborted in the
+ *      browser, so a click can never write. Markers are read from their targets' boxes as fractions of the desktop
+ *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
+ *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
+ *      that opens over it.
+ *   4. Pictures are WebP quality 80 (Chromium's own encoder), 2× for desktop and 3× for phone, named
+ *      `<shotId>.<width>.<sha8>.webp`. Each is compared with the committed one (pixelmatch, threshold 0.1): over 2 %
+ *      of pixels changed writes the new picture and lists it in needs-a-look.json; 2 % or less keeps the old file,
+ *      unless a marker moved (then the picture is rewritten so picture and markers agree, and it is not listed).
+ *   5. A shot that fails (a marker target matching 0 or 2+ elements, a step that times out) keeps its old pictures
+ *      and manifest entry. Files the manifest no longer names are deleted.
+ *
+ * It never creates or deletes a database branch, never signs in to production, and never runs on a timer: the
+ * branch id is only printed. Its output is a normal pull request to this repo (R-30).
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import pixelmatch from "pixelmatch";
+import { chromium, type Browser, type Page } from "playwright";
+import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
+import type { HelpMarker, HelpShot, HelpShotList, HelpShotWidthName } from "../src/types.js";
+import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
+
+// ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
+
+/** pixelmatch's per-pixel colour threshold. */
+export const DIFF_THRESHOLD = 0.1;
+/** Above this share of changed pixels a shot is written and listed in needs-a-look.json; at or below, the old file stays. */
+export const CHANGED_A_LOT = 0.02;
+export const WEBP_QUALITY = 0.8;
+export const SHOT_SCALE: Record<HelpShotWidthName, number> = { desktop: 2, phone: 3 };
+/** The mask kinds apps declare with `data-help-mask` (R-27). The runner masks every `[data-help-mask]`, these and any other. */
+export const MASK_KINDS = ["rate", "date", "count", "time"] as const;
+export const MASK_EVERY_KIND = "[data-help-mask]";
+/** A marker that moved more than this (a fraction of the picture) means the old picture no longer matches its markers. */
+export const MARKER_MOVED = 0.005;
+const WIDTH_NAMES: readonly HelpShotWidthName[] = ["desktop", "phone"];
+const PROBE_TIMEOUT_MS = 5_000;
+const STEP_TIMEOUT_MS = 15_000;
+/** The mask box's colour: the page's --neutral-200 design token, or its documented value. */
+const MASK_TOKEN = "--neutral-200";
+const MASK_FALLBACK = "#E5E7EB";
+const APP_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const BRANCH_PATTERN = /^br-[a-z0-9-]+$/;
+const PERSONA_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// ─── Types ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface ShootOptions {
+  /** The repo root: pictures go to `<root>/images/<app>/`. */
+  root: string;
+  list: HelpShotList;
+  /** Shoot just this shot id. */
+  only?: string;
+  /** The Neon branch the operator says the app runs on; refused when the mode probe names another. Only printed. */
+  dbBranch?: string;
+  /** When that branch expires (ISO), printed in the mode line. */
+  branchExpires?: string;
+  /** Shot id → slugs of the articles that use it, for needs-a-look.json. */
+  articleUses?: Record<string, string[]>;
+  fetch?: typeof fetch;
+  now?: () => Date;
+  log?: (line: string) => void;
+}
+
+export interface ShootRun {
+  code: 0 | 1;
+  /** Why the run refused to start, or null. */
+  refused: string | null;
+  modeLine: string | null;
+  /** Shot ids that were shot (their pictures written or kept). */
+  shot: string[];
+  failed: { id: string; reason: string }[];
+  skipped: { id: string; reason: string }[];
+  /** Every request aborted because it was not a GET, as "<METHOD> <url>". */
+  aborted: string[];
+  needsALook: NeedsALookEntry[];
+  /** Picture files deleted because the manifest no longer names them. */
+  deleted: string[];
+  /** "<shotId>.<width>" → share of pixels changed against the committed picture (0–1), or null when there was none. */
+  diffs: Record<string, number | null>;
+}
+
+export interface ShootArgs {
+  app: string;
+  only?: string;
+  dbBranch?: string;
+  branchExpires?: string;
+}
+
+export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
+
+/** One picture as `images/<app>/manifest.json` stores it: the file name and its pixel size. */
+export interface ManifestVariant {
+  file: string;
+  w: number;
+  h: number;
+}
+
+/** One shot in `images/<app>/manifest.json`; the build reads it (scripts/build.ts readManifest). */
+export interface ManifestEntry {
+  alt: string;
+  shotAt: string | null;
+  markers: HelpMarker[];
+  desktop: ManifestVariant;
+  phone?: ManifestVariant;
+}
+
+class ShotFailure extends Error {}
+
+const message = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
+const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
+
+// ─── Arguments and the shot list ─────────────────────────────────────────────────────────────────────────────────
+
+const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only", "--db-branch": "dbBranch", "--branch-expires": "branchExpires" };
+
+export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
+  const errors: string[] = [];
+  const seen: Partial<Record<keyof ShootArgs, string>> = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i] ?? "";
+    const key = FLAGS[flag];
+    if (!key) {
+      errors.push(`unknown argument ${JSON.stringify(flag)}`);
+      continue;
+    }
+    const value = argv[i + 1];
+    if (value === undefined || value.startsWith("--")) {
+      errors.push(`${flag} needs a value`);
+      continue;
+    }
+    if (seen[key] !== undefined) errors.push(`${flag} is given twice`);
+    seen[key] = value;
+    i += 1;
+  }
+  if (seen.app === undefined) errors.push("--app <app> is required");
+  else if (!APP_PATTERN.test(seen.app)) errors.push(`--app ${JSON.stringify(seen.app)} is not an app slug`);
+  if (seen.only !== undefined && !SHOT_ID_PATTERN.test(seen.only)) errors.push(`--only ${JSON.stringify(seen.only)} is not a shot id`);
+  if (seen.dbBranch !== undefined && !BRANCH_PATTERN.test(seen.dbBranch)) errors.push(`--db-branch ${JSON.stringify(seen.dbBranch)} is not a Neon branch id (br-…)`);
+  let branchExpires: string | undefined;
+  if (seen.branchExpires !== undefined) {
+    const t = Date.parse(seen.branchExpires);
+    if (Number.isNaN(t)) errors.push(`--branch-expires ${JSON.stringify(seen.branchExpires)} is not an ISO time`);
+    else branchExpires = new Date(t).toISOString();
+  }
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: {
+      app: seen.app ?? "",
+      ...(seen.only !== undefined ? { only: seen.only } : {}),
+      ...(seen.dbBranch !== undefined ? { dbBranch: seen.dbBranch } : {}),
+      ...(branchExpires !== undefined ? { branchExpires } : {}),
+    },
+  };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+
+function onlyKeys(o: Record<string, unknown>, keys: readonly string[], path: string, errors: string[]): void {
+  for (const k of Object.keys(o)) if (!keys.includes(k)) errors.push(`${path}: unknown key ${JSON.stringify(k)}`);
+}
+
+function checkStep(step: unknown, path: string, errors: string[]): void {
+  const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { press }, each a non-empty string`;
+  if (!isObj(step)) return void errors.push(shape);
+  const keys = Object.keys(step).sort().join(",");
+  if (keys === "click" || keys === "waitFor" || keys === "press") {
+    if (!nonEmpty(Object.values(step)[0])) errors.push(shape);
+    return;
+  }
+  if (keys === "fill,value" && nonEmpty(step.fill) && typeof step.value === "string") return;
+  errors.push(shape);
+}
+
+/** Checks `shots/<app>.shots.ts`'s default export at run time (it is typed `satisfies HelpShotList`, but a type is no check). */
+export function validateShotList(raw: unknown, app: string): Checked<HelpShotList> {
+  const errors: string[] = [];
+  if (!isObj(raw)) return { ok: false, errors: ["the shot list must be an object (export default { … } satisfies HelpShotList)"] };
+  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots"], "(list)", errors);
+  if (raw.app !== app) errors.push(`app: is ${JSON.stringify(raw.app)}, the run is for ${app}`);
+  if (!nonEmpty(raw.baseUrl)) errors.push("baseUrl: must be a URL such as http://localhost");
+  if (typeof raw.port !== "number" || !Number.isInteger(raw.port) || raw.port < 1 || raw.port > 65_535) errors.push("port: must be a whole number from 1 to 65535");
+  if (typeof raw.modeProbePath !== "string" || !raw.modeProbePath.startsWith("/") || raw.modeProbePath.startsWith("//")) errors.push("modeProbePath: must be an app path such as /api/dev/help-shoot-mode");
+  if (raw.signInPath !== null && (typeof raw.signInPath !== "string" || !raw.signInPath.startsWith("/") || raw.signInPath.startsWith("//") || raw.signInPath.includes("?"))) {
+    errors.push("signInPath: must be null or an app path with no query (the runner adds ?persona=)");
+  }
+  const widths = raw.widths;
+  if (!isObj(widths)) errors.push("widths: must be { desktop: { width, height }, phone: { width, height } }");
+  else {
+    onlyKeys(widths, WIDTH_NAMES, "widths", errors);
+    for (const name of WIDTH_NAMES) {
+      const w = widths[name];
+      const ok = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 200 && n <= 4_000;
+      if (!isObj(w) || !ok(w.width) || !ok(w.height) || Object.keys(w).length !== 2) errors.push(`widths.${name}: must be { width, height }, whole numbers from 200 to 4000`);
+    }
+  }
+  const personas = raw.personas;
+  if (!isObj(personas) || Object.keys(personas).length === 0) errors.push("personas: must map at least one persona key to its sign-in value");
+  else for (const [k, v] of Object.entries(personas)) if (typeof v !== "string" || !PERSONA_PATTERN.test(v)) errors.push(`personas.${k}: must be a lowercase-hyphen persona value`);
+  if (!Array.isArray(raw.shots) || raw.shots.length === 0) errors.push("shots: must be a list of at least one shot");
+  else {
+    const ids = new Set<string>();
+    raw.shots.forEach((s: unknown, i: number) => {
+      const p = `shots[${i}]`;
+      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths }`);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths"], p, errors);
+      if (typeof s.id !== "string" || !SHOT_ID_PATTERN.test(s.id)) errors.push(`${p}.id: ${JSON.stringify(s.id)} is not a shot id (e.g. pfp.account-menu.open)`);
+      else if (ids.has(s.id)) errors.push(`${p}.id: duplicate shot id ${s.id}`);
+      else ids.add(s.id);
+      if (typeof s.persona !== "string" || !isObj(personas) || !(s.persona in personas)) errors.push(`${p}.persona: ${JSON.stringify(s.persona)} is not a key of personas`);
+      if (typeof s.path !== "string" || !s.path.startsWith("/") || s.path.startsWith("//")) errors.push(`${p}.path: must be an app path`);
+      if (!Array.isArray(s.steps)) errors.push(`${p}.steps: must be a list (empty when the screen needs none)`);
+      else s.steps.forEach((step: unknown, j: number) => checkStep(step, `${p}.steps[${j}]`, errors));
+      if (!nonEmpty(s.alt)) errors.push(`${p}.alt: alt text is required`);
+      if (!Array.isArray(s.markers)) errors.push(`${p}.markers: must be a list (empty when the shot has none)`);
+      else
+        s.markers.forEach((m: unknown, j: number) => {
+          const mp = `${p}.markers[${j}]`;
+          if (!isObj(m)) return void errors.push(`${mp}: must be { n?, kind, target }`);
+          onlyKeys(m, ["n", "kind", "target"], mp, errors);
+          if (m.kind !== "circle" && m.kind !== "box") errors.push(`${mp}.kind: must be circle or box`);
+          if (!nonEmpty(m.target)) errors.push(`${mp}.target: must be a CSS selector`);
+          if (m.n !== undefined && (typeof m.n !== "number" || !Number.isInteger(m.n) || m.n < 1 || m.n > 20)) errors.push(`${mp}.n: must be a whole number from 1 to 20`);
+        });
+      if (!Array.isArray(s.mask) || !s.mask.every(nonEmpty)) errors.push(`${p}.mask: must be a list of CSS selectors`);
+      if (!Array.isArray(s.widths) || s.widths.length === 0 || !s.widths.every((w: unknown) => w === "desktop" || w === "phone") || new Set(s.widths).size !== s.widths.length) {
+        errors.push(`${p}.widths: must list desktop and/or phone, once each`);
+      } else if (!s.widths.includes("desktop")) errors.push(`${p}.widths: must include desktop (the manifest needs a desktop picture)`);
+    });
+  }
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, value: raw as unknown as HelpShotList };
+}
+
+/**
+ * The base the runner may shoot: `http(s)://localhost` or `http(s)://127.0.0.1`, nothing else in the URL, joined with
+ * the shot list's port. Every other host is refused (R-7: never production).
+ */
+export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">): Checked<string> {
+  let u: URL;
+  try {
+    u = new URL(list.baseUrl);
+  } catch {
+    return { ok: false, errors: [`base ${JSON.stringify(list.baseUrl)} is not a URL`] };
+  }
+  const why =
+    u.protocol !== "http:" && u.protocol !== "https:"
+      ? "is not http or https"
+      : u.hostname !== "localhost" && u.hostname !== "127.0.0.1"
+        ? "is not localhost or 127.0.0.1"
+        : u.username || u.password
+          ? "carries credentials"
+          : u.port
+            ? "names a port (the port comes from the shot list's port)"
+            : u.pathname !== "/" || u.search || u.hash
+              ? "has a path, query or hash"
+              : null;
+  if (why) return { ok: false, errors: [`base ${list.baseUrl} ${why}; the runner shoots only an app on this machine`] };
+  if (!Number.isInteger(list.port) || list.port < 1 || list.port > 65_535) return { ok: false, errors: [`base port ${list.port} is not a port`] };
+  return { ok: true, value: `${u.protocol}//${u.hostname}:${list.port}` };
+}
+
+// ─── The mode probe ──────────────────────────────────────────────────────────────────────────────────────────────
+
+type Probe = { ok: true; branch: string; persona: string | null } | { ok: false; reason: string };
+
+async function probeMode(origin: string, path: string, fetchFn: typeof fetch, dbBranch: string | undefined): Promise<Probe> {
+  const url = `${origin}${path}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json" } });
+  } catch (err) {
+    return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first` };
+  } finally {
+    clearTimeout(timer);
+  }
+  let body: unknown = null;
+  try {
+    body = res.status === 200 ? await res.json() : null;
+  } catch (err) {
+    return { ok: false, reason: `the mode probe GET ${url} answered 200 with no JSON (${message(err)})` };
+  } finally {
+    if (res.status !== 200) await res.body?.cancel().catch((err: unknown) => console.error(`[shoot] closing the mode probe's ${res.status} answer failed: ${message(err)}`));
+  }
+  if (res.status >= 300 && res.status < 400) return { ok: false, reason: `the mode probe GET ${url} answered ${res.status} (a redirect); it must answer 200 itself` };
+  if (res.status === 404) return { ok: false, reason: `the mode probe GET ${url} answered 404: the app is outside its dev guard (or has no probe), so this is not a demo branch` };
+  if (res.status !== 200) return { ok: false, reason: `the mode probe GET ${url} answered ${res.status}` };
+  const h = isObj(body) ? body.helpShoot : undefined;
+  if (!isObj(h) || typeof h.dbBranch !== "string" || !BRANCH_PATTERN.test(h.dbBranch) || h.nodeEnv !== "development") {
+    return { ok: false, reason: `the mode probe GET ${url} answered 200 without the demo branch (expected helpShoot.dbBranch br-… and nodeEnv development)` };
+  }
+  if (dbBranch !== undefined && dbBranch !== h.dbBranch) return { ok: false, reason: `--db-branch ${dbBranch}, but the app runs on ${h.dbBranch}` };
+  return { ok: true, branch: h.dbBranch, persona: typeof h.persona === "string" ? h.persona : null };
+}
+
+// ─── Pictures: encode, decode, compare (Chromium's own WebP codec) ───────────────────────────────────────────────
+
+/** Installed once in the codec page. A plain script, so the bundler adds nothing the browser can't run. */
+const CODEC_SCRIPT = `
+window.helpShotCodec = async function (b64, type, encode, quality) {
+  async function toBase64(blob) {
+    var url = await new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result)); };
+      reader.onerror = function () { reject(reader.error); };
+      reader.readAsDataURL(blob);
+    });
+    return url.slice(url.indexOf(",") + 1);
+  }
+  var opts = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
+  var input = await (await fetch("data:" + type + ";base64," + b64)).blob();
+  var bitmap = await createImageBitmap(input, opts);
+  var w = bitmap.width, h = bitmap.height;
+  var canvas = new OffscreenCanvas(w, h);
+  var g = canvas.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bitmap, 0, 0);
+  var webp = null;
+  if (encode) {
+    var out = await canvas.convertToBlob({ type: "image/webp", quality: quality });
+    if (out.type !== "image/webp") throw new Error("this browser has no WebP encoder (it made " + out.type + ")");
+    webp = await toBase64(out);
+    // Compare what readers will see: the WebP as decoded, not the lossless capture.
+    bitmap = await createImageBitmap(out, opts);
+    g.clearRect(0, 0, w, h);
+    g.drawImage(bitmap, 0, 0);
+  }
+  var rgba = g.getImageData(0, 0, w, h).data;
+  return { w: w, h: h, webp: webp, rgba: await toBase64(new Blob([rgba])) };
+};
+`;
+
+interface Decoded {
+  w: number;
+  h: number;
+  rgba: Buffer;
+}
+
+class Codec {
+  private constructor(private readonly page: Page) {}
+
+  static async open(browser: Browser): Promise<Codec> {
+    const page = await (await browser.newContext()).newPage();
+    await page.addScriptTag({ content: CODEC_SCRIPT });
+    return new Codec(page);
+  }
+
+  private async call(bytes: Buffer, type: string, encode: boolean): Promise<{ w: number; h: number; webp: string | null; rgba: string }> {
+    return this.page.evaluate(
+      ([b64, t, e, q]) => (window as unknown as { helpShotCodec: (...a: unknown[]) => Promise<{ w: number; h: number; webp: string | null; rgba: string }> }).helpShotCodec(b64, t, e, q),
+      [bytes.toString("base64"), type, encode, WEBP_QUALITY] as const,
+    );
+  }
+
+  /** PNG capture → WebP q80 bytes, plus the WebP's own decoded pixels. */
+  async encode(png: Buffer): Promise<Decoded & { webp: Buffer }> {
+    const r = await this.call(png, "image/png", true);
+    if (r.webp === null) throw new Error("the codec returned no WebP");
+    return { w: r.w, h: r.h, webp: Buffer.from(r.webp, "base64"), rgba: Buffer.from(r.rgba, "base64") };
+  }
+
+  async decode(webp: Buffer): Promise<Decoded> {
+    const r = await this.call(webp, "image/webp", false);
+    return { w: r.w, h: r.h, rgba: Buffer.from(r.rgba, "base64") };
+  }
+}
+
+/** Share of pixels that differ (pixelmatch at DIFF_THRESHOLD); 1 when the sizes differ. */
+export function changedShare(a: Decoded, b: Decoded): number {
+  if (a.w !== b.w || a.h !== b.h) return 1;
+  return pixelmatch(a.rgba, b.rgba, null, a.w, a.h, { threshold: DIFF_THRESHOLD }) / (a.w * a.h);
+}
+
+// ─── The manifest ────────────────────────────────────────────────────────────────────────────────────────────────
+
+function isVariant(v: unknown): v is ManifestVariant {
+  return isObj(v) && typeof v.file === "string" && /^[a-z0-9.-]+\.webp$/.test(v.file) && Number.isInteger(v.w) && Number.isInteger(v.h);
+}
+
+/** The committed manifest, or a reason it can't be read (the run then refuses rather than overwrite it). */
+function readManifest(dir: string): Checked<Record<string, ManifestEntry>> {
+  const file = join(dir, "manifest.json");
+  if (!existsSync(file)) return { ok: true, value: {} };
+  try {
+    const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
+    const shots = isObj(raw) ? raw.shots : undefined;
+    if (!isObj(shots)) throw new Error("it has no shots object");
+    for (const [id, e] of Object.entries(shots)) {
+      if (!isObj(e) || !isVariant(e.desktop) || (e.phone !== undefined && !isVariant(e.phone)) || !Array.isArray(e.markers)) throw new Error(`shots.${id} is not { alt, shotAt, markers, desktop, phone? }`);
+    }
+    return { ok: true, value: shots as unknown as Record<string, ManifestEntry> };
+  } catch (err) {
+    return { ok: false, errors: [`manifest.json can't be read (${message(err)}); fix it or remove it, the runner won't overwrite it`] };
+  }
+}
+
+function writeManifest(dir: string, shots: Record<string, ManifestEntry>): void {
+  const sorted: Record<string, ManifestEntry> = {};
+  for (const id of Object.keys(shots).sort()) {
+    const e = shots[id];
+    if (!e) continue;
+    sorted[id] = { alt: e.alt, shotAt: e.shotAt, markers: e.markers, desktop: e.desktop, ...(e.phone ? { phone: e.phone } : {}) };
+  }
+  const file = join(dir, "manifest.json");
+  const tmp = `${file}.tmp-${process.pid}`;
+  writeFileSync(tmp, `${JSON.stringify({ shots: sorted }, null, 2)}\n`);
+  renameSync(tmp, file);
+}
+
+function markersMoved(a: HelpMarker[] | undefined, b: HelpMarker[]): boolean {
+  if (!a || a.length !== b.length) return true;
+  return a.some((m, i) => {
+    const n = b[i];
+    if (!n || m.kind !== n.kind || m.n !== n.n) return true;
+    return [m.x - n.x, m.y - n.y, (m.w ?? 0) - (n.w ?? 0), (m.h ?? 0) - (n.h ?? 0)].some((d) => Math.abs(d) > MARKER_MOVED);
+  });
+}
+
+// ─── One shot ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Set on the elements a shot's own `mask` selectors match. */
+const SHOT_MASK_ATTR = "data-help-shot-masked";
+
+/**
+ * The mask, painted by the page itself: each masked element becomes a flat box of the token colour with nothing
+ * inside it showing. Painted in the element's own place in the stacking order, so a menu or dialog open over a masked
+ * value stays in the picture. (Playwright's screenshot `mask` paints on top of everything, which blanked the open
+ * account menu over a masked rate.) Colour and visibility only: nothing moves, so the markers read before stay true.
+ */
+function maskStyle(color: string): string {
+  const masked = `[data-help-mask], [${SHOT_MASK_ATTR}]`;
+  return [
+    `:is(${masked}) { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: ${color} !important; border-color: ${color} !important; box-shadow: none !important; outline: none !important; }`,
+    `:is(${masked}) *, :is(${masked})::before, :is(${masked})::after { visibility: hidden !important; }`,
+  ].join("\n");
+}
+
+interface WidthResult {
+  width: HelpShotWidthName;
+  picture: Decoded & { webp: Buffer };
+  /** Against the committed picture; null when there is none. */
+  changed: number | null;
+}
+
+interface ShotResult {
+  shot: HelpShot;
+  markers: HelpMarker[];
+  widths: WidthResult[];
+}
+
+interface ShotContext {
+  browser: Browser;
+  codec: Codec;
+  origin: string;
+  list: HelpShotList;
+  dir: string;
+  previous: ManifestEntry | undefined;
+  aborted: string[];
+  log: (line: string) => void;
+}
+
+async function readMarkers(page: Page, shot: HelpShot, size: { width: number; height: number }): Promise<HelpMarker[]> {
+  const out: HelpMarker[] = [];
+  for (const [i, m] of shot.markers.entries()) {
+    const label = `marker ${m.n ?? i + 1} target ${m.target}`;
+    const target = page.locator(m.target);
+    const count = await target.count();
+    if (count !== 1) throw new ShotFailure(`${label} matches ${count} elements (it must match exactly 1)`);
+    const box = await target.boundingBox();
+    if (!box || box.width <= 0 || box.height <= 0) throw new ShotFailure(`${label} is not visible`);
+    const n = m.n === undefined ? {} : { n: m.n };
+    if (m.kind === "circle") {
+      const x = round4((box.x + box.width / 2) / size.width);
+      const y = round4((box.y + box.height / 2) / size.height);
+      if (x < 0 || x > 1 || y < 0 || y > 1) throw new ShotFailure(`${label} is outside the picture (add a step that brings it into view)`);
+      out.push({ ...n, kind: "circle", x, y });
+    } else {
+      const x = round4(box.x / size.width);
+      const y = round4(box.y / size.height);
+      if (x < 0 || y < 0 || (box.x + box.width) / size.width > 1.0001 || (box.y + box.height) / size.height > 1.0001) {
+        throw new ShotFailure(`${label} is outside the picture (add a step that brings it into view)`);
+      }
+      out.push({ ...n, kind: "box", x, y, w: Math.min(round4(box.width / size.width), round4(1 - x)), h: Math.min(round4(box.height / size.height), round4(1 - y)) });
+    }
+  }
+  const checked = validateMarkers(out, "manifest.json", `shots.${shot.id}.markers`);
+  if (!checked.ok) throw new ShotFailure(`the markers would not pass the build: ${checked.issues.map((i) => i.message).join("; ")}`);
+  return out;
+}
+
+async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
+  const size = ctx.list.widths[width];
+  const context = await ctx.browser.newContext({
+    viewport: size,
+    deviceScaleFactor: SHOT_SCALE[width],
+    isMobile: width === "phone",
+    hasTouch: width === "phone",
+    serviceWorkers: "block",
+    // The mask is a style tag; an app's Content-Security-Policy must not refuse it.
+    bypassCSP: true,
+    reducedMotion: "reduce",
+    colorScheme: "light",
+    locale: "en-US",
+    timezoneId: "America/Denver",
+  });
+  try {
+    // R-15 G-5: every request that is not a GET is aborted in the browser, so a click can never write.
+    await context.route("**/*", async (route) => {
+      const req = route.request();
+      try {
+        if (req.method() !== "GET") {
+          ctx.aborted.push(`${req.method()} ${req.url()}`);
+          ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET requests out`);
+          await route.abort("blockedbyclient");
+          return;
+        }
+        await route.continue();
+      } catch (err) {
+        console.error(`[shoot] routing ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(err)}`);
+      }
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(STEP_TIMEOUT_MS);
+    if (ctx.list.signInPath !== null) {
+      const persona = ctx.list.personas[shot.persona] ?? "";
+      const signIn = `${ctx.list.signInPath}?persona=${encodeURIComponent(persona)}`;
+      const res = await page.goto(`${ctx.origin}${signIn}`).catch((err: unknown) => {
+        throw new ShotFailure(`sign-in GET ${signIn} failed: ${message(err)}`);
+      });
+      if (!res || res.status() !== 200) throw new ShotFailure(`sign-in GET ${signIn} answered ${res?.status() ?? "nothing"}`);
+    }
+    const res = await page.goto(`${ctx.origin}${shot.path}`, { waitUntil: "load" }).catch((err: unknown) => {
+      throw new ShotFailure(`GET ${shot.path} failed: ${message(err)}`);
+    });
+    if (!res || res.status() >= 400) throw new ShotFailure(`GET ${shot.path} answered ${res?.status() ?? "nothing"}`);
+    for (const [j, step] of shot.steps.entries()) {
+      try {
+        if ("click" in step) await page.locator(step.click).click();
+        else if ("waitFor" in step) await page.locator(step.waitFor).waitFor({ state: "visible" });
+        else if ("fill" in step) await page.locator(step.fill).fill(step.value);
+        else await page.keyboard.press(step.press);
+      } catch (err) {
+        throw new ShotFailure(`step ${j + 1} ${JSON.stringify(step)} failed at ${width}: ${message(err)}`);
+      }
+    }
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
+    const markers = width === "desktop" ? await readMarkers(page, shot, size) : [];
+    const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
+    const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
+    if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
+    const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
+    const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
+    // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].
+    for (const selector of shot.mask) {
+      try {
+        await page.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
+      } catch (err) {
+        throw new ShotFailure(`mask selector ${selector} can't be used: ${message(err)}`);
+      }
+    }
+    await page.addStyleTag({ content: maskStyle(maskColor) });
+    const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
+    return { png, markers };
+  } finally {
+    await context.close().catch((err: unknown) => console.error(`[shoot] closing the browser context for ${shot.id} ${width} failed: ${message(err)}`));
+  }
+}
+
+async function shootOne(ctx: ShotContext, shot: HelpShot): Promise<ShotResult> {
+  let markers: HelpMarker[] = [];
+  const widths: WidthResult[] = [];
+  for (const width of WIDTH_NAMES.filter((w) => shot.widths.includes(w))) {
+    const captured = await captureWidth(ctx, shot, width);
+    if (width === "desktop") markers = captured.markers;
+    const picture = await ctx.codec.encode(captured.png);
+    const size = ctx.list.widths[width];
+    if (picture.w !== size.width * SHOT_SCALE[width] || picture.h !== size.height * SHOT_SCALE[width]) {
+      throw new ShotFailure(`the ${width} capture is ${picture.w}×${picture.h}, expected ${size.width * SHOT_SCALE[width]}×${size.height * SHOT_SCALE[width]}`);
+    }
+    const before = ctx.previous?.[width];
+    let changed: number | null = null;
+    if (before && existsSync(join(ctx.dir, before.file))) {
+      changed = changedShare(await ctx.codec.decode(readFileSync(join(ctx.dir, before.file))), picture);
+    }
+    widths.push({ width, picture, changed });
+  }
+  return { shot, markers, widths };
+}
+
+// ─── The run ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
+  const { list, root } = opts;
+  const log = opts.log ?? ((line: string) => console.log(line));
+  const now = opts.now ?? (() => new Date());
+  const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], needsALook: [], deleted: [], diffs: {} };
+  const refuse = (reason: string, base: string): ShootRun => {
+    log(`SHOOT REFUSED app=${list.app} base=${base} reason=${reason}`);
+    run.refused = reason;
+    return run;
+  };
+
+  const base = checkBase(list);
+  if (!base.ok) return refuse(base.errors.join("; "), list.baseUrl);
+  const origin = base.value;
+  const shots = opts.only === undefined ? list.shots : list.shots.filter((s) => s.id === opts.only);
+  if (shots.length === 0) return refuse(`--only ${opts.only ?? ""} is not in the shot list (${list.shots.map((s) => s.id).join(", ")})`, origin);
+  const dir = join(root, "images", list.app);
+  const previous = readManifest(dir);
+  if (!previous.ok) return refuse(previous.errors.join("; "), origin);
+  const probe = await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
+  if (!probe.ok) return refuse(probe.reason, origin);
+
+  run.modeLine = `SHOOT app=${list.app} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=demo-branch`;
+  log(run.modeLine);
+
+  // signInPath null: the app signed itself in as one persona for the whole run (R-15 G-5); other personas wait.
+  const runnable: HelpShot[] = [];
+  for (const shot of shots) {
+    const value = list.personas[shot.persona];
+    if (list.signInPath === null && value !== probe.persona) {
+      const reason = `persona ${shot.persona} (${value ?? "?"}) is not this run's: the app is signed in as ${probe.persona ?? "no demo persona"}`;
+      run.skipped.push({ id: shot.id, reason });
+      log(`SKIPPED ${shot.id}: ${reason}`);
+    } else runnable.push(shot);
+  }
+  if (runnable.length === 0) {
+    log(`SHOOT DONE app=${list.app}: nothing shot (0 of ${shots.length}; ${run.skipped.length} for other personas)`);
+    return run;
+  }
+
+  let browser: Browser;
+  try {
+    browser = await chromium.launch();
+  } catch (err) {
+    log(`SHOOT FAILED app=${list.app}: Chromium did not start (${message(err)}); run \`npx playwright install --only-shell chromium\``);
+    return run;
+  }
+  const results: ShotResult[] = [];
+  try {
+    const codec = await Codec.open(browser);
+    for (const shot of runnable) {
+      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, log };
+      try {
+        results.push(await shootOne(ctx, shot));
+      } catch (err) {
+        const reason = err instanceof ShotFailure ? err.message : `unexpected: ${message(err)}`;
+        run.failed.push({ id: shot.id, reason });
+        log(`FAILED ${shot.id}: ${reason}. Its old pictures and manifest entry stay.`);
+      }
+    }
+  } finally {
+    await browser.close().catch((err: unknown) => console.error(`[shoot] closing Chromium failed: ${message(err)}`));
+  }
+
+  if (results.length > 0) {
+    mkdirSync(dir, { recursive: true });
+    const next: Record<string, ManifestEntry> = { ...previous.value };
+    if (opts.only === undefined) {
+      for (const id of Object.keys(next)) {
+        if (list.shots.some((s) => s.id === id)) continue;
+        delete next[id];
+        log(`DROPPED ${id}: no longer in the shot list`);
+      }
+    }
+    const shotAt = now().toISOString();
+    for (const r of results) {
+      const id = r.shot.id;
+      const before = previous.value[id];
+      const moved = markersMoved(before?.markers, r.markers);
+      const variants: Partial<Record<HelpShotWidthName, ManifestVariant>> = {};
+      let wrote = false;
+      let desktopWritten = false;
+      for (const w of r.widths) {
+        run.diffs[`${id}.${w.width}`] = w.changed === null ? null : round4(w.changed);
+        const kept = before?.[w.width];
+        const listed = w.changed === null || w.changed > CHANGED_A_LOT;
+        if (kept && !listed && !(w.width === "desktop" && moved)) {
+          variants[w.width] = kept;
+          log(`KEPT ${id} ${w.width}: ${(w.changed ?? 0) * 100 < 0.005 ? "0" : round4((w.changed ?? 0) * 100)} % changed (≤ 2 %)`);
+          continue;
+        }
+        const file = `${id}.${w.width}.${createHash("sha256").update(w.picture.webp).digest("hex").slice(0, 8)}.webp`;
+        if (!existsSync(join(dir, file))) writeFileSync(join(dir, file), w.picture.webp);
+        variants[w.width] = { file, w: w.picture.w, h: w.picture.h };
+        wrote = true;
+        if (w.width === "desktop") desktopWritten = true;
+        const what = w.changed === null ? "new" : `${round4(w.changed * 100)} % changed${listed ? "" : ", a marker moved"}`;
+        log(`WROTE images/${list.app}/${file} (${what})`);
+        if (listed) run.needsALook.push({ id, width: w.width, changed: w.changed === null ? null : round4(w.changed), file, articles: [...(opts.articleUses?.[id] ?? [])].sort() });
+      }
+      const desktop = variants.desktop;
+      if (!desktop) continue; // validateShotList requires desktop; never reached
+      next[id] = {
+        alt: r.shot.alt,
+        shotAt: wrote || !before ? shotAt : before.shotAt,
+        markers: desktopWritten || !before ? r.markers : before.markers,
+        desktop,
+        ...(variants.phone ? { phone: variants.phone } : {}),
+      };
+      run.shot.push(id);
+    }
+    writeManifest(dir, next);
+    writeNeedsALook(root, list.app, run.needsALook);
+    const named = new Set(Object.values(next).flatMap((e) => [e.desktop.file, ...(e.phone ? [e.phone.file] : [])]));
+    for (const f of readdirSync(dir).sort()) {
+      if (!f.endsWith(".webp") || named.has(f)) continue;
+      unlinkSync(join(dir, f));
+      run.deleted.push(f);
+      log(`DELETED images/${list.app}/${f}: the manifest no longer names it`);
+    }
+  }
+
+  run.code = run.failed.length === 0 && results.length > 0 ? 0 : 1;
+  log(
+    `SHOOT DONE app=${list.app}: shot ${run.shot.length} of ${shots.length} (failed ${run.failed.length}, other personas ${run.skipped.length}) · ` +
+      `needs a look ${run.needsALook.length} · deleted ${run.deleted.length} · writes aborted ${run.aborted.length}`,
+  );
+  return run;
+}

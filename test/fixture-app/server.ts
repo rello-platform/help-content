@@ -1,0 +1,117 @@
+/**
+ * The shot runner's fixture app (P-9): one static page with a menu, a rate, a date and a time, served on a free
+ * 127.0.0.1 port, with its own mode probe and a persona sign-in, the shape PathfinderPro provides (spec §4.6 contract
+ * table). Test-only; never shipped (package.json `files`).
+ *
+ * The page reads its values from `state`, so a test changes one and shoots again. Every request that is not a GET
+ * is recorded in `writes` and answered 200: if one arrives, the runner let a write out of the browser.
+ */
+import { readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+
+export const FIXTURE_BRANCH = "br-fixture-demo-123456";
+export const FIXTURE_PERSONA = "fixture-officer";
+
+export interface FixtureState {
+  /** What the mode probe answers: the demo branch, a 404 (outside the guard), 200 without the demo branch, or a redirect. */
+  probe: "demo" | "404" | "not-demo" | "redirect";
+  /** The persona the probe reports (the app's own dev sign-in, signInPath null). */
+  persona: string | null;
+  headline: string;
+  rate: string;
+  date: string;
+  time: string;
+  count: string;
+  /** The menu's first item, which opens over the masked count. */
+  menuLabel: string;
+  /** The "Turn on" button's left offset in CSS pixels. */
+  left: number;
+}
+
+export interface Fixture {
+  origin: string;
+  port: number;
+  state: FixtureState;
+  /** Every non-GET request the server received, as "<METHOD> <path>". */
+  writes: string[];
+  /** Every GET of the mode probe. */
+  probes: number;
+  /** Every persona the sign-in route was asked for. */
+  signIns: string[];
+  close(): Promise<void>;
+}
+
+const PAGE = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+
+export function defaultState(): FixtureState {
+  return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12 };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function render(state: FixtureState, persona: string): string {
+  return PAGE.replace("{{HEADLINE}}", escapeHtml(state.headline))
+    .replace("{{RATE}}", escapeHtml(state.rate))
+    .replace("{{DATE}}", escapeHtml(state.date))
+    .replace("{{TIME}}", escapeHtml(state.time))
+    .replace("{{COUNT}}", escapeHtml(state.count))
+    .replace("{{MENU_LABEL}}", escapeHtml(state.menuLabel))
+    .replace("{{LEFT}}", String(Math.round(state.left)))
+    .replace("{{PERSONA}}", escapeHtml(persona));
+}
+
+function cookiePersona(req: IncomingMessage): string {
+  const m = /(?:^|;\s*)fixture_persona=([a-z0-9-]+)/.exec(req.headers.cookie ?? "");
+  return m?.[1] ?? "";
+}
+
+export async function startFixture(initial: Partial<FixtureState> = {}): Promise<Fixture> {
+  const state: FixtureState = { ...defaultState(), ...initial };
+  const writes: string[] = [];
+  const signIns: string[] = [];
+  const fixture = { state, writes, probes: 0, signIns } as Fixture;
+  const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const send = (status: number, type: string, body: string, headers: Record<string, string> = {}) => {
+      res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", ...headers });
+      res.end(body);
+    };
+    if (req.method !== "GET") {
+      writes.push(`${req.method ?? "?"} ${url.pathname}`);
+      req.resume();
+      send(200, "application/json", "{\"saved\":true}");
+      return;
+    }
+    if (url.pathname === "/api/dev/help-shoot-mode") {
+      fixture.probes += 1;
+      if (state.probe === "404") return send(404, "application/json", "{\"error\":\"Not found\"}");
+      if (state.probe === "redirect") return send(302, "text/plain", "", { Location: "https://example.com/api/dev/help-shoot-mode" });
+      if (state.probe === "not-demo") return send(200, "application/json", "{\"ok\":true}");
+      return send(200, "application/json", JSON.stringify({ helpShoot: { dbBranch: FIXTURE_BRANCH, dbEndpoint: "ep-fixture-demo-123456", nodeEnv: "development", persona: state.persona } }));
+    }
+    if (url.pathname === "/api/dev/fixture-session") {
+      const persona = url.searchParams.get("persona") ?? "";
+      if (!/^[a-z0-9-]+$/.test(persona)) return send(400, "text/plain", "persona?");
+      signIns.push(persona);
+      return send(200, "text/plain", "signed in", { "Set-Cookie": `fixture_persona=${persona}; Path=/; HttpOnly; SameSite=Lax` });
+    }
+    if (url.pathname === "/" || url.pathname === "/rates") return send(200, "text/html; charset=utf-8", render(state, cookiePersona(req) || state.persona || ""));
+    send(404, "text/plain", "not found");
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+  const port = (server.address() as AddressInfo).port;
+  fixture.port = port;
+  fixture.origin = `http://127.0.0.1:${port}`;
+  fixture.close = () =>
+    new Promise<void>((resolve) => {
+      server.closeAllConnections();
+      server.close(() => resolve());
+    });
+  return fixture;
+}

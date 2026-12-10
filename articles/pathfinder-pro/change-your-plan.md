@@ -1,7 +1,10 @@
 ---
 # FACTS-PFP-HELP-261209 §4.1 H-18 (§1.5 "Change plan"). Labels checked at PathfinderPro origin/main 3648dc36
 # (UpgradeSalesPage.tsx, PlanSwitchPanel.tsx, plan-switch/outcome.ts:156-178, billing-owner-lines.ts). The plans page
-# carries no data-guide key: no goTo. The credit line is FACTS §1.5's wording (PFP-GATEWAY spec §4.10), → Rallyroo KA.
+# carries no data-guide key: no goTo.
+# HA-602 (R-65): the unused-time credit line (FACTS §1.5 / PFP-GATEWAY spec §4.10) is gone: PathfinderPro shows the
+# billing preview's own lines as sent, never computed (PlanSwitchPanel.tsx:7-10), each line and its Total (:215-228), Due
+# now when sent (:233-237), and only the confirm sends the change (:756-790) @ 1fc4004b.
 # HA-364 (R-51): with requiresConfirmation the terms box is not on the preview (components/gateway/PlanSwitchPanel.tsx:739-740)
 # but inside the Review and confirm dialog (:315-326, opened by :774); Confirm the change stays off until it is ticked (:336-339) @ 1fc4004b.
 title: Change your plan
@@ -66,7 +69,7 @@ Press **Switch to** and the plan's name again. If it shows **Review and confirm*
 ## More about this
 
 :::callout{kind="good-to-know"}
-- You get credit for the unused time on your old plan. It is applied to your bill. It is not a refund to your card.
+- You see the exact amounts before you confirm: each line of your new bill, the **Total** and what is **Due now**.
 - If you change the discount code after seeing the price, press **Check the price** to see it again.
 - Press **Back** to choose another plan. Nothing changes until you confirm.
 - Your bill and card are in **Settings & Billing**. See [[cancel-or-manage-your-billing]].

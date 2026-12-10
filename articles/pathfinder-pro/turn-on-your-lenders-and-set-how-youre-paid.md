@@ -2,7 +2,8 @@
 # FACTS-PFP-HELP-261209 ★5 (§2B My Rates, pay editor, the two turn-on rules). Labels checked at PathfinderPro
 # origin/main 3648dc36. Two paths (R-44, HA-260): the account owner and the Signature, Rates and Check Your Rate plans
 # get Add a lender / Your lenders / the pay editor; a Check Your Rate Team loan officer gets "Your company's lenders"
-# instead (MyRatesSimple.tsx:56-59 showOwnerCards, :127-134; TeamLendersCard.tsx:300-306, :424-454, :582). The schema has
+# instead (MyRatesSimple.tsx:56-59 showOwnerCards, :127-134; TeamLendersCard.tsx:300-306, :362 needsOwnPay, :422-454,
+# :470, :582; HA-264: Use this lender opens the pay form when the company has no pay, with no Set my own pay). The schema has
 # no per-section audience, so each path has its own heading. Member steps use section:lenders, which renders for both
 # (MyRatesSimple.tsx:115); section:comp is owner-only.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
@@ -85,11 +86,11 @@ Read the line at the top of the card. If it says your company owner has locked l
 :::
 
 :::step{title="Choose which lenders you use" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself.
+If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself. If your company has no pay for that lender, a pay form opens instead. Fill it in as in the next step.
 :::
 
 :::step{title="Set your own pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Press **Set my own pay** next to a lender. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save my pay**. If your company has no pay for a lender you add, press **Save pay and use this lender**.
+Did **Use this lender** open a pay form? Then your company has no pay for that lender, and the form is ready to fill in. For any other lender, press **Set my own pay** next to it. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save pay and use this lender** if the form opened from **Use this lender**. Otherwise press **Save my pay**.
 :::
 
 :::step{title="Go back to the company's settings" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}

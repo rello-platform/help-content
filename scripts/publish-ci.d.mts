@@ -16,6 +16,8 @@ export interface PublishOptions {
   log?: (line: string) => void;
   /** "inherit" (default) streams the build's output; "pipe" captures it into log on failure. */
   stdio?: "inherit" | "pipe";
+  /** Default: global fetch. Reads <base>/<app>/current.json after the deploy (step 4). */
+  fetch?: (url: string, init?: RequestInit) => Promise<Response>;
 }
-/** Runs the five steps; returns the process exit code (0 or 1). */
-export declare function publishCi(opts: PublishOptions): number;
+/** Runs the steps; resolves to the process exit code (0 or 1). */
+export declare function publishCi(opts: PublishOptions): Promise<number>;

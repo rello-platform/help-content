@@ -5,11 +5,9 @@
 //   r2 object get <bucket>/<key> --remote --pipe   object bytes on stdout, exit 0; a missing key prints
 //                                                  "The specified key does not exist." and exits 1
 //   r2 object put <bucket>/<key> --file <f> ...    stores the file and its --content-type / --cache-control
-//   deploy ...                                     records the call
+//   deploy ...                                     records the call; prints the workers.dev URL as wrangler does
 // Failure knobs (regexes over the key): $FAKE_R2_FAIL_GET makes a get fail as an API error would (exit 1, not the
 // missing-key message); $FAKE_R2_FAIL_PUT does the same for a put. $FAKE_DEPLOY_FAIL=1 fails the deploy.
-// $FAKE_R2_AFTER_PUT_POINTER, when set, is written over <app>/current.json right after the pointer put (a racing
-// build overwriting ours).
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -65,8 +63,6 @@ if (a === "r2" && b === "object" && (c === "get" || c === "put")) {
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(src, dest);
   writeFileSync(`${dest}.meta.json`, JSON.stringify({ contentType: entry.contentType, cacheControl: entry.cacheControl }));
-  const racer = process.env.FAKE_R2_AFTER_PUT_POINTER;
-  if (racer && key.endsWith("/current.json")) writeFileSync(dest, racer);
   process.exit(0);
 }
 if (a === "deploy") {
@@ -75,6 +71,8 @@ if (a === "deploy") {
     process.stderr.write("✘ [ERROR] deploy failed (fake)\n");
     process.exit(1);
   }
+  // wrangler 4.168.0 prints the Worker's URLs after "Deployed <name> triggers".
+  process.stdout.write("Uploaded help-content (1.00 sec)\nDeployed help-content triggers (0.50 sec)\n  https://help-content.test-account.workers.dev\nCurrent Version ID: 00000000-0000-0000-0000-000000000000\n");
   process.exit(0);
 }
 record({ op: "unknown", args: argv });

@@ -4,7 +4,7 @@
 // naming the cwd's git HEAD, so publish-ci's checks run against realistic output without compiling content.
 //   $FAKE_BUILD = {"refuse": true}                   prints a refusal and exits 1, writing nothing
 //   $FAKE_BUILD = {"refuse": true, "apps": [...]}    writes those apps, THEN prints a refusal and exits 1
-//   $FAKE_BUILD = {"apps": [{"app", "articles", "images": [<sha8>...], "corruptSha"?: true}]}
+//   $FAKE_BUILD = {"apps": [{"app", "articles", "images": [<sha8>...], "corruptSha"?: true, "pointerPatch"?: {...}}]}
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -51,6 +51,11 @@ for (const a of spec.apps ?? []) {
     bundleSha256: a.corruptSha ? "0".repeat(64) : createHash("sha256").update(bundleJson).digest("hex"),
     articleCount: bundle.articles.length,
   };
+  // "pointerPatch": fields to set on current.json; a null value deletes that field (a partial pointer, HA-101).
+  for (const [k, v] of Object.entries(a.pointerPatch ?? {})) {
+    if (v === null) delete pointer[k];
+    else pointer[k] = v;
+  }
   mkdirSync(join(out, a.app), { recursive: true });
   writeFileSync(join(out, a.app, "bundle.json"), bundleJson);
   writeFileSync(join(out, a.app, "current.json"), JSON.stringify(pointer));

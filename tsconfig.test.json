@@ -7,7 +7,9 @@
   "include": [
     "src/**/*",
     "scripts/**/*.ts",
-    "worker/**/*.test.ts"
+    "worker/**/*.test.ts",
+    "test/**/*.ts",
+    "test/**/*.mts"
   ],
   "exclude": [
     "dist",

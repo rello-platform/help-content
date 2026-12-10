@@ -1,8 +1,9 @@
 /**
- * P-3: publish on merge (platform spec §4.3, §6 P-3). scripts/publish-ci.mjs runs against a fake `wrangler`
- * (test/fake-wrangler.mjs) that keeps the bucket as files and logs every call, so each test asserts what reached
- * "R2", in which order, and what was refused. The build is test/fake-build.mjs, except the last test, which runs the
- * real `npm run build` on this repo.
+ * P-3: publish on merge (platform spec §4.3 as amended by R-30, §6 P-3). scripts/publish-ci.mjs runs against a fake
+ * `wrangler` (test/fake-wrangler.mjs) that keeps the bucket as files and logs every call, so each test asserts what
+ * reached "R2", in which order, and what was refused. Its post-deploy read is answered by the real Worker handler over
+ * the same files (test/file-bucket.ts). The build is test/fake-build.mjs, except the last test, which runs the real
+ * `npm run build` on this repo. Interleaved publishes and partial pointers: scripts/publish-race.test.ts.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -13,6 +14,8 @@ import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { publishCi } from "./publish-ci.mjs";
+import { recordKey } from "../worker/paths.mjs";
+import { workerFetch } from "../test/file-bucket.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FAKE_WRANGLER = join(ROOT, "test", "fake-wrangler.mjs");
@@ -63,6 +66,7 @@ function repo(time: string, pictures: Record<string, string[]> = {}): { root: st
   return { root, commit: git(root, ["rev-parse", "HEAD"]), sha8 };
 }
 
+
 interface Call {
   op: "get" | "put" | "deploy" | "unknown";
   key?: string;
@@ -82,27 +86,30 @@ interface Run {
   meta: (key: string) => { contentType?: string; cacheControl?: string } | null;
 }
 
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
 /** Seeds the fake bucket, runs publishCi with the fake wrangler, and returns the exit code, printed lines and call log. */
-function run(
+async function run(
   root: string,
   build: unknown,
-  opts: { seed?: Record<string, string>; env?: Record<string, string>; realBuild?: boolean; store?: string } = {},
-): Run {
-  const store = opts.store ?? tmp("r2");
+  opts: { seed?: Record<string, string>; env?: Record<string, string>; realBuild?: boolean; fetch?: Fetch } = {},
+): Promise<Run> {
+  const store = tmp("r2");
   const log = join(tmp("log"), "calls.jsonl");
   for (const [key, body] of Object.entries(opts.seed ?? {})) {
     mkdirSync(dirname(join(store, BUCKET, key)), { recursive: true });
     writeFileSync(join(store, BUCKET, key), body);
   }
   const out: string[] = [];
-  const code = publishCi({
+  const code = await publishCi({
     root,
     wrangler: { cmd: process.execPath, args: [FAKE_WRANGLER] },
     ...(opts.realBuild ? {} : { build: { cmd: process.execPath, args: [FAKE_BUILD] } }),
     env: { FAKE_R2_DIR: store, FAKE_R2_LOG: log, FAKE_BUILD: JSON.stringify(build), ...opts.env },
     log: (line: string) => out.push(line),
     stdio: "pipe",
-  }) as number;
+    fetch: opts.fetch ?? (await workerFetch(store, BUCKET)),
+  });
   const calls: Call[] = existsSync(log)
     ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Call)
     : [];
@@ -117,30 +124,32 @@ function run(
   return { code, out, calls, store, object, meta };
 }
 
-const pointerOf = (commit: string, commitTime: string, app = APP) =>
-  JSON.stringify({ schemaVersion: 1, app, commit, commitTime, builtAt: commitTime, bundlePath: `/${app}/v/${commit}/bundle.json`, bundleSha256: "a".repeat(64), articleCount: 1 });
-const OTHER = "f".repeat(40);
+const T = "2026-12-10T01:00:00.000Z";
 const puts = (r: Run) => r.calls.filter((c) => c.op === "put").map((c) => c.key ?? "");
-const pointerPuts = (r: Run, app = APP) => puts(r).filter((k) => k === `${app}/current.json`);
+const recordPuts = (r: Run, app = APP) => puts(r).filter((k) => k.startsWith(`${app}/pointers/`));
+/** The pointer record publish-ci writes for `commit` at T. */
+const rec = (commit: string, app = APP, time = T) => recordKey(app, time, commit);
 
 describe("publish-ci: a normal publish", () => {
-  it("uploads the bundle and pointer with the §4.3 Cache-Control, deploys, and prints PUBLISHED", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP, articles: 3 }] });
+  it("writes the bundle and one pointer record with the §4.3 Cache-Control, deploys, and prints PUBLISHED", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP, articles: 3 }] });
     assert.equal(r.code, 0, r.out.join("\n"));
     assert.ok(r.out.includes(`PUBLISHED ${APP} ${commit} (3 articles)`), r.out.join("\n"));
     assert.deepEqual(r.meta(`${APP}/v/${commit}/bundle.json`), { contentType: "application/json; charset=utf-8", cacheControl: "public, max-age=31536000, immutable" });
-    assert.deepEqual(r.meta(`${APP}/current.json`), { contentType: "application/json; charset=utf-8", cacheControl: "public, max-age=30, must-revalidate" });
-    assert.equal(JSON.parse(r.object(`${APP}/current.json`) ?? "{}").commit, commit);
+    assert.deepEqual(recordPuts(r), [rec(commit)]);
+    assert.deepEqual(r.meta(rec(commit)), { contentType: "application/json; charset=utf-8", cacheControl: "public, max-age=31536000, immutable" });
+    assert.equal(JSON.parse(r.object(rec(commit)) ?? "{}").commit, commit);
+    assert.equal(r.object(`${APP}/current.json`), null, "no single pointer object is written any more (R-30)");
     for (const c of r.calls.filter((x) => x.op === "get" || x.op === "put")) {
       assert.equal(c.bucket, BUCKET);
       assert.equal(c.remote, true, `${c.op} ${c.key} must pass --remote`);
     }
   });
 
-  it("passes the Worker its commit and app list on deploy", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }, { app: APP2 }] });
+  it("passes the Worker its commit and app list on deploy", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }, { app: APP2 }] });
     assert.equal(r.code, 0, r.out.join("\n"));
     const deploys = r.calls.filter((c) => c.op === "deploy");
     assert.equal(deploys.length, 1);
@@ -149,180 +158,203 @@ describe("publish-ci: a normal publish", () => {
     assert.ok(args.includes(`HELP_APPS:${APP2},${APP}`), args.join(" "));
   });
 
-  it("writes the pointer when R2 has none yet (a 404 means no pointer, nothing else does)", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] });
-    assert.equal(r.code, 0, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), [`${APP}/current.json`]);
-    assert.equal(JSON.parse(r.object(`${APP}/current.json`) ?? "{}").commit, commit);
+  it("a re-run of the same commit writes nothing (every key already holds the same bytes) and still says PUBLISHED", async () => {
+    const { root, commit, sha8 } = repo(T, { [APP]: ["picture one"] });
+    const build = { apps: [{ app: APP, images: sha8[APP] }] };
+    const first = await run(root, build);
+    assert.equal(first.code, 0, first.out.join("\n"));
+    const seed: Record<string, string> = {};
+    for (const k of puts(first)) seed[k] = first.object(k) ?? "";
+    const again = await run(root, build, { seed });
+    assert.equal(again.code, 0, again.out.join("\n"));
+    assert.deepEqual(puts(again), []);
+    assert.ok(again.out.includes(`PUBLISHED ${APP} ${commit} (1 articles)`), again.out.join("\n"));
   });
 });
 
-describe("publish-ci: order (bundle and images before the pointer)", () => {
-  it("writes every image, the image index and the bundle before the pointer, and deploys after it", () => {
-    const { root, commit, sha8 } = repo("2026-12-10T01:00:00Z", { [APP]: ["picture one", "picture two"] });
-    const r = run(root, { apps: [{ app: APP, images: sha8[APP] }] });
+describe("publish-ci: order (pictures and bundle before the pointer record)", () => {
+  it("every picture and the bundle are in R2 before the pointer record is written, and the deploy comes after it", async () => {
+    const { root, commit, sha8 } = repo(T, { [APP]: ["picture one", "picture two"] });
+    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] });
     assert.equal(r.code, 0, r.out.join("\n"));
     const order = r.calls.map((c) => (c.op === "deploy" ? "deploy" : `${c.op} ${c.key}`));
     const at = (s: string) => order.indexOf(s);
-    const pointer = at(`put ${APP}/current.json`);
-    assert.ok(pointer > 0, order.join("\n"));
-    for (const s of sha8[APP] ?? []) assert.ok(at(`put ${APP}/img/${s}.webp`) >= 0 && at(`put ${APP}/img/${s}.webp`) < pointer, order.join("\n"));
-    assert.ok(at(`put ${APP}/img/index.json`) < pointer, order.join("\n"));
-    assert.ok(at(`put ${APP}/v/${commit}/bundle.json`) >= 0 && at(`put ${APP}/v/${commit}/bundle.json`) < pointer, order.join("\n"));
-    assert.ok(at("deploy") > pointer, order.join("\n"));
+    const record = at(`put ${rec(commit)}`);
+    assert.ok(record > 0, order.join("\n"));
+    for (const s of sha8[APP] ?? []) {
+      const put = at(`put ${APP}/img/${s}.webp`);
+      assert.ok(put >= 0, `picture ${s} was never written:\n${order.join("\n")}`);
+      assert.ok(put < record, order.join("\n"));
+      assert.notEqual(r.object(`${APP}/img/${s}.webp`), null, `picture ${s} must exist in R2`);
+    }
+    const bundle = at(`put ${APP}/v/${commit}/bundle.json`);
+    assert.ok(bundle >= 0 && bundle < record, order.join("\n"));
+    assert.ok(at("deploy") > record, order.join("\n"));
     assert.deepEqual(r.meta(`${APP}/img/${sha8[APP]?.[0]}.webp`), { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" });
   });
 
-  it("uploads only the images the index doesn't list, then writes the index as the union", () => {
-    const { root, sha8 } = repo("2026-12-10T01:00:00Z", { [APP]: ["picture one", "picture two"] });
+  it("uploads only the pictures R2 doesn't have yet; the ones it has are not rewritten", async () => {
+    const { root, sha8 } = repo(T, { [APP]: ["picture one", "picture two"] });
     const [have, need] = sha8[APP] ?? [];
-    const r = run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { seed: { [`${APP}/img/index.json`]: JSON.stringify({ schemaVersion: 1, images: [have] }) } });
+    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { seed: { [`${APP}/img/${have}.webp`]: "picture one" } });
     assert.equal(r.code, 0, r.out.join("\n"));
-    const imgs = puts(r).filter((k) => k.endsWith(".webp"));
-    assert.deepEqual(imgs, [`${APP}/img/${need}.webp`]);
-    assert.deepEqual(JSON.parse(r.object(`${APP}/img/index.json`) ?? "{}").images, [have, need].sort());
+    assert.deepEqual(puts(r).filter((k) => k.endsWith(".webp")), [`${APP}/img/${need}.webp`]);
   });
 });
 
-describe("publish-ci: the pointer guard", () => {
-  it("keeps a live pointer whose commitTime is newer, and says so", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const live = pointerOf(OTHER, "2026-12-10T02:00:00.000Z");
-    const r = run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/current.json`]: live } });
-    assert.equal(r.code, 0, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), [], "the newer live pointer must not be overwritten");
-    assert.equal(r.object(`${APP}/current.json`), live);
-    assert.ok(r.out.includes(`POINTER: kept ${OTHER} (newer)`), r.out.join("\n"));
-  });
-
-  it("moves a live pointer whose commitTime is older", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/current.json`]: pointerOf(OTHER, "2026-12-10T00:59:59.000Z") } });
-    assert.equal(r.code, 0, r.out.join("\n"));
-    assert.equal(JSON.parse(r.object(`${APP}/current.json`) ?? "{}").commit, commit);
-  });
-
-  it("moves a live pointer whose commitTime is equal (≥, so a re-run of the same commit rewrites it)", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/current.json`]: pointerOf(commit, "2026-12-10T01:00:00.000Z") } });
-    assert.equal(r.code, 0, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), [`${APP}/current.json`]);
-    assert.ok(r.out.includes(`PUBLISHED ${APP} ${commit} (1 articles)`), r.out.join("\n"));
-  });
-
-  it("fails red when a racing build leaves an OLDER pointer after our write (read back)", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { env: { FAKE_R2_AFTER_PUT_POINTER: pointerOf(OTHER, "2026-12-10T00:00:00.000Z") } });
+describe("publish-ci: nothing is ever overwritten (R-30)", () => {
+  it("a bundle key that already holds different bytes fails the app and is left as it was; no record is written", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/v/${commit}/bundle.json`]: "{\"other\":true}" } });
     assert.equal(r.code, 1, r.out.join("\n"));
-    assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes(OTHER)), r.out.join("\n"));
+    assert.deepEqual(puts(r), []);
+    assert.equal(r.object(`${APP}/v/${commit}/bundle.json`), "{\"other\":true}");
+    assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes("never overwritten")), r.out.join("\n"));
+  });
+
+  it("a pointer record key that already holds different bytes fails the app and is left as it was", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { seed: { [rec(commit)]: "{\"other\":true}" } });
+    assert.equal(r.code, 1, r.out.join("\n"));
+    assert.deepEqual(recordPuts(r), []);
+    assert.equal(r.object(rec(commit)), "{\"other\":true}");
   });
 });
 
 describe("publish-ci: unknown is not absent", () => {
-  it("an unreadable live pointer fails the run and leaves the pointer alone", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const live = pointerOf(OTHER, "2026-12-09T00:00:00.000Z");
-    const r = run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/current.json`]: live }, env: { FAKE_R2_FAIL_GET: "current\\.json$" } });
+  it("an R2 read that fails (not the missing-key answer) fails the app before its record is written", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { env: { FAKE_R2_FAIL_GET: "/pointers/" } });
     assert.equal(r.code, 1, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), [], "an unreadable pointer must never be overwritten");
-    assert.equal(r.object(`${APP}/current.json`), live);
+    assert.deepEqual(recordPuts(r), []);
     assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && /UNKNOWN/.test(l)), r.out.join("\n"));
     assert.ok(!r.out.some((l) => l.startsWith(`PUBLISHED ${APP} ${commit}`)), r.out.join("\n"));
   });
 
-  it("a live pointer that isn't a valid pointer is UNKNOWN too, not absent", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { seed: { [`${APP}/current.json`]: "<html>oops</html>" } });
-    assert.equal(r.code, 1, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), []);
-    assert.equal(r.object(`${APP}/current.json`), "<html>oops</html>");
-  });
-
-  it("an unreadable image index fails the app before any image or pointer is written", () => {
-    const { root, sha8 } = repo("2026-12-10T01:00:00Z", { [APP]: ["picture one"] });
-    const r = run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_FAIL_GET: "index\\.json$" } });
+  it("an unreadable picture check writes no picture, no bundle and no record for that app", async () => {
+    const { root, sha8 } = repo(T, { [APP]: ["picture one"] });
+    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_FAIL_GET: "\\.webp$" } });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(puts(r).filter((k) => k.startsWith(`${APP}/`)), []);
   });
 
-  it("one app's unreadable pointer doesn't hold back another app; the run is still red", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }, { app: APP2 }] }, { env: { FAKE_R2_FAIL_GET: `^${APP}/current\\.json$` } });
+  it("one app's unreadable R2 doesn't hold back another app; the run is still red", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }, { app: APP2 }] }, { env: { FAKE_R2_FAIL_GET: `^${APP}/pointers/` } });
     assert.equal(r.code, 1, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r, APP), []);
-    assert.deepEqual(pointerPuts(r, APP2), [`${APP2}/current.json`]);
+    assert.deepEqual(recordPuts(r, APP), []);
+    assert.deepEqual(recordPuts(r, APP2), [rec(commit, APP2)]);
     assert.ok(r.out.includes(`PUBLISHED ${APP2} ${commit} (1 articles)`), r.out.join("\n"));
   });
 
-  it("a failed bundle upload never moves the pointer", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { env: { FAKE_R2_FAIL_PUT: "bundle\\.json$" } });
+  it("a failed bundle upload never writes the pointer record", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { env: { FAKE_R2_FAIL_PUT: "bundle\\.json$" } });
     assert.equal(r.code, 1, r.out.join("\n"));
-    assert.deepEqual(pointerPuts(r), []);
+    assert.deepEqual(recordPuts(r), []);
   });
 
-  it("a failed deploy is red, and the pointer it already moved is still reported", () => {
-    const { root, commit } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP }] }, { env: { FAKE_DEPLOY_FAIL: "1" } });
+  it("a failed deploy is red, and the record it already wrote is still reported", async () => {
+    const { root, commit } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { env: { FAKE_DEPLOY_FAIL: "1" } });
     assert.equal(r.code, 1, r.out.join("\n"));
-    assert.ok(r.out.includes(`PUBLISHED ${APP} ${commit} (1 articles)`), r.out.join("\n"));
     assert.ok(r.out.some((l) => l.startsWith("FAILED deploy")), r.out.join("\n"));
+  });
+
+  it("when what is live can't be read after the deploy, the app is FAILED UNKNOWN, never PUBLISHED", async () => {
+    const { root, commit } = repo(T);
+    const cases: [string, Fetch][] = [
+      ["a network error", () => Promise.reject(new Error("connect ECONNREFUSED"))],
+      ["a 503", async () => new Response("{}", { status: 503 })],
+      ["a 404", async () => new Response("{}", { status: 404 })],
+      ["a partial pointer", async () => new Response(JSON.stringify({ app: APP, commit }), { status: 200 })],
+    ];
+    for (const [name, f] of cases) {
+      const r = await run(root, { apps: [{ app: APP }] }, { fetch: f });
+      assert.equal(r.code, 1, `${name}: ${r.out.join("\n")}`);
+      assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}: UNKNOWN`)), `${name}: ${r.out.join("\n")}`);
+      assert.ok(!r.out.some((l) => l.startsWith("PUBLISHED")), name);
+    }
+  });
+
+  it("with no HELP_CONTENT_BASE_URL and no workers.dev URL from the deploy, the app is FAILED UNKNOWN", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { apps: [{ app: APP }] }, { env: { FAKE_DEPLOY_FAIL: "1" } });
+    assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}: UNKNOWN`) && l.includes("workers.dev")), r.out.join("\n"));
+  });
+
+  it("HELP_CONTENT_BASE_URL, when set, is where it reads (trailing slash ignored)", async () => {
+    const { root } = repo(T);
+    const seen: string[] = [];
+    const r = await run(root, { apps: [{ app: APP }] }, { env: { HELP_CONTENT_BASE_URL: "https://help.example/" }, fetch: async (u) => (seen.push(u), new Response("x", { status: 503 })) });
+    assert.equal(r.code, 1);
+    assert.deepEqual(seen, [`https://help.example/${APP}/current.json`]);
+  });
+
+  it("a Worker that serves an OLDER commit than the record just written is a red run", async () => {
+    const { root, commit } = repo(T);
+    const old = "0".repeat(40);
+    const olderTime = "2026-12-09T00:00:00.000Z";
+    const p = { schemaVersion: 1, app: APP, commit: old, commitTime: olderTime, builtAt: olderTime, bundlePath: `/${APP}/v/${old}/bundle.json`, bundleSha256: "a".repeat(64), articleCount: 1 };
+    const r = await run(root, { apps: [{ app: APP }] }, { fetch: async () => new Response(JSON.stringify(p), { status: 200 }) });
+    assert.equal(r.code, 1, r.out.join("\n"));
+    assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes("older")), r.out.join("\n"));
+    assert.ok(!r.out.some((l) => l.startsWith(`PUBLISHED ${APP} ${commit}`)));
   });
 });
 
 describe("publish-ci: a refused or broken build uploads nothing", () => {
-  it("a refused build exits 1 with 0 wrangler calls", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { refuse: true });
+  it("a refused build exits 1 with 0 wrangler calls", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { refuse: true });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(r.calls, []);
   });
 
-  it("a build that wrote one app's bundle and then refused another uploads nothing (scripts/build.ts writes passing apps first)", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { refuse: true, apps: [{ app: APP }] });
+  it("a build that wrote one app's bundle and then refused another uploads nothing (scripts/build.ts writes passing apps first)", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { refuse: true, apps: [{ app: APP }] });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(r.calls, []);
   });
 
-  it("a bundle whose sha256 doesn't match its pointer uploads nothing, for any app", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP2 }, { app: APP, corruptSha: true }] });
+  it("a bundle whose sha256 doesn't match its pointer uploads nothing, for any app", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { apps: [{ app: APP2 }, { app: APP, corruptSha: true }] });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(r.calls, []);
   });
 
-  it("a bundle naming a picture that isn't in images/<app>/ uploads nothing", () => {
-    const { root } = repo("2026-12-10T01:00:00Z");
-    const r = run(root, { apps: [{ app: APP, images: ["0badf00d"] }] });
+  it("a bundle naming a picture that isn't in images/<app>/ uploads nothing", async () => {
+    const { root } = repo(T);
+    const r = await run(root, { apps: [{ app: APP, images: ["0badf00d"] }] });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(r.calls, []);
   });
 });
 
 describe("publish-ci: shallow clones (Workers Builds)", () => {
-  it("deepens a shallow clone before building, so per-file git dates are the files' own", () => {
-    const { root: origin } = repo("2026-12-10T01:00:00Z");
+  it("deepens a shallow clone before building, so per-file git dates are the files' own", async () => {
+    const { root: origin } = repo(T);
     writeFileSync(join(origin, "README.md"), "second\n");
     git(origin, ["commit", "-q", "-am", "second"], "2026-12-10T02:00:00Z");
     const clone = tmp("shallow");
     execFileSync("git", ["clone", "-q", "--depth", "1", `file://${origin}`, clone], { env: gitEnv("2026-12-10T02:00:00Z") });
     assert.equal(git(clone, ["rev-parse", "--is-shallow-repository"]), "true");
-    const r = run(clone, { apps: [{ app: APP }] });
+    const r = await run(clone, { apps: [{ app: APP }] });
     assert.equal(r.code, 0, r.out.join("\n"));
     assert.equal(git(clone, ["rev-parse", "--is-shallow-repository"]), "false");
     assert.equal(git(clone, ["rev-list", "--count", "HEAD"]), "2");
   });
 
-  it("a shallow clone that can't be deepened fails before the build, with 0 wrangler calls", () => {
-    const { root: origin } = repo("2026-12-10T01:00:00Z");
+  it("a shallow clone that can't be deepened fails before the build, with 0 wrangler calls", async () => {
+    const { root: origin } = repo(T);
     writeFileSync(join(origin, "README.md"), "second\n");
     git(origin, ["commit", "-q", "-am", "second"], "2026-12-10T02:00:00Z");
     const clone = tmp("shallow");
     execFileSync("git", ["clone", "-q", "--depth", "1", `file://${origin}`, clone], { env: gitEnv("2026-12-10T02:00:00Z") });
     git(clone, ["remote", "set-url", "origin", `file://${origin}-gone`]);
-    const r = run(clone, { apps: [{ app: APP }] });
+    const r = await run(clone, { apps: [{ app: APP }] });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(r.calls, []);
     assert.ok(r.out.some((l) => /shallow/i.test(l)), r.out.join("\n"));
@@ -330,15 +362,16 @@ describe("publish-ci: shallow clones (Workers Builds)", () => {
 });
 
 describe("publish-ci: the real build", () => {
-  it("publishes this repo's real bundle: PUBLISHED <app> <HEAD> (<n> articles) for every app under articles/", { timeout: 180_000 }, () => {
+  it("publishes this repo's real bundle: PUBLISHED <app> <HEAD> (<n> articles) for every app under articles/", { timeout: 180_000 }, async () => {
     const head = git(ROOT, ["rev-parse", "HEAD"]);
     const apps = readdirSync(join(ROOT, "articles")).sort();
-    const r = run(ROOT, null, { realBuild: true });
+    const r = await run(ROOT, null, { realBuild: true });
     assert.equal(r.code, 0, r.out.join("\n"));
     for (const app of apps) {
       const n = readdirSync(join(ROOT, "articles", app)).filter((f) => f.endsWith(".md")).length;
       assert.ok(r.out.includes(`PUBLISHED ${app} ${head} (${n} articles)`), r.out.join("\n"));
-      const pointer = JSON.parse(r.object(`${app}/current.json`) ?? "{}") as { bundleSha256: string; bundlePath: string };
+      const key = recordPuts(r, app)[0] ?? "";
+      const pointer = JSON.parse(r.object(key) ?? "{}") as { bundleSha256: string; bundlePath: string };
       const bundle = r.object(pointer.bundlePath.slice(1)) ?? "";
       assert.equal(createHash("sha256").update(bundle).digest("hex"), pointer.bundleSha256);
     }

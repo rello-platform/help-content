@@ -46,26 +46,40 @@ Paste it in the PR body.
 ## Publishing (P-3): every push to main, no step to remember
 
 Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it
-from a laptop. It:
+from a laptop. **No R2 object is ever overwritten (R-30):** every key names its content, and is written only when absent.
 
-0. deepens a shallow clone, so each article's `updatedAt` is its own last commit (on a depth-1 clone every file
-   reads as HEAD); if it can't, the run fails before the build;
-1. builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing;
-2. per app, uploads the pictures `<app>/img/index.json` doesn't list, then the index, then `<app>/v/<commit>/bundle.json`;
-3. reads the live `<app>/current.json` and writes the new one only if this commit's `commitTime` ≥ the live one
-   (else `POINTER: kept <sha> (newer)`), then reads it back. A live pointer that can't be read (anything but R2's
-   "key does not exist") is UNKNOWN: that app fails and its pointer is left alone;
-4. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`;
-5. prints `PUBLISHED <app> <commit> (<n> articles)` per app.
+0. `WORKERS_CI_BRANCH` set and not `main` → exit 1 before anything. A shallow clone is deepened, so each article's
+   `updatedAt` is its own last commit (on a depth-1 clone every file reads as HEAD); if it can't be, the run fails.
+1. Builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing. Each pointer must pass
+   `worker/pointer.mjs` (the Worker's own validator) before anything is uploaded.
+2. Per app: the pictures R2 lacks, then `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
+   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. A key that already holds the same bytes
+   (a re-run) is left alone; one that holds different bytes fails the app. An R2 read that fails is UNKNOWN and
+   fails the app: only wrangler's "The specified key does not exist." means absent.
+3. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`.
+4. Reads `<base>/<app>/current.json` from the Worker (`$HELP_CONTENT_BASE_URL`, else the workers.dev URL wrangler
+   printed) and prints `PUBLISHED <app> <commit> (<n> articles)`, or `POINTER: newer <sha> is live`, or `FAILED`
+   (an older commit served, or what is live couldn't be read: unknown is red).
 
-| Path | Cache-Control |
+**Which commit is current is decided by the Worker, at read time.** It lists `<app>/pointers/` (R2 lists keys
+ascending, so the first is the newest commitTime) and serves the first **valid** record, walking past invalid ones
+(at most 10). Two publishes in any order or interleaving end serving the newer commit. Equal commitTimes: the
+commit string breaks the tie (ascending), the same way in either order. A record is valid only when it is the exact
+pointer shape (`worker/pointer.mjs`: every field, no extras, `bundlePath` = that app's bundle key for that commit)
+and its key names its own commit and commitTime.
+
+| Path | Answer |
 |---|---|
 | `/<app>/v/<commit>/bundle.json`, `/<app>/img/<sha8>.webp` | `public, max-age=31536000, immutable` |
-| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate` |
-| `/health` → `{ worker, apps: { <app>: <commit> \| null \| "unknown"> } }` | `no-store` |
+| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate`; the isolate reuses its answer ≤ 10 s; `Cache-Control: no-cache` on the request reads fresh |
+| `/health` → `{ worker, apps: { <app>: <commit> \| null \| "unknown" \| { commit, newestRecord: "invalid", skipped, reason } } }` | `no-store` |
 
-Anything else is 404. An R2 read that fails is 503, never 404. Check a merge went live:
-`GET <base>/<app>/current.json` → `commit` = the merge SHA.
+Anything else is 404. An R2 list or get that fails is 503, never 404; records that exist but are all invalid are 503
+too. Check a merge went live: `GET <base>/<app>/current.json` → `commit` = the merge SHA.
+
+R2 operations: per publish, per app, 1 get per picture + 1 put per missing picture, 1 get + ≤ 1 put for the bundle,
+1 get + ≤ 1 put for the record, then 1 deploy and 1 read of current.json. Per current.json answer the isolate hasn't
+cached: 1 list (Class A, limit 1) + 1 get (Class B), plus 1 of each per invalid record skipped.
 
 ## Use the package
 

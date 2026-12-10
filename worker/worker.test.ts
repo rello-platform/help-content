@@ -12,7 +12,7 @@ import { after, before, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildSync } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
-import { BUCKET } from "./paths.mjs";
+import { BUCKET, MAX_RECORD_WALK, recordKey } from "./paths.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "https://help-content.test";
@@ -20,7 +20,13 @@ const APP = "pathfinder-pro";
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const WORKER_COMMIT = "89abcdef0123456789abcdef0123456789abcdef";
 const SHA8 = "1a2b3c4d";
-const POINTER = JSON.stringify({ schemaVersion: 1, app: APP, commit: COMMIT, commitTime: "2026-12-10T01:00:00.000Z", builtAt: "2026-12-10T01:00:00.000Z", bundlePath: `/${APP}/v/${COMMIT}/bundle.json`, bundleSha256: "a".repeat(64), articleCount: 1 });
+const pointerOf = (commit: string, time: string, app = APP) =>
+  JSON.stringify({ schemaVersion: 1, app, commit, commitTime: time, builtAt: time, bundlePath: `/${app}/v/${commit}/bundle.json`, bundleSha256: "a".repeat(64), articleCount: 1 });
+const T1 = "2026-12-10T01:00:00.000Z";
+const POINTER = pointerOf(COMMIT, T1);
+/** Seeds a pointer record the way publish-ci writes it (worker/paths.mjs recordKey). */
+const seedRecord = async (r2: { put: (k: string, v: string) => Promise<unknown> }, commit: string, time: string, text = pointerOf(commit, time), app = APP) =>
+  r2.put(recordKey(app, time, commit), text);
 const BUNDLE = JSON.stringify({ schemaVersion: 1, app: APP, commit: COMMIT });
 
 function workerScript(): string {
@@ -45,7 +51,9 @@ describe("worker: paths and cache headers", () => {
   before(async () => {
     mf = await worker({ WORKER_COMMIT, HELP_APPS: APP });
     const r2 = await mf.getR2Bucket("HELP_CONTENT");
-    await r2.put(`${APP}/current.json`, POINTER);
+    await seedRecord(r2, COMMIT, T1);
+    // An older record: never the one served.
+    await seedRecord(r2, "1".repeat(40), "2026-12-09T01:00:00.000Z");
     await r2.put(`${APP}/v/${COMMIT}/bundle.json`, BUNDLE);
     await r2.put(`${APP}/img/${SHA8}.webp`, "RIFF....WEBP");
     await r2.put(`${APP}/img/index.json`, JSON.stringify({ schemaVersion: 1, images: [SHA8] }));
@@ -54,7 +62,7 @@ describe("worker: paths and cache headers", () => {
     await mf.dispose();
   });
 
-  it("serves current.json with max-age=30, must-revalidate and the strong ETag \"<commit>\"", async () => {
+  it("serves current.json from the newest pointer record, with max-age=30, must-revalidate and the strong ETag \"<commit>\"", async () => {
     const res = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("cache-control"), "public, max-age=30, must-revalidate");
@@ -125,16 +133,22 @@ describe("worker: paths and cache headers", () => {
 });
 
 describe("worker: /health", () => {
-  it("lists every app: its live commit, null when it has no pointer, \"unknown\" when its pointer can't be read", async () => {
+  it("lists every app: its live commit, null with no records, and a skipped invalid newest record, never hidden", async () => {
     const mf = await worker({ WORKER_COMMIT, HELP_APPS: `${APP},home-ready,rello` });
     try {
       const r2 = await mf.getR2Bucket("HELP_CONTENT");
-      await r2.put(`${APP}/current.json`, POINTER);
-      await r2.put("home-ready/current.json", "not json");
+      await seedRecord(r2, COMMIT, T1);
+      const older = "2".repeat(40);
+      await seedRecord(r2, older, T1, pointerOf(older, T1, "home-ready"), "home-ready");
+      await seedRecord(r2, "3".repeat(40), "2026-12-10T09:00:00.000Z", "not json", "home-ready");
       const res = await mf.dispatchFetch(`${BASE}/health`);
       assert.equal(res.status, 200);
       assert.equal(res.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await res.json(), { worker: WORKER_COMMIT, apps: { [APP]: COMMIT, "home-ready": "unknown", rello: null } });
+      const body = (await res.json()) as { worker: string; apps: Record<string, unknown> };
+      assert.equal(body.worker, WORKER_COMMIT);
+      assert.equal(body.apps[APP], COMMIT);
+      assert.equal(body.apps.rello, null);
+      assert.deepEqual({ ...(body.apps["home-ready"] as object), reason: "…" }, { commit: older, newestRecord: "invalid", skipped: 1, reason: "…" });
     } finally {
       await mf.dispose();
     }
@@ -153,9 +167,99 @@ describe("worker: /health", () => {
   });
 });
 
+describe("worker: the newest valid record (R-30)", () => {
+  it("serves the newest record by commitTime, whatever order the records were written in", async () => {
+    const mf = await worker({});
+    try {
+      const r2 = await mf.getR2Bucket("HELP_CONTENT");
+      const newest = "4".repeat(40);
+      await seedRecord(r2, newest, "2026-12-10T08:00:00.000Z");
+      await seedRecord(r2, COMMIT, T1);
+      await seedRecord(r2, "5".repeat(40), "2026-12-10T04:00:00.000Z");
+      const res = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("etag"), `"${newest}"`);
+    } finally {
+      await mf.dispose();
+    }
+  });
+
+  it("skips newer invalid records (partial, wrong path, key/commit mismatch) and serves the newest valid one", async () => {
+    const mf = await worker({});
+    try {
+      const r2 = await mf.getR2Bucket("HELP_CONTENT");
+      await seedRecord(r2, COMMIT, T1);
+      const bad = (n: string) => n.repeat(40);
+      await seedRecord(r2, bad("6"), "2026-12-10T05:00:00.000Z", JSON.stringify({ app: APP, commit: bad("6") }));
+      await seedRecord(r2, bad("7"), "2026-12-10T06:00:00.000Z", JSON.stringify({ ...JSON.parse(pointerOf(bad("7"), "2026-12-10T06:00:00.000Z")), bundlePath: "/does-not-exist" }));
+      // A valid pointer filed under another commit's key: the key would lie about what it holds.
+      await r2.put(recordKey(APP, "2026-12-10T07:00:00.000Z", bad("8")), pointerOf(bad("9"), "2026-12-10T07:00:00.000Z"));
+      const res = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("etag"), `"${COMMIT}"`);
+      assert.equal(await res.text(), POINTER);
+    } finally {
+      await mf.dispose();
+    }
+  });
+
+  it("records that exist but are all invalid are 503, not 404 (no valid pointer is not no pointer)", async () => {
+    const mf = await worker({});
+    try {
+      const r2 = await mf.getR2Bucket("HELP_CONTENT");
+      await seedRecord(r2, COMMIT, T1, "{}");
+      const res = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
+      assert.equal(res.status, 503);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      await res.text();
+    } finally {
+      await mf.dispose();
+    }
+  });
+
+  it(`more than ${MAX_RECORD_WALK} invalid newest records is 503 and "unknown" on /health`, async () => {
+    const mf = await worker({ HELP_APPS: APP });
+    try {
+      const r2 = await mf.getR2Bucket("HELP_CONTENT");
+      await seedRecord(r2, COMMIT, T1);
+      for (let i = 0; i < MAX_RECORD_WALK; i++) await seedRecord(r2, (i + 10).toString(16).repeat(40).slice(0, 40), `2026-12-10T1${i}:00:00.000Z`, "{}");
+      const res = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
+      assert.equal(res.status, 503);
+      await res.text();
+      const h = await mf.dispatchFetch(`${BASE}/health`);
+      assert.deepEqual(((await h.json()) as { apps: Record<string, unknown> }).apps, { [APP]: "unknown" });
+    } finally {
+      await mf.dispose();
+    }
+  });
+
+  it("a request with Cache-Control: no-cache sees a record written after the isolate cached its answer", async () => {
+    const mf = await worker({});
+    try {
+      const r2 = await mf.getR2Bucket("HELP_CONTENT");
+      await seedRecord(r2, COMMIT, T1);
+      const first = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
+      assert.equal(first.headers.get("etag"), `"${COMMIT}"`);
+      await first.text();
+      const newer = "a".repeat(40);
+      await seedRecord(r2, newer, "2026-12-10T02:00:00.000Z");
+      const fresh = await mf.dispatchFetch(`${BASE}/${APP}/current.json`, { headers: { "cache-control": "no-cache" } });
+      assert.equal(fresh.headers.get("etag"), `"${newer}"`);
+      await fresh.text();
+    } finally {
+      await mf.dispose();
+    }
+  });
+});
+
 describe("worker: R2 itself failing is 503, never 404", () => {
   type Handler = { fetch: (req: Request, env: unknown) => Promise<Response> };
-  const throwing = { get: async () => Promise.reject(new Error("R2 down (test)")) };
+  const throwing = { get: async () => Promise.reject(new Error("R2 down (test)")), list: async () => Promise.reject(new Error("R2 down (test)")) };
+  /** list answers, get throws: the record can be found but not read. */
+  const getThrows = {
+    get: async () => Promise.reject(new Error("R2 get down (test)")),
+    list: async () => ({ objects: [{ key: recordKey(APP, T1, COMMIT) }], truncated: false, delimitedPrefixes: [] }),
+  };
   const quiet = <T>(fn: () => Promise<T>): Promise<T> => {
     const orig = console.error;
     console.error = () => undefined;
@@ -168,10 +272,10 @@ describe("worker: R2 itself failing is 503, never 404", () => {
     return mod.default;
   };
 
-  it("current.json and a bundle answer 503 no-store when the bucket read throws", async () => {
+  it("current.json and a bundle answer 503 no-store when the bucket list or get throws", async () => {
     const h = await load();
-    for (const path of [`/${APP}/current.json`, `/${APP}/v/${COMMIT}/bundle.json`]) {
-      const res = await quiet(() => h.fetch(new Request(`${BASE}${path}`), { HELP_CONTENT: throwing }));
+    for (const [bucket, path] of [[throwing, `/${APP}/current.json`], [getThrows, `/${APP}/current.json`], [throwing, `/${APP}/v/${COMMIT}/bundle.json`]] as const) {
+      const res = await quiet(() => h.fetch(new Request(`${BASE}${path}`), { HELP_CONTENT: bucket }));
       assert.equal(res.status, 503, path);
       assert.equal(res.headers.get("cache-control"), "no-store", path);
     }

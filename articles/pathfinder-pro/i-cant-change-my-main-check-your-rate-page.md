@@ -18,9 +18,7 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Edit]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-page-says-live-but-borrowers-see-its-off

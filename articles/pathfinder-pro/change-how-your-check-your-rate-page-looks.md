@@ -19,7 +19,6 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Edit, Style]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.editor-words
     standIn: true
   - id: pfp.cyr.style-logo

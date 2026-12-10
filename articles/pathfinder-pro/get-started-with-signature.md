@@ -16,15 +16,12 @@ quickAnswer: >-
 path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.signature
-    standIn: true
   - id: pfp.setup.identity
     standIn: true
   - id: pfp.my-rates.sample-borrower
-    standIn: true
   - id: pfp.my-rates.lenders
     standIn: true
   - id: pfp.settings.compliance
-    standIn: true
   - id: pfp.email-signature.page
     standIn: true
 video: coming-soon

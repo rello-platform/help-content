@@ -19,9 +19,7 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Edit]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
   - id: pfp.settings.billing
     standIn: true
 related:

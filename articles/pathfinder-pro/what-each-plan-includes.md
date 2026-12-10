@@ -22,7 +22,6 @@ shots:
   - id: pfp.account-menu.open
     standIn: true
   - id: pfp.account-menu.cyr
-    standIn: true
   - id: pfp.upgrade.signature
     standIn: true
 related:

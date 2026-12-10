@@ -22,7 +22,6 @@ shots:
   - id: pfp.setup.identity
     standIn: true
   - id: pfp.settings.compliance
-    standIn: true
 video: coming-soon
 related:
   - get-started-with-rates

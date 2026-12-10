@@ -18,7 +18,6 @@ quickAnswer: >-
 path: [Your name, Pipeline (Quotes), Quotes]
 shots:
   - id: pfp.pipeline.quotes
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it

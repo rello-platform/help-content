@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, People, Add a person]
 shots:
   - id: pfp.get-started.cyr-team-owner
-    standIn: true
   - id: pfp.settings.people
     standIn: true
   - id: pfp.my-rates.team-lenders

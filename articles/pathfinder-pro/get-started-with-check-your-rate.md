@@ -16,21 +16,16 @@ quickAnswer: >-
 path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.cyr
-    standIn: true
   - id: pfp.setup.identity
     standIn: true
   - id: pfp.my-rates.sample-borrower
-    standIn: true
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.lenders
     standIn: true
   - id: pfp.settings.compliance
-    standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
   - id: pfp.pipeline.quotes
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it

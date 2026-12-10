@@ -1,0 +1,241 @@
+{
+  "shots": {
+    "pfp.account-menu.cyr": {
+      "alt": "PathfinderPro's menu on the Check Your Rate plan. Check Your Rate, Pipeline (Quotes) and My Rates open; Rate Widget and Email Signature show a lock.",
+      "shotAt": "2026-12-10T18:48:33.515Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "circle",
+          "x": 0.937,
+          "y": 0.0306
+        },
+        {
+          "n": 2,
+          "kind": "circle",
+          "x": 0.9111,
+          "y": 0.4578
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.cyr.desktop.d17bf8f6.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.cyr.phone.0d2caf52.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.page-on": {
+      "alt": "The Check Your Rate editor. At the top right are the Live or Off badge and the Page on switch.",
+      "shotAt": "2026-12-10T18:48:33.515Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "circle",
+          "x": 0.8653,
+          "y": 0.1678
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.page-on.desktop.364425a1.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.page-on.phone.5611bd6f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.pages-list": {
+      "alt": "Check Your Rate pages: the main page's row with its link, Page on or Page off, and the Edit button.",
+      "shotAt": "2026-12-10T18:48:33.515Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "circle",
+          "x": 0.8146,
+          "y": 0.3317
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.pages-list.desktop.f715d8a0.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.pages-list.phone.72254611.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.get-started.cyr": {
+      "alt": "PathfinderPro's Get started page on the Check Your Rate plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
+      "shotAt": "2026-12-10T18:48:33.515Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2556,
+          "y": 0.0022,
+          "w": 0.4889,
+          "h": 0.9978
+        }
+      ],
+      "desktop": {
+        "file": "pfp.get-started.cyr.desktop.c09e923b.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.get-started.cyr.phone.1ebca01f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.get-started.cyr-team-owner": {
+      "alt": "PathfinderPro's Get started page on the Check Your Rate Team plan. The Get set up card lists nine, ending with Invite your loan officers, steps, each with a circle that checks off by itself.",
+      "shotAt": "2026-12-10T18:49:27.313Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2556,
+          "y": 0.1042,
+          "w": 0.4889,
+          "h": 0.8692
+        }
+      ],
+      "desktop": {
+        "file": "pfp.get-started.cyr-team-owner.desktop.32cd5975.webp",
+        "w": 2880,
+        "h": 2400
+      },
+      "phone": {
+        "file": "pfp.get-started.cyr-team-owner.phone.ecbb8d2d.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.get-started.rates": {
+      "alt": "PathfinderPro's Get started page on the Rates plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
+      "shotAt": "2026-12-10T18:45:53.416Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2556,
+          "y": 0.0644,
+          "w": 0.4889,
+          "h": 0.9356
+        }
+      ],
+      "desktop": {
+        "file": "pfp.get-started.rates.desktop.f9651ee3.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.get-started.rates.phone.c0e4fe74.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.get-started.signature": {
+      "alt": "PathfinderPro's Get started page on the Signature plan. The Get set up card lists six steps, each with a circle that checks off by itself.",
+      "shotAt": "2026-12-10T18:47:15.507Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2556,
+          "y": 0.2278,
+          "w": 0.4889,
+          "h": 0.69
+        }
+      ],
+      "desktop": {
+        "file": "pfp.get-started.signature.desktop.e4fdb0b0.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.get-started.signature.phone.1620f4ce.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.my-rates.sample-borrower": {
+      "alt": "The Set Your Default Assumptions card on My Rates, with Loan amount, Down payment (%), Credit score, Other details and the Save borrower button.",
+      "shotAt": "2026-12-10T18:45:53.416Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1611,
+          "y": 0.0889,
+          "w": 0.6778,
+          "h": 0.55
+        }
+      ],
+      "desktop": {
+        "file": "pfp.my-rates.sample-borrower.desktop.0101436e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.my-rates.sample-borrower.phone.1b2a62e0.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.pipeline.quotes": {
+      "alt": "Pipeline with the Quotes tab open. Each card shows a borrower, the loan they priced and the rates they saw.",
+      "shotAt": "2026-12-10T18:48:33.515Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "circle",
+          "x": 0.3493,
+          "y": 0.15
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.0667,
+          "y": 0.1933,
+          "w": 0.8667,
+          "h": 0.7956
+        }
+      ],
+      "desktop": {
+        "file": "pfp.pipeline.quotes.desktop.17401519.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.pipeline.quotes.phone.c21ea329.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.settings.compliance": {
+      "alt": "The Compliance page's Your licensing form: the Individual NMLS ID box and the top of the Licensed states list.",
+      "shotAt": "2026-12-10T18:45:53.416Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.settings.compliance.desktop.092b3195.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.compliance.phone.e9129f7f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    }
+  }
+}

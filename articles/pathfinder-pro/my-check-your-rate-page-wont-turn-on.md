@@ -22,7 +22,6 @@ shots:
   - id: pfp.setup.identity
     standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

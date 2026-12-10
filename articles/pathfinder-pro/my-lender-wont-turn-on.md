@@ -21,7 +21,6 @@ shots:
   - id: pfp.my-rates.lenders
     standIn: true
   - id: pfp.my-rates.sample-borrower
-    standIn: true
   - id: pfp.my-rates.team-lenders
     standIn: true
 related:

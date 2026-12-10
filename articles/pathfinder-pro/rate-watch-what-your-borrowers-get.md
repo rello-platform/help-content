@@ -24,7 +24,6 @@ shots:
   - id: pfp.settings.rate-watch
     standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - what-borrowers-see-on-your-check-your-rate-page

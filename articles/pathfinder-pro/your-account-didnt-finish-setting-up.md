@@ -20,7 +20,6 @@ shots:
   - id: pfp.setup.not-finished
     standIn: true
   - id: pfp.get-started.rates
-    standIn: true
 related:
   - still-being-set-up
   - get-started-with-signature

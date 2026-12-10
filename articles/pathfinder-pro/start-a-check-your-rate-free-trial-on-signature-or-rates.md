@@ -26,7 +26,6 @@ shots:
   - id: pfp.upgrade.cyr-started
     standIn: true
   - id: pfp.cyr.pages-list
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it

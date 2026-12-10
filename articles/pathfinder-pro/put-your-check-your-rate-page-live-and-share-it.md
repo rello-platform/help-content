@@ -17,11 +17,9 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Go Live, Page on]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.go-live-address
     standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
   - id: pfp.cyr.share-it
     standIn: true
 video: coming-soon

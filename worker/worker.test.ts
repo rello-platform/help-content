@@ -129,7 +129,7 @@ describe("worker: paths and cache headers", () => {
       ["/home-ready/current.json"],
       [`/${APP}/current.json`, { method: "POST", body: "{}" }],
       ["/"],
-      ["/e"],
+      // GET /e is 405 since P-10 (HA-302): worker/views.test.ts.
       ["/health/"],
     ];
     for (const [path, init] of cases) {

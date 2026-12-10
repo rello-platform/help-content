@@ -104,15 +104,6 @@ terms:
   - term: Still row
     meaning: "A rate line that shows every loan side by side, with no motion."
     seeAlso: outlook-shows-only-one-rate
-  # HA-423 (R-54): wave 2b's words (PR #10 @ 5bb79b07, :103-109), so one definition. seeAlso points at T-10 until #10 merges
-  # (its how-to is not on this branch); keep #10's entry and seeAlso when the two meet.
-  - term: DNS
-    meaning: "Your domain's settings. They tell the internet where your domain points. Often kept where you bought the domain."
-    seeAlso: my-custom-domain-wont-connect
-  - term: CNAME record
-    meaning: "The one DNS record that points your own domain at your Check Your Rate page."
-    aliases: [CNAME]
-    seeAlso: my-custom-domain-wont-connect
   # Added in wave 2a (H-1..H-11); FACTS §2A, §2B.
   - term: Rate line
     meaning: "The row of today's rates in your email signature: 1 to 4 loans, shown as Fade, Still row or Headline."

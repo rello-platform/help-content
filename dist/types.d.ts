@@ -243,6 +243,42 @@ export type HelpLoadResult = {
     status: "unavailable";
     failure: HelpLoadFailure;
 };
+/**
+ * `createHelpLoader` options (`./server`, platform spec §4.4). The app passes `baseUrl` (its `HELP_CONTENT_BASE_URL`);
+ * the package reads no env var. `appSlug` must be one of `APP_SLUGS` (`@rello-platform/slugs`).
+ */
+export interface HelpLoaderOptions {
+    appSlug: string;
+    /** `https:`, or `http://localhost` in development. A trailing slash is stripped. */
+    baseUrl: string;
+    fetch?: typeof fetch;
+    /** Milliseconds since the epoch; defaults to `Date.now`. */
+    now?: () => number;
+    /** How long a check (good or failed) is reused with no network. Default 60 000. */
+    freshMs?: number;
+    /** Per request. Default 3 000. */
+    timeoutMs?: number;
+}
+/** What `createHelpLoader` returns. `get()` never rejects: every outcome is a HelpLoadResult (R-4). */
+export interface HelpLoader {
+    get(): Promise<HelpLoadResult>;
+}
+/**
+ * Why a search returned what it did. "no-match" (searched, nothing found), "too-short" (not searched) and
+ * "unavailable" (the bundle's index could not be read) are kept apart, so a caller never counts an unreadable index
+ * or a one-letter query as a search that found nothing (`unknown-is-not-absent`).
+ */
+export type HelpSearchReason = "ok" | "no-match" | "too-short" | "unavailable";
+/** The hits (at most 8, best first), carrying their reason. Still a `HelpSearchHit[]`, so it fits HelpSearch's `search` prop. */
+export type HelpSearchResult = HelpSearchHit[] & {
+    reason: HelpSearchReason;
+};
+/** What `createHelpSearch(bundle)` returns (`./search`). */
+export type HelpSearchFn = (query: string) => HelpSearchResult;
+/** The search params `articlesForPath` reads `tab` from: a query string, `URLSearchParams`, or Next's `ReadonlyURLSearchParams`. */
+export type HelpRouteSearch = string | {
+    get(name: string): string | null;
+};
 /** The Help Center footer line "Help content <sha7> · updated <age>" (+ "· couldn't refresh"), R-3. */
 export interface HelpFooterInfo {
     commit: string;

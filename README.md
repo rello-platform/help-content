@@ -4,7 +4,7 @@ Help Center articles for every Rello Platform app, and the package `@rello-platf
 
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFORM-261209.md` (HELP PAGES KA).
 
-## What's here (v0.2.0, units P-1 and P-2)
+## What's here (v0.3.0, units P-1, P-2 and P-4)
 
 | Path | What |
 |---|---|
@@ -14,10 +14,10 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `synonyms/_shared.yaml`, `synonyms/<app>.yaml` | Everyday words → the words articles use, for search. |
 | `articles/<app>/<slug>.md` | One article: YAML front matter, then the body (`:::step`, `:::callout` blocks). |
 | `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
-| `src/` | The package: `types.ts` (every help type) and `schema.ts` (the validators). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
+| `src/` | The package: `types.ts` (every help type), `schema.ts` (the validators), `routes.ts` (root), `search.ts` (`./search`), `server.ts` (`./server`). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
 | `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test. |
 
-Later units add publishing through the Worker (P-3), the loader and search entries (P-4), the preview (P-8), the shot runner (P-9) and measurement (P-10).
+Later units add publishing through the Worker (P-3), the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
 
 ## Build the bundles
 
@@ -45,12 +45,30 @@ Paste it in the PR body.
 
 ```jsonc
 // package.json — pin a tag, never a branch
-"@rello-platform/help-content": "github:rello-platform/help-content#v0.1.0"
+"@rello-platform/help-content": "github:rello-platform/help-content#v0.3.0"
 ```
 
+Three entries (spec §4.4):
+
 ```ts
-import { validateHelpEvent, type HelpBundle, type HelpEvent } from "@rello-platform/help-content";
+// Server only (throws on import in a browser). The app passes its HELP_CONTENT_BASE_URL; the package reads no env.
+import { createHelpLoader } from "@rello-platform/help-content/server";
+const help = createHelpLoader({ appSlug: "pathfinder-pro", baseUrl: process.env.HELP_CONTENT_BASE_URL ?? "" });
+const r = await help.get(); // "ok" | "stale" (last good copy + failure) | "unavailable" (no copy: HelpUnavailable, R-4)
+
+// Browser: search over the bundle's prebuilt index. Each result carries a reason:
+// "ok" | "no-match" | "too-short" (under 2 characters) | "unavailable" (the index can't be read).
+import { createHelpSearch } from "@rello-platform/help-content/search";
+const search = createHelpSearch(bundle); // at most 8 hits; AND, then OR when AND finds nothing
+
+// Anywhere: "Help for this page" from the bundle's route map ([name] segments; ?tab= only through `search`).
+import { articlesForPath, type HelpBundle } from "@rello-platform/help-content";
+const forPage = articlesForPath(bundle, usePathname(), useSearchParams()); // [] for an unknown path
 ```
+
+The loader caches per process (keyed `baseUrl|appSlug`): a check is reused for 60 s, concurrent calls share one,
+`current.json` is read with `If-None-Match`, and the bundle is fetched only when the commit changes and its sha256,
+app and schema version check out. A failure is logged once per change of state.
 
 ## Write an article
 

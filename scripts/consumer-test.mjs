@@ -3,8 +3,11 @@
 // the shipped dist/ could not be imported). Run by .husky/pre-push after `npm run compile`.
 //   1. `npm pack` this repo (exactly the files a git install gets);
 //   2. install that tarball into a fresh temp project;
-//   3. plain Node imports the package by name: the runtime exports are EXACTLY the listed set, and the schema runs;
-//   4. tsc --noEmit of a TypeScript consumer of every type, under NodeNext and under Bundler;
+//   3. plain Node imports each entry by name (root, ./search, ./server): each entry's runtime exports are EXACTLY its
+//      listed set; the schema runs; articlesForPath matches a route; createHelpSearch searches a MiniSearch index made
+//      with the INSTALLED minisearch (a runtime dependency); createHelpLoader loads a bundle through a fake fetch;
+//   3b. under a fake `window`, ./server throws on import while the root and ./search load (browser-safe);
+//   4. tsc --noEmit of a TypeScript consumer of every type and all three entries, under NodeNext and under Bundler;
 //   5. the temp dirs are removed in `finally`.
 // Any failure exits 1. Nothing here is optional and nothing is swallowed.
 import { execFileSync } from "node:child_process";
@@ -26,7 +29,10 @@ const RUNTIME_EXPORTS = [
   "SLUG_MAX", "SLUG_PATTERN", "TOPIC_KEY_PATTERN",
   "validateAppConfig", "validateFrontMatter", "validateGlossaryFile", "validateGoTo", "validateHelpEvent",
   "validateLibrary", "validateMarkers", "validateSynonymsFile", "validateTopicsFile",
+  "articlesForPath", "normalizeRoute",
 ];
+const SEARCH_EXPORTS = ["createHelpSearch"];
+const SERVER_EXPORTS = ["createHelpLoader"];
 
 const RUNTIME_CHECK = `
 import assert from "node:assert/strict";
@@ -46,7 +52,62 @@ assert.deepEqual(bad.issues.map((i) => i.path).sort(), ["extra", "query"]);
 const app = m.validateAppConfig({ app: "pathfinder-pro", name: "PathfinderPro", helpTitle: "PathfinderPro Help", plans: { rates: { name: "Rates", onSale: true } }, supportEmail: "x@y.z" }, "apps/pathfinder-pro.yaml");
 assert.equal(app.ok, false);
 assert.ok(m.ROUTE_PATTERN.test("/dashboard/settings?tab=billing"));
-console.log("runtime: the " + want.length + " runtime exports are exactly the listed set; schema checks pass in plain Node " + process.version);
+console.log("runtime: the " + want.length + " root runtime exports are exactly the listed set; schema checks pass in plain Node " + process.version);
+
+// Routes (root entry).
+const art = (slug) => ({ slug, title: slug });
+const routed = m.articlesForPath({ articles: [art("a"), art("b")], routes: { "/dashboard/x/[id]": ["a"], "/dashboard/x/[id]?tab=t": ["b"] } }, "/dashboard/x/42/", "?tab=t");
+assert.deepEqual(routed.map((a) => a.slug), ["b", "a"]);
+assert.equal(m.normalizeRoute("/a//b/?q#h"), "/a/b");
+
+// ./search, over an index the installed minisearch builds, with the build's options shape.
+import * as s from "${PKG}/search";
+import MiniSearch from "minisearch";
+assert.deepEqual(Object.keys(s).sort(), ${JSON.stringify(SEARCH_EXPORTS)}, "./search: runtime exports");
+const options = { idField: "slug", fields: ["title", "body"], storeFields: ["slug", "title", "topic"], searchOptions: { prefix: true, fuzzy: 0.2, combineWith: "AND", boost: { title: 4, body: 1 } } };
+const ms = new MiniSearch({ idField: options.idField, fields: options.fields, storeFields: options.storeFields });
+ms.addAll([{ slug: "upload-a-rate-sheet", title: "Upload a rate sheet", topic: "rates", body: "Drop the file" }, { slug: "rate-widget", title: "Rate widget", topic: "rates", body: "Copy the code" }]);
+const search = s.createHelpSearch({ app: "pathfinder-pro", search: { index: JSON.parse(JSON.stringify(ms)), options } });
+const hits = search("uplod");
+assert.equal(hits.reason, "ok");
+assert.equal(hits[0].slug, "upload-a-rate-sheet");
+assert.equal(search("u").reason, "too-short");
+assert.equal(search("zzqqxxvv").reason, "no-match");
+
+// ./server, through a fake fetch.
+import * as v from "${PKG}/server";
+import { createHash } from "node:crypto";
+assert.deepEqual(Object.keys(v).sort(), ${JSON.stringify(SERVER_EXPORTS)}, "./server: runtime exports");
+const commit = "0123456789abcdef0123456789abcdef01234567";
+// A usable bundle (HA-82): one real article, its route, and the search index built above.
+const article = { slug: "upload-a-rate-sheet", title: "Upload a rate sheet", type: "how-to", topic: "rates", plans: ["rates"], routes: ["/dashboard/rates"], audience: "everyone", lastChecked: "2026-12-09", checkedAt: "f2fc9ff5cb", readMinutes: 1, updatedAt: "2026-12-09T00:00:00.000Z", quickAnswer: [], path: [], body: [{ t: "p", c: [{ t: "text", v: "Drop the file" }] }], video: null, related: [], shortLink: null };
+const body = JSON.stringify({ schemaVersion: 1, app: "pathfinder-pro", commit, articles: [article], routes: { "/dashboard/rates": [article.slug] }, search: { index: JSON.parse(JSON.stringify(ms)), options } });
+const pointer = { schemaVersion: 1, app: "pathfinder-pro", commit, bundlePath: "/pathfinder-pro/v/" + commit + "/bundle.json", bundleSha256: createHash("sha256").update(body).digest("hex"), articleCount: 1 };
+const calls = [];
+const fakeFetch = async (url) => {
+  calls.push(url);
+  if (url.endsWith("/current.json")) return new Response(JSON.stringify(pointer), { headers: { etag: '"' + commit + '"' } });
+  if (url.endsWith(pointer.bundlePath)) return new Response(body);
+  return new Response("no", { status: 404 });
+};
+const loaded = await v.createHelpLoader({ appSlug: "pathfinder-pro", baseUrl: "https://help.example.test/", fetch: fakeFetch }).get();
+assert.equal(loaded.status, "ok");
+assert.equal(loaded.bundle.commit, commit);
+assert.deepEqual(m.articlesForPath(loaded.bundle, "/dashboard/rates").map((x) => x.slug), ["upload-a-rate-sheet"]);
+assert.equal(s.createHelpSearch(loaded.bundle)("rate sheet")[0].slug, "upload-a-rate-sheet");
+assert.deepEqual(calls, ["https://help.example.test/pathfinder-pro/current.json", "https://help.example.test" + pointer.bundlePath]);
+assert.throws(() => v.createHelpLoader({ appSlug: "not-an-app", baseUrl: "https://help.example.test" }), /appSlug/);
+console.log("runtime: ./search (${SEARCH_EXPORTS.length} export) and ./server (${SERVER_EXPORTS.length} export) load and run from the tarball");
+`;
+
+// In a browser (a global window), ./server must refuse to load; the root and ./search must load.
+const BROWSER_CHECK = `
+import assert from "node:assert/strict";
+globalThis.window = {};
+await import("${PKG}");
+await import("${PKG}/search");
+await assert.rejects(import("${PKG}/server"), /server-only/);
+console.log("browser: the root and ./search load under a window; ./server throws on import");
 `;
 
 const TS_CONSUMER = `
@@ -59,7 +120,11 @@ import {
   type HelpShotList, type HelpShot, type HelpShotStep, type HelpAppConfig, type HelpArticleFrontMatter,
   type HelpTopicsFile, type HelpGlossaryFile, type HelpSynonymsFile, type HelpNames, type HelpPlan,
   type HelpGoTo, type HelpStep, type HelpImage,
+  type HelpLoader, type HelpLoaderOptions, type HelpSearchFn, type HelpSearchResult, type HelpSearchReason, type HelpRouteSearch,
+  articlesForPath, normalizeRoute,
 } from "${PKG}";
+import { createHelpSearch } from "${PKG}/search";
+import { createHelpLoader } from "${PKG}/server";
 
 const result: Checked<HelpEvent> = validateHelpEvent({});
 if (!result.ok) { const first: SchemaIssue | undefined = result.issues[0]; void first; }
@@ -81,6 +146,21 @@ const goTo: HelpGoTo = { path: "/dashboard/rate-widget", guide: "rate-widget-new
 const goStep: HelpStep = { title: "Start a new widget", body: [], goTo };
 const standIn: HelpImage = { id: "pfp.rate-widget.list", alt: null, desktop: null, markers: [], standIn: true, shotAt: null };
 void goStep; void standIn;
+// P-4: the three entries, typed.
+const searchFn: HelpSearchFn = createHelpSearch(bundle);
+const forHelpSearchProp: (q: string) => HelpSearchHit[] = searchFn; // rello-ui HelpSearch's \`search\` prop
+const found: HelpSearchResult = searchFn("rates");
+const reason: HelpSearchReason = found.reason;
+const loaderOpts: HelpLoaderOptions = { appSlug: "pathfinder-pro", baseUrl: "https://help.example.test" };
+const loader: HelpLoader = createHelpLoader(loaderOpts);
+const pending: Promise<HelpLoadResult> = loader.get();
+const tab: HelpRouteSearch = new URLSearchParams("tab=billing");
+const forPage: HelpArticle[] = articlesForPath(bundle, normalizeRoute("/dashboard/settings/"), tab);
+// @ts-expect-error the loader needs a baseUrl (the app passes it; the package reads no env)
+createHelpLoader({ appSlug: "pathfinder-pro" });
+// @ts-expect-error a search reason is one of the four
+const badReason: HelpSearchReason = "empty";
+void forHelpSearchProp; void reason; void pending; void forPage; void badReason;
 // The types are real, not \`any\`: each of these must be a compile error.
 // @ts-expect-error a Start-here step must carry articleSlug
 const noSlug: HelpStartHereStep = { label: "x", done: false };
@@ -118,6 +198,7 @@ try {
   run("npm", ["install", "--no-audit", "--no-fund", "--no-package-lock", "--ignore-scripts", tarball], { cwd: app, timeout: 300_000 });
   console.log("installed the tarball into a fresh project");
   process.stdout.write(run(process.execPath, ["--input-type=module", "-e", RUNTIME_CHECK], { cwd: app, timeout: 60_000 }));
+  process.stdout.write(run(process.execPath, ["--input-type=module", "-e", BROWSER_CHECK], { cwd: app, timeout: 60_000 }));
   writeFileSync(join(app, "consumer.ts"), TS_CONSUMER);
   for (const [label, flags] of [
     ["NodeNext", ["--module", "nodenext", "--moduleResolution", "nodenext"]],

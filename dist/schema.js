@@ -442,6 +442,23 @@ function validateMarker(m, p, out) {
     }
     return undefined;
 }
+/** A list of markers at `p`, each through validateMarker. Undefined when `v` is not a list (reported). */
+function markerList(v, p, out) {
+    if (!Array.isArray(v)) {
+        out.add(p, "must be a list");
+        return undefined;
+    }
+    return v.map((m, j) => validateMarker(m, join(p, j), out)).filter((m) => m !== undefined);
+}
+/**
+ * Checks a list of screenshot markers with the front matter's rules (kind, x/y in [0, 1], a box inside the picture,
+ * no unknown key). The build checks `images/<app>/manifest.json` markers with it (HA-45); `base` is the list's issue
+ * path there (e.g. `shots.pfp.rate-widget.list.markers`), so an issue names the marker as `<base>[<i>]`.
+ */
+export function validateMarkers(raw, file, base) {
+    const out = new Issues(file);
+    return done(out, markerList(raw, base, out) ?? []);
+}
 function validateShots(v, out) {
     if (v === undefined || v === null)
         return [];
@@ -468,16 +485,7 @@ function validateShots(v, out) {
         }
         if (s.standIn !== undefined && typeof s.standIn !== "boolean")
             out.add(join(p, "standIn"), "must be true or false");
-        let markers;
-        if (s.markers !== undefined) {
-            if (!Array.isArray(s.markers))
-                out.add(join(p, "markers"), "must be a list");
-            else {
-                markers = s.markers
-                    .map((m, j) => validateMarker(m, join(join(p, "markers"), j), out))
-                    .filter((m) => m !== undefined);
-            }
-        }
+        const markers = s.markers === undefined ? undefined : markerList(s.markers, join(p, "markers"), out);
         shots.push({ id: id ?? "", ...(s.standIn === true ? { standIn: true } : {}), ...(markers ? { markers } : {}) });
     });
     return shots;

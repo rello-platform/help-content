@@ -25,7 +25,7 @@ const RUNTIME_EXPORTS = [
   "COMMIT_PATTERN", "GUIDE_KEY_PATTERN", "PLAN_KEY_PATTERN", "ROUTE_PATTERN", "SHORT_LINK_PATTERN", "SHOT_ID_PATTERN",
   "SLUG_MAX", "SLUG_PATTERN", "TOPIC_KEY_PATTERN",
   "validateAppConfig", "validateFrontMatter", "validateGlossaryFile", "validateGoTo", "validateHelpEvent",
-  "validateLibrary", "validateSynonymsFile", "validateTopicsFile",
+  "validateLibrary", "validateMarkers", "validateSynonymsFile", "validateTopicsFile",
 ];
 
 const RUNTIME_CHECK = `

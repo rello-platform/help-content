@@ -14,8 +14,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse as yamlParse } from "yaml";
 import { buildBundle, type BuildResult, type ManifestShot } from "../src/build/bundle.js";
 import type { BuildRule } from "../src/build/markdown.js";
-import { SHOT_ID_PATTERN, validateAppConfig } from "../src/schema.js";
-import type { HelpBundle, HelpImageVariant, HelpMarker, HelpPointer } from "../src/types.js";
+import { SHOT_ID_PATTERN, validateAppConfig, validateMarkers } from "../src/schema.js";
+import type { HelpBundle, HelpImageVariant, HelpPointer } from "../src/types.js";
 import { lineFor, listApps, loadApp, todayUtc } from "./load-content.js";
 
 export interface GitInfo {
@@ -129,10 +129,16 @@ function readManifest(root: string, app: string, issues: Issue[]): { file: strin
       bad(`shots.${id}.markers`, "must be a list (empty when the shot has none)");
       continue;
     }
+    // The front matter's marker rules, reused (HA-45): each issue names the marker as shots.<id>.markers[<i>].
+    const markers = validateMarkers(e.markers, file, `shots.${id}.markers`);
+    if (!markers.ok) {
+      for (const i of markers.issues) bad(i.path, i.message);
+      continue;
+    }
     const desktop = variant(id, "desktop", e.desktop);
     const phone = e.phone === undefined ? undefined : variant(id, "phone", e.phone);
     if (!desktop || phone === null) continue;
-    shots[id] = { alt: e.alt, shotAt: e.shotAt, markers: e.markers as HelpMarker[], desktop, ...(phone ? { phone } : {}) };
+    shots[id] = { alt: e.alt, shotAt: e.shotAt, markers: markers.value, desktop, ...(phone ? { phone } : {}) };
   }
   return { file, shots };
 }

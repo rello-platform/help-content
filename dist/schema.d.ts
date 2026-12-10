@@ -1,4 +1,4 @@
-import type { HelpAppConfig, HelpArticleFrontMatter, HelpArticleType, HelpAudience, HelpEvent, HelpGlossaryFile, HelpGoTo, HelpSynonymsFile, HelpTopicsFile } from "./types.js";
+import type { HelpAppConfig, HelpArticleFrontMatter, HelpArticleType, HelpAudience, HelpEvent, HelpGlossaryFile, HelpGoTo, HelpMarker, HelpSynonymsFile, HelpTopicsFile } from "./types.js";
 export declare const ARTICLE_TYPES: readonly HelpArticleType[];
 export declare const AUDIENCES: readonly HelpAudience[];
 /** Types that belong to a screen, so they must name at least one route. */
@@ -87,6 +87,12 @@ export declare function validateGlossaryFile(raw: unknown, file: string): Checke
 /** `synonyms/_shared.yaml` (no app) or `synonyms/<app>.yaml`. Keys and words are lowercase with no outer spaces; each lists ≥ 1 word. */
 export declare function validateSynonymsFile(raw: unknown, file: string): Checked<HelpSynonymsFile>;
 export declare const FRONT_MATTER_KEYS: readonly string[];
+/**
+ * Checks a list of screenshot markers with the front matter's rules (kind, x/y in [0, 1], a box inside the picture,
+ * no unknown key). The build checks `images/<app>/manifest.json` markers with it (HA-45); `base` is the list's issue
+ * path there (e.g. `shots.pfp.rate-widget.list.markers`), so an issue names the marker as `<base>[<i>]`.
+ */
+export declare function validateMarkers(raw: unknown, file: string, base: string): Checked<HelpMarker[]>;
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */
 export declare function validateFrontMatter(raw: unknown, file: string, ctx: FrontMatterContext): Checked<HelpArticleFrontMatter>;
 /** Checks one app's files together: slugs, links between articles, featured and seeAlso, and that every file is this app's. */

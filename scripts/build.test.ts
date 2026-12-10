@@ -457,3 +457,159 @@ describe("the repo's content", () => {
     });
   });
 });
+
+// ─── HA-4 fixes (R-23): the scan reads what a reader reads; every emitted string is substituted; manifest markers ──
+
+/** A real shot in images/<app>/manifest.json, with `entry` laid over a valid one; the article lists and uses it. */
+function withShot(entry: Record<string, unknown>, extra: Partial<FixtureOpts> = {}): AppBuild {
+  const webp = Buffer.from("RIFF fake webp bytes for the test");
+  const manifest = {
+    json: {
+      shots: {
+        "pfp.rate-widget.list": {
+          alt: "The Rate Widget page with one widget.",
+          shotAt: "2026-12-09T18:00:00.000Z",
+          markers: [],
+          desktop: { file: "pfp.rate-widget.list.desktop.abcd1234.webp", w: 2880, h: 1800 },
+          ...entry,
+        },
+      },
+    },
+    files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
+  };
+  const body = ':::step{title="Open the page" shot="pfp.rate-widget.list"}\nPress **Save**.\n:::';
+  const md = article({ body, shots: "shots:\n  - id: pfp.rate-widget.list" });
+  return build({ articles: { "save-your-widget": md }, manifest, ...extra });
+}
+
+/** The 1-based file line of the first article line containing `needle`. */
+function lineOfText(md: string, needle: string): number {
+  return md.split("\n").findIndex((l) => l.includes(needle)) + 1;
+}
+
+describe("HA-42: the brand and banned-word scan reads the rendered text", () => {
+  it("refuses a brand word split across emphasis or strong, naming the file and line", () => {
+    const body = "Open the menu and press Save.\n\nAsk Ral**lyroo** for more.";
+    const b = buildBody(body);
+    refusedBy(b, "brand", /"Rallyroo"/);
+    const hit = b.issues.find((i) => i.rule === "brand");
+    assert.equal(hit?.file, "articles/pathfinder-pro/save-your-widget.md");
+    assert.equal(hit?.line, lineOfText(article({ body }), "Ask Ral"));
+    refusedBy(buildBody("Ask Ral*lyroo* for more."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a brand word split across an on-screen label inside a step", () => {
+    refusedBy(buildBody(':::step{title="Open the page"}\nPress Ral**lyroo**.\n:::'), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a brand word in a custom glossary-term label", () => {
+    refusedBy(buildBody("Priced for your {{term:Default Assumptions|Rallyroo}} borrower."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a brand word in a custom article-link label", () => {
+    refusedBy(buildBody("Next, read [[save-your-widget|Rallyroo]]."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a brand word in an https link's label, and one split across the label's edge (control)", () => {
+    refusedBy(buildBody("Open [Rallyroo](https://example.com/guide) now."), "brand", /"Rallyroo"/);
+    refusedBy(buildBody("Open Ral[lyroo](https://example.com/guide) now."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a banned word in a custom term label and split across emphasis", () => {
+    refusedBy(buildBody("Priced for your {{term:Default Assumptions|obviously}} borrower."), "banned-word", /"obviously"/);
+    refusedBy(buildBody("Ob*viously* press Save."), "banned-word", /"obviously"/);
+    refusedBy(buildBody("Ju**st** press Save."), "banned-word", /"just"/);
+  });
+
+  it("refuses a split brand word in the quick answer, naming its front-matter line", () => {
+    const md = article({ body: "Open the page and press Save.", quickAnswer: "Ask Ral*lyroo* to save it." });
+    const b = build({ articles: { "save-your-widget": md } });
+    refusedBy(b, "brand", /"Rallyroo"/);
+    assert.equal(b.issues.find((i) => i.rule === "brand")?.line, lineOfText(md, "quickAnswer:"));
+  });
+
+  it("allows formatted Rallyroo Support (positive control): bold, split bold, emphasis, in a step and in a heading", () => {
+    accepted(buildBody("Still stuck? Ask **Rallyroo Support**."));
+    accepted(buildBody("Still stuck? Ask **Rallyroo** Support."));
+    accepted(buildBody("Still stuck? Ask Rallyroo *Support*."));
+    accepted(buildBody(':::step{title="Ask for help"}\nPress **Rallyroo Support**.\n:::'));
+    accepted(buildBody("## Ask Rallyroo Support\n\nThey answer within a day."));
+  });
+});
+
+describe("HA-43: the Rallyroo Support allowance matches whole words", () => {
+  it('refuses "Rallyroo Supporter"', () => {
+    refusedBy(buildBody("Ask Rallyroo Supporter for more."), "brand", /"Rallyroo"/);
+  });
+
+  it('allows "Rallyroo Support Team" (the exact phrase as whole words, R-23)', () => {
+    accepted(buildBody("Ask the Rallyroo Support Team for more."));
+  });
+});
+
+describe("HA-44: every emitted customer string is substituted and refused on a leftover token", () => {
+  it("refuses an unknown token in names.helpTitle, naming apps/<app>.yaml", () => {
+    const appFile = APP_FILES["pathfinder-pro"]?.replace("helpTitle: PathfinderPro Help", 'helpTitle: "{{unknown}} Help"') ?? "";
+    const b = buildBody("Open the page and press Save.", { appFile });
+    refusedBy(b, "token", /unknown token \{\{unknown\}\}/);
+    assert.equal(b.issues.find((i) => i.rule === "token")?.file, "apps/pathfinder-pro.yaml");
+  });
+
+  it("substitutes {{app}} in names.helpTitle", () => {
+    const appFile = APP_FILES["pathfinder-pro"]?.replace("helpTitle: PathfinderPro Help", 'helpTitle: "{{app}} Help"') ?? "";
+    assert.equal(accepted(buildBody("Open the page and press Save.", { appFile })).names.helpTitle, "PathfinderPro Help");
+  });
+
+  it("refuses a leftover token in a plan name", () => {
+    const appFile = APP_FILES["pathfinder-pro"]?.replace("name: Rates", 'name: "{{rates"') ?? "";
+    refusedBy(buildBody("Open the page and press Save.", { appFile }), "token", /\{\{/);
+  });
+
+  it("refuses an unknown token in a glossary term and in an alias", () => {
+    const g = (term: string, alias: string) => `app: pathfinder-pro\nterms:\n  - term: "${term}"\n    meaning: "The sample borrower."\n    aliases: ["${alias}"]\n`;
+    refusedBy(buildBody("Open the page and press Save.", { glossary: g("{{price}} Assumptions", "sample borrower") }), "token", /\{\{price\}\}/);
+    refusedBy(buildBody("Open the page and press Save.", { glossary: g("Default Assumptions", "{{price}} borrower") }), "token", /\{\{price\}\}/);
+  });
+
+  it("refuses an unknown token in a manifest shot's alt text, naming the manifest", () => {
+    const b = withShot({ alt: "{{unknown}}" });
+    refusedBy(b, "token", /unknown token \{\{unknown\}\}/);
+    assert.equal(b.issues.find((i) => i.rule === "token")?.file, "images/pathfinder-pro/manifest.json");
+  });
+
+  it("substitutes {{app}} in a manifest shot's alt text", () => {
+    const bundle = accepted(withShot({ alt: "The {{app}} Rate Widget page." }));
+    assert.equal(bundle.images["pfp.rate-widget.list"]?.alt, "The PathfinderPro Rate Widget page.");
+  });
+});
+
+describe("HA-45: manifest markers pass the front-matter marker rules", () => {
+  it("refuses a circle outside the picture (x 2, y −1), naming the manifest and the marker", () => {
+    const b = withShot({ markers: [{ n: 1, kind: "circle", x: 0.5, y: 0.5 }, { kind: "circle", x: 2, y: -1 }] });
+    refusedBy(b, "shot", /shots\.pfp\.rate-widget\.list\.markers\[1\]\.x/);
+    refusedBy(b, "shot", /shots\.pfp\.rate-widget\.list\.markers\[1\]\.y/);
+    assert.ok(b.issues.every((i) => i.file === "images/pathfinder-pro/manifest.json"), JSON.stringify(b.issues));
+  });
+
+  it("refuses a box that runs off the picture, a circle with a size, and an unknown key", () => {
+    refusedBy(withShot({ markers: [{ kind: "box", x: 0.8, y: 0.1, w: 0.5, h: 0.2 }] }), "shot", /markers\[0\]: the box must sit inside the picture/);
+    refusedBy(withShot({ markers: [{ kind: "circle", x: 0.5, y: 0.5, w: 0.1 }] }), "shot", /markers\[0\]: a circle has no w or h/);
+    refusedBy(withShot({ markers: [{ kind: "circle", x: 0.5, y: 0.5, colour: "red" }] }), "shot", /markers\[0\]\.colour/);
+  });
+
+  it("carries valid manifest markers into the bundle (positive control)", () => {
+    const markers = [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }, { n: 2, kind: "box", x: 0.1, y: 0.1, w: 0.3, h: 0.2 }];
+    assert.deepEqual(accepted(withShot({ markers })).images["pfp.rate-widget.list"]?.markers, markers);
+  });
+});
+
+describe("R-23: an https link with a username or password", () => {
+  it("refuses https://user:password@host and https://user@host", () => {
+    refusedBy(buildBody("[Open it](https://demo:placeholder@example.invalid/x) now."), "link", /username or password/);
+    refusedBy(buildBody("[Open it](https://demo@example.invalid/x) now."), "link", /username or password/);
+  });
+
+  it("still allows an https link with @ in its path (positive control)", () => {
+    accepted(buildBody("[Open it](https://example.com/people/@sam) now."));
+  });
+});

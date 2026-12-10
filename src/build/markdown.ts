@@ -8,8 +8,9 @@
  * - Bold inside a step is an on-screen label (`ui`). Raw HTML is refused (an HTML comment is dropped: never shown).
  * - Links: `https:`, `mailto:`, `tel:`, an app path starting with one `/`, or `[[slug]]`. Anything else is refused.
  *
- * Every visible string is reported to `ctx.visible` (for the brand and banned-word scans), and every prose unit to
- * `ctx.prose` (for the reading level). Every refusal goes to `ctx.issue` with its line.
+ * The rendered text of every compiled block, step and list item is reported to `ctx.visible` with its line, for the
+ * brand and banned-word scans (`visible.ts`: the scan reads the output, not a list of node kinds; HA-42). Every prose
+ * unit goes to `ctx.prose` (for the reading level). Every refusal goes to `ctx.issue` with its line.
  */
 import type { Heading, List, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import type { ContainerDirective, LeafDirective } from "mdast-util-directive";
@@ -18,6 +19,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { validateGoTo } from "../schema.js";
 import type { HelpBlock, HelpCalloutKind, HelpGoTo, HelpInline, HelpNames, HelpStep } from "../types.js";
+import { markUnit, visibleUnits } from "./visible.js";
 
 export type BuildRule =
   | "schema"
@@ -157,7 +159,8 @@ function substInline(text: string, line: number | null, ctx: CompileContext): He
         ctx.issue("token", line, `{{term:${name}}}: no term or alias "${name}" in the glossary`);
         continue;
       }
-      parts.push({ t: "term", term, c: [{ t: "text", v: wordsRaw?.trim() ? wordsRaw.trim() : name }] });
+      const words = wordsRaw?.trim() ? substPlain(wordsRaw.trim(), line, ctx) : name;
+      parts.push({ t: "term", term, c: [{ t: "text", v: words }] });
       continue;
     }
     const v = nameToken(body, ctx);
@@ -174,13 +177,17 @@ function substInline(text: string, line: number | null, ctx: CompileContext): He
 
 // ─── Inlines ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const LINK_RULE = "a link must be https:, mailto:, tel:, an app path starting with /, or [[slug]]";
+const LINK_RULE = "a link must be https: (with no username or password), mailto:, tel:, an app path starting with /, or [[slug]]";
 
 /** The link allowlist. Returns `external` for an allowed link, null for a refused one. */
 export function allowedLink(href: string): { external: boolean } | null {
-  if (/^https:\/\/[^\s/?#]+[^\s]*$/i.test(href)) {
+  const https = /^https:\/\/([^\s/?#]+)[^\s]*$/i.exec(href);
+  if (https) {
+    // R-23: no username or password. An "@" anywhere in the address part is refused before the parser can read it.
+    if (https[1]?.includes("@")) return null;
     try {
-      return new URL(href).protocol === "https:" ? { external: true } : null;
+      const u = new URL(href);
+      return u.protocol === "https:" && u.username === "" && u.password === "" ? { external: true } : null;
     } catch {
       return null;
     }
@@ -227,15 +234,12 @@ function inlines(nodes: PhrasingContent[], ctx: CompileContext, inStep: boolean)
     switch (n.type) {
       case "text": {
         const v = restore(n.value, ctx).replace(/\s*\n\s*/g, " ");
-        const parts = substInline(v, line, ctx);
-        for (const p of parts) if (p.t === "text") ctx.visible(p.v, line);
-        out.push(...parts);
+        out.push(...substInline(v, line, ctx));
         break;
       }
       case "strong": {
         if (inStep) {
           const v = substPlain(restore(plainText(n.children), ctx).replace(/\s*\n\s*/g, " "), line, ctx);
-          ctx.visible(v, line);
           out.push({ t: "ui", v });
         } else {
           out.push({ t: "strong", c: merge(inlines(n.children, ctx, inStep)) });
@@ -246,18 +250,15 @@ function inlines(nodes: PhrasingContent[], ctx: CompileContext, inStep: boolean)
         out.push({ t: "em", c: merge(inlines(n.children, ctx, inStep)) });
         break;
       case "inlineCode": {
-        const v = substPlain(restore(n.value, ctx), line, ctx);
-        ctx.visible(v, line);
-        out.push({ t: "code", v });
+        out.push({ t: "code", v: substPlain(restore(n.value, ctx), line, ctx) });
         break;
       }
       case "break":
         out.push({ t: "text", v: " " });
         break;
       case "link": {
+        // The address is emitted, so the scan reads it too: a typed support@<platform domain> is refused (R-15).
         const ok = allowedLink(n.url);
-        // The address is scanned for brand words too: a typed support@<platform domain> is refused (R-15).
-        ctx.visible(n.url, line);
         if (ok === null) {
           ctx.issue("link", line, `"${n.url}" is not allowed: ${LINK_RULE}`);
           break;
@@ -273,9 +274,7 @@ function inlines(nodes: PhrasingContent[], ctx: CompileContext, inStep: boolean)
         const hasMore = n.children.length > 0 || Object.keys(n.attributes ?? {}).length > 0;
         if (hasMore) ctx.issue("markdown", line, `":${n.name}[…]{…}" is not a known directive`);
         else {
-          const v = `:${n.name}`;
-          ctx.visible(v, line);
-          out.push({ t: "text", v });
+          out.push({ t: "text", v: `:${n.name}` });
         }
         break;
       }
@@ -314,6 +313,7 @@ export function compileInlineText(text: string, ctx: CompileContext, line: numbe
   }
   const merged = merge(out);
   ctx.prose(proseOf(merged), line);
+  for (const u of visibleUnits(merged, line)) ctx.visible(u.text, u.line);
   return merged;
 }
 
@@ -367,7 +367,7 @@ function list(node: List, ctx: CompileContext, where: Where): HelpBlock {
         ctx.issue("markdown", lineOf(child, ctx), `${child.type} inside a list item is not supported (one level of list only)`);
       }
     }
-    const merged = merge(c);
+    const merged = markUnit(merge(c), lineOf(item, ctx));
     ctx.prose(proseOf(merged), lineOf(item, ctx));
     items.push(merged);
   }
@@ -381,9 +381,7 @@ function step(node: ContainerDirective, ctx: CompileContext, where: Where): Help
     ctx.issue("markdown", line, ':::step needs a title: :::step{title="…"}');
     return null;
   }
-  const title = substPlain(a.title, line, ctx);
-  ctx.visible(title, line);
-  const s: HelpStep = { title, body: blocks(node.children, ctx, { ...where, inStep: true }) };
+  const s: HelpStep = markUnit({ title: substPlain(a.title, line, ctx), body: blocks(node.children, ctx, { ...where, inStep: true }) }, line);
   if (a.shot !== undefined) {
     ctx.usedShots.add(a.shot);
     if (!ctx.shots.has(a.shot)) ctx.issue("shot", line, `shot "${a.shot}" is not listed in the front matter's shots`);
@@ -409,10 +407,7 @@ function callout(node: ContainerDirective, ctx: CompileContext, where: Where): H
     return null;
   }
   const block: HelpBlock = { t: "callout", kind, c: blocks(node.children, ctx, { ...where, inCallout: true }) };
-  if (a.title !== undefined) {
-    block.title = substPlain(a.title, line, ctx);
-    ctx.visible(block.title, line);
-  }
+  if (a.title !== undefined) block.title = substPlain(a.title, line, ctx);
   return block;
 }
 
@@ -426,27 +421,28 @@ function figure(node: LeafDirective, ctx: CompileContext): HelpBlock | null {
   ctx.usedShots.add(a.image);
   if (!ctx.shots.has(a.image)) ctx.issue("shot", line, `shot "${a.image}" is not listed in the front matter's shots`);
   const block: HelpBlock = { t: "figure", imageId: a.image };
-  if (a.caption !== undefined) {
-    const v = substPlain(a.caption, line, ctx);
-    ctx.visible(v, line);
-    block.caption = [{ t: "text", v }];
-  }
+  if (a.caption !== undefined) block.caption = [{ t: "text", v: substPlain(a.caption, line, ctx) }];
   return block;
 }
 
 /** Compiles a run of block nodes. A `###` heading starts a question; the blocks up to the next heading answer it. */
 export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where): HelpBlock[] {
   const out: HelpBlock[] = [];
+  // Every block this run emits is a scan unit with its source line (visible.ts). A block pushed without it is still
+  // scanned, as part of its parent's unit.
+  const put = (b: HelpBlock, at: number | null): void => {
+    out.push(markUnit(b, at));
+  };
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (node === undefined) continue;
     const line = lineOf(node, ctx);
     switch (node.type) {
       case "paragraph":
-        out.push(paragraph(node, ctx, where));
+        put(paragraph(node, ctx, where), line);
         break;
       case "list":
-        out.push(list(node, ctx, where));
+        put(list(node, ctx, where), line);
         break;
       case "heading": {
         const h = node as Heading;
@@ -459,14 +455,14 @@ export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where):
           const base = slugify(proseOf(c) || plainText(h.children)) || "section";
           const n = (where.headingIds.get(base) ?? 0) + 1;
           where.headingIds.set(base, n);
-          out.push({ t: "h2", id: n === 1 ? base : `${base}-${n}`, c });
+          put({ t: "h2", id: n === 1 ? base : `${base}-${n}`, c }, line);
           break;
         }
         if (h.depth === 3) {
           const q = inlines(h.children, ctx, false);
           let j = i + 1;
           while (j < nodes.length && !(nodes[j]?.type === "heading" && (nodes[j] as Heading).depth <= 3)) j++;
-          out.push({ t: "qa", q, a: blocks(nodes.slice(i + 1, j), ctx, where) });
+          put({ t: "qa", q, a: blocks(nodes.slice(i + 1, j), ctx, where) }, line);
           i = j - 1;
           break;
         }
@@ -488,7 +484,7 @@ export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where):
             if (s) items.push(s);
             j++;
           }
-          out.push({ t: "steps", items });
+          put({ t: "steps", items }, line);
           i = j - 1;
           break;
         }
@@ -498,7 +494,7 @@ export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where):
             break;
           }
           const c = callout(node, ctx, where);
-          if (c) out.push(c);
+          if (c) put(c, line);
           break;
         }
         ctx.issue("markdown", line, `":::${node.name}" is not a known block (known: :::step, :::callout, ::figure)`);
@@ -507,7 +503,7 @@ export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where):
       case "leafDirective": {
         if (node.name === "figure") {
           const f = figure(node, ctx);
-          if (f) out.push(f);
+          if (f) put(f, line);
         } else {
           ctx.issue("markdown", line, `"::${node.name}" is not a known block (known: :::step, :::callout, ::figure)`);
         }
@@ -524,5 +520,7 @@ export function blocks(nodes: RootContent[], ctx: CompileContext, where: Where):
 }
 
 export function compileBody(text: string, ctx: CompileContext): HelpBlock[] {
-  return blocks(parseMarkdown(text, ctx.tokens).children, ctx, { inStep: false, inCallout: false, headingIds: new Map() });
+  const body = blocks(parseMarkdown(text, ctx.tokens).children, ctx, { inStep: false, inCallout: false, headingIds: new Map() });
+  for (const u of visibleUnits(body, null)) ctx.visible(u.text, u.line);
+  return body;
 }

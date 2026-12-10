@@ -35,7 +35,7 @@ export interface BrandWord {
 
 export interface BrandRules {
   words: BrandWord[];
-  /** Removed from the text before matching (exact case). */
+  /** Removed from the text before matching: exact case, and only as whole words (HA-43, R-23). */
   allowedPhrase: string;
 }
 
@@ -61,14 +61,22 @@ function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** A case-insensitive match on letter/number boundaries. */
-export function wordPattern(word: string): RegExp {
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escape(word)}(?![\\p{L}\\p{N}])`, "iu");
+/** Letter/number boundaries on both sides of `body`. */
+function bounded(body: string): string {
+  return `(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`;
 }
 
-/** The brand words found in `text`, in rule order. */
+/** A case-insensitive match on letter/number boundaries. */
+export function wordPattern(word: string): RegExp {
+  return new RegExp(bounded(escape(word)), "iu");
+}
+
+/**
+ * The brand words found in `text`, in rule order. The allowed phrase is taken out first, exact case and only as whole
+ * words: "Rallyroo Support Team" keeps the allowance, "Rallyroo Supporter" does not (HA-43, R-23).
+ */
 export function brandHits(text: string, rules: BrandRules): BrandWord[] {
-  const t = text.split(rules.allowedPhrase).join(" ");
+  const t = text.replace(new RegExp(bounded(escape(rules.allowedPhrase)), "gu"), " ");
   return rules.words.filter((w) => wordPattern(w.word).test(t));
 }
 

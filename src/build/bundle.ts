@@ -100,18 +100,16 @@ export function buildBundle(input: BuildInput): BuildResult {
   const seen: Seen[] = [];
   const notes: string[] = [];
 
+  // Filled in field by field below, each through `emit`: a later field may use an earlier one ({{app}} in helpTitle).
   const names: HelpNames = {
     app: library.app.name,
     helpTitle: library.app.helpTitle,
     supportName: HELP_SUPPORT.supportName,
     supportEmail: HELP_SUPPORT.supportEmail,
   };
-  const planNames = Object.fromEntries(Object.entries(library.app.plans).map(([k, p]) => [k, p.name]));
+  const planNames: Record<string, string> = Object.fromEntries(Object.entries(library.app.plans).map(([k, p]) => [k, p.name]));
+  /** folded term or alias → the term, from the emitted glossary (filled in below, before any article compiles). */
   const terms = new Map<string, string>();
-  for (const t of library.glossary.terms) {
-    terms.set(fold(t.term), t.term);
-    for (const a of t.aliases) terms.set(fold(a), t.term);
-  }
 
   /** A context whose every report lands at `file` + (`line` when known, else `path`). */
   const context = (file: string, path: string, lineOffset: number, shots: ReadonlySet<string>, prose: ProseUnit[] | null, titles: ReadonlyMap<string, string>): CompileContext => ({
@@ -128,24 +126,46 @@ export function buildBundle(input: BuildInput): BuildResult {
     visible: (text, line) => seen.push({ text, file, line: path ? null : line, path }),
     prose: (text, line) => prose?.push({ text, line: path ? null : line }),
   });
-  const plain = (text: string, file: string, path: string): string => {
+  /**
+   * Every customer string outside an article body enters the bundle through here (HA-44): names, plan names, titles,
+   * breadcrumbs, glossary, topics and image alt text. It substitutes {{app}} / {{plan:<key>}} / {{support}}, refuses an
+   * unknown token or a "{{" left over (naming `file` + `path`), and records the result for the brand and banned-word
+   * scans. Article bodies take the same substitution in markdown.ts and are scanned from their compiled blocks.
+   * `scan: false` is only for the template-supplied support address (R-15: allowed when the template supplies it).
+   */
+  const emit = (text: string, file: string, path: string, scan = true): string => {
     const v = substPlain(text, null, context(file, path, 0, new Set(), null, new Map()));
-    seen.push({ text: v, file, line: null, path });
+    if (scan) seen.push({ text: v, file, line: null, path });
     return v;
   };
 
   // Names and plans are visible (the panel title, plan pills).
   const appFile = `apps/${app}.yaml`;
-  seen.push({ text: names.app, file: appFile, line: null, path: "name" }, { text: names.helpTitle, file: appFile, line: null, path: "helpTitle" });
-  const plans = Object.entries(library.app.plans).map(([key, p]) => {
-    seen.push({ text: p.name, file: appFile, line: null, path: `plans.${key}.name` });
-    return { key, name: p.name, onSale: p.onSale };
-  });
+  const brandFile = "PLATFORM_BRAND (@rello-platform/slugs)";
+  names.app = emit(library.app.name, appFile, "name");
+  names.helpTitle = emit(library.app.helpTitle, appFile, "helpTitle");
+  names.supportName = emit(HELP_SUPPORT.supportName, brandFile, "HELP_SUPPORT.supportName");
+  names.supportEmail = emit(HELP_SUPPORT.supportEmail, brandFile, "HELP_SUPPORT.supportEmail", false);
+  for (const key of Object.keys(planNames)) planNames[key] = emit(planNames[key] ?? "", appFile, `plans.${key}.name`);
+  const plans = Object.entries(library.app.plans).map(([key, p]) => ({ key, name: planNames[key] ?? p.name, onSale: p.onSale }));
+
+  // The glossary before the articles: {{term:…}} looks a term up by its emitted name.
+  const glossaryFile = `glossary/${app}.yaml`;
+  const glossary: HelpGlossaryTerm[] = library.glossary.terms.map((t, i) => ({
+    term: emit(t.term, glossaryFile, `terms[${i}].term`),
+    meaning: emit(t.meaning, glossaryFile, `terms[${i}].meaning`),
+    aliases: t.aliases.map((a, j) => emit(a, glossaryFile, `terms[${i}].aliases[${j}]`)),
+    seeAlso: t.seeAlso,
+  }));
+  for (const t of glossary) {
+    terms.set(fold(t.term), t.term);
+    for (const a of t.aliases) terms.set(fold(a), t.term);
+  }
 
   // Titles first: [[slug]] shows the target's title.
   const titles = new Map<string, string>();
   const byFile = new Map(input.articles.map((a) => [a.slug, a]));
-  for (const la of library.articles) titles.set(la.slug, plain(la.frontMatter.title, la.file, "title"));
+  for (const la of library.articles) titles.set(la.slug, emit(la.frontMatter.title, la.file, "title"));
 
   const articles: HelpArticle[] = [];
   const images: Record<string, HelpImage> = {};
@@ -162,7 +182,7 @@ export function buildBundle(input: BuildInput): BuildResult {
     const bodyCtx = context(la.file, "", src.bodyLine - 1, declared, prose, titles);
     const quickAnswer = compileInlineText(fm.quickAnswer, context(la.file, "quickAnswer", 0, declared, prose, titles), null);
     const body = compileBody(src.body, bodyCtx);
-    const path = fm.path.map((p, i) => plain(p, la.file, `path[${i}]`));
+    const path = fm.path.map((p, i) => emit(p, la.file, `path[${i}]`));
 
     let video: HelpVideo | null = null;
     if (fm.video === "coming-soon") video = { status: "coming-soon" };
@@ -182,8 +202,8 @@ export function buildBundle(input: BuildInput): BuildResult {
       if (images[ref.id]) return;
       const markers = ref.markers ?? m?.markers ?? [];
       if (m) {
-        seen.push({ text: m.alt, file: input.manifestFile, line: null, path: `shots.${ref.id}.alt` });
-        images[ref.id] = { id: ref.id, alt: m.alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers, standIn, shotAt: m.shotAt };
+        const alt = emit(m.alt, input.manifestFile, `shots.${ref.id}.alt`);
+        images[ref.id] = { id: ref.id, alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers, standIn, shotAt: m.shotAt };
       } else {
         images[ref.id] = { id: ref.id, alt: null, desktop: null, markers, standIn: true, shotAt: null };
       }
@@ -225,15 +245,9 @@ export function buildBundle(input: BuildInput): BuildResult {
     });
   }
 
-  const glossaryFile = `glossary/${app}.yaml`;
-  const glossary: HelpGlossaryTerm[] = library.glossary.terms.map((t, i) => {
-    seen.push({ text: t.term, file: glossaryFile, line: null, path: `terms[${i}].term` });
-    t.aliases.forEach((a, j) => seen.push({ text: a, file: glossaryFile, line: null, path: `terms[${i}].aliases[${j}]` }));
-    return { term: t.term, meaning: plain(t.meaning, glossaryFile, `terms[${i}].meaning`), aliases: t.aliases, seeAlso: t.seeAlso };
-  });
   const topicsFile = `topics/${app}.yaml`;
   const topics: HelpTopic[] = library.topics.topics
-    .map((t, i) => ({ ...t, title: plain(t.title, topicsFile, `topics[${i}].title`), blurb: plain(t.blurb, topicsFile, `topics[${i}].blurb`) }))
+    .map((t, i) => ({ ...t, title: emit(t.title, topicsFile, `topics[${i}].title`), blurb: emit(t.blurb, topicsFile, `topics[${i}].blurb`) }))
     .sort((a, b) => a.order - b.order || byString(a.key, b.key));
 
   // Route map: "Help for this page" (R-6), ordered by type, then title.

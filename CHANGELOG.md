@@ -8,7 +8,9 @@
   first two itself, so nothing it accepts is newly refused. New types `HelpViewBeacon`; `HelpStats` documented.
 - **`npm run reach`** (`scripts/reach.ts`, spec §4.7): the `REACH <app>: X of Y` line from the app's origin/main and the
   bundle (the Worker's, or `--bundle`), redirect-only pages excluded structurally and listed every run, then untagged
-  pages, `DEAD TAGS` and `STAND-INS`. Unreadable → `UNKNOWN`, exit 1.
+  pages, `DEAD TAGS` and `STAND-INS`. Unreadable → `UNKNOWN`, exit 1. Every piece of the bundle it reads (slug lists,
+  articles, images, the app name) is checked first, and every line is built before the first is printed, so a malformed
+  bundle is one `UNKNOWN` line, never a count (HA-380).
 - **View counter (R-13, B-2):** Worker `POST /e`, the SQLite `HelpStats` Durable Object keyed (app, slug, ISO week),
   `GET /<app>/stats.json` (top 5, 1 hour). `wrangler.jsonc` gains the `HELP_STATS` binding and migration `v1`, so the
   first deploy from main creates the class. Only a slug in the app's newest valid bundle counts.

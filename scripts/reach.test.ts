@@ -155,6 +155,54 @@ describe("reach: the §4.7 line from the app's origin/main and a bundle", () => 
   });
 });
 
+describe("HA-380: bundle data reach can't read is UNKNOWN, exit 1, one line and never a count", () => {
+  /** Exactly one `UNKNOWN (bundle unreadable: …)` line, exit 1, and no line carrying a count. */
+  const assertUnknown = (r: { code: number; lines: string[] }, why: RegExp, label: string) => {
+    assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+    assert.equal(r.lines.length, 1, `${label}: ${r.lines.join("\n")}`);
+    assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(bundle unreadable: `), label);
+    assert.match(r.lines[0] ?? "", why, label);
+    assert.ok(!r.lines.some((l) => /\d+ of \d+/.test(l)), `${label}: ${r.lines.join("\n")}`);
+  };
+  const fromFile = async (bundle: unknown) => {
+    const f = join(tmp("bad"), "bundle.json");
+    writeFileSync(f, JSON.stringify(bundle));
+    return reach({ bundlePath: f });
+  };
+  /** A run that rejects is a crash, not an answer: record it as exit "throw" so the assertions above fail on it. */
+  const settle = async (p: Promise<{ code: number; lines: string[] }>) => p.catch((err: unknown) => ({ code: -1, lines: [`THREW: ${String(err)}`] }));
+
+  it("the auditor's repro: routes {\"/dashboard/removed\": null} from the Worker with a matching sha256", async () => {
+    const text = JSON.stringify({ ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/removed": null } });
+    const path = `/${APP}/v/${BUNDLE_COMMIT}/bundle.json`;
+    const sha = createHash("sha256").update(text).digest("hex");
+    const fetchImpl = async (u: string) => new Response(u.endsWith("current.json") ? JSON.stringify({ bundlePath: path, bundleSha256: sha }) : text, { status: 200 });
+    assertUnknown(await settle(reach({ bundlePath: undefined, base: "https://help.example", fetch: fetchImpl })), /\/dashboard\/removed/, "null slug list (Worker)");
+  });
+
+  const cases: [string, unknown, RegExp][] = [
+    ["a slug list that is a string", { ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/removed": "old-page" } }, /\/dashboard\/removed/],
+    ["a slug that is a number", { ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/old": ["old-page", 7] } }, /\/dashboard\/old/],
+    ["an article without a slug", { ...BUNDLE, articles: [...BUNDLE.articles, { title: "no slug" }] }, /article/],
+    ["a null image", { ...BUNDLE, images: { ...BUNDLE.images, d: null } }, /image/],
+    ["an app name that is a number", { ...BUNDLE, names: { ...BUNDLE.names, app: 42 } }, /names/],
+  ];
+  for (const [label, bundle, why] of cases) {
+    it(`a local bundle with ${label}`, async () => assertUnknown(await settle(fromFile(bundle)), why, label));
+  }
+
+  it("a failure while preparing the lines (here the clock) is UNKNOWN too: nothing is printed until every line is ready", async () => {
+    const r = await settle(
+      reach({
+        now: () => {
+          throw new Error("clock broke");
+        },
+      }),
+    );
+    assertUnknown(r, /clock broke/, "clock");
+  });
+});
+
 describe("reach: redirect-only pages are found from the syntax tree", () => {
   it("a default export that only redirects (function or arrow) is redirect-only; one that can render is not", () => {
     assert.equal(isRedirectOnly(REDIRECT_ONLY), true);

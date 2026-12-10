@@ -243,6 +243,49 @@ export function reach(bundle: HelpBundle, pages: Page[]): ReachResult {
   return { x: pages.length - untagged.length, y: pages.length, untagged, deadTags, standIns: images.filter((i) => i.standIn).length, shots: images.length };
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * HA-380: every piece of the bundle that `reach` and its lines read, checked before anything is measured or printed.
+ * `checkBundle` only knows the top-level fields are there; this checks what's inside them. null when every piece is
+ * readable; otherwise the first unreadable piece, which makes the answer UNKNOWN.
+ */
+export function reachDataProblem(bundle: HelpBundle): string | null {
+  const b = bundle as unknown as Record<string, unknown>;
+  const articles = b.articles as unknown[];
+  for (let i = 0; i < articles.length; i++) {
+    const a = articles[i];
+    if (!isRecord(a) || typeof a.slug !== "string") return `article ${i} has no slug`;
+  }
+  for (const [route, slugs] of Object.entries(b.routes as Record<string, unknown>)) {
+    if (!Array.isArray(slugs) || !slugs.every((s) => typeof s === "string")) return `route ${route} is not a list of slugs`;
+  }
+  for (const [id, image] of Object.entries(b.images as Record<string, unknown>)) {
+    if (!isRecord(image) || typeof image.standIn !== "boolean") return `image ${id} has no standIn`;
+  }
+  if (b.names !== undefined && (!isRecord(b.names) || (b.names.app !== undefined && typeof b.names.app !== "string"))) return "names.app is not text";
+  return null;
+}
+
+/**
+ * Every line of a reach answer, in order. Built whole before any is printed (HA-380): a failure anywhere in here is an
+ * UNKNOWN answer, never a count followed by a crash.
+ */
+export function reachLines(app: string, bundle: HelpBundle, pages: AppPages, at: string): string[] {
+  const r = reach(bundle, pages.pages);
+  const label = bundle.names?.app || app;
+  return [
+    `REACH ${app}: ${r.x} of ${r.y} pages have ≥ 1 tagged article (bundle ${bundle.commit.slice(0, 7)}, ${label} ${pages.commit.slice(0, 7)}, ${at})`,
+    ...pages.redirectOnly.map((p) => `EXCLUDED (redirect-only): ${p.route} (${p.file})`),
+    ...pages.help.map((p) => `EXCLUDED (help page): ${p.route}`),
+    `UNTAGGED: ${r.untagged.length} of ${r.y}`,
+    ...r.untagged.map((p) => `  ${p.route}`),
+    `DEAD TAGS: ${r.deadTags.length}`,
+    ...r.deadTags.map((d) => `  ${d.route} (${d.slugs.join(", ")})`),
+    `STAND-INS: ${r.standIns} of ${r.shots} shots`,
+  ];
+}
+
 export interface ReachRunOptions {
   app: string;
   appRepo: string;
@@ -269,27 +312,22 @@ export async function runReach(o: ReachRunOptions): Promise<number> {
   } catch (err) {
     return unknown(`app repo unreadable: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
   }
-  let read: BundleRead;
-  let r: ReachResult;
+  let lines: string[];
   try {
+    let read: BundleRead;
     if (o.bundlePath !== undefined) read = bundleFromFile(o.bundlePath, o.app);
     else if (o.base === undefined || o.base === "") read = { ok: false, reason: "no --bundle and no help Worker base URL (--base or HELP_CONTENT_BASE_URL)" };
     else read = await bundleFromWorker(o.base, o.app, o.fetch);
     if (!read.ok) return unknown(`bundle unreadable: ${read.reason}`);
-    r = reach(read.bundle, app.pages);
+    const problem = reachDataProblem(read.bundle);
+    if (problem !== null) return unknown(`bundle unreadable: ${read.source}: ${problem}`);
+    const at = (o.now ?? (() => new Date()))().toISOString().replace(/\.\d{3}Z$/, "Z");
+    lines = reachLines(o.app, read.bundle, app, at);
   } catch (err) {
-    // HA-301: whatever fails while reading or measuring is an unknown answer, never a crash and never a count.
+    // HA-301, HA-380: whatever fails while reading, measuring or preparing the lines is an unknown answer, never a
+    // crash and never a count. Nothing has been printed yet: every line is built before the first is printed.
     return unknown(`bundle unreadable: ${err instanceof Error ? err.message : String(err)}`);
   }
-  const at = (o.now ?? (() => new Date()))().toISOString().replace(/\.\d{3}Z$/, "Z");
-  const label = read.bundle.names?.app || o.app;
-  log(`REACH ${o.app}: ${r.x} of ${r.y} pages have ≥ 1 tagged article (bundle ${read.bundle.commit.slice(0, 7)}, ${label} ${app.commit.slice(0, 7)}, ${at})`);
-  for (const p of app.redirectOnly) log(`EXCLUDED (redirect-only): ${p.route} (${p.file})`);
-  for (const p of app.help) log(`EXCLUDED (help page): ${p.route}`);
-  log(`UNTAGGED: ${r.untagged.length} of ${r.y}`);
-  for (const p of r.untagged) log(`  ${p.route}`);
-  log(`DEAD TAGS: ${r.deadTags.length}`);
-  for (const d of r.deadTags) log(`  ${d.route} (${d.slugs.join(", ")})`);
-  log(`STAND-INS: ${r.standIns} of ${r.shots} shots`);
+  for (const line of lines) log(line);
   return 0;
 }

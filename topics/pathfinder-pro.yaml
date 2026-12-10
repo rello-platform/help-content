@@ -8,6 +8,9 @@ topics:
     order: 1
     featured:
       - checkout-didnt-go-through
+      - change-your-plan
+      - cancel-or-manage-your-billing
+      - start-a-check-your-rate-free-trial-on-signature-or-rates
   - key: email-signature
     title: Email Signature
     blurb: Your signature with today's rates in every email
@@ -36,6 +39,8 @@ topics:
       - get-started-with-check-your-rate
       - get-started-with-check-your-rate-team
       - put-your-check-your-rate-page-live-and-share-it
+      - change-how-your-check-your-rate-page-looks
+      - add-another-check-your-rate-page
   - key: leads-pipeline
     title: Leads & pipeline
     blurb: Where leads land and what they tell you
@@ -48,3 +53,5 @@ topics:
     order: 6
     featured:
       - your-account-didnt-finish-setting-up
+      - save-your-nmls-and-licensed-states
+      - download-your-data

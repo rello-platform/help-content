@@ -29,6 +29,7 @@ related:
   - get-started-with-check-your-rate
   - find-the-borrowers-who-priced-a-loan-on-your-page
   - how-the-rates-your-clients-see-are-made
+  - start-a-check-your-rate-free-trial-on-signature-or-rates
 shortLink: cyr-live
 ---
 

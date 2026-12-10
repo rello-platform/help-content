@@ -15,6 +15,7 @@ terms:
     seeAlso: get-started-with-check-your-rate
   - term: Company look
     meaning: "On Check Your Rate Team, the owner's default style for every officer's page."
+    seeAlso: set-your-company-look-for-every-officers-page
   - term: Contact for pricing
     meaning: "No usable price for that loan type right now."
     seeAlso: a-rate-says-contact-for-pricing
@@ -42,6 +43,7 @@ terms:
     aliases: [loan-to-value]
   - term: Main page
     meaning: "Your Check Your Rate page at /check-your-rate/; it holds your address and domain and can't be deleted."
+    seeAlso: add-another-check-your-rate-page
   - term: Market average
     meaning: "The national average rate, shown on your own screens when no lender of yours prices a loan type. Never your rate."
     seeAlso: my-rates-show-market-average
@@ -49,6 +51,7 @@ terms:
     meaning: "Your lender-paid pay, in points (0 to 9.9999)."
   - term: NMLS
     meaning: "Your licence number. Your personal NMLS is required for Check Your Rate to go live."
+    seeAlso: save-your-nmls-and-licensed-states
   - term: Page on
     meaning: "The switch that publishes your Check Your Rate page."
     seeAlso: put-your-check-your-rate-page-live-and-share-it
@@ -60,6 +63,7 @@ terms:
     aliases: [lender credit]
   - term: Rate Check by Text
     meaning: "Agents text RATE CHECK and the home's details to your number and get your rate back."
+    seeAlso: turn-on-rate-check-by-text
   - term: Rate sheet
     meaning: "A lender's daily price list. {{app}} collects them for you."
     seeAlso: how-the-rates-your-clients-see-are-made
@@ -100,15 +104,6 @@ terms:
   - term: Still row
     meaning: "A rate line that shows every loan side by side, with no motion."
     seeAlso: outlook-shows-only-one-rate
-  # HA-423 (R-54): wave 2b's words (PR #10 @ 5bb79b07, :103-109), so one definition. seeAlso points at T-10 until #10 merges
-  # (its how-to is not on this branch); keep #10's entry and seeAlso when the two meet.
-  - term: DNS
-    meaning: "Your domain's settings. They tell the internet where your domain points. Often kept where you bought the domain."
-    seeAlso: my-custom-domain-wont-connect
-  - term: CNAME record
-    meaning: "The one DNS record that points your own domain at your Check Your Rate page."
-    aliases: [CNAME]
-    seeAlso: my-custom-domain-wont-connect
   # Added in wave 2a (H-1..H-11); FACTS §2A, §2B.
   - term: Rate line
     meaning: "The row of today's rates in your email signature: 1 to 4 loans, shown as Fade, Still row or Headline."
@@ -122,3 +117,33 @@ terms:
   - term: Match my design
     meaning: "A one-time paid request: send a screenshot of your signature and we rebuild it as your own design, with your live rates."
     seeAlso: have-us-match-your-current-signature-design
+  # Added in wave 2b (H-12–H-23); PathfinderPro @ 3648dc36.
+  - term: Own domain
+    meaning: "A subdomain of your own website, like rates.yourcompany.com, that shows your Check Your Rate page."
+    aliases: [custom domain]
+    seeAlso: connect-your-own-domain-to-check-your-rate
+  - term: DNS
+    meaning: "Your domain's settings. They tell the internet where your domain points. Often kept where you bought the domain."
+    seeAlso: connect-your-own-domain-to-check-your-rate
+  - term: CNAME record
+    meaning: "The one DNS record that points your own domain at your Check Your Rate page."
+    aliases: [CNAME]
+    seeAlso: connect-your-own-domain-to-check-your-rate
+  - term: Page address
+    meaning: "The short name after /check-your-rate/ for an extra Check Your Rate page, like va or jumbo-loans."
+    seeAlso: add-another-check-your-rate-page
+  - term: Apply-now link
+    meaning: "The web address where borrowers apply with you. Your Check Your Rate page uses it."
+    seeAlso: add-your-apply-now-link-to-check-your-rate
+  - term: Billing portal
+    meaning: "The secure page Manage billing opens, where you can update your card and see invoices."
+    seeAlso: cancel-or-manage-your-billing
+  - term: Locked
+    meaning: "On Check Your Rate Team, every loan officer uses the company's lenders and pricing. New teams start Locked."
+    seeAlso: choose-locked-or-unlocked-lenders-for-your-team
+  - term: Unlocked
+    meaning: "On Check Your Rate Team, each loan officer starts with the company's lenders and pricing and can change their own."
+    seeAlso: choose-locked-or-unlocked-lenders-for-your-team
+  - term: Licensed states
+    meaning: "The states you're licensed in. They decide which state disclosure shows on a quote."
+    seeAlso: save-your-nmls-and-licensed-states

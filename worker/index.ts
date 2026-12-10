@@ -7,6 +7,10 @@
  *   GET /<app>/v/<commit>/bundle.json    immutable, one per commit
  *   GET /<app>/img/<sha8>.webp           immutable, content-addressed
  *   GET /health                          { worker: <its commit>, apps: { <app>: <current commit> | … } }, no-store
+ *   POST /e                              a view beacon {app, slug, kind:"view"} (R-13, B-2): 204 counted, 400 not
+ *                                        counted; OPTIONS /e answers the CORS preflight (BEACON_CORS below)
+ *   GET /<app>/stats.json                HelpStats { app, week, generatedAt, top: [{ slug, views }] }: this ISO
+ *                                        week's top 5, max-age 3600
  *
  * HEAD works wherever GET does. Anything else is 404. Cache-Control comes from worker/paths.mjs, the same table
  * scripts/publish-ci.mjs writes with, and the pointer check is worker/pointer.mjs, the same one publish-ci runs.
@@ -18,11 +22,20 @@
  * Unknown is never absent (R-4): an R2 list or get that fails is 503, never 404, and "unknown" on /health. A newer
  * record that is invalid is skipped, never served, and /health says so. Only "no records at all" is 404 / null.
  *
- * Room for P-10 (R-13): `POST /e` and `GET /<app>/stats.json` are added as rows in ROUTES below, and the HelpStats
- * Durable Object as a binding in wrangler.jsonc. Neither is built here.
+ * Views (P-10, R-13): a beacon adds 1 in the HelpStats Durable Object (worker/stats.ts), keyed (app, slug, ISO week).
+ * Only a slug in the app's newest valid bundle counts; an app with no pointer record is unknown. Nothing touches Neon.
+ * stats.json that can't be computed is 503 no-store, never an empty list standing in for the answer.
+ *
+ * The pointer cache is never skipped (HA-102, R-35): every reader of current.json, publish-ci included, gets the
+ * isolate's answer for up to POINTER_CACHE_MS. publish-ci waits that long once before its one read.
  */
-import { APP_KEY, CACHE, COMMIT, CONTENT_TYPE, MAX_RECORD_WALK, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, recordPrefix } from "./paths.mjs";
+import { APP_KEY, BEACON_MAX_BYTES, CACHE, COMMIT, CONTENT_TYPE, MAX_RECORD_WALK, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, recordPrefix } from "./paths.mjs";
 import { validateRecord } from "./pointer.mjs";
+import type { HelpStats as HelpStatsBody } from "../src/types.js";
+import { HelpStats as HelpStatsObject, TOP_N, isoWeek, type TopRow } from "./stats.js";
+
+// wrangler.jsonc binds HELP_STATS to the class exported under this name.
+export { HelpStatsObject as HelpStats };
 
 export interface Env {
   /** R2 binding to the bucket `rello-help-content` (wrangler.jsonc). */
@@ -31,6 +44,8 @@ export interface Env {
   WORKER_COMMIT?: string;
   /** Comma-separated app keys that have content (publish-ci passes the apps it built). */
   HELP_APPS?: string;
+  /** The HelpStats Durable Object namespace (wrangler.jsonc durable_objects, migration v1). */
+  HELP_STATS: DurableObjectNamespace;
 }
 
 /** A newer record that was skipped because it is invalid. */
@@ -86,15 +101,18 @@ async function resolveCurrent(env: Env, app: string): Promise<Resolved> {
   throw new Error(`the newest ${MAX_RECORD_WALK} pointer records of ${app} are all invalid`);
 }
 
-/** resolveCurrent through the isolate cache; `fresh` (a request with Cache-Control: no-cache) skips the cached answer. */
-async function currentFor(env: Env, app: string, fresh: boolean): Promise<Resolved> {
+/**
+ * resolveCurrent through the isolate cache. No request header skips it (HA-102, R-35): a public "fresh" read made every
+ * reader able to cost an R2 list + get per request.
+ */
+async function currentFor(env: Env, app: string): Promise<Resolved> {
   let perBucket = answers.get(env.HELP_CONTENT);
   if (!perBucket) {
     perBucket = new Map();
     answers.set(env.HELP_CONTENT, perBucket);
   }
   const hit = perBucket.get(app);
-  if (!fresh && hit && Date.now() - hit.at < POINTER_CACHE_MS) return hit.resolved;
+  if (hit && Date.now() - hit.at < POINTER_CACHE_MS) return hit.resolved;
   const resolved = await resolveCurrent(env, app);
   perBucket.set(app, { at: Date.now(), resolved });
   return resolved;
@@ -115,6 +133,8 @@ const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[]
     methods: ["GET", "HEAD"],
     handle: (req, env, m) => immutable(req, env, m[1] ?? "", m[2] ?? "", "image"),
   },
+  { pattern: /^\/e$/, methods: ["POST", "OPTIONS"], handle: (req, env) => (req.method === "OPTIONS" ? Promise.resolve(preflight()) : beacon(req, env)) },
+  { pattern: /^\/([^/]+)\/stats\.json$/, methods: ["GET", "HEAD"], handle: (req, env, m) => stats(req, env, m[1] ?? "") },
 ];
 
 function json(status: number, body: unknown, cacheControl: string = CACHE.none, extra: Record<string, string> = {}): Response {
@@ -145,7 +165,7 @@ async function pointer(req: Request, env: Env, app: string): Promise<Response> {
   if (!APP_KEY.test(app)) return notFound();
   let resolved: Resolved;
   try {
-    resolved = await currentFor(env, app, /no-cache/i.test(req.headers.get("cache-control") ?? ""));
+    resolved = await currentFor(env, app);
   } catch (err) {
     return unreadable(`${recordPrefix(app)}*`, err);
   }
@@ -213,6 +233,126 @@ async function health(req: Request, env: Env): Promise<Response> {
   return new Response(bodyFor(req, JSON.stringify(body)), {
     status: 200,
     headers: { "content-type": CONTENT_TYPE.json, "cache-control": CACHE.none },
+  });
+}
+
+// ─── Views (P-10, R-13) ──────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * CORS for the view beacon and stats.json. A browser's navigator.sendBeacon(url, string) sends Content-Type
+ * text/plain;charset=UTF-8, a CORS-safelisted type, so there is no preflight; the beacon never reads the answer. A
+ * fetch() with application/json is preflighted: OPTIONS /e allows exactly POST with a Content-Type header, any origin,
+ * no credentials (nothing here reads a cookie), cached 1 day. Every /e and stats.json answer carries
+ * Access-Control-Allow-Origin: * so a page may read it.
+ */
+export const BEACON_CORS = Object.freeze({
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST",
+  "access-control-allow-headers": "content-type",
+  "access-control-max-age": "86400",
+});
+const ANY_ORIGIN = { "access-control-allow-origin": "*" };
+/** Content types /e reads: text/plain (sendBeacon with a string) and application/json (fetch). Parameters ignored. */
+const BEACON_TYPES = ["text/plain", "application/json"];
+/** An article slug (src/schema.ts SLUG_PATTERN's shape). */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const preflight = (): Response => new Response(null, { status: 204, headers: { ...BEACON_CORS, "cache-control": CACHE.none } });
+
+/** Per-bucket: the article slugs of each bundle commit (bundles are immutable, so a commit's set never changes). */
+const slugSets = new WeakMap<object, Map<string, Set<string>>>();
+
+/** The slugs of the app's newest valid bundle; null when the app has no pointer record. Throws when R2 can't answer. */
+async function currentSlugs(env: Env, app: string): Promise<Set<string> | null> {
+  const resolved = await currentFor(env, app);
+  if (resolved.newest === null) {
+    if (resolved.skipped.length > 0) throw new Error(`${app} has no valid pointer record`);
+    return null;
+  }
+  const commit = resolved.newest.commit;
+  let perBucket = slugSets.get(env.HELP_CONTENT);
+  if (!perBucket) {
+    perBucket = new Map();
+    slugSets.set(env.HELP_CONTENT, perBucket);
+  }
+  const cached = perBucket.get(commit);
+  if (cached) return cached;
+  const obj = await env.HELP_CONTENT.get(bundleKey(app, commit));
+  if (obj === null) throw new Error(`the bundle ${bundleKey(app, commit)} named by the pointer is missing`);
+  const bundle = (await obj.json()) as { articles?: { slug?: unknown }[] };
+  if (!Array.isArray(bundle.articles)) throw new Error(`the bundle ${bundleKey(app, commit)} has no articles list`);
+  const set = new Set(bundle.articles.map((a) => a.slug).filter((s): s is string => typeof s === "string"));
+  perBucket.set(commit, set);
+  return set;
+}
+
+const refuse = (status: number, error: string): Response => json(status, { error }, CACHE.none, ANY_ORIGIN);
+
+async function beacon(req: Request, env: Env): Promise<Response> {
+  const type = (req.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+  if (!BEACON_TYPES.includes(type)) return refuse(415, `the body must be text/plain or application/json holding {app, slug, kind:"view"}`);
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > BEACON_MAX_BYTES) return refuse(413, `the body must be at most ${BEACON_MAX_BYTES} bytes`);
+  const text = await req.text();
+  if (new TextEncoder().encode(text).length > BEACON_MAX_BYTES) return refuse(413, `the body must be at most ${BEACON_MAX_BYTES} bytes`);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return refuse(400, `the body is not JSON: send {app, slug, kind:"view"}`);
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return refuse(400, `the body must be {app, slug, kind:"view"}`);
+  const b = body as Record<string, unknown>;
+  const extra = Object.keys(b).filter((k) => !["app", "slug", "kind"].includes(k));
+  if (extra.length > 0) return refuse(400, `unknown key ${extra.join(", ")}: the body is exactly {app, slug, kind:"view"}`);
+  if (b.kind !== "view") return refuse(400, `kind must be "view"`);
+  if (typeof b.app !== "string" || !APP_KEY.test(b.app)) return refuse(400, "app must be an app key");
+  if (typeof b.slug !== "string" || !SLUG.test(b.slug)) return refuse(400, "slug must be an article slug");
+  const app = b.app;
+  const slug = b.slug;
+  let slugs: Set<string> | null;
+  try {
+    slugs = await currentSlugs(env, app);
+  } catch (err) {
+    console.error(`help-content worker: /e could not read ${app}'s bundle: ${err instanceof Error ? err.message : String(err)}`);
+    return refuse(503, `${app}'s bundle could not be read; the view was not counted`);
+  }
+  if (slugs === null) return refuse(400, `unknown app ${app}: it has no published bundle`);
+  if (!slugs.has(slug)) return refuse(400, `${slug} is not an article in ${app}'s current bundle`);
+  const week = isoWeek(new Date());
+  try {
+    const stub = env.HELP_STATS.get(env.HELP_STATS.idFromName(app));
+    const res = await stub.fetch(`https://help-stats/add?${new URLSearchParams({ app, week, slug })}`, { method: "POST" });
+    if (res.status !== 204) throw new Error(`HelpStats /add answered ${res.status}: ${await res.text()}`);
+  } catch (err) {
+    console.error(`help-content worker: counting ${app}/${slug} for ${week} failed: ${err instanceof Error ? err.message : String(err)}`);
+    return refuse(503, "the view was not counted");
+  }
+  return new Response(null, { status: 204, headers: { ...ANY_ORIGIN, "cache-control": CACHE.none } });
+}
+
+const isTop = (rows: unknown): rows is TopRow[] =>
+  Array.isArray(rows) && rows.length <= TOP_N && rows.every((r) => typeof r === "object" && r !== null && typeof r.slug === "string" && Number.isInteger(r.views) && r.views > 0);
+
+async function stats(req: Request, env: Env, app: string): Promise<Response> {
+  if (!APP_KEY.test(app)) return notFound();
+  const week = isoWeek(new Date());
+  let top: TopRow[];
+  try {
+    const stub = env.HELP_STATS.get(env.HELP_STATS.idFromName(app));
+    const res = await stub.fetch(`https://help-stats/top?${new URLSearchParams({ app, week, limit: String(TOP_N) })}`);
+    if (res.status !== 200) throw new Error(`HelpStats /top answered ${res.status}: ${await res.text()}`);
+    const rows: unknown = await res.json();
+    if (!isTop(rows)) throw new Error("HelpStats /top answered a list of the wrong shape");
+    top = rows;
+  } catch (err) {
+    console.error(`help-content worker: stats for ${app} ${week} failed: ${err instanceof Error ? err.message : String(err)}`);
+    return json(503, { error: `${app}'s stats could not be read` }, CACHE.none, ANY_ORIGIN);
+  }
+  const body: HelpStatsBody = { app, week, generatedAt: new Date().toISOString(), top };
+  return new Response(bodyFor(req, JSON.stringify(body)), {
+    status: 200,
+    headers: { "content-type": CONTENT_TYPE.json, "cache-control": CACHE.stats, ...ANY_ORIGIN },
   });
 }
 

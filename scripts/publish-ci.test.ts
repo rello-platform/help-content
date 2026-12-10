@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { publishCi } from "./publish-ci.mjs";
+import { READ_WAIT_MS, publishCi } from "./publish-ci.mjs";
 import { recordKey } from "../worker/paths.mjs";
 import { workerFetch } from "../test/file-bucket.js";
 
@@ -84,6 +84,8 @@ interface Run {
   store: string;
   object: (key: string) => string | null;
   meta: (key: string) => { contentType?: string; cacheControl?: string } | null;
+  /** Every step-4 wait, in ms (HA-102: exactly one, READ_WAIT_MS). */
+  waits: number[];
 }
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -92,7 +94,16 @@ type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 async function run(
   root: string,
   build: unknown,
-  opts: { seed?: Record<string, string>; env?: Record<string, string>; realBuild?: boolean; fetch?: Fetch } = {},
+  opts: {
+    seed?: Record<string, string>;
+    env?: Record<string, string>;
+    realBuild?: boolean;
+    fetch?: Fetch;
+    /** Builds the fetch over the run's own store (after seeding), e.g. to prime the Worker's cache first. */
+    fetchFor?: (store: string) => Promise<Fetch>;
+    /** Default: records the wait and returns at once (no real 11 s per test). */
+    wait?: (ms: number) => Promise<void>;
+  } = {},
 ): Promise<Run> {
   const store = tmp("r2");
   const log = join(tmp("log"), "calls.jsonl");
@@ -101,6 +112,7 @@ async function run(
     writeFileSync(join(store, BUCKET, key), body);
   }
   const out: string[] = [];
+  const waits: number[] = [];
   const code = await publishCi({
     root,
     wrangler: { cmd: process.execPath, args: [FAKE_WRANGLER] },
@@ -108,7 +120,11 @@ async function run(
     env: { FAKE_R2_DIR: store, FAKE_R2_LOG: log, FAKE_BUILD: JSON.stringify(build), ...opts.env },
     log: (line: string) => out.push(line),
     stdio: "pipe",
-    fetch: opts.fetch ?? (await workerFetch(store, BUCKET)),
+    fetch: opts.fetch ?? (opts.fetchFor ? await opts.fetchFor(store) : await workerFetch(store, BUCKET)),
+    wait: async (ms: number) => {
+      waits.push(ms);
+      await opts.wait?.(ms);
+    },
   });
   const calls: Call[] = existsSync(log)
     ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Call)
@@ -121,7 +137,7 @@ async function run(
     const f = join(store, BUCKET, `${key}.meta.json`);
     return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as { contentType?: string; cacheControl?: string }) : null;
   };
-  return { code, out, calls, store, object, meta };
+  return { code, out, calls, store, object, meta, waits };
 }
 
 const T = "2026-12-10T01:00:00.000Z";
@@ -300,6 +316,80 @@ describe("publish-ci: unknown is not absent", () => {
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes("older")), r.out.join("\n"));
     assert.ok(!r.out.some((l) => l.startsWith(`PUBLISHED ${APP} ${commit}`)));
+  });
+});
+
+describe("publish-ci: the post-deploy read waits once and never skips the Worker's cache (HA-102, R-35)", () => {
+  it("waits exactly once, 11 s, before its one read per app, and sends no Cache-Control header", async () => {
+    const { root } = repo(T);
+    const order: string[] = [];
+    const headers: (string | null)[] = [];
+    const store = { f: undefined as Fetch | undefined };
+    const r = await run(root, { apps: [{ app: APP }] }, {
+      fetchFor: async (s) => {
+        const f = await workerFetch(s, BUCKET);
+        store.f = f;
+        return async (u, init) => {
+          order.push("read");
+          headers.push(new Headers(init?.headers).get("cache-control"));
+          return f(u, init);
+        };
+      },
+      wait: async () => {
+        order.push("wait");
+      },
+    });
+    assert.equal(r.code, 0, r.out.join("\n"));
+    assert.equal(READ_WAIT_MS, 11_000);
+    assert.deepEqual(r.waits, [11_000]);
+    assert.deepEqual(order, ["wait", "read"]);
+    assert.deepEqual(headers, [null]);
+  });
+
+  /**
+   * The Worker over the run's bucket, its isolate cache primed with an OLDER record before the run (as a reader would
+   * have left it). `advance` is how far the run's one wait moves the clock.
+   */
+  async function primedRun(advance: number): Promise<Run & { reads: number }> {
+    const { root } = repo(T);
+    const old = "0".repeat(40);
+    const olderTime = "2026-12-09T00:00:00.000Z";
+    const older = { schemaVersion: 1, app: APP, commit: old, commitTime: olderTime, builtAt: olderTime, bundlePath: `/${APP}/v/${old}/bundle.json`, bundleSha256: "a".repeat(64), articleCount: 1 };
+    let reads = 0;
+    const realNow = Date.now;
+    let offset = 0;
+    Date.now = () => realNow() + offset;
+    try {
+      const r = await run(root, { apps: [{ app: APP }] }, {
+        seed: { [recordKey(APP, olderTime, old)]: JSON.stringify(older) },
+        fetchFor: async (s) => {
+          const f = await workerFetch(s, BUCKET);
+          const primed = await f(`https://help-content.test/${APP}/current.json`);
+          assert.equal(((await primed.json()) as { commit: string }).commit, old, "the cache is primed with the older record");
+          return async (u, init) => (reads++, f(u, init));
+        },
+        wait: async (ms) => {
+          offset += advance < 0 ? ms : advance;
+        },
+      });
+      return { ...r, reads };
+    } finally {
+      Date.now = realNow;
+    }
+  }
+
+  it("after the wait the read is fresh: an isolate that cached the older record serves this commit → PUBLISHED", async () => {
+    const r = await primedRun(-1);
+    assert.equal(r.code, 0, r.out.join("\n"));
+    assert.ok(r.out.some((l) => l.startsWith(`PUBLISHED ${APP} `)), r.out.join("\n"));
+    assert.equal(r.reads, 1);
+  });
+
+  it("an older answer stays red, with no retry: a read still inside the cache window → FAILED, one read", async () => {
+    const r = await primedRun(5_000);
+    assert.equal(r.code, 1, r.out.join("\n"));
+    assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes("older")), r.out.join("\n"));
+    assert.equal(r.reads, 1);
   });
 });
 

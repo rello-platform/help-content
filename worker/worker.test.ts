@@ -43,7 +43,16 @@ function compatibilityDate(): string {
 
 async function worker(bindings: Record<string, string>): Promise<Miniflare> {
   // Miniflare 5 (wrangler 4.168.0's) takes a new options shape; its own converter maps the v4 shape onto it.
-  return new Miniflare(convertV4MiniflareOptions({ modules: true, script: workerScript(), compatibilityDate: compatibilityDate(), r2Buckets: ["HELP_CONTENT"], bindings }));
+  return new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: workerScript(),
+      compatibilityDate: compatibilityDate(),
+      r2Buckets: ["HELP_CONTENT"],
+      durableObjects: { HELP_STATS: { className: "HelpStats", useSQLite: true } },
+      bindings,
+    }),
+  );
 }
 
 describe("worker: paths and cache headers", () => {
@@ -233,22 +242,21 @@ describe("worker: the newest valid record (R-30)", () => {
     }
   });
 
-  it("a request with Cache-Control: no-cache sees a record written after the isolate cached its answer", async () => {
-    const mf = await worker({});
-    try {
-      const r2 = await mf.getR2Bucket("HELP_CONTENT");
-      await seedRecord(r2, COMMIT, T1);
-      const first = await mf.dispatchFetch(`${BASE}/${APP}/current.json`);
-      assert.equal(first.headers.get("etag"), `"${COMMIT}"`);
-      await first.text();
-      const newer = "a".repeat(40);
-      await seedRecord(r2, newer, "2026-12-10T02:00:00.000Z");
-      const fresh = await mf.dispatchFetch(`${BASE}/${APP}/current.json`, { headers: { "cache-control": "no-cache" } });
-      assert.equal(fresh.headers.get("etag"), `"${newer}"`);
-      await fresh.text();
-    } finally {
-      await mf.dispose();
-    }
+  it("HA-102: a request with Cache-Control: no-cache is served from the isolate cache (list 1, get 1 for both)", async () => {
+    const calls = { list: 0, get: 0 };
+    const text = pointerOf(COMMIT, T1);
+    // A fresh bucket object: the isolate cache is per bucket, so nothing earlier is reused.
+    const bucket = {
+      list: async () => (calls.list++, { objects: [{ key: recordKey(APP, T1, COMMIT) }], truncated: false, delimitedPrefixes: [] }),
+      get: async () => (calls.get++, { text: async () => text }),
+    };
+    const h = ((await import(pathToFileURL(join(ROOT, "worker", "index.ts")).href)) as { default: { fetch: (req: Request, env: unknown) => Promise<Response> } }).default;
+    const plain = await h.fetch(new Request(`${BASE}/${APP}/current.json`), { HELP_CONTENT: bucket });
+    assert.equal(plain.status, 200);
+    const fresh = await h.fetch(new Request(`${BASE}/${APP}/current.json`, { headers: { "cache-control": "no-cache", pragma: "no-cache" } }), { HELP_CONTENT: bucket });
+    assert.equal(fresh.status, 200);
+    assert.equal(fresh.headers.get("etag"), `"${COMMIT}"`);
+    assert.deepEqual(calls, { list: 1, get: 1 }, "a no-cache request made the Worker read R2 again");
   });
 });
 
@@ -295,5 +303,12 @@ describe("worker: wrangler.jsonc", () => {
     assert.equal(cfg.name, "help-content");
     assert.equal(cfg.main, "worker/index.ts");
     assert.deepEqual(cfg.r2_buckets, [{ binding: "HELP_CONTENT", bucket_name: BUCKET }]);
+  });
+
+  it("binds HELP_STATS to the HelpStats class, with the SQLite migration the first deploy needs (P-10, R-13)", () => {
+    const raw = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const cfg = JSON.parse(raw) as { durable_objects?: { bindings: unknown[] }; migrations?: unknown[] };
+    assert.deepEqual(cfg.durable_objects, { bindings: [{ name: "HELP_STATS", class_name: "HelpStats" }] });
+    assert.deepEqual(cfg.migrations, [{ tag: "v1", new_sqlite_classes: ["HelpStats"] }]);
   });
 });

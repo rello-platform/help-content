@@ -4,7 +4,7 @@ Help Center articles for every Rello Platform app, and the package `@rello-platf
 
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFORM-261209.md` (HELP PAGES KA).
 
-## What's here (v0.3.1, units P-1, P-2 and P-4)
+## What's here (v0.5.0, units P-1 to P-4, P-9 and P-10)
 
 | Path | What |
 |---|---|
@@ -16,8 +16,8 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
 | `src/` | The package: `types.ts` (every help type), `schema.ts` (the validators), `routes.ts` (root), `search.ts` (`./search`), `server.ts` (`./server`). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
 | `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test. |
-| `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only. `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
-| `wrangler.jsonc` | The Worker `help-content` and its R2 binding `HELP_CONTENT` → bucket `rello-help-content`. |
+| `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only, and counts views (P-10, `stats.ts`). `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
+| `wrangler.jsonc` | The Worker `help-content`, its R2 binding `HELP_CONTENT` → bucket `rello-help-content`, and the `HELP_STATS` Durable Object. |
 
 Later units add the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
 
@@ -113,8 +113,9 @@ from a laptop. **No R2 object is ever overwritten (R-30):** every key names its 
    (a re-run) is left alone; one that holds different bytes fails the app. An R2 read that fails is UNKNOWN and
    fails the app: only wrangler's "The specified key does not exist." means absent.
 3. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`.
-4. Reads `<base>/<app>/current.json` from the Worker (`$HELP_CONTENT_BASE_URL`, else the workers.dev URL wrangler
-   printed) and prints `PUBLISHED <app> <commit> (<n> articles)`, or `POINTER: newer <sha> is live`, or `FAILED`
+4. Waits once, 11 s (`READ_WAIT_MS`: the Worker's 10 s pointer cache + 1 s; HA-102, R-35), then reads
+   `<base>/<app>/current.json` from the Worker with an ordinary GET, no retry (`$HELP_CONTENT_BASE_URL`, else the
+   workers.dev URL wrangler printed) and prints `PUBLISHED <app> <commit> (<n> articles)`, or `POINTER: newer <sha> is live`, or `FAILED`
    (an older commit served, or what is live couldn't be read: unknown is red).
 
 **Which commit is current is decided by the Worker, at read time.** It lists `<app>/pointers/` (R2 lists keys
@@ -127,7 +128,9 @@ and its key names its own commit and commitTime.
 | Path | Answer |
 |---|---|
 | `/<app>/v/<commit>/bundle.json`, `/<app>/img/<sha8>.webp` | `public, max-age=31536000, immutable` |
-| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate`; the isolate reuses its answer ≤ 10 s; `Cache-Control: no-cache` on the request reads fresh |
+| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate`; the isolate reuses its answer ≤ 10 s, whatever the request's headers (HA-102) |
+| `/<app>/stats.json` → `HelpStats { app, week, generatedAt, top: [{ slug, views }] }` (this ISO week's top 5) | `public, max-age=3600`; 503 `no-store` when it can't be computed, never an empty list in its place |
+| `POST /e` (view beacon) | 204 counted; 400 / 413 / 415 not counted; 503 when the bundle or the counter can't be read |
 | `/health` → `{ worker, apps: { <app>: <commit> \| null \| "unknown" \| { commit, newestRecord: "invalid", skipped, reason } } }` | `no-store` |
 
 Anything else is 404. An R2 list or get that fails is 503, never 404; records that exist but are all invalid are 503
@@ -136,6 +139,43 @@ too. Check a merge went live: `GET <base>/<app>/current.json` → `commit` = the
 R2 operations: per publish, per app, 1 get per picture + 1 put per missing picture, 1 get + ≤ 1 put for the bundle,
 1 get + ≤ 1 put for the record, then 1 deploy and 1 read of current.json. Per current.json answer the isolate hasn't
 cached: 1 list (Class A, limit 1) + 1 get (Class B), plus 1 of each per invalid record skipped.
+
+### Views (P-10, R-13)
+
+Apps send `navigator.sendBeacon(<base>/e, JSON.stringify({ app, slug, kind: "view" }))` (`HelpViewBeacon`) when an
+article opens. The Worker adds 1 in the `HelpStats` Durable Object (SQLite, binding `HELP_STATS`, migration `v1` in
+`wrangler.jsonc`), keyed (app, slug, ISO week in UTC). Nothing touches Neon, the hub or the app. A beacon is counted
+only when `app` has a published bundle (its newest valid pointer record) and `slug` is an article in it; anything else
+is 400 and counts nothing. "Popular this week" reads `GET <base>/<app>/stats.json`; when that can't be read, the
+section is left out.
+
+**CORS.** `sendBeacon` with a string sends `Content-Type: text/plain;charset=UTF-8`, a CORS-safelisted type, so it
+needs no preflight, and a beacon never reads the answer. `POST /e` accepts `text/plain` and `application/json` (any
+charset), at most 1024 bytes, body exactly `{app, slug, kind:"view"}`. `OPTIONS /e` (the preflight a `fetch()` with
+`application/json` makes) answers 204 with `Access-Control-Allow-Origin: *`, `-Allow-Methods: POST`,
+`-Allow-Headers: content-type`, `-Max-Age: 86400`, and no `-Allow-Credentials` (nothing reads a cookie). Every `/e` and
+`stats.json` answer carries `Access-Control-Allow-Origin: *`.
+
+## Measure reach (P-10)
+
+`npm run reach -- --app pathfinder-pro --app-repo ~/PathfinderPro [--bundle dist/pathfinder-pro/bundle.json] [--base <url>]`
+(`scripts/reach.ts`, spec §4.7):
+
+```
+REACH pathfinder-pro: X of Y pages have ≥ 1 tagged article (bundle <sha7>, PathfinderPro <sha7>, <UTC>)
+EXCLUDED (redirect-only): <route> (<file>)     every run, found from the syntax tree (R-14 D-1)
+EXCLUDED (help page): <route>
+UNTAGGED: n of Y, then each route
+DEAD TAGS: n, then each article route that matches no page, with its slugs
+STAND-INS: n of m shots
+```
+
+Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages and minus
+redirect-only pages (the default export calls `redirect()` and contains no JSX). X = those pages with ≥ 1 article from
+`articlesForPath`, for the page or any `?tab=` the bundle uses. The bundle is the Worker's (`--base`, else
+`$HELP_CONTENT_BASE_URL`, else `https://help-content.hellorallyroo.com`: 2 GETs, sha256 checked, no retry) or a local
+file with `--bundle`. A bundle or app repo that can't be read prints `REACH <app>: UNKNOWN (…)` and exits 1, never a
+count.
 
 ## Use the package
 

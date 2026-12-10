@@ -19,6 +19,8 @@
   },
   "include": [
     "index.ts",
+    "stats.ts",
+    "../src/types.ts",
     "paths.mjs",
     "pointer.mjs"
   ]

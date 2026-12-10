@@ -1,0 +1,251 @@
+/**
+ * The reach query (platform spec §4.7, P-10; R-14 D-1): how many of an app's dashboard pages have at least one help
+ * article tagged to them, measured from the app repo's origin/main and the help bundle readers get.
+ *
+ *   Y = `src/app/(dashboard)/**\/page.tsx` at the app's origin/main, minus the help pages themselves and minus
+ *       redirect-only pages. A redirect-only page is found structurally on every run (its default export calls
+ *       `redirect(…)` and contains no JSX), never from a typed list, and each one is printed as `EXCLUDED (redirect-only)`.
+ *   X = those pages for which `articlesForPath` gives ≥ 1 article (for the page itself or any `?tab=` of it).
+ *
+ * The bundle comes from the help Worker (1 GET current.json + 1 GET bundle, one pass, sha256 checked) or a local file.
+ * Unknown is not absent: a bundle that can't be read is `REACH <app>: UNKNOWN (bundle unreadable: <reason>)` and exit 1,
+ * never "0 of Y".
+ */
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+import { articlesForPath } from "../src/routes.js";
+import type { HelpBundle, HelpPointer } from "../src/types.js";
+
+/** Where the dashboard pages live in a Next.js app repo (spec §4.7). */
+export const DASHBOARD_DIR = "src/app/(dashboard)";
+/** The help Worker's custom domain (wrangler.jsonc, R-17): where readers get the bundle. */
+export const DEFAULT_BASE = "https://help-content.hellorallyroo.com";
+/** How long each of the two Worker GETs may take. */
+export const READ_TIMEOUT_MS = 15_000;
+
+export interface Page {
+  /** The file at the app's origin/main, e.g. `src/app/(dashboard)/dashboard/leads/[id]/page.tsx`. */
+  file: string;
+  /** The URL path Next.js serves it at, e.g. `/dashboard/leads/[id]`. */
+  route: string;
+}
+
+/** `src/app/(dashboard)/dashboard/x/[id]/page.tsx` → `/dashboard/x/[id]`: route groups `(…)` and slots `@…` dropped. */
+export function routeOf(file: string): string {
+  const parts = file
+    .replace(/^src\/app\//, "")
+    .replace(/(^|\/)page\.tsx$/, "")
+    .split("/")
+    .filter((s) => s !== "" && !/^\(.*\)$/.test(s) && !s.startsWith("@"));
+  return `/${parts.join("/")}`;
+}
+
+/** The help pages themselves (`/dashboard/help`, `/dashboard/help/[slug]`, …): help on help is not reach. */
+export const isHelpPage = (route: string): boolean => route === "/dashboard/help" || route.startsWith("/dashboard/help/");
+
+/**
+ * True when the module's default export only redirects: somewhere it calls `redirect(…)` (or `permanentRedirect(…)`),
+ * and the default export contains no JSX at all, so it can never render a screen. Read from the syntax tree, so a
+ * comment or a string that says "redirect(" counts for nothing.
+ */
+export function isRedirectOnly(source: string, file = "page.tsx"): boolean {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const local = new Map<string, ts.Node>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name) local.set(st.name.text, st);
+    if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer) local.set(d.name.text, d.initializer);
+  }
+  let target: ts.Node | undefined;
+  for (const st of sf.statements) {
+    const mods = ts.canHaveModifiers(st) ? ts.getModifiers(st) : undefined;
+    const isDefault = mods?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) && mods.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    if (ts.isFunctionDeclaration(st) && isDefault) target = st;
+    if (ts.isExportAssignment(st) && !st.isExportEquals) target = ts.isIdentifier(st.expression) ? local.get(st.expression.text) : st.expression;
+  }
+  if (target === undefined) return false;
+  let jsx = false;
+  let redirects = false;
+  const visit = (n: ts.Node): void => {
+    if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n)) jsx = true;
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && (n.expression.text === "redirect" || n.expression.text === "permanentRedirect")) redirects = true;
+    ts.forEachChild(n, visit);
+  };
+  visit(target);
+  return redirects && !jsx;
+}
+
+export interface AppPages {
+  /** The app repo's origin/main commit the pages were read at. */
+  commit: string;
+  /** Y: the pages that count. */
+  pages: Page[];
+  redirectOnly: Page[];
+  help: Page[];
+}
+
+const git = (repo: string, args: string[]): string => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+
+/** Reads Y from `<repo>`'s `ref` (default origin/main; `fetch` first unless told not to). Throws when git can't. */
+export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } = {}): AppPages {
+  const ref = opts.ref ?? "origin/main";
+  if (opts.fetch !== false) git(repo, ["fetch", "--quiet", "origin", "main"]);
+  const commit = git(repo, ["rev-parse", ref]).trim();
+  const files = git(repo, ["ls-tree", "-r", "--name-only", commit, "--", DASHBOARD_DIR])
+    .split("\n")
+    .filter((f) => f === `${DASHBOARD_DIR}/page.tsx` || f.endsWith("/page.tsx"))
+    .sort();
+  const out: AppPages = { commit, pages: [], redirectOnly: [], help: [] };
+  for (const file of files) {
+    const page = { file, route: routeOf(file) };
+    if (isHelpPage(page.route)) out.help.push(page);
+    else if (isRedirectOnly(git(repo, ["show", `${commit}:${file}`]), file)) out.redirectOnly.push(page);
+    else out.pages.push(page);
+  }
+  return out;
+}
+
+export type BundleRead = { ok: true; bundle: HelpBundle; source: string } | { ok: false; reason: string };
+
+/** A local built bundle (`dist/<app>/bundle.json`). */
+export function bundleFromFile(path: string, app: string): BundleRead {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch (err) {
+    return { ok: false, reason: `${path}: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  return checkBundle(parsed, app, path);
+}
+
+function checkBundle(parsed: unknown, app: string, source: string): BundleRead {
+  const b = parsed as Partial<HelpBundle> | null;
+  if (typeof b !== "object" || b === null) return { ok: false, reason: `${source} is not a bundle object` };
+  if (b.app !== app) return { ok: false, reason: `${source} is the bundle of ${JSON.stringify(b.app)}, not ${app}` };
+  if (typeof b.commit !== "string" || !Array.isArray(b.articles) || typeof b.routes !== "object" || b.routes === null || typeof b.images !== "object" || b.images === null) {
+    return { ok: false, reason: `${source} lacks commit, articles, routes or images` };
+  }
+  return { ok: true, bundle: b as HelpBundle, source };
+}
+
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+/** The bundle readers get: GET <base>/<app>/current.json, then its bundlePath, sha256 checked. Exactly 2 GETs, no retry. */
+export async function bundleFromWorker(base: string, app: string, fetchImpl: Fetch = fetch): Promise<BundleRead> {
+  const root = base.replace(/\/+$/, "");
+  const get = async (url: string): Promise<{ ok: true; text: string } | { ok: false; reason: string }> => {
+    try {
+      const res = await fetchImpl(url, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
+      const text = await res.text();
+      return res.status === 200 ? { ok: true, text } : { ok: false, reason: `GET ${url} answered ${res.status}` };
+    } catch (err) {
+      return { ok: false, reason: `GET ${url}: ${err instanceof Error ? err.message : String(err)}` };
+    }
+  };
+  const ptrUrl = `${root}/${app}/current.json`;
+  const p = await get(ptrUrl);
+  if (!p.ok) return p;
+  let pointer: Partial<HelpPointer>;
+  try {
+    pointer = JSON.parse(p.text) as Partial<HelpPointer>;
+  } catch {
+    return { ok: false, reason: `${ptrUrl} is not JSON` };
+  }
+  if (typeof pointer.bundlePath !== "string" || !pointer.bundlePath.startsWith(`/${app}/`) || typeof pointer.bundleSha256 !== "string") {
+    return { ok: false, reason: `${ptrUrl} has no usable bundlePath / bundleSha256` };
+  }
+  const bundleUrl = `${root}${pointer.bundlePath}`;
+  const b = await get(bundleUrl);
+  if (!b.ok) return b;
+  const sha = createHash("sha256").update(b.text).digest("hex");
+  if (sha !== pointer.bundleSha256) return { ok: false, reason: `${bundleUrl} sha256 ${sha.slice(0, 12)}… is not the pointer's ${pointer.bundleSha256.slice(0, 12)}…` };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(b.text);
+  } catch {
+    return { ok: false, reason: `${bundleUrl} is not JSON` };
+  }
+  return checkBundle(parsed, app, bundleUrl);
+}
+
+/** The `?tab=` values the bundle's route map uses, per pattern path. */
+function tabsOf(bundle: Pick<HelpBundle, "routes">): string[] {
+  const tabs = new Set<string>();
+  for (const key of Object.keys(bundle.routes)) {
+    const q = key.indexOf("?tab=");
+    if (q !== -1) tabs.add(key.slice(q + "?tab=".length));
+  }
+  return [...tabs];
+}
+
+/** True when `articlesForPath` gives the page ≥ 1 article, for the page itself or one of the bundle's tabs. */
+function tagged(bundle: Pick<HelpBundle, "articles" | "routes">, route: string, tabs: string[]): boolean {
+  if (articlesForPath(bundle, route).length > 0) return true;
+  return tabs.some((t) => articlesForPath(bundle, route, `?tab=${encodeURIComponent(t)}`).length > 0);
+}
+
+export interface ReachResult {
+  x: number;
+  y: number;
+  untagged: Page[];
+  /** Route patterns (with their slugs) that match none of the Y pages. */
+  deadTags: { route: string; slugs: string[] }[];
+  standIns: number;
+  shots: number;
+}
+
+export function reach(bundle: HelpBundle, pages: Page[]): ReachResult {
+  const tabs = tabsOf(bundle);
+  const untagged = pages.filter((p) => !tagged(bundle, p.route, tabs));
+  const deadTags = Object.entries(bundle.routes)
+    .filter(([key, slugs]) => !pages.some((p) => tagged({ articles: bundle.articles, routes: { [key]: slugs } }, p.route, tabs)))
+    .map(([route, slugs]) => ({ route, slugs }));
+  const images = Object.values(bundle.images);
+  return { x: pages.length - untagged.length, y: pages.length, untagged, deadTags, standIns: images.filter((i) => i.standIn).length, shots: images.length };
+}
+
+export interface ReachRunOptions {
+  app: string;
+  appRepo: string;
+  /** A local bundle file; otherwise the Worker at `base`. */
+  bundlePath?: string;
+  base?: string;
+  fetch?: Fetch;
+  /** Skip `git fetch` (tests use a local repo with an origin/main ref). */
+  noFetch?: boolean;
+  now?: () => Date;
+  log?: (line: string) => void;
+}
+
+/** Runs the whole query and prints its lines. 0 when a reach line was printed; 1 when the answer is unknown. */
+export async function runReach(o: ReachRunOptions): Promise<number> {
+  const log = o.log ?? ((l: string) => console.log(l));
+  const unknown = (why: string): number => {
+    log(`REACH ${o.app}: UNKNOWN (${why})`);
+    return 1;
+  };
+  let app: AppPages;
+  try {
+    app = appPages(o.appRepo, { fetch: !o.noFetch });
+  } catch (err) {
+    return unknown(`app repo unreadable: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
+  }
+  let read: BundleRead;
+  if (o.bundlePath !== undefined) read = bundleFromFile(o.bundlePath, o.app);
+  else if (o.base === undefined || o.base === "") read = { ok: false, reason: "no --bundle and no help Worker base URL (--base or HELP_CONTENT_BASE_URL)" };
+  else read = await bundleFromWorker(o.base, o.app, o.fetch);
+  if (!read.ok) return unknown(`bundle unreadable: ${read.reason}`);
+  const r = reach(read.bundle, app.pages);
+  const at = (o.now ?? (() => new Date()))().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const label = read.bundle.names?.app || o.app;
+  log(`REACH ${o.app}: ${r.x} of ${r.y} pages have ≥ 1 tagged article (bundle ${read.bundle.commit.slice(0, 7)}, ${label} ${app.commit.slice(0, 7)}, ${at})`);
+  for (const p of app.redirectOnly) log(`EXCLUDED (redirect-only): ${p.route} (${p.file})`);
+  for (const p of app.help) log(`EXCLUDED (help page): ${p.route}`);
+  log(`UNTAGGED: ${r.untagged.length} of ${r.y}`);
+  for (const p of r.untagged) log(`  ${p.route}`);
+  log(`DEAD TAGS: ${r.deadTags.length}`);
+  for (const d of r.deadTags) log(`  ${d.route} (${d.slugs.join(", ")})`);
+  log(`STAND-INS: ${r.standIns} of ${r.shots} shots`);
+  return 0;
+}

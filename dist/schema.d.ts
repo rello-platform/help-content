@@ -21,6 +21,10 @@ export declare const GUIDE_KEY_PATTERN: RegExp;
 export declare const SHORT_LINK_PATTERN: RegExp;
 /** A git commit SHA, 7–40 hex characters. */
 export declare const COMMIT_PATTERN: RegExp;
+/** A help event's `bundleCommit`: the full commit the build writes (`git rev-parse HEAD`), as PFP's route requires. */
+export declare const HELP_EVENT_COMMIT_PATTERN: RegExp;
+/** A help event's `clientEventId`: 8–100 letters, digits, `-` or `_` (a UUID or nanoid; PFP route, R-34 U-6). */
+export declare const CLIENT_EVENT_ID_PATTERN: RegExp;
 /** The plan list meaning every plan. Reserved: no app may name a plan "all". */
 export declare const ALL_PLANS = "all";
 export declare const LIMITS: {

@@ -1,7 +1,19 @@
 # Changelog
 
-## Unreleased (ships in 0.5.0)
+## 0.5.0 (P-10: measurement; HA-102)
 
+- **Event types finalised against PathfinderPro's `POST /api/help/events` (origin/main 3648dc36).** `validateHelpEvent`
+  now refuses a `clientEventId` that isn't 8–100 of `[A-Za-z0-9_-]` (`CLIENT_EVENT_ID_PATTERN`), a `bundleCommit` that
+  isn't 40 lowercase hex (`HELP_EVENT_COMMIT_PATTERN`; was 7–40), and an untrimmed query. PFP already enforced the
+  first two itself, so nothing it accepts is newly refused. New types `HelpViewBeacon`; `HelpStats` documented.
+- **`npm run reach`** (`scripts/reach.ts`, spec §4.7): the `REACH <app>: X of Y` line from the app's origin/main and the
+  bundle (the Worker's, or `--bundle`), redirect-only pages excluded structurally and listed every run, then untagged
+  pages, `DEAD TAGS` and `STAND-INS`. Unreadable → `UNKNOWN`, exit 1.
+- **View counter (R-13, B-2):** Worker `POST /e`, the SQLite `HelpStats` Durable Object keyed (app, slug, ISO week),
+  `GET /<app>/stats.json` (top 5, 1 hour). `wrangler.jsonc` gains the `HELP_STATS` binding and migration `v1`, so the
+  first deploy from main creates the class. Only a slug in the app's newest valid bundle counts.
+- **HA-102 (R-35):** no request header skips the Worker's pointer cache any more. publish-ci waits once, 11 s, then
+  reads `current.json` with an ordinary GET; an older or unreadable answer stays red, no retry.
 - `GUIDE_KEY_PATTERN` accepts ":" between lowercase-hyphenated words (`^[a-z0-9]+(?:[-:][a-z0-9]+)*$`), so a step's
   `goTo` can name PathfinderPro's real data-guide keys (`section:lenders`, `tab:quotes`, `nav:locked:<seam>`; R-41).
   A leading, trailing or doubled ":" is still refused.

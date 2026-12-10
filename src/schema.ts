@@ -48,6 +48,10 @@ export const GUIDE_KEY_PATTERN = /^[a-z0-9]+(?:[-:][a-z0-9]+)*$/;
 export const SHORT_LINK_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 /** A git commit SHA, 7–40 hex characters. */
 export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
+/** A help event's `bundleCommit`: the full commit the build writes (`git rev-parse HEAD`), as PFP's route requires. */
+export const HELP_EVENT_COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+/** A help event's `clientEventId`: 8–100 letters, digits, `-` or `_` (a UUID or nanoid; PFP route, R-34 U-6). */
+export const CLIENT_EVENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 /** The plan list meaning every plan. Reserved: no app may name a plan "all". */
 export const ALL_PLANS = "all";
 
@@ -778,8 +782,9 @@ export function validateHelpEvent(raw: unknown): Checked<HelpEvent> {
   const app = str(raw, "app", "", out);
   if (app !== undefined && !isAppSlug(app)) out.add("app", `"${app}" is not in APP_SLUGS`);
   const bundleCommit = str(raw, "bundleCommit", "", out);
-  if (bundleCommit !== undefined && !COMMIT_PATTERN.test(bundleCommit)) out.add("bundleCommit", "must be a commit SHA (7–40 lowercase hex)");
+  if (bundleCommit !== undefined && !HELP_EVENT_COMMIT_PATTERN.test(bundleCommit)) out.add("bundleCommit", "must be the bundle's full commit SHA (40 lowercase hex)");
   const clientEventId = str(raw, "clientEventId", "", out, { max: LIMITS.clientEventIdMax });
+  if (clientEventId !== undefined && !CLIENT_EVENT_ID_PATTERN.test(clientEventId)) out.add("clientEventId", "must be 8–100 letters, digits, '-' or '_'");
 
   if (kind === "helpful") {
     onlyKeys(raw, [...common, "slug", "helpful", "note"], "", out);
@@ -807,6 +812,7 @@ export function validateHelpEvent(raw: unknown): Checked<HelpEvent> {
     onlyKeys(raw, [...common, "query", "surface"], "", out);
     const query = str(raw, "query", "", out, { max: LIMITS.queryMax });
     if (query !== undefined && query !== query.toLowerCase()) out.add("query", "must be lowercase (the app lowercases it before sending)");
+    if (query !== undefined && query !== query.trim()) out.add("query", "must be trimmed (the app trims it before sending)");
     const surface = oneOf(raw, "surface", ["center", "bubble"] as const, "", out);
     return done(out, {
       kind,

@@ -329,18 +329,18 @@ describe("a step's goTo (R-19)", () => {
 });
 
 describe("help events (R-10; PFP validates its POST body with this)", () => {
-  const ok = { kind: "helpful", app: "pathfinder-pro", slug: "add-a-lender", helpful: false, note: "how to add Wix", bundleCommit: "f2fc9ff5cb", clientEventId: "evt-1" };
+  const ok = { kind: "helpful", app: "pathfinder-pro", slug: "add-a-lender", helpful: false, note: "how to add Wix", bundleCommit: "f2fc9ff5cb0123456789abcdef0123456789abcd", clientEventId: "evt-00001" };
 
   it("accepts a feedback event and a search miss (positive controls)", () => {
     assert.ok(validateHelpEvent(ok).ok);
-    assert.ok(validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "wix embed", surface: "bubble", bundleCommit: "f2fc9ff", clientEventId: "evt-2" }).ok);
+    assert.ok(validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "wix embed", surface: "bubble", bundleCommit: "f2fc9ff5cb0123456789abcdef0123456789abcd", clientEventId: "evt-00002" }).ok);
   });
 
   it("refuses a note over 1000 characters, an uppercase or long query, and a bad commit", () => {
     const r = validateHelpEvent({ ...ok, note: "x".repeat(1001) });
     assert.ok(!r.ok);
     refused(r.issues, "note", /1000/);
-    const q = validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "Wix", surface: "bubble", bundleCommit: "f2fc9ff", clientEventId: "e" });
+    const q = validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "Wix", surface: "bubble", bundleCommit: "f2fc9ff5cb0123456789abcdef0123456789abcd", clientEventId: "evt-00003" });
     assert.ok(!q.ok);
     refused(q.issues, "query", /lowercase/);
     const c = validateHelpEvent({ ...ok, bundleCommit: "zzz" });

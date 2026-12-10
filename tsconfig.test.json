@@ -1,6 +1,18 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true, "rootDir": "." },
-  "include": ["src/**/*", "scripts/**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": [
+    "src/**/*",
+    "scripts/**/*.ts",
+    "worker/**/*.test.ts",
+    "test/**/*.ts",
+    "test/**/*.mts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
 }

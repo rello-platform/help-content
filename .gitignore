@@ -6,3 +6,5 @@ node_modules
 # Built bundles (npm run build): they name their own commit, so they are never committed (platform spec §4.2).
 /dist/*/bundle.json
 /dist/*/current.json
+# wrangler's local state (dry runs, dev)
+.wrangler/

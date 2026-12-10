@@ -1,0 +1,19 @@
+// The help-content Worker (platform spec §4.3, P-3). Deployed ONLY by `npm run publish:ci` inside Workers Builds on
+// a push to main (R-3); never by hand from a laptop. publish-ci passes the runtime values with --var:
+//   WORKER_COMMIT  the commit it deployed (shown on /health)
+//   HELP_APPS      the apps it built, comma-separated (the /health app list)
+// The custom domain (help-content.hellorallyroo.com) is attached in the dashboard (R-17), not here.
+// P-10 adds the HelpStats Durable Object binding and its migration here; nothing for it yet.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "help-content",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "r2_buckets": [
+    // Same name as BUCKET in worker/paths.mjs (a test asserts they agree).
+    { "binding": "HELP_CONTENT", "bucket_name": "rello-help-content" }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

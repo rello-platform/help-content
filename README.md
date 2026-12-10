@@ -16,8 +16,10 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
 | `src/` | The package: `types.ts` (every help type), `schema.ts` (the validators), `routes.ts` (root), `search.ts` (`./search`), `server.ts` (`./server`). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
 | `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test. |
+| `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only. `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
+| `wrangler.jsonc` | The Worker `help-content` and its R2 binding `HELP_CONTENT` → bucket `rello-help-content`. |
 
-Later units add publishing through the Worker (P-3), the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
+Later units add the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
 
 ## Build the bundles
 
@@ -40,6 +42,44 @@ A step can carry "Take me there" (R-19): `:::step{title="…" goTo="/dashboard/r
 
 The last line is `BUILD <app>: <n> articles, <n> terms, <n> shots (<n> stand-in), grade max <x>, <n> refusals`.
 Paste it in the PR body.
+
+## Publishing (P-3): every push to main, no step to remember
+
+Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it
+from a laptop. **No R2 object is ever overwritten (R-30):** every key names its content, and is written only when absent.
+
+0. `WORKERS_CI_BRANCH` set and not `main` → exit 1 before anything. A shallow clone is deepened, so each article's
+   `updatedAt` is its own last commit (on a depth-1 clone every file reads as HEAD); if it can't be, the run fails.
+1. Builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing. Each pointer must pass
+   `worker/pointer.mjs` (the Worker's own validator) before anything is uploaded.
+2. Per app: the pictures R2 lacks, then `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
+   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. A key that already holds the same bytes
+   (a re-run) is left alone; one that holds different bytes fails the app. An R2 read that fails is UNKNOWN and
+   fails the app: only wrangler's "The specified key does not exist." means absent.
+3. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`.
+4. Reads `<base>/<app>/current.json` from the Worker (`$HELP_CONTENT_BASE_URL`, else the workers.dev URL wrangler
+   printed) and prints `PUBLISHED <app> <commit> (<n> articles)`, or `POINTER: newer <sha> is live`, or `FAILED`
+   (an older commit served, or what is live couldn't be read: unknown is red).
+
+**Which commit is current is decided by the Worker, at read time.** It lists `<app>/pointers/` (R2 lists keys
+ascending, so the first is the newest commitTime) and serves the first **valid** record, walking past invalid ones
+(at most 10). Two publishes in any order or interleaving end serving the newer commit. Equal commitTimes: the
+commit string breaks the tie (ascending), the same way in either order. A record is valid only when it is the exact
+pointer shape (`worker/pointer.mjs`: every field, no extras, `bundlePath` = that app's bundle key for that commit)
+and its key names its own commit and commitTime.
+
+| Path | Answer |
+|---|---|
+| `/<app>/v/<commit>/bundle.json`, `/<app>/img/<sha8>.webp` | `public, max-age=31536000, immutable` |
+| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate`; the isolate reuses its answer ≤ 10 s; `Cache-Control: no-cache` on the request reads fresh |
+| `/health` → `{ worker, apps: { <app>: <commit> \| null \| "unknown" \| { commit, newestRecord: "invalid", skipped, reason } } }` | `no-store` |
+
+Anything else is 404. An R2 list or get that fails is 503, never 404; records that exist but are all invalid are 503
+too. Check a merge went live: `GET <base>/<app>/current.json` → `commit` = the merge SHA.
+
+R2 operations: per publish, per app, 1 get per picture + 1 put per missing picture, 1 get + ≤ 1 put for the bundle,
+1 get + ≤ 1 put for the record, then 1 deploy and 1 read of current.json. Per current.json answer the isolate hasn't
+cached: 1 list (Class A, limit 1) + 1 get (Class B), plus 1 of each per invalid record skipped.
 
 ## Use the package
 

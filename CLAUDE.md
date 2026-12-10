@@ -19,3 +19,11 @@ Rulings: the HELP PAGES KA's `KA-RULINGS` (iCloud `Prompts/help-pages/`).
   left out of the package (`files` lists only top-level `dist/*`). `src/build/` is excluded from `tsc` emit: never
   export it from `src/index.ts`. Brand words come from `PLATFORM_BRAND` and other apps' `apps/*.yaml` names; never
   type a brand word into the build. No per-article override of any refusal: rewrite the text.
+- **Publish (P-3, R-30):** Workers Builds runs `npm run publish:ci` on every push to main; it is the only writer of R2
+  and the only `wrangler deploy`. Never run either from a laptop (the local token has no R2 scope anyway). **Never
+  overwrite an R2 object**: pointers are append-only records under `<app>/pointers/`, and the Worker picks the newest
+  valid one at read time; never reintroduce a single mutable `current.json` or a read-compare-write. R2 keys and
+  Cache-Control live once, in `worker/paths.mjs`; the pointer check lives once, in `worker/pointer.mjs`; both are
+  imported by the Worker and `scripts/publish-ci.mjs`. Unknown is not absent: only wrangler's "The specified key does
+  not exist." counts as absent. `.node-version` pins Node 22 for Workers Builds (its default is 24, which
+  `engine-strict` refuses).

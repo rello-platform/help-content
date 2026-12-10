@@ -4,6 +4,9 @@
 # api/check-your-rate/domain/route.ts:60-120 (taken / already uses / removing lines), trigger/cyr-domain-timers.ts:1-12
 # (re-checks at 2 min, 10 min, 1 h, 6 h, then daily for 7 days), CustomDomainPanel.tsx:219, :274-283. Two statuses name
 # the DNS provider's company and are described, not quoted; one refusal uses a banned word and is described.
+# HA-423 (R-54): DNS and CNAME are explained in plain words here and in the glossary, in wave 2b's words (PR #10 @
+# 5bb79b07, glossary/pathfinder-pro.yaml:103-109 and connect-your-own-domain-to-check-your-rate.md:35), so there is one
+# definition.
 title: My custom domain won't connect
 type: troubleshooting
 topic: check-your-rate
@@ -46,7 +49,7 @@ Open your main page, press the **Go Live** step and read the status under **Use 
 :::
 
 :::step{title="Check the record" shot="pfp.illustration.cname-record"}
-Where your domain's DNS is managed, check the record is Type **CNAME**, with the **Name** Go Live shows and Target **domains.pathfinder-pro.app**. Fix any typo and save.
+Sign in where your domain's {{term:DNS}} is managed. DNS is your domain's settings: they tell the internet where your domain points. They are often kept by the company you bought the domain from. A {{term:CNAME}} record is the one record that points your domain at your page. Check it is Type **CNAME**, with the **Name** Go Live shows and Target **domains.pathfinder-pro.app**. Fix any typo and save.
 :::
 
 :::step{title="Check now" shot="pfp.cyr.domain-status" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

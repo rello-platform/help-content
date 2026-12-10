@@ -2,7 +2,9 @@
 # FACTS-PFP-HELP-261209 §4.4 T-2 (§2B). Checked at PathfinderPro origin/main 1fc4004b: MRS/TodaysRatesTable.tsx:36-70
 # (withheld row → "Contact for pricing"; comp_unconfigured → From "Set comp for <lender>"); effective-rates.ts:155-195
 # (reasons comp_unconfigured, disclosure_unavailable, apr_unavailable); rate-type-program-map.ts:291-292 (HELOC and
-# second-lien types always withheld). FACTS's "no current sheet" and "no price at your lock length" causes are not
+# second-lien types always withheld). HA-421 (R-54): a lender with no pay saved has its pay form already open below its
+# name under Your lenders, and the name is not a button then (LenderChips.tsx:224, :245, :283-292).
+# FACTS's "no current sheet" and "no price at your lock length" causes are not
 # withheld reasons in code: those fall through to Market average (T-3), so they are not written here.
 title: A rate says "Contact for pricing"
 type: troubleshooting
@@ -49,7 +51,7 @@ Click your name in the top right corner and choose **My Rates**. In **Today's ra
 :::
 
 :::step{title="Set the lender's pay" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-If it says **Set comp for** a lender, click that lender's name under **Your lenders** and save your pay. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+If it says **Set comp for** a lender, find that lender under **Your lenders**. Its pay form is already open below its name. Fill in your pay and save it. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
 :::step{title="Turn on more lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}

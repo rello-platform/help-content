@@ -1,6 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 §4.4 T-13 (§1.4). Checked at PathfinderPro origin/main 1fc4004b: checkout/pricing-rules.ts:492-502
-# (PRICING_MESSAGES), buyer-error-copy.ts:34-91 (add-on and team-size refusals, already-started line),
+# (PRICING_MESSAGES), buyer-error-copy.ts:52-87 (add-on refusals), :101-102 (team-size refusal,
+# CHECKOUT_OFFICER_COUNT_OUT_OF_RANGE), :109-110 (already-started line, CHECKOUT_KEY_REUSED; HA-422 fix, was :34-91),
 # app/pricing/PricingClient.tsx:489, :509 ("Continue to secure checkout", "Continue without add-ons"),
 # app/login/page.tsx:107 (account ready line), settings/PeopleSection.tsx:4-6, :36 (owner adds people, sends sign-in link). /checkout carries no data-guide key: no goTo.
 title: Checkout didn't go through

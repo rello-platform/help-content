@@ -1,7 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 §4.4 T-11 (§3a). Checked at PathfinderPro origin/main 1fc4004b: gateway/setup-not-finished.ts:19,
 # :39-44, :52-55 (heading, detail, step note, guide lines; 15-minute grace), components/gateway/HsEmbedPage.tsx:44-84 and
-# HsEmbedFrame.tsx:140-149 (Try again, Contact us; the data-guide wrapper renders in every state), buyer-error-copy.ts:41,44
+# HsEmbedFrame.tsx:140-149 (Try again, Contact us; the data-guide wrapper renders in every state), buyer-error-copy.ts:42,45
 # (billing and plan-change lines), settings/BillingTab.tsx:152-157 (owner or admin manages billing). Support line per R-15: "contact us" (the support address is not quoted: it carries the
 # platform domain, which the build refuses).
 title: "\"Your account didn't finish setting up\""

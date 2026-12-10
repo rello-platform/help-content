@@ -27,6 +27,7 @@ shots:
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-page-says-live-but-borrowers-see-its-off
+  - connect-your-own-domain-to-check-your-rate
 shortLink: cyr-domain-help
 ---
 
@@ -45,7 +46,7 @@ Under **Use your own domain** on **Go Live**, your domain doesn't reach **Live**
 ## Fix it
 
 :::step{title="Read the status" shot="pfp.cyr.domain-status" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Open your main page, press the **Go Live** step and read the status under **Use your own domain**.
+Open your main page, press the **Go Live** step and read the status under **Use your own domain**. For the whole setup, see [[connect-your-own-domain-to-check-your-rate]].
 :::
 
 :::step{title="Check the record" shot="pfp.illustration.cname-record"}

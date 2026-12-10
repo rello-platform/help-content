@@ -28,6 +28,8 @@ related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made
+  - choose-locked-or-unlocked-lenders-for-your-team
+  - ask-us-to-add-a-lender
 shortLink: fix-lender-on
 ---
 
@@ -71,7 +73,7 @@ On **My Rates**, find **Your company's lenders**. The line at the top says wheth
 :::
 
 :::step{title="If your company has locked them" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-If it says your company owner has locked lenders and pricing, you use the company's settings. Ask your owner to turn the lender on, or to unlock lenders.
+If it says your company owner has locked lenders and pricing, you use the company's settings. Ask your owner to turn the lender on, or to unlock lenders. See [[choose-locked-or-unlocked-lenders-for-your-team]].
 :::
 
 :::step{title="If you can change your own" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
@@ -84,6 +86,7 @@ Press **Use again**, or **Use this lender** for one your company doesn't use. If
 - Debt-to-income (DTI) isn't needed to turn a lender on.
 - Turning on more lenders gives your rates more chances to compete. It doesn't promise a lower rate.
 - On a team, your own changes affect only your quotes.
+- Is your lender missing from the list? See [[ask-us-to-add-a-lender]].
 :::
 
 :::callout{kind="troubleshooting"}

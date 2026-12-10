@@ -29,6 +29,7 @@ related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
   - my-lender-wont-turn-on
+  - choose-locked-or-unlocked-lenders-for-your-team
 shortLink: contact-for-pricing
 ---
 
@@ -61,7 +62,7 @@ If the APR is missing, another lender may price the same loan with an APR. Add a
 ## On Check Your Rate Team, as a loan officer
 
 :::step{title="Use your company's lenders" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Find **Your company's lenders**. If you can change your own, press **Set my own pay** or **Use this lender**. If they are locked, ask your owner to set the pay or turn on more lenders.
+Find **Your company's lenders**. If you can change your own, press **Set my own pay** or **Use this lender**. If they are locked, ask your owner to set the pay or turn on more lenders. Your owner can also unlock them. See [[choose-locked-or-unlocked-lenders-for-your-team]].
 :::
 
 ## More about this

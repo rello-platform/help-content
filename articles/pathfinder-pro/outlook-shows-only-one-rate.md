@@ -22,6 +22,7 @@ shots:
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - the-rate-line-disappeared-from-my-signature
+  - create-and-design-your-email-signature
 shortLink: outlook-one-rate
 ---
 
@@ -53,4 +54,5 @@ Choose **Still row**. It shows every loan side by side, with no motion. It saves
 - You don't need to copy your signature again. The change reaches emails you already set up.
 - **Headline** is the third choice: your first loan large, the others beside it.
 - The choice applies in every mail app, not only Outlook.
+- For the other choices on the Style step, see [[create-and-design-your-email-signature]].
 :::

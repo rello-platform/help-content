@@ -25,6 +25,7 @@ shots:
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature
+  - create-and-design-your-email-signature
 shortLink: sig-wont-copy
 ---
 
@@ -47,7 +48,7 @@ Click your name in the top right corner and choose **Email Signature**. Press **
 :::
 
 :::step{title="Fix a refused change" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**.
+If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**. For what each box does, see [[create-and-design-your-email-signature]].
 :::
 
 :::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}

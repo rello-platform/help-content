@@ -26,6 +26,8 @@ related:
   - get-started-with-signature
   - get-started-with-rates
   - get-started-with-check-your-rate
+  - cancel-or-manage-your-billing
+  - change-your-plan
 shortLink: setup-not-finished
 ---
 
@@ -56,4 +58,5 @@ If you still see the message, press **Contact us** and tell us which page shows 
 :::callout{kind="good-to-know"}
 - On {{plan:check-your-rate-team}}, your account's owner or an admin manages billing. If you're a loan officer and see the message on **Billing** or the plans page, tell your owner. Anyone can press **Contact us**.
 - In the first 15 minutes after you buy, these pages say **Still being set up** instead. See [[still-being-set-up]].
+- Billing and plan changes open once setup finishes. See [[cancel-or-manage-your-billing]] and [[change-your-plan]].
 :::

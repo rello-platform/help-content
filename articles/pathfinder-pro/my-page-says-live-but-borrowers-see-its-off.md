@@ -28,6 +28,9 @@ related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-check-your-rate-page-wont-turn-on
   - get-started-with-check-your-rate-team
+  - add-another-check-your-rate-page
+  - cancel-or-manage-your-billing
+  - start-a-check-your-rate-free-trial-on-signature-or-rates
 shortLink: cyr-live-but-off
 ---
 
@@ -50,11 +53,11 @@ Wait about a minute, then ask the borrower to reload the page.
 :::
 
 :::step{title="Check which page is live" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check the page the borrower has says **Page on**. Press **Copy link** on that row and send them that link.
+Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check the page the borrower has says **Page on**. Press **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
 :::
 
 :::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Choose **Settings & Billing** in your menu and press the **Billing** tab. Check that your plan, or your Check Your Rate add-on, is active. If it isn't, contact us.
+Choose **Settings & Billing** in your menu and press the **Billing** tab. Check that your plan, or your Check Your Rate add-on, is active. [[cancel-or-manage-your-billing]] shows where to look. If it isn't active, contact us.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -68,4 +71,5 @@ Only your account's owner or an admin manages billing. If waiting a minute and c
 :::callout{kind="good-to-know"}
 - The editor doesn't warn you when your plan or add-on stops your page. Check **Billing** if borrowers say it's off.
 - Turning your main page off also stops your borrowers' Rate Watch emails.
+- On {{plan:signature}} or {{plan:rates}}, your page needs the Check Your Rate add-on. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
 :::

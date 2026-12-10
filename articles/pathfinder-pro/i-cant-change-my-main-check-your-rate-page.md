@@ -24,6 +24,8 @@ shots:
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-page-says-live-but-borrowers-see-its-off
+  - add-another-check-your-rate-page
+  - change-how-your-check-your-rate-page-looks
 shortLink: cyr-main-page
 ---
 
@@ -40,7 +42,7 @@ On your list of pages, the main page's **⋯** menu has no Delete. It says your 
 ## What you can do today
 
 :::step{title="Change it instead" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Press **Edit** on your main page and change its words, look or loans.
+Click your name in the top right corner and choose **Check Your Rate**. Press **Edit** on your main page and change its words, look or loans. See [[change-how-your-check-your-rate-page-looks]].
 :::
 
 :::step{title="Or switch it off" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -51,5 +53,5 @@ To stop borrowers using it, switch **Page on** off. Your other pages keep their 
 
 :::callout{kind="good-to-know"}
 - Switching your main page off ends your borrowers' Rate Watch emails.
-- Want a page for one kind of buyer? Add another page instead of changing your main one.
+- Want a page for one kind of buyer? Add another page instead of changing your main one. See [[add-another-check-your-rate-page]].
 :::

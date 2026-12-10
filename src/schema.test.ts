@@ -12,6 +12,7 @@ import {
   validateLibrary,
   validateSynonymsFile,
   validateTopicsFile,
+  validateGoTo,
   type FrontMatterContext,
   type HelpLibrary,
   type SchemaIssue,
@@ -274,6 +275,39 @@ describe("app, topics, glossary and synonyms files", () => {
     refused(r.issues, "synonyms.sign in[0]", /outer spaces/);
     assert.equal(r.issues.length, 1, JSON.stringify(r.issues));
     assert.ok(validateSynonymsFile({ synonyms: { "sign in": ["log in"] } }, "synonyms/_shared.yaml").ok);
+  });
+});
+
+describe("glossary aliases (DISCOVERED-HELP-CONTENT-GLOSSARY-ALIAS-OUTER-SPACES-261209)", () => {
+  it("refuses an alias with outer spaces, and keeps one with an inner space", () => {
+    const r = validateGlossaryFile({ app: "pathfinder-pro", terms: [{ term: "Lender-paid (LPC)", meaning: "x", aliases: [" LPC ", "lender paid"] }] }, "glossary/pathfinder-pro.yaml");
+    assert.ok(!r.ok);
+    refused(r.issues, "terms[0].aliases[0]", /outer spaces/);
+    assert.equal(r.issues.length, 1, JSON.stringify(r.issues));
+    assert.ok(validateGlossaryFile({ app: "pathfinder-pro", terms: [{ term: "Lender-paid (LPC)", meaning: "x", aliases: ["LPC", "lender paid"] }] }, "glossary/pathfinder-pro.yaml").ok);
+  });
+});
+
+describe("a step's goTo (R-19)", () => {
+  it("accepts an app route and a lowercase-hyphen guide key", () => {
+    const r = validateGoTo({ path: "/dashboard/rate-widget", guide: "rate-widget-new" }, "articles/pathfinder-pro/a.md", "step");
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.deepEqual(r.ok && r.value, { path: "/dashboard/rate-widget", guide: "rate-widget-new" });
+    assert.ok(validateGoTo({ path: "/dashboard/settings?tab=billing", guide: "billing" }, "f", "step").ok);
+  });
+
+  const goToIssues = (raw: unknown): SchemaIssue[] => {
+    const r = validateGoTo(raw, "f", "step");
+    return r.ok ? [] : r.issues;
+  };
+
+  it("refuses a path that is not an app route, a guide that is not lowercase-hyphen, and one without the other", () => {
+    refused(goToIssues({ path: "dashboard/rates", guide: "rates" }), "step.goTo.path", /app path/);
+    refused(goToIssues({ path: "https://evil.example/x", guide: "rates" }), "step.goTo.path", /app path/);
+    refused(goToIssues({ path: "/dashboard/rates", guide: "Rate_Widget" }), "step.goTo.guide", /lowercase-hyphen/);
+    refused(goToIssues({ path: "/dashboard/rates" }), "step.goTo.guide", /required/);
+    refused(goToIssues({ guide: "rates" }), "step.goTo.path", /required/);
+    refused(goToIssues({ path: "/dashboard/rates", guide: "rates", extra: 1 }), "step.goTo.extra", /unknown/);
   });
 });
 

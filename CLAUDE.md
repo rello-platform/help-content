@@ -15,3 +15,7 @@ Rulings: the HELP PAGES KA's `KA-RULINGS` (iCloud `Prompts/help-pages/`).
   address come from `PLATFORM_BRAND` (`@rello-platform/slugs`); `apps/*.yaml` must not carry them.
 - **Slugs:** app keys are `APP_SLUGS` from `@rello-platform/slugs`; never a hand-typed list.
 - **Every check refuses:** unknown keys are errors. Add a key to the schema and its test in the same PR.
+- **Build (P-2):** `npm run build -- --all` (in the hook) writes `dist/<app>/{bundle,current}.json`, gitignored and
+  left out of the package (`files` lists only top-level `dist/*`). `src/build/` is excluded from `tsc` emit: never
+  export it from `src/index.ts`. Brand words come from `PLATFORM_BRAND` and other apps' `apps/*.yaml` names; never
+  type a brand word into the build. No per-article override of any refusal: rewrite the text.

@@ -33,4 +33,6 @@ npm run test:consumer
 npm run lint
 # The content check: every article, topic, glossary and synonym file against the schema.
 npm run check:content
+# The content build (P-2): every app's bundle compiles with 0 refusals (brand words, links, reading level, shots).
+npm run build -- --all
 echo "pre-push OK"

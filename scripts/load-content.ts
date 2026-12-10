@@ -28,6 +28,8 @@ export interface AppContent {
   app: string;
   library: HelpLibrary | null;
   bodies: Record<string, string>;
+  /** slug → the file line of the body's first line. */
+  bodyLines: Record<string, number>;
   issues: LocatedIssue[];
 }
 
@@ -103,6 +105,7 @@ export function todayUtc(now: Date = new Date()): string {
 export function loadApp(root: string, app: string, today: string): AppContent {
   const issues: LocatedIssue[] = [];
   const bodies: Record<string, string> = {};
+  const bodyLines: Record<string, number> = {};
 
   const appRel = `apps/${app}.yaml`;
   const appParsed = readYamlFile(root, appRel);
@@ -164,6 +167,7 @@ export function loadApp(root: string, app: string, today: string): AppContent {
         const slug = name.slice(0, -".md".length);
         articles.push({ file: rel, slug, frontMatter: fm.value });
         bodies[slug] = split.body;
+        bodyLines[slug] = split.bodyLine;
       }
     }
   }
@@ -171,16 +175,17 @@ export function loadApp(root: string, app: string, today: string): AppContent {
   let library: HelpLibrary | null = null;
   if (appValue && topics?.value && glossary?.value) {
     library = { app: appValue, topics: topics.value, glossary: glossary.value, synonyms, articles };
-    issues.push(...validateLibrary(library).map((i) => ({ ...i, line: lineForLibraryIssue(root, i) })));
+    issues.push(...validateLibrary(library).map((i) => ({ ...i, line: lineFor(root, i) })));
   }
-  return { app, library, bodies, issues };
+  return { app, library, bodies, bodyLines, issues };
 }
 
-/** Library issues name a file and a path; re-read that file to find the line. */
-function lineForLibraryIssue(root: string, issue: SchemaIssue): number {
+/** An issue that names a file and a schema path (library and build issues): re-read that file to find the line. */
+export function lineFor(root: string, issue: { file: string; path: string }): number {
   const abs = join(root, issue.file);
   if (!existsSync(abs)) return 1;
   const text = readFileSync(abs, "utf8");
+  if (issue.file.endsWith(".json")) return 1;
   if (issue.file.endsWith(".md")) {
     const split = splitFrontMatter(text);
     return split ? parseYaml(split.yaml, issue.file, 1).locate(issue.path) : 1;

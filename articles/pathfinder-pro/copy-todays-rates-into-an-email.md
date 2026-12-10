@@ -24,6 +24,8 @@ related:
   - put-your-rates-on-your-website
   - create-and-design-your-email-signature
 shortLink: copy-rates
+# R-47: Today's rates renders for every Check Your Rate Team officer (MyRatesSimple.tsx:136, outside showOwnerCards); a member
+# has no Add a lender (MyRatesSimple.tsx:59, :125-133) and sees "Your company's lenders" (TeamLendersCard.tsx:302-312).
 ---
 
 ## Steps
@@ -60,7 +62,7 @@ Open your email and paste where you want the rates.
 
 :::callout{kind="troubleshooting"}
 ### I don't see Copy as email table.
-The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On {{plan:check-your-rate-team}}, a loan officer who isn't the owner can't add lenders: ask your account's owner which lenders the company has turned on.
 
 ### It says "Couldn't copy. Try again."
 Your browser didn't allow copying. Press the button again.

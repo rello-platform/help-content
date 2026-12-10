@@ -2,6 +2,9 @@
 # FACTS-PFP-HELP-261209 H-10 (§2B "Request a lender"). Labels checked at PathfinderPro origin/main 3648dc36.
 # Free today: LENDER_CHARGE_ON = false (lender-onboarding/charge-switch.ts:22), so the button reads "Request a lender" and
 # no price is read. Overlaps ★5's tip (turn-on-your-lenders-and-set-how-youre-paid): the two link to each other.
+# HA-341 (R-44/R-47): on Check Your Rate Team a loan officer who isn't the owner gets no Add a lender or Request a lender
+# (MyRatesSimple.tsx:59, :125-133 showOwnerCards; TeamLendersCard.tsx:131, :302-312 "Your company's lenders"), so they ask
+# the owner. Close: SubmitNewLenderModal.tsx:217-218. No-reason decline: lender-onboarding/statuses.ts:76-79.
 title: Ask us to add a lender
 type: how-to
 topic: rates
@@ -13,7 +16,7 @@ checkedAt: "3648dc36"
 quickAnswer: >-
   Lender not in the list? On **My Rates**, under **Add a lender**, press **Request a lender**. Tell us the lender's
   name and where its rate sheets come from, then press **Send request**. Sending a request costs nothing today. Track it
-  under **Your lender requests**.
+  under **Your lender requests**. On Check Your Rate Team, loan officers ask their account owner.
 path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
   - id: pfp.my-rates.add-lender
@@ -21,6 +24,8 @@ shots:
   - id: pfp.my-rates.request-lender
     standIn: true
   - id: pfp.my-rates.lender-requests
+    standIn: true
+  - id: pfp.my-rates.team-lenders
     standIn: true
 video: coming-soon
 related:
@@ -31,7 +36,8 @@ shortLink: request-lender
 
 :::callout{kind="before-you-start"}
 - Search for the lender under **Add a lender** first. If it's there, add it instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
-- Know the email address or web domain the lender's rate sheets come from.
+- Know the email address or web domain the lender's rate sheets come from. A web domain is the end of its web address, like lendername.com.
+- On {{plan:check-your-rate-team}}, only the account's owner can request a lender. Loan officers see **Your company's lenders** instead: see the last section.
 :::
 
 ## Steps
@@ -61,7 +67,13 @@ Press **Send request**. You see **Thank you! We will investigate adding this len
 :::
 
 :::step{title="Check on it" shot="pfp.my-rates.lender-requests" goTo="/dashboard/rates" guide="section:lenders"}
-Your request shows under **Your lender requests**, below the button.
+Press **Close**. Your request shows under **Your lender requests**, below the button.
+:::
+
+## On Check Your Rate Team, as a loan officer
+
+:::step{title="Ask your account owner" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+On **My Rates** you see **Your company's lenders**, with no **Add a lender** or **Request a lender**. Ask your account's owner to request the lender. Once they add it and turn it on, it shows in your company's list.
 :::
 
 ## More about this
@@ -69,6 +81,6 @@ Your request shows under **Your lender requests**, below the button.
 :::callout{kind="good-to-know"}
 - **Checking this lender** means we're looking into getting its rate sheets.
 - **Added: find it in the picker** means it's ready. Search for it under **Add a lender** and press **Add**.
-- **We can't add this lender** comes with the reason.
+- **We can't add this lender** shows the reason when we have one.
 - Once it's added, set how you're paid for it to turn it on. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::

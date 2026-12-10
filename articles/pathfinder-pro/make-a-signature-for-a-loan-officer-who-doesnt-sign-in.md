@@ -1,9 +1,11 @@
 ---
-# FACTS-PFP-HELP-261209 H-5 (§2A "Signatures for loan officers who don't sign in", §1.3 add-ons).
-# Labels checked at PathfinderPro origin/main 3648dc36. FACTS says $5 a month (the live pricing page); PathfinderPro's
-# code holds no price (extras/catalog.ts:26-29: prices come only from Rello's catalog read, "no price literal in PFP"),
-# so the article points to the price on the Extras row instead of typing a number.
-# No goTo on the two Extras steps: the Extras section carries no data-guide key (BillingTab.tsx:168 renders it bare).
+# FACTS-PFP-HELP-261209 H-5 (§2A "Signatures for loan officers who don't sign in", §1.3 add-ons). Rewritten for HA-340
+# from PathfinderPro's People code at origin/main 3648dc36 (unchanged at 1fc4004b): settings/PeopleSection.tsx:201-218
+# (Add sends the extra-signature count + 1, so Add itself buys the one this person needs), :172-178, :222-234 and :442-485 (when
+# Rello asks for terms, nothing is bought or created until the box is ticked and Confirm pressed, under People),
+# gateway/extras/people.ts:648-654 (pay, then create), :713-717 ("Added <name>."), :164 (paidKept line),
+# extras/service.ts:21-31 (a raise reads the quote; acceptance_needed shows the terms), ExtrasSection.tsx:266-277 (Remove one). No Extras step: buying one in
+# Extras first, then pressing Add, can buy two (HA-340). The price is the extra signatures row's (extras/catalog.ts:26-29).
 title: Make a signature for a loan officer who doesn't sign in
 type: how-to
 topic: email-signature
@@ -13,13 +15,11 @@ audience: owner
 lastChecked: "2026-12-10"
 checkedAt: "3648dc36"
 quickAnswer: >-
-  You can make and edit signatures for loan officers who never sign in. Each one needs one extra signature, which you
-  add under **Extras** in Billing. Then add them under **People** as a loan officer without a login, and make their
-  signature from **Your loan officers** on Email Signature.
-path: [Your name, Settings & Billing, Billing, Extras, People, Email Signature, Your loan officers]
+  You can make and edit signatures for loan officers who never sign in. Add each one under **People** on the Billing
+  tab, as a loan officer without a login. Adding them buys the one extra signature they need. Then make their signature
+  from **Your loan officers** on Email Signature.
+path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
-  - id: pfp.settings.extras
-    standIn: true
   - id: pfp.settings.people-signature
     standIn: true
   - id: pfp.email-signature.loan-officers
@@ -39,16 +39,8 @@ shortLink: signature-for-officer
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.extras" goTo="/dashboard/settings" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.people-signature" goTo="/dashboard/settings" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
-:::
-
-:::step{title="Add an extra signature" shot="pfp.settings.extras"}
-Under **Extras**, find extra signatures. Its price shows on that row. Press **Add one**.
-:::
-
-:::step{title="Agree to the charge" shot="pfp.settings.extras"}
-Read the terms that open under the row. Tick the box, then press **Confirm**. The row then says how many you have.
 :::
 
 :::step{title="Choose the kind of person" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
@@ -56,7 +48,11 @@ Scroll to **People**. Press **Loan officer without a login**.
 :::
 
 :::step{title="Add the loan officer" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
-Type their **First name**, **Last name** and **Email**. Press **Add**.
+Type their **First name**, **Last name** and **Email**. Press **Add**. Adding them buys one more extra signature. Its price shows on the extra signatures row under **Extras**.
+:::
+
+:::step{title="Agree to the charge, if asked" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+If terms open under **People**, read them, tick the box and press **Confirm**. Nothing is bought, and nobody is added, until you do. When it's done, it says **Added** and their name.
 :::
 
 :::step{title="Open their signatures" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -74,17 +70,20 @@ Press **My signatures** to work on your own signatures again.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Each loan officer without a login uses one extra signature. Add one under **Extras** for each person.
+- Each loan officer without a login uses one extra signature. Adding them under **People** buys it, so don't add one under **Extras** first. Doing both can buy two.
 - Their name, phone and other contact details come from their own profile, not yours.
 - Loan officers who have their own login make and edit their own signatures.
 :::
 
 :::callout{kind="troubleshooting"}
-### It says "You pay for … extra signatures, and each loan officer without a login needs one."
-Every extra signature you pay for is in use. Press **Add one** under **Extras**, then add the person again.
+### It says each loan officer without a login needs an extra signature.
+Reload the page, then press **Add** under **People** again. **Add** buys the extra signature they need. Don't add one under **Extras** as well.
 
-### I don't see Add one or Add.
-Only your account's owner can add people, and only the owner or an admin can change extras. Ask your account's owner.
+### It says the extra you added for them is still on your account.
+The loan officer wasn't added, but their extra signature was bought and kept. If you won't add them, press **Remove one** on the extra signatures row under **Extras**. If you add them again, **Add** buys one more, so press **Remove one** there afterwards.
+
+### I don't see Loan officer without a login or Add.
+Only your account's owner can add people. Ask your account's owner.
 
 ### I don't see Your loan officers.
 It shows only for the account's owner, once a loan officer without a login is on the account.

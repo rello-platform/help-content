@@ -30,8 +30,10 @@
  * officer without a login). Still stand-ins only, waiting on a PathfinderPro data-help hook for the part each shows:
  *   the email signature editor's tabs and cards, pfp.email-signature.design, .style-images, .style-colors,
  *   .style-loans, .buttons, .wording, .banner, .match-my-design, .match-my-design-form (a dialog), .list-more (the ⋯
- *   menu), .top-card and .loan-officers; pfp.settings.extras (the Extras section has no hook); and on My Rates,
+ *   menu), .top-card and .loan-officers; and on My Rates,
  *   pfp.my-rates.set-default, .request-lender (a dialog), .lender-requests and .todays-rates.
+ *   HA-340 fix round: H-5 no longer shows Extras (People's Add buys the extra signature), so pfp.settings.extras is gone.
+ *   H-10's Team-member step reuses wave 1's stand-in pfp.my-rates.team-lenders.
  */
 import type { HelpShotList } from "../src/types.js";
 

@@ -60,7 +60,7 @@ Read the price and terms, then tick the box.
 :::
 
 :::step{title="Send it" shot="pfp.email-signature.match-my-design-form" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Send request**. The button shows the price. When it's sent, the card says **Request sent** and names what we charged.
+Press **Send request**. The button shows the price. When it's sent, the card says **Request sent**. It then names what we charged, or says we'll send you an invoice.
 :::
 
 ## More about this

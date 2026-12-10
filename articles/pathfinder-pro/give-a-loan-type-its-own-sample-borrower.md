@@ -26,6 +26,8 @@ related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
 shortLink: loan-type-borrower
+# R-47: Custom Assumptions renders for every Check Your Rate Team officer (rates/page.tsx:35 gateway-cyr; MyRatesSimple.tsx:140-145,
+# outside showOwnerCards); its writes are the officer's own (api/agent/assumptions/[rateType]/route.ts:399, session.agentId).
 ---
 
 :::callout{kind="before-you-start"}
@@ -79,6 +81,7 @@ Press **Proceed**. Your default is copied to every loan type it fits.
 - {{term:Standard assumptions}} are {{app}}'s sample borrower for a loan type you haven't set.
 - **Set Default** changes the same default borrower as **Set Your Default Assumptions** on this page.
 - On the {{plan:signature}} plan, **Custom Assumptions** isn't on the page.
+- On {{plan:check-your-rate-team}}, every loan officer sees **Custom Assumptions**, owner or not. Each one sets their own.
 :::
 
 :::callout{kind="tip"}

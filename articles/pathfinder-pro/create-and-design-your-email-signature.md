@@ -65,7 +65,7 @@ Press **Next: Style**. Under **Headshot**, press **Choose an image** and pick a 
 :::
 
 :::step{title="Pick your colors" shot="pfp.email-signature.style-colors" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Under **Colors**, set **Name and text**, **Buttons and links**, **Details** and **Divider**. Press a color, or type a hex code.
+Under **Colors**, set **Name and text**, **Buttons and links**, **Details** and **Divider**. Press a color. Or type its 6-character color code, like #1A73E8, if you have one from your brand.
 :::
 
 :::step{title="Choose your loans" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}

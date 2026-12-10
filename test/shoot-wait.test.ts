@@ -15,7 +15,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
-import { runShoot, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
+import { chromium } from "playwright";
+import { runShoot, SHOT_SCALE, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
 import type { HelpShot, HelpShotList } from "../src/types.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 
@@ -26,7 +27,7 @@ let fixture: Fixture;
 let root: string;
 const roots: string[] = [];
 
-function shot(path: string, kind: "circle" | "box" = "box"): HelpShot {
+function shot(path: string, kind: "circle" | "box" = "box", over: Partial<HelpShot> = {}): HelpShot {
   return {
     id: SHOT,
     persona: "officer",
@@ -36,6 +37,7 @@ function shot(path: string, kind: "circle" | "box" = "box"): HelpShot {
     markers: [{ n: 1, kind, target: "[data-help='late-target']" }],
     mask: [],
     widths: ["desktop"],
+    ...over,
   };
 }
 
@@ -83,6 +85,43 @@ beforeEach(async () => {
 afterEach(async () => {
   await fixture.close();
 });
+/** The written picture of SHOT at a width, and its size from the manifest. */
+function picture(width: "desktop" | "phone"): { file: string; w: number; h: number } {
+  const entry = (JSON.parse(readFileSync(join(root, "images", APP, "manifest.json"), "utf8")) as { shots: Record<string, Record<string, unknown> | undefined> }).shots[SHOT];
+  const v = entry?.[width] as { file: string; w: number; h: number } | undefined;
+  assert.ok(v, `the manifest has a ${width} picture`);
+  return v;
+}
+
+/** The share of a horizontal band of a WebP (fractions of its height) that is the fixture's blue (#1d4ed8). */
+async function blueShare(file: string, top: number, bottom: number): Promise<number> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const b64 = readFileSync(join(root, "images", APP, file)).toString("base64");
+    return await page.evaluate(
+      async ([data, t, b]) => {
+        const bmp = await createImageBitmap(await (await fetch(`data:image/webp;base64,${data}`)).blob());
+        const c = new OffscreenCanvas(bmp.width, bmp.height);
+        const g = c.getContext("2d");
+        if (!g) throw new Error("no 2d context");
+        g.drawImage(bmp, 0, 0);
+        const y0 = Math.floor(bmp.height * t);
+        const px = g.getImageData(0, y0, bmp.width, Math.max(1, Math.floor(bmp.height * b) - y0)).data;
+        let blue = 0;
+        for (let i = 0; i + 2 < px.length; i += 4) {
+          const [r, gr, bl] = [px[i] ?? 0, px[i + 1] ?? 0, px[i + 2] ?? 0];
+          if (Math.abs(r - 0x1d) < 24 && Math.abs(gr - 0x4e) < 24 && Math.abs(bl - 0xd8) < 24) blue++;
+        }
+        return blue / (px.length / 4);
+      },
+      [b64, top, bottom] as const,
+    );
+  } finally {
+    await browser.close();
+  }
+}
+
 after(() => {
   for (const r of roots) rmSync(r, { recursive: true, force: true });
 });
@@ -136,5 +175,38 @@ describe("marker targets below the fold (R-49)", () => {
     const reason = onlyFailure(run);
     assert.match(reason, /taller than the view/);
     assert.match(reason, /late-target/);
+  });
+});
+
+describe("a shot's own viewport height, and tall targets on the phone (R-59)", () => {
+  test("desktop: a shot whose height fits its tall target is shot, the target whole in the picture, at that height", async () => {
+    const run = await shoot(shot("/tall-below", "box", { height: { desktop: 1000 } }));
+    assert.deepEqual(run.failed, []);
+    assert.deepEqual(run.shot, [SHOT]);
+    const d = picture("desktop");
+    assert.deepEqual([d.w, d.h], [480 * SHOT_SCALE.desktop, 1000 * SHOT_SCALE.desktop]);
+    const m = onlyMarker();
+    assert.ok(m.y >= 0 && m.y + (m.h ?? 0) <= 1.0001 && (m.h ?? 0) > 0.85, `the 900 px box fits the 1000 px view: ${JSON.stringify(m)}`);
+  });
+
+  test("desktop: the same shot without its height still fails as taller than the view", async () => {
+    const run = await shoot(shot("/tall-below"));
+    assert.match(onlyFailure(run), /taller than the view \(900 px in a 300 px view\)/);
+  });
+
+  test("phone: a target taller than the phone view has its top scrolled into view (the picture is the target, not the page top)", async () => {
+    const run = await shoot(shot("/tall-below", "box", { height: { desktop: 1000 }, widths: ["desktop", "phone"] }));
+    assert.deepEqual(run.failed, []);
+    const p = picture("phone");
+    assert.deepEqual([p.w, p.h], [390 * SHOT_SCALE.phone, 300 * SHOT_SCALE.phone], "the phone keeps the list's height (only desktop was set)");
+    const share = await blueShare(p.file, 0.1, 0.9);
+    assert.ok(share > 0.6, `the phone picture is mostly the blue target: ${share.toFixed(3)}`);
+  });
+
+  test("phone: after the tall target's scroll the page settles again before capture (what the scroll loads is in the picture)", async () => {
+    const run = await shoot(shot("/tall-lazy", "box", { height: { desktop: 1000 }, widths: ["desktop", "phone"] }));
+    assert.deepEqual(run.failed, []);
+    const share = await blueShare(picture("phone").file, 0.1, 0.9);
+    assert.ok(share > 0.6, `the phone picture shows the loaded (blue) target: ${share.toFixed(3)}`);
   });
 });

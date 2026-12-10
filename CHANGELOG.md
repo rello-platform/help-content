@@ -10,8 +10,14 @@
 - A marker target below the fold is scrolled into view before markers are measured (up to 80 px of headroom above
   it, never more than the room left below it: at the page's end the scroll is clamped and the target lands lower). A target, or the targets together, taller than the view fails the shot by name ("… is taller than the
   view (H px in a V px view)"). On the phone picture the scroll is best effort.
-- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/at-end`, `/taller` and `test/shoot-wait.test.ts` (6 tests;
-  5 red on 1d0e9f01, the `/at-end` one red on 96de8496; 7 of 7 mutants red).
+- R-59: a shot may set its own viewport height per width, `height: { desktop?, phone? }` (whole CSS px, 1–4000;
+  `HelpShot.height` in `src/types.ts`), for a target taller than the list's view. The picture is that much taller;
+  the app never changes for a picture. `validateShotList` refuses a non-number, 0 or less, more than 4000, a fraction,
+  another width key, an empty or non-object height.
+- R-59: on the phone picture (markers are measured on desktop only) a target taller than the view has its top
+  scrolled to the top of the view, with no step-back, and the page settles again after that scroll.
+- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/at-end`, `/taller`, `/tall-below`, `/tall-lazy` and
+  `test/shoot-wait.test.ts` (10 tests; 5 red on 1d0e9f01, `/at-end` red on 96de8496, the R-59 ones red on 07b871af).
 
 ## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
 

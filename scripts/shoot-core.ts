@@ -231,8 +231,19 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     const ids = new Set<string>();
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
-      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths"], p, errors);
+      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height? }`);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height"], p, errors);
+      // R-59: a shot's own viewport height, per width, for a target taller than the list's view (the app never changes
+      // for a picture). Whole CSS px, 1 to 4000.
+      if (s.height !== undefined) {
+        const h = s.height;
+        const fine = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n > 0 && n <= 4_000;
+        if (!isObj(h) || Object.keys(h).length === 0) errors.push(`${p}.height: must be { desktop?, phone? }, naming at least one`);
+        else {
+          onlyKeys(h, WIDTH_NAMES, `${p}.height`, errors);
+          for (const name of WIDTH_NAMES) if (name in h && !fine(h[name])) errors.push(`${p}.height.${name}: must be a whole number of CSS px from 1 to 4000, not ${typeof h[name] === "number" ? String(h[name]) : JSON.stringify(h[name])}`);
+        }
+      }
       if (typeof s.id !== "string" || !SHOT_ID_PATTERN.test(s.id)) errors.push(`${p}.id: ${JSON.stringify(s.id)} is not a shot id (e.g. pfp.account-menu.open)`);
       else if (ids.has(s.id)) errors.push(`${p}.id: duplicate shot id ${s.id}`);
       else ids.add(s.id);
@@ -609,7 +620,7 @@ async function bringMarkersIntoView(page: Page, shot: HelpShot, size: { width: n
   const targets = shot.markers.map((m) => m.target);
   const r = await page.evaluate(
     // No named function inside the page function: tsx's keepNames would wrap it in a __name() the page doesn't have.
-    ({ targets, viewHeight, headroom }) => {
+    ({ targets, viewHeight, headroom, strict }) => {
       const found: { el: Element; target: string }[] = [];
       for (const t of targets) {
         const l = document.querySelectorAll(t);
@@ -620,16 +631,23 @@ async function bringMarkersIntoView(page: Page, shot: HelpShot, size: { width: n
       if (first === undefined) return { kind: "none" as const };
       let top = Infinity;
       let bottom = -Infinity;
+      let tall: { what: string; h: number } | null = null;
       for (const o of found) {
         const r = o.el.getBoundingClientRect();
-        if (r.height > viewHeight) return { kind: "tall" as const, what: `marker target ${o.target}`, h: Math.round(r.height) };
+        if (r.height > viewHeight && tall === null) tall = { what: `marker target ${o.target}`, h: Math.round(r.height) };
         if (r.top < top) {
           top = r.top;
           first = o;
         }
         bottom = Math.max(bottom, r.bottom);
       }
-      if (bottom - top > viewHeight) return { kind: "tall" as const, what: `the marker targets together (${found.map((o) => o.target).join(", ")})`, h: Math.round(bottom - top) };
+      if (tall === null && bottom - top > viewHeight) tall = { what: `the marker targets together (${found.map((o) => o.target).join(", ")})`, h: Math.round(bottom - top) };
+      if (tall !== null) {
+        // R-59: on a picture whose markers are not measured (the phone), the top of what is marked is scrolled to the
+        // top of the view, the same scroll as below without a step-back: a step-back would only push more of it out.
+        if (!strict && Math.abs(top) >= 1) first.el.scrollIntoView({ block: "start", inline: "nearest" });
+        return { kind: "tall" as const, what: tall.what, h: tall.h, scrolled: !strict };
+      }
       if (top >= 0 && bottom <= viewHeight) return { kind: "in-view" as const };
       first.el.scrollIntoView({ block: "start", inline: "nearest" });
       // Measured again: at the page's end the scroll is clamped and the targets land lower than the top. Step back
@@ -639,12 +657,12 @@ async function bringMarkersIntoView(page: Page, shot: HelpShot, size: { width: n
       if (back > 0) window.scrollBy(0, -back);
       return { kind: "scrolled" as const };
     },
-    { targets, viewHeight: size.height, headroom: SCROLL_HEADROOM_PX },
+    { targets, viewHeight: size.height, headroom: SCROLL_HEADROOM_PX, strict },
   );
   if (r.kind === "tall" && strict) {
-    throw new ShotFailure(`${r.what} is taller than the view (${r.h} px in a ${size.height} px view): mark a smaller part, or shoot a taller width`);
+    throw new ShotFailure(`${r.what} is taller than the view (${r.h} px in a ${size.height} px view): mark a smaller part, or give the shot its own height (R-59)`);
   }
-  return r.kind === "scrolled";
+  return r.kind === "scrolled" || (r.kind === "tall" && r.scrolled);
 }
 
 async function readMarkers(page: Page, shot: HelpShot, size: { width: number; height: number }): Promise<HelpMarker[]> {
@@ -712,8 +730,14 @@ async function walkRedirects(route: Route, start: string, offOrigin: (url: strin
   }
 }
 
+/** R-59: the viewport a shot is taken at: the list's size for the width, with the shot's own height when it sets one. */
+export function shotSize(list: Pick<HelpShotList, "widths">, shot: Pick<HelpShot, "height">, width: HelpShotWidthName): { width: number; height: number } {
+  const base = list.widths[width];
+  return { width: base.width, height: shot.height?.[width] ?? base.height };
+}
+
 async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
-  const size = ctx.list.widths[width];
+  const size = shotSize(ctx.list, shot, width);
   const probed = new URL(ctx.origin).origin;
   const offOrigin = (url: string): boolean => {
     if (/^(?:data|blob|about):/i.test(url)) return false;
@@ -857,7 +881,7 @@ async function shootOne(ctx: ShotContext, shot: HelpShot): Promise<ShotResult> {
     const captured = await captureWidth(ctx, shot, width);
     if (width === "desktop") markers = captured.markers;
     const picture = await ctx.codec.encode(captured.png);
-    const size = ctx.list.widths[width];
+    const size = shotSize(ctx.list, shot, width);
     if (picture.w !== size.width * SHOT_SCALE[width] || picture.h !== size.height * SHOT_SCALE[width]) {
       throw new ShotFailure(`the ${width} capture is ${picture.w}×${picture.h}, expected ${size.width * SHOT_SCALE[width]}×${size.height * SHOT_SCALE[width]}`);
     }

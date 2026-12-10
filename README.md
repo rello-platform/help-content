@@ -186,7 +186,7 @@ gateway mode is ignored. Any other shape (R-74) could open, close or move a page
 level that doesn't resolve, or a path that isn't a string. An app without that file excludes nothing this way; a file
 with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too. So is a table the module might change after
 its initializer, read by an allow-list (R-83). A second module-level value binding named `ROUTE_MAP` (a variable,
-function, class, enum, namespace, import or re-export; types don't count) is `ROUTE_MAP declared more than once`. Every
+function, class, enum, namespace, import or re-export, its name quoted or not (R-87); types don't count) is `ROUTE_MAP declared more than once`. Every
 reference to `ROUTE_MAP`, a const the table resolves through, or a const alias of one must only read: its declaration, a
 type position, the sole argument of `Object.keys` / `Object.values` / `Object.entries` / `Object.freeze` /
 `Object.isFrozen` / `JSON.stringify`, a chain whose value is a const's initializer, a comparison operand, a condition, a

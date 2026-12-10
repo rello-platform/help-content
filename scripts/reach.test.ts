@@ -666,6 +666,11 @@ describe("R-83: the route table is read by an allow-list", () => {
     ["a default import named ROUTE_MAP", `import ROUTE_MAP from "./other";\n${EXPORT}`, "ROUTE_MAP declared more than once at line 2"],
     ["a re-export as ROUTE_MAP", `${EXPORT}\nexport { chooseMap as ROUTE_MAP } from "./other";`, "ROUTE_MAP declared more than once at line 2"],
     ["export * as ROUTE_MAP", `${EXPORT}\nexport * as ROUTE_MAP from "./other";`, "ROUTE_MAP declared more than once at line 2"],
+    // R-87 (HA-766): a module export name written as a string is the same name; HA-767: import = pinned.
+    ["R-87: a quoted re-export as ROUTE_MAP", `${EXPORT}\nexport { other as "ROUTE_MAP" } from "./other";`, "ROUTE_MAP declared more than once at line 2"],
+    ["R-87: export * as a quoted ROUTE_MAP", `${EXPORT}\nexport * as "ROUTE_MAP" from "./other";`, "ROUTE_MAP declared more than once at line 2"],
+    ["R-87: a quoted local export as ROUTE_MAP", `${EXPORT}\nconst other = 1;\nexport { other as "ROUTE_MAP" };`, "ROUTE_MAP declared more than once at line 3"],
+    ["HA-767: import ROUTE_MAP = require(…)", `${EXPORT}\nimport ROUTE_MAP = require('./other');`, "ROUTE_MAP declared more than once at line 2"],
     // Every "everything else" kind not covered above or by R-78's inputs.
     ["a class heritage", `${EXPORT}\nclass X extends ROUTE_MAP.r.base {}`, "ROUTE_MAP.r.base used as a class heritage at line 2"],
     ["a decorator", `${EXPORT}\n@ROUTE_MAP.r.dec\nclass X {}`, "ROUTE_MAP.r.dec used as a decorator at line 2"],
@@ -689,6 +694,12 @@ describe("R-83: the route table is read by an allow-list", () => {
       assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: ${shape})`], label);
     });
   }
+
+  it("R-87 control: a quoted export of another name gives a number", async () => {
+    const r = await run(`${EXPORT}\nexport { x as "OTHER" } from "./o";\nexport * as "ALSO_OTHER" from "./o";`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /, r.lines.join("\n"));
+  });
 
   it("control: type-only declarations named ROUTE_MAP bind no value", async () => {
     const r = await run(`${EXPORT}\nexport interface ROUTE_MAP { r: unknown }\nclass Y implements ROUTE_MAP { r = 1; }\nimport type { X as Y } from "./other";\nexport type { Y };`);

@@ -23,6 +23,7 @@
   outside the five read contexts is `UNKNOWN (route map: <chain> used as <kind> at line <n>)`.
 - R-86: a sixth read context, the iterable of a `for…of` whose loop variable is a `const` declaration (PathfinderPro
   route-map.ts:702). A `let`/`var`/`using` loop variable, a `for…in`, an existing target and `for await` stay UNKNOWN.
+- R-87 (HA-766, HA-767): a re-export whose name is quoted (`export { x as "ROUTE_MAP" }`, `export * as "ROUTE_MAP"`) is a second `ROUTE_MAP`, UNKNOWN like the unquoted one.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

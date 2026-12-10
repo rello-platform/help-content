@@ -362,10 +362,11 @@ const COMPARISONS: ReadonlySet<ts.SyntaxKind> = new Set([
 
 /**
  * R-83: the value bindings a module-level statement introduces: variables (also destructured), functions, classes, enums,
- * namespaces, imports and re-exports (`export { x as ROUTE_MAP }`, `export * as ROUTE_MAP from …`). Interfaces, type
+ * namespaces, imports and re-exports (`export { x as ROUTE_MAP }`, `export * as ROUTE_MAP from …`, also with the name
+ * quoted, `export { x as "ROUTE_MAP" }`: R-87). Interfaces, type
  * aliases and type-only imports and exports bind no value.
  */
-function valueBindings(st: ts.Statement): ts.Identifier[] {
+function valueBindings(st: ts.Statement): (ts.Identifier | ts.StringLiteral)[] {
   if (ts.isVariableStatement(st)) return st.declarationList.declarations.flatMap((d) => boundNames(d.name));
   if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st) || ts.isEnumDeclaration(st)) && st.name) return [st.name];
   if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) return [st.name];
@@ -381,8 +382,10 @@ function valueBindings(st: ts.Statement): ts.Identifier[] {
   }
   if (ts.isExportDeclaration(st) && !st.isTypeOnly && st.exportClause !== undefined) {
     const c = st.exportClause;
-    if (ts.isNamespaceExport(c)) return ts.isIdentifier(c.name) ? [c.name] : [];
-    return c.elements.flatMap((el) => (!el.isTypeOnly && ts.isIdentifier(el.name) ? [el.name] : []));
+    // R-87: an export name may be written as a string (`export * as "ROUTE_MAP"`); it is the same name, compared by text.
+    const named = (n: ts.ModuleExportName): (ts.Identifier | ts.StringLiteral)[] => (ts.isIdentifier(n) || ts.isStringLiteral(n) ? [n] : []);
+    if (ts.isNamespaceExport(c)) return named(c.name);
+    return c.elements.flatMap((el) => (el.isTypeOnly ? [] : named(el.name)));
   }
   return [];
 }

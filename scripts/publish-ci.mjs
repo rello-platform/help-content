@@ -16,8 +16,10 @@
  *      record), so two runs in any interleaving end serving the newer commit. A key that already holds different
  *      bytes fails the app; an R2 read that fails (anything but wrangler's missing-key answer) is UNKNOWN and fails it.
  *   3. `wrangler deploy --var WORKER_COMMIT:<sha> --var HELP_APPS:<apps>` (the Worker shows both on /health).
- *   4. Per app, read what readers now get: GET <base>/<app>/current.json (Cache-Control: no-cache) from the Worker,
- *      base = $HELP_CONTENT_BASE_URL or the workers.dev URL wrangler deploy printed. One line per app:
+ *   4. Wait ONCE, READ_WAIT_MS (past the Worker's in-isolate pointer cache, POINTER_CACHE_MS), then per app read what
+ *      readers now get with an ordinary GET <base>/<app>/current.json: no header skips the Worker's cache (HA-102,
+ *      R-35), and there is no retry loop. base = $HELP_CONTENT_BASE_URL or the workers.dev URL wrangler deploy
+ *      printed. One line per app:
  *      `PUBLISHED <app> <commit> (<n> articles)` when it serves this commit, `POINTER: newer <sha> is live` when it
  *      serves a newer record, `FAILED <app>: …` when it serves an older one or can't be read (UNKNOWN is red).
  *
@@ -31,7 +33,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { APP_KEY, BUCKET, CACHE, CONTENT_TYPE, SHA8, bundleKey, imageKey, parseRecordKey, recordKey } from "../worker/paths.mjs";
+import { APP_KEY, BUCKET, CACHE, CONTENT_TYPE, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, parseRecordKey, recordKey } from "../worker/paths.mjs";
 import { validatePointer } from "../worker/pointer.mjs";
 
 /** What wrangler 4.168.0 prints when R2 answers 404 (wrangler-dist/cli.js, r2 object get). Any other failure is UNKNOWN. */
@@ -40,6 +42,8 @@ export const MISSING_KEY = "The specified key does not exist.";
 const WRANGLER_TIMEOUT_MS = 120_000;
 const BUILD_TIMEOUT_MS = 600_000;
 const READ_TIMEOUT_MS = 15_000;
+/** Step 4 waits this long once, so an isolate that cached the previous answer has let it go (HA-102, R-35: 11 s). */
+export const READ_WAIT_MS = POINTER_CACHE_MS + 1_000;
 
 class Refusal extends Error {}
 
@@ -47,10 +51,10 @@ class Refusal extends Error {}
  * @typedef {{ cmd: string, args: string[] }} Command
  * @typedef {{ root: string, wrangler?: Command, build?: Command, env?: Record<string, string>,
  *   log?: (line: string) => void, stdio?: "inherit" | "pipe",
- *   fetch?: (url: string, init?: RequestInit) => Promise<Response> }} Options
+ *   fetch?: (url: string, init?: RequestInit) => Promise<Response>, wait?: (ms: number) => Promise<void> }} Options
  * @typedef {{ root: string, log: (l: string) => void, env: Record<string, string | undefined>, wrangler: Command,
  *   build: Command, stdio: "inherit" | "pipe", work: string,
- *   fetch: (url: string, init?: RequestInit) => Promise<Response> }} Ctx
+ *   fetch: (url: string, init?: RequestInit) => Promise<Response>, wait: (ms: number) => Promise<void> }} Ctx
  */
 
 /** @param {Options} opts @returns {Promise<number>} the exit code */
@@ -69,6 +73,7 @@ export async function publishCi(opts) {
       stdio: opts.stdio ?? "inherit",
       work,
       fetch: opts.fetch ?? ((url, init) => fetch(url, init)),
+      wait: opts.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms))),
     });
   } catch (err) {
     log(`FAILED publish: ${err instanceof Refusal ? err.message : err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
@@ -122,6 +127,11 @@ async function publish(ctx) {
   // 4. What readers now get, one line per app.
   const base = (ctx.env.HELP_CONTENT_BASE_URL ?? "").replace(/\/+$/, "") || workersDevUrl(d.stdout ?? "");
   let failed = !deployed;
+  // HA-102 (R-35): one wait, then one ordinary read per app. Never a header that skips the Worker's cache, never a retry.
+  if (base !== "" && apps.some((a) => !failures.has(a.app))) {
+    log(`WAIT ${READ_WAIT_MS} ms (past the Worker's ${POINTER_CACHE_MS} ms pointer cache), then one read per app`);
+    await ctx.wait(READ_WAIT_MS);
+  }
   for (const a of apps) {
     const why = failures.get(a.app);
     if (why !== undefined) {
@@ -144,7 +154,7 @@ function workersDevUrl(/** @type {string} */ stdout) {
 }
 
 /**
- * GETs <base>/<app>/current.json as a reader would (bypassing the isolate cache) and says what is live.
+ * GETs <base>/<app>/current.json exactly as a reader does (after step 4's one wait) and says what is live.
  * @param {Ctx} ctx @param {string} base @param {{ app: string, commit: string, key: string, pointer: { articleCount: number } }} a
  */
 async function servedLine(ctx, base, a) {
@@ -152,7 +162,7 @@ async function servedLine(ctx, base, a) {
   if (base === "") return unknown("no HELP_CONTENT_BASE_URL and wrangler deploy printed no workers.dev URL");
   let res;
   try {
-    res = await ctx.fetch(`${base}/${a.app}/current.json`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
+    res = await ctx.fetch(`${base}/${a.app}/current.json`, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
   } catch (err) {
     return unknown(`GET ${base}/${a.app}/current.json: ${err instanceof Error ? err.message : String(err)}`);
   }

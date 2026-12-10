@@ -19,6 +19,8 @@ export const CACHE = Object.freeze({
   pointer: "public, max-age=30, must-revalidate",
   /** A pointer record object in R2: immutable. Not served directly. */
   record: "public, max-age=31536000, immutable",
+  /** `/<app>/stats.json`: this week's top 5 views (R-13), 1 hour. */
+  stats: "public, max-age=3600",
   /** `/health`, and every error response. */
   none: "no-store",
 });
@@ -40,6 +42,8 @@ export const RECORD_TIME_MAX = 9999999999999;
 
 /** How long a Worker isolate may reuse its answer for current.json (R-30: no longer than its 30 s max-age). */
 export const POINTER_CACHE_MS = 10_000;
+/** The largest view-beacon body POST /e reads (the legal body is under 200 bytes). */
+export const BEACON_MAX_BYTES = 1024;
 /** How many pointer records the Worker walks, newest first, looking for a valid one before it answers 503. */
 export const MAX_RECORD_WALK = 10;
 

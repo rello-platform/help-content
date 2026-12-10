@@ -18,6 +18,10 @@ export interface PublishOptions {
   stdio?: "inherit" | "pipe";
   /** Default: global fetch. Reads <base>/<app>/current.json after the deploy (step 4). */
   fetch?: (url: string, init?: RequestInit) => Promise<Response>;
+  /** Default: setTimeout. Step 4 calls it once with READ_WAIT_MS before reading current.json (HA-102, R-35). */
+  wait?: (ms: number) => Promise<void>;
 }
+/** How long step 4 waits once before its read: the Worker's pointer cache + 1 s (11 s). */
+export declare const READ_WAIT_MS: number;
 /** Runs the steps; resolves to the process exit code (0 or 1). */
 export declare function publishCi(opts: PublishOptions): Promise<number>;

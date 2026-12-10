@@ -3,7 +3,9 @@
 //   WORKER_COMMIT  the commit it deployed (shown on /health)
 //   HELP_APPS      the apps it built, comma-separated (the /health app list)
 // The custom domain (help-content.hellorallyroo.com) is attached in the dashboard (R-17), not here.
-// P-10 adds the HelpStats Durable Object binding and its migration here; nothing for it yet.
+// P-10 (R-13): HELP_STATS is the HelpStats Durable Object (worker/stats.ts, SQLite-backed) that counts article views.
+// Its migration v1 is here so the FIRST deploy from main creates the class; never edit or remove a shipped migration,
+// add a new tag instead.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "help-content",
@@ -13,6 +15,10 @@
     // Same name as BUCKET in worker/paths.mjs (a test asserts they agree).
     { "binding": "HELP_CONTENT", "bucket_name": "rello-help-content" }
   ],
+  "durable_objects": {
+    "bindings": [{ "name": "HELP_STATS", "class_name": "HelpStats" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HelpStats"] }],
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true }

@@ -1,0 +1,242 @@
+/**
+ * P-10: the reach query (platform spec §4.7, R-14 D-1) against a fixture app repo (pages committed under
+ * src/app/(dashboard), read at its origin/main ref) and a fixture bundle. No network: the Worker path is a fake fetch.
+ */
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, describe, it } from "node:test";
+import { isRedirectOnly, routeOf, runReach } from "./reach-core.js";
+
+const APP = "pathfinder-pro";
+const BUNDLE_COMMIT = "1234567abcdef0123456789abcdef0123456789a";
+const NOW = () => new Date("2026-12-10T15:00:00.000Z");
+
+const JSX_PAGE = `export default function Page() {\n  // a comment that says redirect( must not count\n  return <main>Leads</main>;\n}\n`;
+const REDIRECT_ONLY = `import { redirect } from "next/navigation";\nexport default function DashboardPage() {\n  redirect("/dashboard/leads");\n}\n`;
+const REDIRECT_ONLY_ARROW = `import { redirect } from "next/navigation";\nconst Page = async () => {\n  redirect("/dashboard/settings");\n};\nexport default Page;\n`;
+const REDIRECT_OR_SCREEN = `import { redirect } from "next/navigation";\nexport default async function Reports({ ok }: { ok: boolean }) {\n  if (!ok) redirect("/dashboard");\n  return <section>Reports</section>;\n}\n`;
+
+/** The fixture app: file → source. Y = leads, leads/[id], settings, reports (4); 2 redirect-only; 2 help pages. */
+const PAGES: Record<string, string> = {
+  "src/app/(dashboard)/dashboard/page.tsx": REDIRECT_ONLY,
+  "src/app/(dashboard)/dashboard/leads/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/leads/[id]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/settings/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/settings/lenders/page.tsx": REDIRECT_ONLY_ARROW,
+  "src/app/(dashboard)/dashboard/reports/page.tsx": REDIRECT_OR_SCREEN,
+  "src/app/(dashboard)/dashboard/help/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/help/[slug]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/leads/layout.tsx": JSX_PAGE,
+  "src/app/(marketing)/pricing/page.tsx": JSX_PAGE,
+};
+
+const BUNDLE = {
+  schemaVersion: 1,
+  app: APP,
+  commit: BUNDLE_COMMIT,
+  names: { app: "PathfinderPro", helpTitle: "PathfinderPro Help", supportName: "Rallyroo Support", supportEmail: "x@example.com" },
+  articles: ["read-a-lead", "billing", "old-page"].map((slug) => ({ slug, title: slug })),
+  routes: { "/dashboard/leads": ["read-a-lead"], "/dashboard/settings?tab=billing": ["billing"], "/dashboard/old": ["old-page"] },
+  images: {
+    a: { id: "a", standIn: true },
+    b: { id: "b", standIn: true },
+    c: { id: "c", standIn: false },
+  },
+};
+
+const tmps: string[] = [];
+const tmp = (p: string) => {
+  const d = mkdtempSync(join(tmpdir(), `help-reach-${p}-`));
+  tmps.push(d);
+  return d;
+};
+const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+let repo: string;
+let appCommit: string;
+let bundleFile: string;
+
+before(() => {
+  repo = tmp("app");
+  git(repo, ["init", "-q", "-b", "main"]);
+  for (const [file, src] of Object.entries(PAGES)) {
+    mkdirSync(dirname(join(repo, file)), { recursive: true });
+    writeFileSync(join(repo, file), src);
+  }
+  git(repo, ["add", "-A"]);
+  git(repo, ["commit", "-q", "-m", "pages"]);
+  appCommit = git(repo, ["rev-parse", "HEAD"]);
+  // reach reads origin/main, never the working tree: a page added after that ref must not count.
+  git(repo, ["update-ref", "refs/remotes/origin/main", appCommit]);
+  mkdirSync(join(repo, "src/app/(dashboard)/dashboard/later"), { recursive: true });
+  writeFileSync(join(repo, "src/app/(dashboard)/dashboard/later/page.tsx"), JSX_PAGE);
+  git(repo, ["add", "-A"]);
+  git(repo, ["commit", "-q", "-m", "after origin/main"]);
+  bundleFile = join(tmp("bundle"), "bundle.json");
+  writeFileSync(bundleFile, JSON.stringify(BUNDLE));
+});
+after(() => {
+  for (const d of tmps) rmSync(d, { recursive: true, force: true });
+});
+
+async function reach(o: Partial<Parameters<typeof runReach>[0]> = {}): Promise<{ code: number; lines: string[] }> {
+  const lines: string[] = [];
+  const code = await runReach({ app: APP, appRepo: repo, bundlePath: bundleFile, noFetch: true, now: NOW, log: (l) => lines.push(l), ...o });
+  return { code, lines };
+}
+
+describe("reach: the §4.7 line from the app's origin/main and a bundle", () => {
+  it("prints the exact X of Y line, the redirect-only pages excluded and listed, untagged pages, dead tags and stand-ins", async () => {
+    const r = await reach();
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.lines, [
+      `REACH ${APP}: 2 of 4 pages have ≥ 1 tagged article (bundle 1234567, PathfinderPro ${appCommit.slice(0, 7)}, 2026-12-10T15:00:00Z)`,
+      "EXCLUDED (redirect-only): /dashboard (src/app/(dashboard)/dashboard/page.tsx)",
+      "EXCLUDED (redirect-only): /dashboard/settings/lenders (src/app/(dashboard)/dashboard/settings/lenders/page.tsx)",
+      "EXCLUDED (help page): /dashboard/help/[slug]",
+      "EXCLUDED (help page): /dashboard/help",
+      "UNTAGGED: 2 of 4",
+      "  /dashboard/leads/[id]",
+      "  /dashboard/reports",
+      "DEAD TAGS: 1",
+      "  /dashboard/old (old-page)",
+      "STAND-INS: 2 of 3 shots",
+    ]);
+  });
+
+  it("an unreadable bundle file is UNKNOWN with exit 1, never a count", async () => {
+    const r = await reach({ bundlePath: join(tmp("none"), "missing.json") });
+    assert.equal(r.code, 1);
+    assert.equal(r.lines.length, 1);
+    assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(bundle unreadable: .*missing\\.json`));
+    assert.ok(!r.lines.some((l) => / of \d+ pages/.test(l)), r.lines.join("\n"));
+  });
+
+  it("a Worker that can't be read is UNKNOWN with exit 1, after exactly one GET (no retry)", async () => {
+    const seen: string[] = [];
+    const r = await reach({ bundlePath: undefined, base: "https://help.example", fetch: async (u) => (seen.push(String(u)), new Response("down", { status: 503 })) });
+    assert.equal(r.code, 1);
+    assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (bundle unreadable: GET https://help.example/${APP}/current.json answered 503)`]);
+    assert.deepEqual(seen, [`https://help.example/${APP}/current.json`]);
+  });
+
+  it("HA-301: a current.json body that is null, an array, a string or lacks bundlePath is UNKNOWN, exit 1, never a throw", async () => {
+    for (const [body, why] of [["null", /is not a pointer object/], ["[]", /is not a pointer object/], ['"x"', /is not a pointer object/], ["42", /is not a pointer object/], ["{}", /no usable bundlePath/]] as const) {
+      const r = await reach({ bundlePath: undefined, base: "https://help.example", fetch: async () => new Response(body, { status: 200 }) });
+      assert.equal(r.code, 1, body);
+      assert.equal(r.lines.length, 1, `${body}: ${r.lines.join("\n")}`);
+      assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(bundle unreadable: `), body);
+      assert.match(r.lines[0] ?? "", why, body);
+    }
+  });
+
+  it("from the Worker: exactly 2 GETs (current.json, then its bundle), sha256 checked", async () => {
+    const text = JSON.stringify(BUNDLE);
+    const path = `/${APP}/v/${BUNDLE_COMMIT}/bundle.json`;
+    const pointer = (sha: string) => JSON.stringify({ bundlePath: path, bundleSha256: sha });
+    const good = createHash("sha256").update(text).digest("hex");
+    for (const [sha, ok] of [[good, true], ["0".repeat(64), false]] as const) {
+      const seen: string[] = [];
+      const fetchImpl = async (u: string) => {
+        seen.push(u);
+        return new Response(u.endsWith("current.json") ? pointer(sha) : text, { status: 200 });
+      };
+      const r = await reach({ bundlePath: undefined, base: "https://help.example/", fetch: fetchImpl });
+      assert.deepEqual(seen, [`https://help.example/${APP}/current.json`, `https://help.example${path}`]);
+      assert.equal(r.code, ok ? 0 : 1, r.lines.join("\n"));
+      if (ok) assert.match(r.lines[0] ?? "", /: 2 of 4 pages/);
+      else assert.match(r.lines[0] ?? "", /UNKNOWN \(bundle unreadable: .*sha256/);
+    }
+  });
+});
+
+describe("HA-380: bundle data reach can't read is UNKNOWN, exit 1, one line and never a count", () => {
+  /** Exactly one `UNKNOWN (bundle unreadable: …)` line, exit 1, and no line carrying a count. */
+  const assertUnknown = (r: { code: number; lines: string[] }, why: RegExp, label: string) => {
+    assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+    assert.equal(r.lines.length, 1, `${label}: ${r.lines.join("\n")}`);
+    assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(bundle unreadable: `), label);
+    assert.match(r.lines[0] ?? "", why, label);
+    assert.ok(!r.lines.some((l) => /\d+ of \d+/.test(l)), `${label}: ${r.lines.join("\n")}`);
+  };
+  const fromFile = async (bundle: unknown) => {
+    const f = join(tmp("bad"), "bundle.json");
+    writeFileSync(f, JSON.stringify(bundle));
+    return reach({ bundlePath: f });
+  };
+  /** A run that rejects is a crash, not an answer: record it as exit "throw" so the assertions above fail on it. */
+  const settle = async (p: Promise<{ code: number; lines: string[] }>) => p.catch((err: unknown) => ({ code: -1, lines: [`THREW: ${String(err)}`] }));
+
+  it("the auditor's repro: routes {\"/dashboard/removed\": null} from the Worker with a matching sha256", async () => {
+    const text = JSON.stringify({ ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/removed": null } });
+    const path = `/${APP}/v/${BUNDLE_COMMIT}/bundle.json`;
+    const sha = createHash("sha256").update(text).digest("hex");
+    const fetchImpl = async (u: string) => new Response(u.endsWith("current.json") ? JSON.stringify({ bundlePath: path, bundleSha256: sha }) : text, { status: 200 });
+    assertUnknown(await settle(reach({ bundlePath: undefined, base: "https://help.example", fetch: fetchImpl })), /\/dashboard\/removed/, "null slug list (Worker)");
+  });
+
+  const cases: [string, unknown, RegExp][] = [
+    ["a slug list that is a string", { ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/removed": "old-page" } }, /\/dashboard\/removed/],
+    ["a slug that is a number", { ...BUNDLE, routes: { ...BUNDLE.routes, "/dashboard/old": ["old-page", 7] } }, /\/dashboard\/old/],
+    ["an article without a slug", { ...BUNDLE, articles: [...BUNDLE.articles, { title: "no slug" }] }, /article/],
+    ["a null image", { ...BUNDLE, images: { ...BUNDLE.images, d: null } }, /image/],
+    ["an app name that is a number", { ...BUNDLE, names: { ...BUNDLE.names, app: 42 } }, /names/],
+  ];
+  for (const [label, bundle, why] of cases) {
+    it(`a local bundle with ${label}`, async () => assertUnknown(await settle(fromFile(bundle)), why, label));
+  }
+
+  it("a failure while preparing the lines (here the clock) is UNKNOWN too: nothing is printed until every line is ready", async () => {
+    const r = await settle(
+      reach({
+        now: () => {
+          throw new Error("clock broke");
+        },
+      }),
+    );
+    assertUnknown(r, /clock broke/, "clock");
+  });
+});
+
+describe("reach: redirect-only pages are found from the syntax tree", () => {
+  it("a default export that only redirects (function or arrow) is redirect-only; one that can render is not", () => {
+    assert.equal(isRedirectOnly(REDIRECT_ONLY), true);
+    assert.equal(isRedirectOnly(REDIRECT_ONLY_ARROW), true);
+    assert.equal(isRedirectOnly(`import { permanentRedirect } from "next/navigation";\nexport default function P() { permanentRedirect("/x"); }\n`), true);
+    assert.equal(isRedirectOnly(REDIRECT_OR_SCREEN), false);
+    assert.equal(isRedirectOnly(JSX_PAGE), false);
+    assert.equal(isRedirectOnly(`export default function P() { return null; }\n`), false);
+    assert.equal(isRedirectOnly(`const s = "redirect(";\nexport default function P() { return <p>{s}</p>; }\n`), false);
+  });
+
+  it("HA-303: only a page whose EVERY path redirects is redirect-only; any returned element is a screen", () => {
+    const yes = [
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); else redirect("/b"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) { redirect("/a"); } redirect("/b"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P() { return redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default () => redirect("/a");\n`,
+      `import { redirect } from "next/navigation";\nexport default async function P() { const h = await headers(); const p = h.get("x") ? "/e" : ""; redirect(p + "/a"); }\n`,
+    ];
+    const no = [
+      // The auditor's repro (HA-303): signed-in requests render Screen.
+      'import {createElement} from "react"; import {redirect} from "next/navigation"; export default async function Page(){const session=await auth();if(!session)redirect("/sign-in");return createElement(Screen);}',
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); return null; }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) { return Screen(); } redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P() { try { redirect("/a"); } catch { return null; } }\n`,
+    ];
+    for (const src of yes) assert.equal(isRedirectOnly(src), true, src);
+    for (const src of no) assert.equal(isRedirectOnly(src), false, src);
+  });
+
+  it("maps a page file to its URL path: route groups and slots dropped", () => {
+    assert.equal(routeOf("src/app/(dashboard)/dashboard/page.tsx"), "/dashboard");
+    assert.equal(routeOf("src/app/(dashboard)/dashboard/leads/[id]/page.tsx"), "/dashboard/leads/[id]");
+    assert.equal(routeOf("src/app/(dashboard)/dashboard/@modal/(x)/page.tsx"), "/dashboard");
+  });
+});

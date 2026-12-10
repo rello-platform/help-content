@@ -1,6 +1,6 @@
 {
   "name": "@rello-platform/help-content",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Help Center content for every Rello Platform app, and the canonical help types, content schema, bundle build, loader and search helper.",
   "main": "dist/index.js",
@@ -44,7 +44,8 @@
     "check:content": "tsx scripts/check-content.ts",
     "build": "tsx scripts/build.ts",
     "publish:ci": "node scripts/publish-ci.mjs",
-    "shoot": "tsx scripts/shoot.ts"
+    "shoot": "tsx scripts/shoot.ts",
+    "reach": "tsx scripts/reach.ts"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"

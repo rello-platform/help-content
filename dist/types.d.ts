@@ -301,9 +301,11 @@ export interface HelpStartHere {
 /** `/<app>/stats.json` from the help Worker's view counter (R-13). Unreadable → the "Popular this week" section is left out. */
 export interface HelpStats {
     app: string;
-    /** ISO week, e.g. "2026-W50". */
+    /** ISO week in UTC (weeks start Monday 00:00 UTC), e.g. "2026-W50". */
     week: string;
+    /** When the Worker computed this answer (ISO); the answer is cached up to 1 hour. */
     generatedAt: string;
+    /** Most views first, then slug A→Z; at most 5. Empty only when nothing was counted this week. */
     top: {
         slug: string;
         views: number;
@@ -317,25 +319,41 @@ export interface HelpArticleRef {
 /** A "Was this helpful?" answer: written only on the person's tap, in the app's own store (R-10). */
 export interface HelpFeedbackEvent {
     kind: "helpful";
+    /** An APP_SLUGS key; PFP's route also requires its own slug. */
     app: string;
+    /** The article's slug. */
     slug: string;
     helpful: boolean;
-    /** "What were you looking for?" (≤ 1000 characters), only after "No". */
+    /** "What were you looking for?" (≤ 1000 characters, trimmed; blank → null), only with `helpful: false`. */
     note: string | null;
+    /** The bundle's full commit, 40 lowercase hex (`HELP_EVENT_COMMIT_PATTERN`). */
     bundleCommit: string;
+    /** Minted once per tap, re-sent unchanged on retry: 8–100 of `[A-Za-z0-9_-]` (`CLIENT_EVENT_ID_PATTERN`). */
     clientEventId: string;
 }
 /** A search that found nothing: recorded on Enter or blur, once per distinct query, never per keystroke (R-10). */
 export interface HelpSearchMissEvent {
     kind: "search-zero";
     app: string;
-    /** Trimmed, lowercased, ≤ 100 characters. */
+    /** Trimmed, lowercased, 1–100 characters (PFP trims and lowercases before it checks). */
     query: string;
     surface: "center" | "bubble";
+    /** As HelpFeedbackEvent.bundleCommit. */
     bundleCommit: string;
+    /** As HelpFeedbackEvent.clientEventId. */
     clientEventId: string;
 }
 export type HelpEvent = HelpFeedbackEvent | HelpSearchMissEvent;
+/**
+ * The view beacon body (R-13, B-2): `navigator.sendBeacon(<base>/e, JSON.stringify(beacon))` from the app's
+ * `onArticleOpen` and its article page. Sent as text/plain (no CORS preflight); the help Worker counts it only when
+ * `app` has a published bundle holding `slug`. Never sent to the app or the hub.
+ */
+export interface HelpViewBeacon {
+    app: string;
+    slug: string;
+    kind: "view";
+}
 export type HelpShotWidthName = "desktop" | "phone";
 export interface HelpShotMarkerSpec {
     n?: number;

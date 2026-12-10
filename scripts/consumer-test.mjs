@@ -25,7 +25,7 @@ const TSC = join(REPO, "node_modules", "typescript", "bin", "tsc");
 const RUNTIME_EXPORTS = [
   "HELP_BUNDLE_SCHEMA_VERSION",
   "ALL_PLANS", "ARTICLE_TYPES", "AUDIENCES", "ROUTED_TYPES", "FRONT_MATTER_KEYS", "HOW_TO_VERBS", "LIMITS", "HELP_SUPPORT",
-  "COMMIT_PATTERN", "GUIDE_KEY_PATTERN", "PLAN_KEY_PATTERN", "ROUTE_PATTERN", "SHORT_LINK_PATTERN", "SHOT_ID_PATTERN",
+  "CLIENT_EVENT_ID_PATTERN", "COMMIT_PATTERN", "HELP_EVENT_COMMIT_PATTERN", "GUIDE_KEY_PATTERN", "PLAN_KEY_PATTERN", "ROUTE_PATTERN", "SHORT_LINK_PATTERN", "SHOT_ID_PATTERN",
   "SLUG_MAX", "SLUG_PATTERN", "TOPIC_KEY_PATTERN",
   "validateAppConfig", "validateFrontMatter", "validateGlossaryFile", "validateGoTo", "validateHelpEvent",
   "validateLibrary", "validateMarkers", "validateSynonymsFile", "validateTopicsFile",
@@ -44,9 +44,9 @@ assert.equal(m.HELP_BUNDLE_SCHEMA_VERSION, 1);
 // R-15: support is the installed slugs' PLATFORM_BRAND, never a typed value.
 assert.equal(m.HELP_SUPPORT.supportName, PLATFORM_BRAND.name + " Support");
 assert.equal(m.HELP_SUPPORT.supportEmail, PLATFORM_BRAND.supportEmail);
-const ok = m.validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "wix", surface: "bubble", bundleCommit: "f2fc9ff5cb", clientEventId: "e1" });
+const ok = m.validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "wix", surface: "bubble", bundleCommit: "f2fc9ff5cb0123456789abcdef0123456789abcd", clientEventId: "evt-00001" });
 assert.equal(ok.ok, true);
-const bad = m.validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "Wix", surface: "bubble", bundleCommit: "f2fc9ff5cb", clientEventId: "e1", extra: 1 });
+const bad = m.validateHelpEvent({ kind: "search-zero", app: "pathfinder-pro", query: "Wix", surface: "bubble", bundleCommit: "f2fc9ff5cb0123456789abcdef0123456789abcd", clientEventId: "evt-00001", extra: 1 });
 assert.equal(bad.ok, false);
 assert.deepEqual(bad.issues.map((i) => i.path).sort(), ["extra", "query"]);
 const app = m.validateAppConfig({ app: "pathfinder-pro", name: "PathfinderPro", helpTitle: "PathfinderPro Help", plans: { rates: { name: "Rates", onSale: true } }, supportEmail: "x@y.z" }, "apps/pathfinder-pro.yaml");

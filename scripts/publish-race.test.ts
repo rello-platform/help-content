@@ -81,14 +81,14 @@ function options(r: Repo, store: string, env: Record<string, string> = {}, build
 async function runHere(r: Repo, store: string, env: Record<string, string> = {}, build?: unknown): Promise<{ code: number; out: string[] }> {
   const out: string[] = [];
   const fetchImpl = await workerFetch(store, BUCKET);
-  const code = await publishCi({ ...options(r, store, env, build), fetch: fetchImpl, log: (l: string) => out.push(l) });
+  const code = await publishCi({ ...options(r, store, env, build), fetch: fetchImpl, wait: async () => undefined, log: (l: string) => out.push(l) });
   return { code, out };
 }
 
 /** What a reader gets for /<app>/current.json now. */
 async function served(store: string): Promise<{ status: number; commit: string | null }> {
   const f = await workerFetch(store, BUCKET);
-  const res = await f(`${BASE}/${APP}/current.json`, { headers: { "cache-control": "no-cache" } });
+  const res = await f(`${BASE}/${APP}/current.json`);
   if (res.status !== 200) return { status: res.status, commit: null };
   const body = (await res.json()) as { commit?: string };
   return { status: 200, commit: body.commit ?? null };

@@ -4,7 +4,7 @@ Help Center articles for every Rello Platform app, and the package `@rello-platf
 
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFORM-261209.md` (HELP PAGES KA).
 
-## What's here (v0.3.0, units P-1, P-2 and P-4)
+## What's here (v0.3.1, units P-1, P-2 and P-4)
 
 | Path | What |
 |---|---|
@@ -34,6 +34,10 @@ same bytes. It refuses, naming `file:line` and the rule:
   `apps/<app>.yaml`, minus `otherBrandsAllowed`), and in a separately sold app "Rallyroo"/"hellorallyroo". The
   exact phrase "Rallyroo Support" is allowed, and the support address comes from the template (`names`);
 - "simply", "just", "easy" or "obviously" anywhere, and an article of 80+ prose words above Flesch–Kincaid grade 8;
+- its own output (R-31): before writing, every block and inline the compiler emitted (quick answer, body, steps,
+  callouts, qa answers, captions, video transcript) must be a known kind with its fields. A null, an unknown kind or
+  a wrong-typed field is an `output` refusal naming the path (e.g. `body[4].items[0].body[1]`): a compiler bug,
+  not a content fix;
 - a shot the body uses but the front matter doesn't list, or a listed shot that is neither in
   `images/<app>/manifest.json` nor a `standIn`.
 
@@ -108,7 +112,11 @@ const forPage = articlesForPath(bundle, usePathname(), useSearchParams()); // []
 
 The loader caches per process (keyed `baseUrl|appSlug`): a check is reused for 60 s, concurrent calls share one,
 `current.json` is read with `If-None-Match`, and the bundle is fetched only when the commit changes and its sha256,
-app and schema version check out. A failure is logged once per change of state.
+app and schema version check out. Before the swap it checks the bundle is usable (R-29): `articles.length` equals
+the pointer's whole-number `articleCount`, every article has a string `slug` and `title` and an array `body`, every
+`routes` value is an array, and `search.index` is present. A zero-article bundle under `articleCount: 0` is valid
+(R-23). It goes no deeper on purpose: the build checks every block before writing (R-31). A failure is logged once
+per change of state.
 
 ## Write an article
 
@@ -120,7 +128,10 @@ app and schema version check out. A failure is logged once per change of state.
 
 `npm install`, then `npm run hooks` once per clone (sets `core.hooksPath` to `.husky`; `npm test` fails until it is
 set). The pre-push hook runs typecheck, compile, stale-`dist/` check, tests, the consumer test, lint and the content
-check. Never `--no-verify`.
+check. It runs the tests through `scripts/strict-test.mjs`, which refuses any `not ok` line even when the exit
+code is 0 (a `describe()` that throws while registering drops its tests and exits 0 on Node 22); only a real
+`# TODO` / `# SKIP` directive is excepted, never a test name that contains one. Put setup that can
+throw in `before()`, never in a `describe` callback. Never `--no-verify`.
 
 ## Releasing
 

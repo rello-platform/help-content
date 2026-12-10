@@ -28,7 +28,9 @@ if [ -n "$(git status --porcelain -- dist)" ]; then
   git status --porcelain -- dist >&2
   exit 1
 fi
-npm test
+# Through strict-test: a describe() that throws at registration prints "not ok", drops its tests and still exits 0
+# on Node 22; any "not ok" line refuses the push (scripts/strict-test.test.ts is the control).
+node scripts/strict-test.mjs npm test
 npm run test:consumer
 npm run lint
 # The content check: every article, topic, glossary and synonym file against the schema.

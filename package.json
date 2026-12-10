@@ -1,6 +1,6 @@
 {
   "name": "@rello-platform/help-content",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Help Center content for every Rello Platform app, and the canonical help types, content schema, bundle build, loader and search helper.",
   "main": "dist/index.js",

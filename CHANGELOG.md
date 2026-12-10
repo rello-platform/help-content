@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.1 (P-4 follow-ups; R-31)
+
+- **The build checks its own output.** Before a bundle is written, `emitBundle` (src/build/bundle.ts) walks every
+  article's quick answer, body, steps, callouts, qa answers, figure captions, video transcript and every inline in
+  them, on the serialized bytes. It refuses the build on a null, an unknown block or inline kind, or a missing or
+  wrong-typed field. The refusal is named: rule `output`, `articles/<app>/<slug>.md`, with the path, e.g.
+  `body[4].items[0].body[1]`.
+  - Such a refusal means a compiler bug. The loader stays shallow (R-29), so a new block kind never strands older
+    apps on stale help (R-31).
+  - The walk runs on the compiled articles before search indexing, the route map and every other step that reads
+    them, so a compiler fault is this named refusal, never a throw (HA-183). `emitBundle` walks the written bytes
+    again as the last step.
+  - A ready video's `poster` is checked too: a string when present (HA-180).
+- **Tests can't silently vanish.** Registration-time work in `scripts/build.test.ts` (`readGit`, the real article
+  read) and `src/search.test.ts` (`realBundle()`) moved into `before()`.
+  - A throw there now fails those tests (exit 1). Before, it dropped them with exit 0: in a checkout with no commit,
+    3 tests disappeared.
+  - The pre-push hook runs `npm test` through `scripts/strict-test.mjs`, which refuses any `not ok` line even when
+    the exit code is 0. Its control is `scripts/strict-test.test.ts`.
+  - The only exception is a real TAP directive: `# TODO` or `# SKIP` after the line's first unescaped `#`, any case,
+    then whitespace or the end of the line. A test name containing "# TODO" (Node writes it `\# TODO`) still refuses
+    (HA-181). stdout and stderr each keep their own partial line, so one stream's text never hides the other's
+    `not ok` (HA-182).
+
 ## 0.3.0 (P-4: loader, search and routes)
 
 - **`./server`: `createHelpLoader({ appSlug, baseUrl, fetch?, now?, freshMs?, timeoutMs? })`** (spec §4.4, R-4).
@@ -18,6 +42,14 @@
   through `search`, listed first; route-map order; an unknown path → `[]`. Root runtime exports 27 → 29.
 - New types in `src/types.ts`: `HelpLoaderOptions`, `HelpLoader`, `HelpSearchReason`, `HelpSearchResult`,
   `HelpSearchFn`, `HelpRouteSearch`.
+- **Correction (R-29, written after the release):** the loader's usability check before a swap is a consistency
+  check. A failure is `invalid`, so the result is `stale` (last good bundle kept) or `unavailable`. The check:
+  - the pointer's `articleCount` is a whole number ≥ 0, and the bundle's `articles.length` equals it;
+  - every article is an object with a string `slug`, a string `title` and an array `body`;
+  - every `routes` value is an array, and `search.index` is present.
+
+  A zero-article bundle under `articleCount: 0` is valid (R-23: no minimum count). The check goes no deeper than
+  this on purpose (R-31; 0.3.1 moved the block-by-block check into the build).
 - `minisearch` (7.2.0, exact) moves from `devDependencies` to `dependencies`: `./search` loads it at runtime.
 
 ## 0.2.0 (P-2: content build)

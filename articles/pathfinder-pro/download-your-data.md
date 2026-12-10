@@ -1,0 +1,81 @@
+---
+# FACTS-PFP-HELP-261209 §4.1 H-22 (§1.5 "After a plan ends"). Labels checked at PathfinderPro origin/main 3648dc36
+# (settings/DataExportSection.tsx:112, lib/data-export/words.ts, components/export-only/words.ts, plan-ended/page.tsx).
+# /plan-ended carries no data-guide key: no goTo there.
+title: Download your data
+type: how-to
+topic: account-settings
+plans: [signature, rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/settings?tab=billing, /plan-ended]
+audience: owner
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Open **Settings & Billing**, then the **Billing** tab. Under **Your data**, press **Download my data**. You get one ZIP
+  file, with a spreadsheet for each kind of record. After your plan ends, you can still download it for 30 days.
+path: [Your name, Settings & Billing, Billing, Your data]
+shots:
+  - id: pfp.settings.data-export
+    standIn: true
+  - id: pfp.plan-ended
+    standIn: true
+video: coming-soon
+related:
+  - cancel-or-manage-your-billing
+  - change-your-plan
+shortLink: download-data
+---
+
+:::callout{kind="before-you-start"}
+- Only your account's owner or an admin can download your account's data.
+:::
+
+## Steps
+
+:::step{title="Open Billing" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
+:::
+
+:::step{title="Find Your data" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Scroll down to **Your data**.
+:::
+
+:::step{title="Download it" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Press **Download my data**. It says **Preparing your download…**, then your download starts.
+:::
+
+:::step{title="Open the ZIP file" shot="pfp.settings.data-export"}
+Find the ZIP file in your browser's downloads. Inside is a spreadsheet (CSV) for each kind of record, and a README that explains each file.
+:::
+
+## After your plan ends
+
+:::step{title="Sign in" shot="pfp.plan-ended"}
+Sign in as usual. You see **Your plan has ended**, with the last day you can download.
+:::
+
+:::step{title="Download it" shot="pfp.plan-ended"}
+Press **Download my data**.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- You can download your data at any time.
+- After your plan ends, you have 30 days to download it.
+- To start a plan again, press **Billing** on that page.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says my data export is already being prepared.
+Wait for that download, or try again in a minute.
+
+### It says my export didn't finish.
+Nothing was downloaded. Press **Download my data** again.
+
+### It says my data is larger than one download can hold.
+Contact us, and we'll help you get it.
+
+### It says only the owner or an admin can download it.
+Ask your account owner.
+:::

@@ -1,0 +1,91 @@
+---
+# FACTS-PFP-HELP-261209 §4.1 H-12 (§2C Screen 2). Labels checked at PathfinderPro origin/main 3648dc36.
+# plans: the two Check Your Rate plans; Signature and Rates get it only with the add-on, said in the text (R-20 item 2).
+title: Change how your Check Your Rate page looks
+type: how-to
+topic: check-your-rate
+plans: [check-your-rate, check-your-rate-team]
+routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=words, /dashboard/check-your-rate?tab=style]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Open your page in the editor. Change the words on **Titles & Paragraph**. Change the logo, colors, fonts and header
+  links on **Style**. Every change saves as you go and reaches your live page in about a minute.
+path: [Your name, Check Your Rate, Edit, Style]
+shots:
+  - id: pfp.cyr.pages-list
+    standIn: true
+  - id: pfp.cyr.editor-words
+    standIn: true
+  - id: pfp.cyr.style-logo
+    standIn: true
+  - id: pfp.cyr.style-colors
+    standIn: true
+  - id: pfp.cyr.style-header-links
+    standIn: true
+video: coming-soon
+related:
+  - put-your-check-your-rate-page-live-and-share-it
+  - add-another-check-your-rate-page
+  - set-your-company-look-for-every-officers-page
+  - get-started-with-check-your-rate
+shortLink: cyr-look
+---
+
+:::callout{kind="before-you-start"}
+- Put your logo online first. The **Logo** box takes a web address that starts with https://, not a file.
+- On the {{plan:signature}} or {{plan:rates}} plan, start the Check Your Rate free trial first. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
+:::
+
+## Steps
+
+:::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on the page you want to change.
+:::
+
+:::step{title="Change the words" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Press the **Titles & Paragraph** step. Type in **Title**, **Top paragraph**, **Card title** or **Card wording**. Under **Progress bar**, pick how borrowers see how far along they are.
+:::
+
+:::step{title="Add your logo" shot="pfp.cyr.style-logo" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Press the **Style** step. In **Logo**, type the web address of your logo. Leave it empty to show your company name.
+:::
+
+:::step{title="Pick your colors" shot="pfp.cyr.style-colors" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Under **Main color**, press a color or type a color code, like #1E3A8A. Set **Accent color** and **Button color** the same way.
+:::
+
+:::step{title="Pick your fonts" shot="pfp.cyr.style-colors" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Choose a **Heading font** and a **Body font**.
+:::
+
+:::step{title="Add header links" shot="pfp.cyr.style-header-links" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Under **Header links**, press **+ Add link**. Type a label, like About, and the web address it opens. You can add up to 6.
+:::
+
+:::step{title="Check how it looks" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Look at **Live preview** as you work. Your changes reach your live page in about a minute.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Every change saves as you go. There is no Save button.
+- **Put back the original** under a box brings back its starting words.
+- **Style** also has **Card graphics** and **Corner radius**.
+- If white text is hard to read on your main color, the editor says so under the colors. Pick a darker color.
+- On {{plan:check-your-rate-team}}, your page starts from the company look. Press **Use company look** to drop this page's own logo, colors and fonts. See [[set-your-company-look-for-every-officers-page]].
+:::
+
+:::callout{kind="tip"}
+- Each page has its own look. To try a new look without touching your main page, make a copy first. See [[add-another-check-your-rate-page]].
+:::
+
+:::callout{kind="troubleshooting"}
+### My logo doesn't show.
+Check that the address starts with https:// and opens your picture. Use a PNG or SVG at least 200 px wide.
+
+### My change doesn't show on my live page.
+Wait about a minute, then reload your page.
+:::

@@ -34,6 +34,19 @@
  *   pfp.my-rates.set-default, .request-lender (a dialog), .lender-requests and .todays-rates.
  *   HA-340 fix round: H-5 no longer shows Extras (People's Add buys the extra signature), so pfp.settings.extras is gone.
  *   H-10's Team-member step reuses wave 1's stand-in pfp.my-rates.team-lenders.
+ * Wave 2b (H-12–H-23, FACTS-PFP-HELP-261209 §4.1; PathfinderPro @ 3648dc36): pfp.cyr.rate-check,
+ * pfp.locked.check-your-rate, pfp.upgrade.signature and pfp.settings.billing above are whole pages, no marker. Still
+ * stand-ins only, waiting on a hook or a click path PathfinderPro doesn't mark yet:
+ *   the editor's steps and Go Live (no data-help on a step button or a Go Live row): pfp.cyr.editor-words, .style-logo,
+ *   .style-colors, .style-header-links, .page-address, .ready-to-quote, .apply-link, .domain-add, .domain-status,
+ *   .rate-check-form, .rate-check-fee, .rate-check-status, and .page-more (the row's ⋯ menu);
+ *   the plans page after a click (no data-help on /dashboard/upgrade): pfp.upgrade.cyr-confirm, .cyr-started,
+ *   .plan-preview and .plan-confirm;
+ *   Billing sections below the first screen (no data-help): pfp.settings.billing-manage, .company-look and
+ *   .data-export; pfp.my-rates.team-lenders-member (a team member's view; the personas have no team member);
+ *   pfp.plan-ended (needs a persona whose plan has ended; none exists).
+ *   Drawings, not screens: pfp.illustration.cname-record (another company's DNS screen) and .billing-portal (the
+ *   payment provider's page).
  */
 import type { HelpShotList } from "../src/types.js";
 
@@ -198,6 +211,46 @@ export default {
         { n: 1, kind: "circle", target: "[data-help='pipeline-quotes-tab']" },
         { n: 2, kind: "box", target: "[data-help='pipeline-quotes-panel']" },
       ],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.rate-check",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate?tab=text",
+      steps: [],
+      alt: "The Check Your Rate editor on its last step, Rate Check by Text, with what an agent texts and the Turn on Rate Check by text button.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.locked.check-your-rate",
+      persona: "locked",
+      path: "/dashboard/locked/check-your-rate",
+      steps: [],
+      alt: "The Check Your Rate page on the Signature plan, locked, with the Start your free 14-day trial button.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.upgrade.signature",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      steps: [],
+      alt: "The plans page: your current package at the top, then a card for each plan and add-on you can move to.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.billing",
+      persona: "rates",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Settings and Billing with the Billing tab open: your usage and the Manage billing button.",
+      markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },

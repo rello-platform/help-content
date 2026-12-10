@@ -1,0 +1,85 @@
+---
+# FACTS-PFP-HELP-261209 §4.1 H-18 (§1.5 "Change plan"). Labels checked at PathfinderPro origin/main 3648dc36
+# (UpgradeSalesPage.tsx, PlanSwitchPanel.tsx, plan-switch/outcome.ts:156-178, billing-owner-lines.ts). The plans page
+# carries no data-guide key: no goTo. The credit line is FACTS §1.5's wording (PFP-GATEWAY spec §4.10), → Rallyroo KA.
+title: Change your plan
+type: how-to
+topic: plan-billing
+plans: [signature, rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/upgrade]
+audience: owner
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Open the plans page and press **Switch to** the plan you want. You see the exact price, **Total** and **Due now**,
+  before anything changes. Only your account's owner or an admin can change the plan.
+path: [Upgrade, Switch to]
+shots:
+  - id: pfp.upgrade.signature
+    standIn: true
+  - id: pfp.upgrade.plan-preview
+    standIn: true
+  - id: pfp.upgrade.plan-confirm
+    standIn: true
+video: coming-soon
+related:
+  - cancel-or-manage-your-billing
+  - start-a-check-your-rate-free-trial-on-signature-or-rates
+  - get-started-with-rates
+  - get-started-with-signature
+shortLink: change-plan
+---
+
+:::callout{kind="before-you-start"}
+- Only your account's owner or an admin can change the plan.
+- Have your discount code ready, if you have one.
+:::
+
+## Steps
+
+:::step{title="Open the plans page" shot="pfp.upgrade.signature"}
+Press **Upgrade** at the top of the screen. If you don't see it, choose an item with a 🔒 in your menu, then press the button on its page.
+:::
+
+:::step{title="Find the plan you want" shot="pfp.upgrade.signature"}
+Each plan you can move to has its own card, like **Rates** or **Email signature**. Other plans are under **Change your plan**, lower on the page.
+:::
+
+:::step{title="Add a discount code" shot="pfp.upgrade.plan-preview"}
+If you have a code, type it in **Discount code**. You can skip this.
+:::
+
+:::step{title="See the price" shot="pfp.upgrade.plan-preview"}
+Press **Switch to** and the plan's name. Nothing changes yet. You see the lines of your new bill, the **Total** and what is **Due now**.
+:::
+
+:::step{title="Agree to the terms" shot="pfp.upgrade.plan-preview"}
+If there is a box to tick, read the terms and tick it.
+:::
+
+:::step{title="Confirm the change" shot="pfp.upgrade.plan-confirm"}
+Press **Switch to** and the plan's name again. If it shows **Review and confirm**, press it, check the details, then press **Confirm the change**. When it is done, it says **Your plan has changed.**
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- You get credit for the unused time on your old plan. It is applied to your bill. It is not a refund to your card.
+- If you change the discount code after seeing the price, press **Check the price** to see it again.
+- Press **Back** to choose another plan. Nothing changes until you confirm.
+- Your bill and card are in **Settings & Billing**. See [[cancel-or-manage-your-billing]].
+:::
+
+:::callout{kind="troubleshooting"}
+### It says only the owner or an admin can change the plan.
+Ask your account owner to change it.
+
+### It says "Your plan is changing. Refresh in a moment."
+Your change is going through. Wait a moment, then reload the page.
+
+### It says "Remove members first."
+Your new plan has room for fewer people. Remove people under **People** in **Settings & Billing**, then try again.
+
+### It says "The price changed since you looked. Here is the new one."
+Read the new price. Then confirm again if you still want the change.
+:::

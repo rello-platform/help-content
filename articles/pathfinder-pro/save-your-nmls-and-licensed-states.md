@@ -1,0 +1,72 @@
+---
+# FACTS-PFP-HELP-261209 §4.1 H-23. Labels checked at PathfinderPro origin/main 3648dc36
+# (settings/compliance/page.tsx, ComplianceSettingsForm.tsx, compliance-words.ts; setup-guide/pfp-steps.ts:60-75 and
+# :129-145, where Settings has no Compliance link and the way there is Get Started; readiness.ts:4-8). The Identity form
+# is another app's form framed inside PathfinderPro: its labels are not in PathfinderPro code, so this article names
+# only the Get Started step and its coach line.
+title: Save your NMLS and licensed states
+type: how-to
+topic: account-settings
+plans: [signature, rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/settings/compliance, /dashboard/setup/identity]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  On **Get Started**, open **Add your Licensing Info and Logo** to save your NMLS numbers and logo. Then open **Confirm
+  your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
+path: [Your name, Get Started, Confirm your licensed states]
+shots:
+  - id: pfp.setup.identity
+    standIn: true
+  - id: pfp.settings.compliance
+    standIn: true
+video: coming-soon
+related:
+  - get-started-with-rates
+  - get-started-with-check-your-rate
+  - get-started-with-signature
+shortLink: nmls
+---
+
+:::callout{kind="before-you-start"}
+- Have your personal NMLS number, your company's NMLS number and the list of states you're licensed in.
+:::
+
+## Steps
+
+:::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Add your personal NMLS number, your company NMLS number and your logo, then save.
+:::
+
+:::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Back on **Get Started**, open **Confirm your licensed states**. The **Compliance** page opens.
+:::
+
+:::step{title="Type your NMLS ID" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Under **Your licensing**, type your number in **Individual NMLS ID**.
+:::
+
+:::step{title="Tick your states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Under **Licensed US states**, tick every state you're licensed in.
+:::
+
+:::step{title="Save" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Your licensed states decide which state disclosure shows on a quote. Quotes work in every state either way.
+- Your personal NMLS number is needed before your Check Your Rate page can go live.
+- The **Compliance** page also has **Company compliance settings**. Only the company's owner account can change them.
+:::
+
+:::callout{kind="troubleshooting"}
+### I can't find Compliance in Settings.
+It isn't there. Open it from **Get Started**, on the **Confirm your licensed states** row.
+
+### It says my licensing wasn't saved.
+Press **Save your licensing** again.
+:::

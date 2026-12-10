@@ -1,0 +1,108 @@
+---
+# FACTS-PFP-HELP-261209 ★2 (§1.3, §1.4). Labels checked at PathfinderPro origin/main 3648dc36.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+title: Get started with Rates
+type: getting-started
+topic: rates
+plans: [rates]
+routes: [/dashboard/setup, /dashboard/scenarios]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Rates puts your live rates on your website and in your email signature. After you buy, you land on **Get started**.
+  It lists eight steps, and each one checks off by itself once its details are saved. Do them in any order.
+path: [Your name, Get Started, Get set up]
+shots:
+  - id: pfp.get-started.rates
+    standIn: true
+  - id: pfp.setup.identity
+    standIn: true
+  - id: pfp.my-rates.sample-borrower
+    standIn: true
+  - id: pfp.my-rates.custom-assumptions
+    standIn: true
+  - id: pfp.my-rates.lenders
+    standIn: true
+  - id: pfp.settings.compliance
+    standIn: true
+  - id: pfp.rate-widget.list
+    standIn: true
+  - id: pfp.email-signature.page
+    standIn: true
+video: coming-soon
+related:
+  - set-the-sample-borrower-behind-your-rates
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - put-your-rates-on-your-website
+  - add-your-signature-to-gmail-outlook-or-apple-mail
+  - how-the-rates-your-clients-see-are-made
+shortLink: start-rates
+---
+
+:::callout{kind="before-you-start"}
+- Have your personal NMLS number and your company's NMLS number.
+- Have your logo as a picture file.
+- Know which lenders you send loans to.
+- Have the web address where borrowers apply. Your website button will send them there.
+:::
+
+## Steps
+
+:::step{title="Open Get started" shot="pfp.get-started.rates"}
+<!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. Press **›** on a step to go to that spot.
+:::
+
+:::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save.
+:::
+
+:::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
+Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
+:::
+
+:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**, to use your sample borrower for every loan type it fits.
+:::
+
+:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
+:::
+
+:::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
+Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+:::
+
+:::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
+:::
+
+:::step{title="Put your rates on your website" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+Open **Rate Widget** from the menu. Make a widget, then press **Copy code** and paste it into your website. See [[put-your-rates-on-your-website]].
+:::
+
+:::step{title="Add rates to your email signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Open **Email Signature** from the menu and press **New signature**. Work through each tab. On **Add to Email**, press **Copy signature** and paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- A step checks off by itself when its details are saved. You never tick it.
+- The website step checks off the first time your widget shows on your website.
+- The Setup Guide on the side of your screen walks the same steps. Press **Show me where** to see where each one is.
+- Your widget and your signature show the same rates. They update on their own through the day.
+:::
+
+:::callout{kind="tip"}
+- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}, with a free 14-day trial the first time you add it. It adds two more steps to your list.
+:::
+
+:::callout{kind="troubleshooting"}
+### A step says it couldn't check.
+We couldn't read that step this time. It doesn't mean the step failed. Open the page again in a minute.
+
+### The Rate Widget preview can't show my rates.
+No lender is turned on yet. Finish the lender steps first. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+:::

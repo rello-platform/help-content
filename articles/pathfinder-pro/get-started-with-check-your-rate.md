@@ -1,0 +1,109 @@
+---
+# FACTS-PFP-HELP-261209 ★3 (§1.3, §1.4, §2C). Labels checked at PathfinderPro origin/main 3648dc36.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+title: Get started with Check Your Rate
+type: getting-started
+topic: check-your-rate
+plans: [check-your-rate]
+routes: [/dashboard/setup, /dashboard/check-your-rate]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Check Your Rate is your own web page. Borrowers answer a few questions, see a real rate from your lenders, and become
+  your lead. After you buy, you land on **Get started**. It lists eight steps. Your page can't go live until your
+  personal NMLS is saved.
+path: [Your name, Get Started, Get set up]
+shots:
+  - id: pfp.get-started.cyr
+    standIn: true
+  - id: pfp.setup.identity
+    standIn: true
+  - id: pfp.my-rates.sample-borrower
+    standIn: true
+  - id: pfp.my-rates.custom-assumptions
+    standIn: true
+  - id: pfp.my-rates.lenders
+    standIn: true
+  - id: pfp.settings.compliance
+    standIn: true
+  - id: pfp.cyr.page-on
+    standIn: true
+  - id: pfp.pipeline.quotes
+    standIn: true
+video: coming-soon
+related:
+  - put-your-check-your-rate-page-live-and-share-it
+  - find-the-borrowers-who-priced-a-loan-on-your-page
+  - set-the-sample-borrower-behind-your-rates
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - how-the-rates-your-clients-see-are-made
+shortLink: start-cyr
+---
+
+:::callout{kind="before-you-start"}
+- Have your personal NMLS number and your company's NMLS number.
+- Have your logo as a picture file.
+- Know which lenders you send loans to.
+:::
+
+## Steps
+
+:::step{title="Open Get started" shot="pfp.get-started.cyr"}
+<!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. Press **›** on a step to go to that spot.
+:::
+
+:::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save. Your page needs your personal NMLS to go live.
+:::
+
+:::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
+Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
+:::
+
+:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**.
+:::
+
+:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
+:::
+
+:::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
+Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+:::
+
+:::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
+:::
+
+:::step{title="Set up your page and turn it on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Open **Check Your Rate** from the menu. Work through **Titles & Paragraph**, **Style**, **Loans** and **Go Live**. Then switch **Page on**. See [[put-your-check-your-rate-page-live-and-share-it]].
+:::
+
+:::step{title="Send yourself a test quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
+Open your page and price a loan the way a borrower would. Ask for the details. Then open **Pipeline (Quotes)** from the menu and look under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- A step checks off by itself when its details are saved. You never tick it.
+- The **Ready to quote** list on **Go Live** is there to help you. Nothing on it stops your page from going live.
+- On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
+- Every change saves as you go. There is no Save button in the page editor.
+- A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+:::
+
+:::callout{kind="tip"}
+- Want real estate agents to text you for a rate? Turn on **Rate Check by Text**, the last tab of the page editor. It is optional. It has a one-time texting setup fee.
+:::
+
+:::callout{kind="troubleshooting"}
+### My page won't turn on.
+Your personal NMLS isn't saved yet. Press **Go to Identity →**, save your NMLS, then come back and switch **Page on** again.
+
+### A step says it couldn't check.
+We couldn't read that step this time. It doesn't mean the step failed. Open the page again in a minute.
+:::

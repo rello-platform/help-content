@@ -1,0 +1,100 @@
+---
+# FACTS-PFP-HELP-261209 ★10 (§2B "How a rate a client sees is made", points 1–11). Every file FACTS cites for these
+# points is unchanged between f2fc9ff5 and 3648dc36 (git diff over src/lib/rate-sheets, src/lib/fees, src/trigger).
+# Left out until the PFP owner confirms (FACTS §2B): whether "Pick lender" narrows the public rate, and the state and
+# unit-count note. The APR fee amount is left out: fee setup is a Full PathfinderPro screen.
+title: How the rates your clients see are made
+type: explainer
+topic: rates
+plans: [all]
+routes: [/dashboard/rates, /dashboard/rate-widget, /dashboard/email-signature, /dashboard/check-your-rate]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Your rates come from the wholesale lenders you turn on. {{app}} collects their rate sheets for you each day. Each
+  sheet is priced for your sample borrower, with the lender's price changes and your pay. The lender with the lowest
+  cost over 5 years wins. Its rate shows in your signature and on your website.
+shots:
+  - id: pfp.my-rates.lenders
+    standIn: true
+  - id: pfp.my-rates.sample-borrower
+    standIn: true
+related:
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - set-the-sample-borrower-behind-your-rates
+  - put-your-rates-on-your-website
+  - put-your-check-your-rate-page-live-and-share-it
+shortLink: how-rates-work
+---
+
+## 1. Your lenders send their prices
+
+{{app}} keeps one shared list of {{term:Wholesale lender|wholesale lenders}}. It collects each lender's {{term:rate sheet}} for you. You don't upload sheets. You turn lenders on.
+
+- By default, sheets are collected three times a day, at 10 a.m., noon and 2 p.m. Mountain time. Some lenders also email their sheets in.
+- A sheet stays good for up to 7 days, or until a newer one comes in.
+
+::figure{image="pfp.my-rates.lenders" caption="Your lenders on My Rates. Each one shows when its rates came in."}
+
+## 2. Every price is for one sample borrower
+
+A rate only means something for a certain borrower. {{app}} picks the borrower for each loan type in this order:
+
+1. The borrower you set for that loan type under Custom Assumptions.
+2. Your {{term:sample borrower}}, if it fits that loan.
+3. The {{term:Standard assumptions|standard borrower}}: a 760 credit score, a $400,000 loan ($1.1 million for jumbo), a main home, a purchase, a single-family home and a 30-day lock. A few loans differ. FHA Streamline and VA IRRRL loans are priced as a refinance. DSCR loans are priced for an investment property.
+
+::figure{image="pfp.my-rates.sample-borrower" caption="Your sample borrower on My Rates."}
+
+## 3. The lender adjusts the price
+
+Each lender adds or takes off {{term:points}} for the credit score, the down payment, the loan size, the home, the loan purpose and the lock length. These are called {{term:LLPA|price adjustments}}. If the credit score is below the lowest score a lender lists, that lender makes no offer.
+
+## 4. Your pay is added
+
+- {{term:Lender-paid}}: your markup is added, so the rate shown goes up until the lender's credit covers your pay. The borrower sees no fee line.
+- {{term:Borrower-paid}}: the rate stays at the lender's {{term:par}}, and your fee shows as points at closing.
+- There is no default pay. A lender can't turn on until you save yours.
+
+## 5. One rate is picked for each lender
+
+For each lender, the rate shown is the one whose final price is closest to zero points. Within 0.125 points counts as zero. Any cost left over shows as points.
+
+## 6. The best lender wins
+
+Every lender you turned on competes on every loan type. The winner has the lowest total cost over 5 years. Its rate shows in your signature and your website widget. On your Check Your Rate page, the same lenders and pay are used, but the borrower's own answers take the place of your sample borrower.
+
+## 7. The APR is worked out
+
+The {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply. A loan with no APR doesn't show a rate. It shows "Contact for pricing" instead.
+
+## 8. When none of your lenders price a loan
+
+Your own screens fill in the national {{term:Market average|market average}} for that loan type, marked "Market average." It is never your rate, and your website widget never shows it as yours.
+
+## 9. Late sheets and mid-day changes
+
+- When a lender changes prices during the day, you see "Lender posted a reprice" for up to 30 minutes. The rate still shows.
+- {{term:Late}} means no new sheet came by the end of the next business day. It is only a warning. Rates keep showing until the 7-day limit.
+
+## 10. What your clients read under a rate
+
+Under each rate, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate and terms depend on your application and qualification." When your company name is saved, it ends with "This estimate is from" and your company's name.
+
+## 11. Every state
+
+No state filter applies. Your lenders are licensed in all states, so your rates show for every state.
+
+:::callout{kind="good-to-know"}
+- To change the rates your clients see, change your lenders, your pay or your sample borrower.
+- Turning on more lenders gives more chances for a better rate.
+:::
+
+:::callout{kind="troubleshooting"}
+### A rate says "Contact for pricing."
+None of your lenders has a usable price for that loan right now. Often the loan has no APR, a lender has no pay set, or no sheet is current. Turn on more lenders, or check your pay. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+
+### A rate says "Market average."
+No lender you turned on priced that loan type. Turn on more lenders, or give that loan type its own borrower under Custom Assumptions.
+:::

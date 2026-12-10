@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -14,6 +14,7 @@ import { PLATFORM_BRAND } from "@rello-platform/slugs";
 import { COMPILER, emitBundle, type Compiler } from "../src/build/bundle.js";
 import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
 import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
+import { todayUtc } from "./load-content.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TODAY = "2026-12-09";
@@ -404,10 +405,13 @@ describe("search", () => {
     routes: "[/dashboard/signature]",
     body: "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
   });
-  // Read in before(): a renamed article would throw at registration and silently drop this suite.
-  let real: string;
-  before(() => {
-    real = readFileSync(join(ROOT, "articles/pathfinder-pro/put-your-rates-on-your-website.md"), "utf8");
+  // R-41: a fixture Rate Widget article, never the live one, so a new article or a changed related list can't move
+  // these answers.
+  const real = article({
+    title: "Put your rates on your website",
+    routes: "[/dashboard/rate-widget]",
+    quickAnswer: "Open Rate Widget, press Copy code, and paste it on your website.",
+    body: "Open Rate Widget from your account menu. Pick your loans, then press **Copy code**. Paste it once on your website.",
   });
 
   it('finds the signature article for the typo "signture", from the serialized index', () => {
@@ -423,32 +427,41 @@ describe("search", () => {
 
 // ─── The repo's own content, determinism, the pointer ────────────────────────────────────────────────────────────
 
+/** The live library's article count: the .md files on disk (R-41: counts come from the content, never a constant). */
+function articlesOnDisk(app: string): number {
+  return readdirSync(join(ROOT, "articles", app)).filter((f) => f.endsWith(".md")).length;
+}
+
 describe("the repo's content", () => {
   // In before(), never at registration: a throw here fails these tests (exit 1) instead of silently dropping them
   // (DISCOVERED-HELP-CONTENT-DESCRIBE-THROW-DROPS-TESTS-EXIT-0; a checkout with no commit makes readGit throw).
+  // R-41: the live library builds against today's UTC date (as `npm run build` does), never the fixtures' TODAY.
   let git: GitInfo;
+  let today: string;
   before(() => {
     git = readGit(ROOT);
+    today = todayUtc();
   });
 
-  it("builds pathfinder-pro with 0 refusals: 1 article, its route in the route map", () => {
-    const bundle = accepted(buildApp(ROOT, "pathfinder-pro", { today: TODAY, git }));
-    assert.equal(bundle.articles.length, 1);
-    assert.deepEqual(bundle.routes["/dashboard/rate-widget"], ["put-your-rates-on-your-website"]);
+  it("builds pathfinder-pro with 0 refusals: every article on disk, M2's sample article in the route map", () => {
+    const bundle = accepted(buildApp(ROOT, "pathfinder-pro", { today, git }));
+    assert.equal(bundle.articles.length, articlesOnDisk("pathfinder-pro"));
+    assert.ok(bundle.routes["/dashboard/rate-widget"]?.includes("put-your-rates-on-your-website"), JSON.stringify(bundle.routes["/dashboard/rate-widget"]));
     assert.equal(bundle.commit, git.commit);
     assert.equal(bundle.builtAt, git.commitTime);
   });
 
   it("is deterministic: two runs give byte-identical bundle.json and current.json", () => {
-    const one = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git: readGit(ROOT) });
-    const two = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git: readGit(ROOT) });
+    const one = buildApp(ROOT, "pathfinder-pro", { today, git: readGit(ROOT) });
+    const two = buildApp(ROOT, "pathfinder-pro", { today, git: readGit(ROOT) });
     assert.ok(one.bundleJson && one.pointerJson);
     assert.equal(one.bundleJson, two.bundleJson);
     assert.equal(one.pointerJson, two.pointerJson);
   });
 
   it("writes dist/<app>/{bundle,current}.json; the pointer names the bundle's sha256 and path", () => {
-    const b = buildApp(ROOT, "pathfinder-pro", { today: TODAY, git });
+    const b = buildApp(ROOT, "pathfinder-pro", { today, git });
+    assert.ok(b.bundle, JSON.stringify(b.issues));
     const out = mkdtempSync(join(tmpdir(), "help-content-out-"));
     dirs.push(out);
     writeBuild(out, b);
@@ -463,7 +476,7 @@ describe("the repo's content", () => {
       builtAt: git.commitTime,
       bundlePath: `/pathfinder-pro/v/${git.commit}/bundle.json`,
       bundleSha256: createHash("sha256").update(bundleBytes).digest("hex"),
-      articleCount: 1,
+      articleCount: articlesOnDisk("pathfinder-pro"),
     });
   });
 });

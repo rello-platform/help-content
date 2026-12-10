@@ -11,23 +11,33 @@ topics:
     title: Email Signature
     blurb: Your signature with today's rates in every email
     order: 2
-    featured: []
+    featured:
+      - get-started-with-signature
+      - add-your-signature-to-gmail-outlook-or-apple-mail
   - key: rates
     title: Rates
     blurb: Your lenders, your comp and the rates you show
     order: 3
     featured:
+      - get-started-with-rates
+      - turn-on-your-lenders-and-set-how-youre-paid
+      - set-the-sample-borrower-behind-your-rates
+      - how-the-rates-your-clients-see-are-made
       - put-your-rates-on-your-website
   - key: check-your-rate
     title: Check Your Rate Add-on
     blurb: The page where clients price their own loan
     order: 4
-    featured: []
+    featured:
+      - get-started-with-check-your-rate
+      - get-started-with-check-your-rate-team
+      - put-your-check-your-rate-page-live-and-share-it
   - key: leads-pipeline
     title: Leads & pipeline
     blurb: Where leads land and what they tell you
     order: 5
-    featured: []
+    featured:
+      - find-the-borrowers-who-priced-a-loan-on-your-page
   - key: account-settings
     title: Account & settings
     blurb: Sign-in, branding and your data

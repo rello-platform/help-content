@@ -1,20 +1,18 @@
 /**
  * P-4 search tests (platform spec §4.4 "Search", §8 "Search with 1 character, emoji or a 500-character paste").
- * The typo and synonym proofs run on a bundle the real build makes from this repo's content plus one fixture
- * article; the AND/OR and cap tests run on an index from the build's own `buildSearch`.
+ * The typo and synonym proofs run on a bundle the real build makes from a fixture library (R-41: never the live
+ * library); the AND/OR and cap tests run on an index from the build's own `buildSearch`.
  */
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
-import { fileURLToPath } from "node:url";
 import { buildApp } from "../scripts/build.js";
 import { buildSearch } from "./build/search.js";
 import { createHelpSearch } from "./search.js";
 import type { HelpArticle, HelpBundle } from "./types.js";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APP = "pathfinder-pro";
 
 const dirs: string[] = [];
@@ -22,30 +20,66 @@ after(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
-/** This repo's real pathfinder-pro content, plus the signature article the typo example needs, through the real build. */
+/** One fixture article's markdown (the build's own front-matter shape). */
+function md(o: { title: string; plans: string; routes: string; quickAnswer: string; body: string }): string {
+  return [
+    "---",
+    `title: ${o.title}`,
+    "type: how-to",
+    "topic: rates",
+    `plans: ${o.plans}`,
+    `routes: ${o.routes}`,
+    "audience: everyone",
+    'lastChecked: "2026-12-09"',
+    'checkedAt: "f2fc9ff5cb"',
+    `quickAnswer: ${o.quickAnswer}`,
+    "video: coming-soon",
+    "---",
+    "",
+    o.body,
+    "",
+  ].join("\n");
+}
+
+/**
+ * A fixture library through the real build (R-41: search ranking is tested on a fixture, never the live library, so
+ * a new article can't change these answers): a signature article and a Rate Widget article, the app, one topic, one
+ * glossary term and the synonym "website rates" → "rate widget".
+ */
 function realBundle(): HelpBundle {
   const dir = mkdtempSync(join(tmpdir(), "help-content-search-"));
   dirs.push(dir);
-  for (const d of ["apps", "topics", "glossary", "synonyms", "articles", "images"]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+  for (const d of ["apps", "topics", "glossary", "synonyms", `articles/${APP}`]) mkdirSync(join(dir, d), { recursive: true });
+  writeFileSync(
+    join(dir, `apps/${APP}.yaml`),
+    `app: ${APP}\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n  signature:\n    name: Signature\n    onSale: true\n`,
+  );
+  writeFileSync(join(dir, `topics/${APP}.yaml`), `app: ${APP}\ntopics:\n  - key: rates\n    title: Rates\n    blurb: Your lenders\n    order: 1\n`);
+  writeFileSync(
+    join(dir, `glossary/${APP}.yaml`),
+    `app: ${APP}\nterms:\n  - term: Default Assumptions\n    meaning: "The sample borrower behind your rates."\n    aliases: [sample borrower]\n`,
+  );
+  writeFileSync(join(dir, "synonyms/_shared.yaml"), "synonyms:\n  sign in: [log in]\n");
+  writeFileSync(join(dir, `synonyms/${APP}.yaml`), `app: ${APP}\nsynonyms:\n  website rates: [rate widget]\n`);
   writeFileSync(
     join(dir, `articles/${APP}/create-and-design-your-email-signature.md`),
-    [
-      "---",
-      "title: Create and design your email signature",
-      "type: how-to",
-      "topic: rates",
-      "plans: [signature]",
-      "routes: [/dashboard/signature]",
-      "audience: everyone",
-      'lastChecked: "2026-12-09"',
-      'checkedAt: "f2fc9ff5cb"',
-      "quickAnswer: Open the page and press Save.",
-      "video: coming-soon",
-      "---",
-      "",
-      "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
-      "",
-    ].join("\n"),
+    md({
+      title: "Create and design your email signature",
+      plans: "[signature]",
+      routes: "[/dashboard/signature]",
+      quickAnswer: "Open the page and press Save.",
+      body: "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
+    }),
+  );
+  writeFileSync(
+    join(dir, `articles/${APP}/put-your-rates-on-your-website.md`),
+    md({
+      title: "Put your rates on your website",
+      plans: "[rates]",
+      routes: "[/dashboard/rate-widget]",
+      quickAnswer: "Open Rate Widget, press Copy code, and paste it on your website.",
+      body: "Open Rate Widget from your account menu. Pick your loans, then press **Copy code**. Paste it once on your website.",
+    }),
   );
   const b = buildApp(dir, APP, {
     today: "2026-12-09",

@@ -301,6 +301,23 @@ describe("a step's goTo (R-19)", () => {
     return r.ok ? [] : r.issues;
   };
 
+  // R-41: PathfinderPro's real data-guide keys are "<kind>:<value>" (PFP src/lib/setup-guide/keys.ts:15-43 @ 3648dc36:
+  // "menu", "nav:<page>", "nav:locked:<seam>", "tab:<tab>", "row:<stepId>", "section:<stepId>"). R-19: help uses them as
+  // they are, never a second list.
+  it("accepts PathfinderPro's real colon keys (section:, tab:, nav:, nav:locked:, row:) and the bare menu key", () => {
+    for (const guide of ["section:sample-borrower", "section:rate-assumptions", "tab:quotes", "tab:billing", "nav:home", "nav:locked:rate-widget", "row:identity", "menu"]) {
+      const r = validateGoTo({ path: "/dashboard/rates", guide }, "f", "step");
+      assert.ok(r.ok, `${guide}: ${JSON.stringify(r)}`);
+      assert.equal(r.ok && r.value.guide, guide);
+    }
+  });
+
+  it('refuses a leading, trailing or doubled ":", and ":" next to "-"', () => {
+    for (const guide of [":lenders", "section:", "section::lenders", "section:-lenders", "section-:lenders", ":", "Section:lenders", "section:Lenders", "section: lenders"]) {
+      refused(goToIssues({ path: "/dashboard/rates", guide }), "step.goTo.guide", /lowercase-hyphen/);
+    }
+  });
+
   it("refuses a path that is not an app route, a guide that is not lowercase-hyphen, and one without the other", () => {
     refused(goToIssues({ path: "dashboard/rates", guide: "rates" }), "step.goTo.path", /app path/);
     refused(goToIssues({ path: "https://evil.example/x", guide: "rates" }), "step.goTo.path", /app path/);

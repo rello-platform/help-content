@@ -1,0 +1,78 @@
+---
+# FACTS-PFP-HELP-261209 §4.4 T-5 (§2A Add to Email, "When a save is refused"). Checked at PathfinderPro origin/main
+# 1fc4004b: ES/CopyPanel.tsx:122-124, :154, :467, :520-548 ("Save your changes first, then copy.", gaps line, manual
+# copy line, "Try again"), signature/install-html.ts:69, :92-93 (gap labels), ES/refusal.ts:5 and
+# SignatureEditor.tsx:735, :980 (the refusal sentence and its Go to button), identity-editor-link.ts:36-41.
+title: My signature won't copy
+type: troubleshooting
+topic: email-signature
+plans: [signature, rates]
+routes: [/dashboard/email-signature]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  Read the line under the Copy button. It names what stopped the copy: a change that didn't save, a missing NMLS
+  number, or your browser. Fix that, then press **Copy signature** again.
+path: [Your name, Email Signature, Add to Email]
+shots:
+  - id: pfp.email-signature.copy-panel
+    standIn: true
+  - id: pfp.email-signature.page
+    standIn: true
+  - id: pfp.setup.identity
+    standIn: true
+related:
+  - add-your-signature-to-gmail-outlook-or-apple-mail
+  - get-started-with-signature
+shortLink: sig-wont-copy
+---
+
+## What you see
+
+You press **Copy signature** or **Copy again** on **Add to Email**, and your signature isn't copied.
+
+## Likely causes, in order
+
+1. A change hasn't saved yet. The line says **Save your changes first, then copy.**
+2. A change was refused. The line starts **This signature was not saved because** and names what is wrong.
+3. An NMLS number is missing from your settings. The line starts **Nothing was copied.** and names it.
+4. Your browser didn't allow copying. The signature is selected for you instead.
+5. Something on our side failed. The line says **We couldn't build your signature right now. Nothing was copied.**
+
+## Fix it
+
+:::step{title="Open Add to Email" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line under the button.
+:::
+
+:::step{title="Fix a refused change" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**.
+:::
+
+:::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**. Save the number there, then come back.
+:::
+
+:::step{title="Copy by hand" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+If your browser blocked the copy, the signature below the button is already selected. Press Ctrl+C, or Cmd+C on a Mac.
+:::
+
+:::step{title="Copy again" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Press **Copy signature** again. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Every change saves by itself a moment after you stop typing. There is no Save button.
+- Your NMLS numbers come from your settings. You can't type them on the signature.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says the signature was changed in another window.
+Nothing was copied. The screen now shows the newer version. Check it, then copy again.
+
+### It says "We couldn't build your signature right now."
+Press **Try again**. If it keeps failing, contact us.
+:::

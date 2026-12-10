@@ -16,6 +16,15 @@
  *   (opens on a lender click) and .team-lenders, pfp.email-signature.add-to-email (the Add to Email tab),
  *   pfp.cyr.go-live-address and .share-it (the Go Live step). Drawings, not screens: pfp.illustration.gmail-signature,
  *   .outlook-signature and .apple-mail-signature (another company's mail app).
+ *
+ * Wave 2d (troubleshooting T-1–T-14, FACTS-PFP-HELP-261209 §4.4; PathfinderPro @ 1fc4004b): no new whole-page shot, since
+ * each picture needs a state the personas don't have or a click PathfinderPro doesn't mark. Stand-ins only:
+ *   pfp.my-rates.todays-rates (Today's rates sits below the first screen; no data-help), pfp.email-signature.copy-panel
+ *   and .rate-view (the editor's Add to Email and Style steps open on a click with no hook), pfp.cyr.nmls-required (needs
+ *   a persona with no personal NMLS), pfp.setup.not-finished and .still-setting-up (need an account whose setup didn't
+ *   finish), pfp.checkout.page (the public checkout; no persona sign-in applies).
+ *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing, pfp.cyr.domain-status and
+ *   pfp.illustration.cname-record. They are stand-ins on this branch so the two lists don't both define them.
  */
 import type { HelpShotList } from "../src/types.js";
 

@@ -6,7 +6,8 @@ topics:
     title: Your plan & billing
     blurb: Plans, upgrades, your card and cancelling
     order: 1
-    featured: []
+    featured:
+      - checkout-didnt-go-through
   - key: email-signature
     title: Email Signature
     blurb: Your signature with today's rates in every email
@@ -14,6 +15,7 @@ topics:
     featured:
       - get-started-with-signature
       - add-your-signature-to-gmail-outlook-or-apple-mail
+      - my-signature-wont-copy
   - key: rates
     title: Rates
     blurb: Your lenders, your comp and the rates you show
@@ -42,4 +44,5 @@ topics:
     title: Account & settings
     blurb: Sign-in, branding and your data
     order: 6
-    featured: []
+    featured:
+      - your-account-didnt-finish-setting-up

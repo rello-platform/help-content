@@ -7,6 +7,8 @@
 # check-your-rate/readiness.ts:94-95. Cache: api/public/check-your-rate/site/route.ts:76, 94. Preview: CyrPreview.tsx:4.
 # LEFT OUT (the page's own words are not in PathfinderPro): the question wording, the consent and disclosure text, and
 # what the page says when it is off. "No credit check" is quoted only as the editor's default paragraph.
+# Team member (R-47): company look settings/CompanyLookSection.tsx:1-10 (owner edits, others read-only); page field wins;
+# "Use company look" check-your-rate/CheckYourRateEditor.tsx:2146.
 title: What borrowers see on your Check Your Rate page
 type: explainer
 topic: check-your-rate
@@ -36,6 +38,7 @@ shortLink: borrower-view
 
 The page shows what you set in the editor: your title, your top paragraph, the card's title and words, your logo (or your company name), your colors and your fonts.
 
+- On Check Your Rate Team, each loan officer has their own page. It starts from the **Company look**: the logo, colors and fonts your account owner sets. Anything you set on your own page wins. **Use company look** goes back to the company's.
 - Your top paragraph starts as: "Sick of seeing generic rates? Get one that's specific to you and your buying needs, with no credit check." You can change it.
 
 ## The questions

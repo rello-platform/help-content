@@ -5,6 +5,8 @@
 # rate-sheets/tenant-lender-freshness.ts:20-33; 30-minute reprice window: rate-sheets/freshness-states.ts:4; 7-day limit
 # then the market average: freshness-states.ts:8. Code vs FACTS: a late lender's chip names the sheet's day
 # ("Yesterday's sheet", "Last sheet <date>") and reads "Late" only when that day can't be read.
+# Team member (R-47): chip lines live in LenderChips (owner-only, MyRatesSimple.tsx:56-59, 127-134); a member sees
+# TeamLendersCard and TodaysRatesTable (MyRatesSimple.tsx:125, 136); member edits only when Unlocked (TeamLendersCard.tsx:315).
 title: What "Late", "Lender posted a reprice", "Market average" and "Contact for pricing" mean
 type: explainer
 topic: rates
@@ -29,7 +31,7 @@ related:
 shortLink: rate-status
 ---
 
-You see these words on **My Rates**: under each lender in **Your lenders**, and in the **Today's rates** table.
+You see these words on **My Rates**: under each lender in **Your lenders**, and in the **Today's rates** table. A loan officer on Check Your Rate Team sees only **Today's rates**.
 
 ::figure{image="pfp.my-rates.lenders" caption="Your lenders on My Rates. The line under each lender says how fresh its rates are."}
 
@@ -58,10 +60,17 @@ Late is only a warning. The lender's last sheet keeps pricing your rates for up 
 - A lender has no pay saved.
 - No current sheet prices that loan for your sample borrower.
 
+## On Check Your Rate Team
+
+A loan officer on a team doesn't see **Your lenders**, so there is no line under each lender. They see **Your company's lenders** and **Today's rates**, with the same words in the table.
+
+- If your owner chose **Locked**, ask your account owner about a "Market average", "Contact for pricing" or "Set comp for" row. Only the owner changes the company's lenders and pay.
+- If your owner chose **Unlocked**, you can turn on a company lender or set your own pay under **Your company's lenders**. See [[lender-paid-or-borrower-paid-which-to-choose]].
+
 :::callout{kind="troubleshooting"}
 ### Every row says "Market average".
-None of your lenders is on, or none prices these loans. You also see **Add a lender to show your own rates**. Turn on more lenders. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+None of your lenders is on, or none prices these loans. You also see **Add a lender to show your own rates**. Turn on more lenders. See [[turn-on-your-lenders-and-set-how-youre-paid]]. A loan officer on a team asks the account owner.
 
 ### A lender has been late for days.
-Its last sheet prices your rates for up to 7 days. Other lenders you turned on keep competing. If one lender stays late, turning on more lenders keeps your rates showing.
+Its last sheet prices your rates for up to 7 days. Other lenders you turned on keep competing. If one lender stays late, turning on more lenders keeps your rates showing. On a team, the owner turns on the company's lenders.
 :::

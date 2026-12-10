@@ -6,6 +6,8 @@
 # LEFT OUT (not in PathfinderPro's code; the emails are sent by another app): how often the emails go, what they say,
 # and how a borrower joins or leaves. The plan card's "every 14 days, and right away if their rate moves more than 0.25%"
 # is the live pricing page's line, not PathfinderPro's, so it is not repeated here (→ KA).
+# Team member (R-47): page-off ends Rate Watch for that agent only (api/check-your-rate/route.ts:558-565, armCyrRateWatchEndAgent
+# with session.agentId); cancel is owner/admin (gateway/billing-owner-lines.ts:18, 22; settings/BillingTab.tsx:152-157).
 title: "Rate Watch: what your borrowers get"
 type: explainer
 topic: check-your-rate
@@ -41,7 +43,7 @@ shortLink: rate-watch
 Rate Watch ends for your borrowers when:
 
 - **Check Your Rate ends.** For example, you cancel it, or you turn off your free trial and the trial runs out.
-- **You switch your main page off.** Switching **Page on** off on your {{term:Main page|main page}} ends Rate Watch for your borrowers. Switching off an extra page doesn't.
+- **You switch your main page off.** Switching **Page on** off on your {{term:Main page|main page}} ends Rate Watch for your borrowers. Switching off an extra page doesn't. On Check Your Rate Team, each loan officer has their own page. Switching yours off ends Rate Watch only for your own borrowers.
 
 ::figure{image="pfp.cyr.page-on" caption="The Page on switch in the Check Your Rate editor. Switching it off on your main page ends Rate Watch."}
 
@@ -51,6 +53,7 @@ Open **Settings & Billing** from the menu. Near **Manage billing**, the **Billin
 
 - If the number can't be read, the line has no number.
 - The line only tells you. It never stops you from changing your plan.
+- Only your account's owner or an admin can cancel Check Your Rate. On a team, loan officers see the line but can't cancel.
 
 ::figure{image="pfp.settings.rate-watch" caption="The Billing tab, with how many of your borrowers are on Rate Watch."}
 

@@ -6,6 +6,7 @@
 # Reminder: 4 days before the end (check-your-rate/trial-reminder.ts:8, 68; gateway/CyrAddOnOffer.tsx:812).
 # Turn off: CyrAddOnOffer.tsx:830-851, words shared.ts:169-172. Owner or admin only: CyrAddOnOffer.tsx:26-28.
 # "The first time you add it": R-43 (one trial per company). No price is written (R-43 lists none for Check Your Rate).
+# Team member (R-47): gateway/billing-owner-lines.ts:18 (cyr), :22 (billing); BillingOwnerNote in BillingTab.tsx:152-157.
 title: "The Check Your Rate trial: dates, reminder and charges"
 type: explainer
 topic: plan-billing
@@ -38,7 +39,7 @@ shortLink: cyr-trial
 
 After you add a card, you see: "Your card is saved and your free trial has started. Nothing is charged today."
 
-Only your account's owner or an admin can start or turn off the trial.
+Only your account's owner or an admin can start or turn off the trial. Anyone else sees: "Only your account's owner or an admin can start or turn off Check Your Rate." On Check Your Rate Team, a loan officer asks the account owner.
 
 ::figure{image="pfp.upgrade.cyr-confirm" caption="The trial's terms, shown before you start it."}
 
@@ -78,6 +79,6 @@ Press **Turn off my trial**. Then press **Turn off my trial** again to confirm, 
 You see: "Your trial is turned off. Check Your Rate stays on until" the end date, "then it stops. Nothing is charged."
 
 :::callout{kind="good-to-know"}
-- On the Check Your Rate plans, cancel through **Manage billing** on the **Billing** tab before the trial ends.
+- On the Check Your Rate plans, cancel through **Manage billing** on the **Billing** tab before the trial ends. Only your account's owner or an admin sees **Manage billing**. Anyone else sees: "Only your account's owner or an admin can manage billing."
 - When Check Your Rate stops, your borrowers' Rate Watch emails stop too. See [[rate-watch-what-your-borrowers-get]].
 :::

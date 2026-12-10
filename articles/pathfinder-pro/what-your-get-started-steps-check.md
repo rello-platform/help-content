@@ -5,6 +5,8 @@
 # Code vs screen: the licensed-states step checks off when at least one licensed state is saved (setup-progress.ts
 # compliance case), while its line says "your disclosures are saved". The article says what is checked.
 # The unknown state's screen words contain a word the build refuses (DISCOVERED by wave 1), so they are described, not quoted.
+# Team member (R-47): gateway/setup-progress.ts stepIdsFor (team step owner-only), readBatch lenders read by tenantId
+# (the company's lenders); no Add a lender for a member (MyRatesSimple.tsx:56-59).
 title: What your Get started steps check
 type: explainer
 topic: account-settings
@@ -55,6 +57,7 @@ shortLink: setup-steps
 - **Rates:** 8 steps. Not the Check Your Rate steps.
 - **Check Your Rate:** 8 steps. Not the website step or the signature step.
 - **Check Your Rate Team:** the same 8. The account owner also gets **Invite your loan officers**, so 9.
+- **A loan officer on Check Your Rate Team:** the 8. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
 - On Signature or Rates with Check Your Rate added, **Set up Check Your Rate** and **Send yourself a test quote** join the list.
 
 ::figure{image="pfp.get-started.cyr" caption="Get started on the Check Your Rate plan."}

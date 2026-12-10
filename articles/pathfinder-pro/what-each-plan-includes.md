@@ -4,6 +4,8 @@
 # and R-43 lists only the add-on amounts stated here ($29 texting setup, $39 extra officer, $5 extra signature).
 # Starter, Pro and Team say "Coming soon" while FULL_PFP_AVAILABLE is false (gateway/full-pfp-availability.ts:23).
 # Menus per plan: gateway/route-map.ts:593-626 (buildAccountMenu). Source table: pastebacks/evidence/a2-93/source-tables.md.
+# Team member (R-47): non-owners see "Only your account's owner or an admin can change your plan." (gateway/billing-owner-lines.ts:19,
+# used by upgrade/UpgradeSalesPage.tsx).
 title: What each plan includes
 type: explainer
 topic: plan-billing
@@ -88,6 +90,7 @@ Open **My Rates** from the menu. At the bottom, press **Compare plans**. Your cu
 
 :::callout{kind="good-to-know"}
 - Press an item with a lock to open a page about it, or the plans page.
+- Only your account's owner or an admin can change your plan. Anyone else sees a line that says so, in place of the buttons. On Check Your Rate Team, a loan officer asks the account owner.
 - The plans page and checkout show the price for paying monthly and for paying yearly.
 :::
 

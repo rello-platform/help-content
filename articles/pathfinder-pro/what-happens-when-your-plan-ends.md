@@ -6,6 +6,7 @@
 # kept). Website rates: gateway/rates-serve-plan.ts:10-11. Check Your Rate page: check-your-rate/site-config.ts:615-620.
 # Rate Watch: check-your-rate/rate-watch-end.ts:6-8. LEFT OUT: what happens after the 30 days (decided outside
 # PathfinderPro, which never times the window: export-only.ts:6-8).
+# Team member (R-47): download owner/admin (data-export/words.ts); start a plan owner/admin (billing-owner-lines.ts:19, 22).
 title: What happens when your plan ends
 type: explainer
 topic: plan-billing
@@ -61,6 +62,6 @@ Press **Billing**, or choose **Resubscribe** from the menu. Pick a plan.
 :::
 
 :::callout{kind="good-to-know"}
-- Only your account's owner or an admin can download your account's data.
+- Only your account's owner or an admin can download your account's data, or start a plan again. On Check Your Rate Team, a loan officer asks the account owner.
 - If your data is larger than one download can hold, nothing is downloaded. Contact us.
 :::

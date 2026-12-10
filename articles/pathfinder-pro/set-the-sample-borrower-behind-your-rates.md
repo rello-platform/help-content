@@ -18,7 +18,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
   - id: pfp.my-rates.sample-borrower
-    standIn: true
 video: coming-soon
 related:
   - turn-on-your-lenders-and-set-how-youre-paid

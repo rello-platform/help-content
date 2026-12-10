@@ -18,15 +18,12 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Start your free 14-day trial]
 shots:
   - id: pfp.locked.check-your-rate
-    standIn: true
   - id: pfp.upgrade.signature
-    standIn: true
   - id: pfp.upgrade.cyr-confirm
     standIn: true
   - id: pfp.upgrade.cyr-started
     standIn: true
   - id: pfp.cyr.pages-list
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it

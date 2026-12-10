@@ -15,7 +15,6 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Go Live, Ready to quote]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.ready-to-quote
     standIn: true
   - id: pfp.cyr.apply-link

@@ -24,7 +24,6 @@ shots:
   - id: pfp.setup.still-setting-up
     standIn: true
   - id: pfp.get-started.rates
-    standIn: true
 related:
   - your-account-didnt-finish-setting-up
   - get-started-with-signature

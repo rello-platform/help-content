@@ -15,7 +15,6 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Go Live, Use your own domain]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.domain-add
     standIn: true
   - id: pfp.illustration.cname-record

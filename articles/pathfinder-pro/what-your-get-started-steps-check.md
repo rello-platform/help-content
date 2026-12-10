@@ -21,9 +21,7 @@ quickAnswer: >-
   order. A step that couldn't be checked this time hasn't failed: open the page again in a minute.
 shots:
   - id: pfp.get-started.rates
-    standIn: true
   - id: pfp.get-started.cyr
-    standIn: true
 related:
   - get-started-with-signature
   - get-started-with-rates

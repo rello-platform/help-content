@@ -23,9 +23,7 @@ quickAnswer: >-
   Pipeline. Your page quotes in every state.
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.pipeline.quotes
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - find-the-borrowers-who-priced-a-loan-on-your-page

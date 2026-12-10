@@ -15,13 +15,11 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, + New page]
 shots:
   - id: pfp.cyr.pages-list
-    standIn: true
   - id: pfp.cyr.page-more
     standIn: true
   - id: pfp.cyr.page-address
     standIn: true
   - id: pfp.cyr.page-on
-    standIn: true
 video: coming-soon
 related:
   - change-how-your-check-your-rate-page-looks

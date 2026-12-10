@@ -20,11 +20,8 @@ quickAnswer: >-
   on the plans page and at checkout.
 shots:
   - id: pfp.account-menu.open
-    standIn: true
   - id: pfp.account-menu.cyr
-    standIn: true
   - id: pfp.upgrade.signature
-    standIn: true
 related:
   - get-started-with-signature
   - get-started-with-rates

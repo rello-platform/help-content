@@ -17,9 +17,7 @@ quickAnswer: >-
   cost over 5 years wins. Its rate shows in your signature and on your website.
 shots:
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.my-rates.sample-borrower
-    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - set-the-sample-borrower-behind-your-rates

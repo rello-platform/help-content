@@ -200,6 +200,8 @@ const propName = (n: ts.PropertyName): string | null => (ts.isIdentifier(n) || t
 export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow[] {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const consts = new Map<string, ts.Expression>();
+  /** R-78: ROUTE_MAP and every const the table resolves through; a write to any of them changes the table. */
+  const watched = new Set<string>();
   for (const st of sf.statements) {
     if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
     for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, unwrap(d.initializer));
@@ -240,6 +242,7 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
       if (seen.has(x.text)) return fail(`a cycle (${x.text})`, where);
       const v = consts.get(x.text);
       if (v === undefined) return fail(`a name that is no const in this file (${x.text})`, where);
+      watched.add(x.text); // R-78: the table resolves through this const, so a write to it changes the table.
       return entriesOf(v, where, new Set([...seen, x.text]));
     }
     if (!ts.isObjectLiteralExpression(x)) return fail(`${kindOf(x)} (${text(x)})`, where);
@@ -263,6 +266,16 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     }
     return out;
   };
+  // R-78 rule 1: ROUTE_MAP declared twice at module level (exported or not) is ambiguous, whichever one a reader picks.
+  let declared = 0;
+  for (const st of sf.statements) {
+    const names = ts.isVariableStatement(st)
+      ? st.declarationList.declarations.flatMap((d) => boundNames(d.name))
+      : (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name
+        ? [st.name]
+        : [];
+    for (const n of names) if (n.text === ROUTE_MAP_EXPORT && ++declared > 1) return fail(`${ROUTE_MAP_EXPORT} declared more than once`, lineOf(n));
+  }
   // R-77: the table is the exported const ROUTE_MAP, never the first table-shaped const (a helper of rows declared
   // before the real table would be read in its place, and the table's own spreads and overrides never seen).
   let table: ts.Expression | undefined;
@@ -272,6 +285,7 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.name.text === ROUTE_MAP_EXPORT && d.initializer) table = d.initializer;
   }
   if (table === undefined) return fail(`no exported const ${ROUTE_MAP_EXPORT}`, "the module");
+  watched.add(ROUTE_MAP_EXPORT);
 
   const rows: RouteMapRow[] = [];
   for (const [key, rowExpr] of entriesOf(table, "the route table")) {
@@ -292,7 +306,140 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     const c = unwrap(cellsExpr);
     rows.push({ key, path, cellsName: ts.isIdentifier(c) ? c.text : null, cells });
   }
+  const write = firstWrite(sf, watched);
+  if (write !== null) return fail(write.shape, lineOf(write.node));
   return rows;
+}
+
+/** The identifiers a declaration name binds: the name itself, or every name in a destructuring pattern. */
+function boundNames(name: ts.BindingName): ts.Identifier[] {
+  if (ts.isIdentifier(name)) return [name];
+  return name.elements.flatMap((el) => (ts.isBindingElement(el) ? boundNames(el.name) : []));
+}
+
+const lineOf = (n: ts.Node): string => `line ${n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
+
+/** Strips parentheses, `as`, `satisfies`, `!` and `<T>` casts: none of them changes what is read or written. */
+const bare = (e: ts.Expression): ts.Expression => {
+  let x = e;
+  while (ts.isParenthesizedExpression(x) || ts.isAsExpression(x) || ts.isSatisfiesExpression(x) || ts.isTypeAssertionExpression(x) || ts.isNonNullExpression(x)) x = x.expression;
+  return x;
+};
+
+/**
+ * R-78: the name a chain is rooted in (`R` for `R`, `R.r.cells`, `R["r"]`, `R[key].x`), or null. With `literalKeysOnly`,
+ * an element access must have a literal key (`R["r"]`): that is how an alias is formed. `ROUTE_MAP[key]` with a key only
+ * known at run time is a read (R-78's KA check: PathfinderPro route-map.ts:380, :735), not an alias.
+ */
+function rootOf(e: ts.Expression, literalKeysOnly = false): string | null {
+  let x = bare(e);
+  for (;;) {
+    if (ts.isPropertyAccessExpression(x)) x = bare(x.expression);
+    else if (ts.isElementAccessExpression(x)) {
+      const k = bare(x.argumentExpression);
+      if (literalKeysOnly && !(ts.isStringLiteral(k) || ts.isNoSubstitutionTemplateLiteral(k) || ts.isNumericLiteral(k))) return null;
+      x = bare(x.expression);
+    } else break;
+  }
+  return ts.isIdentifier(x) ? x.text : null;
+}
+
+/** R-78 rule 5: calls that only read what they are passed. */
+const READERS: ReadonlySet<string> = new Set(["Object.keys", "Object.values", "Object.entries", "Object.freeze", "Object.isFrozen", "JSON.stringify"]);
+
+const ASSIGNMENT_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.EqualsToken,
+  ts.SyntaxKind.PlusEqualsToken,
+  ts.SyntaxKind.MinusEqualsToken,
+  ts.SyntaxKind.AsteriskEqualsToken,
+  ts.SyntaxKind.AsteriskAsteriskEqualsToken,
+  ts.SyntaxKind.SlashEqualsToken,
+  ts.SyntaxKind.PercentEqualsToken,
+  ts.SyntaxKind.LessThanLessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanGreaterThanEqualsToken,
+  ts.SyntaxKind.GreaterThanGreaterThanGreaterThanEqualsToken,
+  ts.SyntaxKind.AmpersandEqualsToken,
+  ts.SyntaxKind.BarEqualsToken,
+  ts.SyntaxKind.CaretEqualsToken,
+  ts.SyntaxKind.BarBarEqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+  ts.SyntaxKind.QuestionQuestionEqualsToken,
+]);
+
+/** The expressions an assignment's left side writes: itself, or each target inside a destructuring pattern. */
+function targetsOf(left: ts.Expression): ts.Expression[] {
+  const x = bare(left);
+  if (ts.isArrayLiteralExpression(x)) return x.elements.flatMap((el) => targetsOf(ts.isSpreadElement(el) ? el.expression : el));
+  if (ts.isObjectLiteralExpression(x)) {
+    return x.properties.flatMap((p) =>
+      ts.isPropertyAssignment(p) ? targetsOf(p.initializer) : ts.isShorthandPropertyAssignment(p) ? [p.name] : ts.isSpreadAssignment(p) ? targetsOf(p.expression) : [],
+    );
+  }
+  if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.EqualsToken) return targetsOf(x.left); // a default: [a = 1] = …
+  return [x];
+}
+
+/**
+ * R-78: the first place, in source order, the module may change the table after its initializer, or null. Watched names:
+ * the ones the table resolved through, plus every `const` alias of one (a name or a literal-key chain rooted in one,
+ * also through destructuring), found to a fixed point. Rules 2–6: an assignment to, `++`/`--` or `delete` of, or a call
+ * on a chain rooted in a watched name; a watched name passed to a call that isn't a reader; a `let` or `var` alias. At any
+ * depth; a local that shadows a watched name reads as a write (accepted: no scope analysis).
+ */
+function firstWrite(sf: ts.SourceFile, watched: Set<string>): { shape: string; node: ts.Node } | null {
+  const text = (n: ts.Node): string => {
+    const t = n.getText(sf).replace(/\s+/g, " ");
+    return t.length > 60 ? `${t.slice(0, 57)}...` : t;
+  };
+  const declarations: ts.VariableDeclaration[] = [];
+  const collect = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && n.initializer) declarations.push(n);
+    ts.forEachChild(n, collect);
+  };
+  collect(sf);
+  // Const aliases join the watched names until nothing new joins.
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const d of declarations) {
+      if ((d.parent.flags & ts.NodeFlags.Const) === 0) continue;
+      const root = rootOf(d.initializer as ts.Expression, true);
+      if (root === null || !watched.has(root)) continue;
+      for (const n of boundNames(d.name)) if (!watched.has(n.text)) grew = watched.add(n.text) !== undefined;
+    }
+  }
+  const isWatched = (e: ts.Expression, literalKeysOnly = false): boolean => {
+    const root = rootOf(e, literalKeysOnly);
+    return root !== null && watched.has(root);
+  };
+  let found: { shape: string; node: ts.Node } | null = null;
+  const visit = (n: ts.Node): void => {
+    if (found !== null) return;
+    if (ts.isVariableDeclaration(n) && n.initializer && (n.parent.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) !== ts.NodeFlags.Const && isWatched(n.initializer, true)) {
+      const kind = (n.parent.flags & ts.NodeFlags.Let) !== 0 ? "let" : "var";
+      found = { shape: `a ${kind} alias of ${text(n.initializer)} (${boundNames(n.name).map((b) => b.text).join(", ")})`, node: n };
+    } else if (ts.isBinaryExpression(n) && ASSIGNMENT_OPERATORS.has(n.operatorToken.kind)) {
+      const t = targetsOf(n.left).find((x) => isWatched(x));
+      if (t !== undefined) found = { shape: `an assignment to ${text(bare(t))}`, node: n };
+    } else if ((ts.isForOfStatement(n) || ts.isForInStatement(n)) && !ts.isVariableDeclarationList(n.initializer)) {
+      const t = targetsOf(n.initializer).find((x) => isWatched(x));
+      if (t !== undefined) found = { shape: `an assignment to ${text(bare(t))}`, node: n };
+    } else if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken) && isWatched(n.operand)) {
+      found = { shape: `an update of ${text(bare(n.operand))}`, node: n };
+    } else if (ts.isDeleteExpression(n) && isWatched(n.expression)) {
+      found = { shape: `a delete of ${text(bare(n.expression))}`, node: n };
+    } else if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
+      const callee = bare(n.expression);
+      const calleeName = text(callee);
+      if (ts.isCallExpression(n) && isWatched(callee)) found = { shape: `a call on ${calleeName}`, node: n };
+      else if (!READERS.has(calleeName)) {
+        const arg = (n.arguments ?? []).map((a) => (ts.isSpreadElement(a) ? a.expression : a)).find((a) => isWatched(a));
+        if (arg !== undefined) found = { shape: `${text(bare(arg))} passed to ${calleeName}()`, node: n };
+      }
+    }
+    if (found === null) ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return found;
 }
 
 /** The row a page belongs to: the longest row path equal to the page's route or above it (PFP routeKeyForPath). */

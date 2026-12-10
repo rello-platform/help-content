@@ -14,6 +14,10 @@
 - R-77 (HA-760, HA-761): the route table is the module's `export const ROUTE_MAP`, followed to the const object it
   names, never the first table-shaped const. No such export, or one that isn't a const object: `UNKNOWN`. Rows are
   read whole by the R-74 rules, so a const-string computed `path` / `cells` key makes a row.
+- R-78 (HA-762, HA-763): a table the module may change after its initializer is
+  `REACH <app>: UNKNOWN (route map: <shape> at line <n>)`: `ROUTE_MAP` declared twice, or an assignment, `++`/`--`,
+  `delete`, method call, non-reader call argument or `let`/`var` alias touching `ROUTE_MAP`, a const the table resolves
+  through, or a const alias of one. `ROUTE_MAP[key]` with a run-time key is a read, not an alias.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

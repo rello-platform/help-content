@@ -184,7 +184,11 @@ gateway mode is ignored. Any other shape (R-74) could open, close or move a page
 `REACH <app>: UNKNOWN (route map: <shape> at <row>)`, exit 1: a gateway cell that is a call or a condition, a whole
 `cells: f()`, a spread, computed key or name that doesn't resolve (an import, a `let`), a spread at the row or table
 level that doesn't resolve, or a path that isn't a string. An app without that file excludes nothing this way; a file
-with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too.
+with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too. So is a table the module may change after
+its initializer (R-78): `ROUTE_MAP` declared twice; an assignment, `++`/`--`, `delete` or method call on `ROUTE_MAP`,
+a const it resolves through or a const alias of one; one of those passed to a call other than `Object.keys`,
+`Object.values`, `Object.entries`, `Object.freeze`, `Object.isFrozen` or `JSON.stringify`; or a `let`/`var` alias.
+That line names the shape and the source line.
 
 X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path
 in the bundle that Next.js serves from the page: `/dashboard/locked/check-your-rate` credits `/dashboard/locked/[slug]`

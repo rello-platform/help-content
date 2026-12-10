@@ -265,7 +265,7 @@ const ROUTE_MAP_DATA = {
   "settings/closing-costs": { label: "Closing", path: "/dashboard/settings/closing-costs", apiPrefixes: [], cells: { ...TODAY_ONLY, "gateway-cyr": "home" } },
   settings: { label: "Settings", path: "/dashboard/settings", apiPrefixes: [], cells: { full: "allow", "gateway-rates": "allow", "gateway-cyr": "allow", lapsed: "billing-only" } },
   "settings#billing": { label: "Billing", path: null, apiPrefixes: ["/api/billing"], cells: TODAY_ONLY },
-  locked: { label: "Locked", path: LOCKED_PATH, apiPrefixes: [], cells: { full: soon() ? "allow" : "home", "gateway-rates": soon() ? "allow" : "upgrade", "gateway-cyr": "upgrade", lapsed: "upgrade" } },
+  locked: { label: "Locked", path: LOCKED_PATH, apiPrefixes: [], cells: { full: soon() ? "allow" : "home", "gateway-rates": "allow", "gateway-cyr": "upgrade", lapsed: "upgrade" } },
 } as const satisfies Record<string, X>;
 export const ROUTE_KEYS = Object.keys(ROUTE_MAP_DATA);
 `;
@@ -333,7 +333,7 @@ describe("R-70: pages no plan on sale can open leave Y, each printed with its re
     gatedCommit = git(gated, ["rev-parse", "HEAD"]);
   });
 
-  it("prints the exact lines: exclusions with reasons, the unreadable cell kept, literal tags credited, dead tags", async () => {
+  it("prints the exact lines: exclusions with reasons, literal tags credited, dead tags (no KEPT line: R-74)", async () => {
     const r = await reach({ appRepo: gated, bundlePath: bundleAt(GATED_BUNDLE) });
     assert.equal(r.code, 0, r.lines.join("\n"));
     assert.deepEqual(r.lines, [
@@ -344,7 +344,6 @@ describe("R-70: pages no plan on sale can open leave Y, each printed with its re
       'EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "reports", cells TODAY_ONLY: gateway-cyr upgrade, gateway-rates upgrade)',
       'EXCLUDED (no plan on sale opens it): /dashboard/scenarios/[scenarioId] (route-map row "scenarios": gateway-cyr gateway-home, gateway-rates gateway-home; only /dashboard/scenarios is their home)',
       'EXCLUDED (no plan on sale opens it): /dashboard/settings/closing-costs (route-map row "settings/closing-costs": gateway-cyr home, gateway-rates upgrade)',
-      'KEPT (route-map cell not a literal): /dashboard/locked/[slug] (route-map row "locked": gateway-rates unreadable)',
       "UNTAGGED: 6 of 9",
       "  /dashboard/events/[eventId]",
       "  /dashboard/events",
@@ -388,12 +387,12 @@ describe("R-70: pages no plan on sale can open leave Y, each printed with its re
     const broken = commitApp({ ...GATED_PAGES, "src/lib/gateway/route-map.ts": src });
     const r = await reach({ appRepo: broken, bundlePath: bundleAt(GATED_BUNDLE) });
     assert.equal(r.code, 1, r.lines.join("\n"));
-    assert.match(r.lines[0] ?? "", /UNKNOWN \(app repo unreadable: .*row "reports".*path/);
+    assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: a path reach can't read (pathOf("reports")) at row "reports")`]);
   });
 });
 
 describe("R-70: the route map is read from the syntax tree", () => {
-  it("resolves identifier cells, spreads and overrides, keeps non-literal cells as unreadable (null), skips path: null rows", () => {
+  it("resolves identifier cells, spreads and overrides, leaves out a non-literal non-gateway cell, skips path: null rows", () => {
     const map = readRouteMap(ROUTE_MAP_SRC);
     assert.ok(map !== null);
     const row = (k: string) => map.find((r) => r.key === k);
@@ -401,7 +400,7 @@ describe("R-70: the route map is read from the syntax tree", () => {
     assert.deepEqual(row("events")?.cells, { full: "allow", "gateway-rates": "preview", "gateway-cyr": "preview", lapsed: "upgrade" });
     assert.deepEqual(row("settings/closing-costs")?.cells, { full: "allow", "gateway-rates": "upgrade", "gateway-cyr": "home", lapsed: "upgrade" });
     assert.equal(row("settings/closing-costs")?.cellsName, null);
-    assert.deepEqual(row("locked"), { key: "locked", path: "/dashboard/locked", cellsName: null, cells: { full: null, "gateway-rates": null, "gateway-cyr": "upgrade", lapsed: "upgrade" } });
+    assert.deepEqual(row("locked"), { key: "locked", path: "/dashboard/locked", cellsName: null, cells: { "gateway-rates": "allow", "gateway-cyr": "upgrade", lapsed: "upgrade" } });
     assert.equal(row("settings#billing"), undefined);
     assert.equal(map.length, 8);
   });
@@ -423,4 +422,66 @@ describe("R-70: which page Next.js serves a path from", () => {
     assert.equal(ownerPage("/dashboard/leads/42/more", routes), null);
     assert.equal(ownerPage("/dashboard/nope", routes), null);
   });
+});
+
+/**
+ * R-74 (HA-740): a route-map shape reach can't read makes the page set unknowable. One line,
+ * `REACH <app>: UNKNOWN (route map: <shape> at <row>)`, exit 1: never "open", never "absent", never a count. Supported
+ * syntax (literals, const strings, const objects, spreads of const objects, computed keys from a const string) still
+ * resolves. Each app below has one page, /dashboard/reports, tagged by one article.
+ */
+describe("R-74: a route-map shape reach can't read is UNKNOWN, exit 1, one line", () => {
+  const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
+  const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
+  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
+  const EXCLUDED = (cells: string, row = "r") => `EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "${row}": ${cells})`;
+  const CLOSED = `'gateway-rates': 'upgrade', 'gateway-cyr': 'upgrade'`;
+
+  // The auditor's five fixtures (audit 12, HA-26-unknown-contract.cjs), verbatim. Four are unreadable; the computed key
+  // is from a const string, which R-74 resolves: it opens the page.
+  const unknowns: [string, string, string][] = [
+    ["a call-valued gateway cell (auditor: unknownCell)", `const R={r:{path:'/dashboard/reports',cells:{'gateway-rates':chooseCell(),'gateway-cyr':'upgrade'}}};`, `a gateway cell reach can't read (gateway-rates: chooseCell()) at row "r" cells`],
+    ["a spread in the cells that doesn't resolve (auditor: unknownSpread)", `const R={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade','gateway-cyr':'upgrade',...chooseCells()}}};`, `a spread reach can't resolve (...chooseCells()) at row "r" cells`],
+    ["a whole cells: f() (auditor: unknownCells)", `const R={r:{path:'/dashboard/reports',cells:chooseCells()}};`, `a call (chooseCells()) at row "r" cells`],
+    ["a row-level spread that doesn't resolve (auditor: rowOverride)", `const R={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'},...getOverrides()}};`, `a spread reach can't resolve (...getOverrides()) at row "r"`],
+    // The other unreadable shapes.
+    ["a computed key that doesn't resolve", `const R = { r: { path: "/dashboard/reports", cells: { ${CLOSED}, [modeOf()]: "allow" } } };`, `a computed key reach can't resolve ([modeOf()]) at row "r" cells`],
+    ["a conditional gateway cell (was KEPT)", `const R = { r: { path: "/dashboard/reports", cells: { 'gateway-rates': soon() ? "allow" : "upgrade", 'gateway-cyr': 'upgrade' } } };`, `a gateway cell reach can't read (gateway-rates: soon() ? "allow" : "upgrade") at row "r" cells`],
+    ["cells named by an import", `import { CELLS } from "./cells";\nconst R = { r: { path: "/dashboard/reports", cells: CELLS } };`, `a name that is no const in this file (CELLS) at row "r" cells`],
+    ["cells named by a let (it can change)", `let CELLS = { ${CLOSED} };\nconst R = { r: { path: "/dashboard/reports", cells: CELLS } };`, `a name that is no const in this file (CELLS) at row "r" cells`],
+    ["a spread of a const that spreads itself", `const A: Record<string, string> = { ...A, ${CLOSED} };\nconst R = { r: { path: "/dashboard/reports", cells: { ...A } } };`, `a spread reach can't resolve (...A) at row "r" cells`],
+    ["cells naming themselves", `const A = B;\nconst B = A;\nconst R = { r: { path: "/dashboard/reports", cells: A } };`, `a cycle (A) at row "r" cells`],
+    ["a shorthand property in the cells", `const full = "allow";\nconst R = { r: { path: "/dashboard/reports", cells: { full, ${CLOSED} } } };`, `a property reach can't read (full) at row "r" cells`],
+    ["a spread in the table that doesn't resolve", `const R = { ...moreRows(), r: { path: "/dashboard/reports", cells: { ${CLOSED} } } };`, `a spread reach can't resolve (...moreRows()) at the route table`],
+    ["a row a spread brings without path and cells", `const R = { ...EXTRA, r: { path: "/dashboard/reports", cells: { ${CLOSED} } } };\nconst EXTRA = { x: { label: "x" } };`, `a row without path and cells at row "x"`],
+  ];
+  for (const [label, src, shape] of unknowns) {
+    it(label, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+      assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: ${shape})`], label);
+    });
+  }
+
+  /** Supported syntax: a count, exit 0, and the page excluded or not as the resolved cells say. */
+  const resolves: [string, string, "open" | string][] = [
+    ["a computed key from a const string (auditor: computedKey) opens the page", `const mode='gateway-rates'; const R={r:{path:'/dashboard/reports',cells:{'gateway-cyr':'upgrade',[mode]:'allow'}}};`, "open"],
+    ["a cell that is a const string", `const UP = "upgrade";\nconst R = { r: { path: "/dashboard/reports", cells: { 'gateway-rates': UP, 'gateway-cyr': 'upgrade' } } };`, EXCLUDED("gateway-cyr upgrade, gateway-rates upgrade")],
+    ["a spread of a const object, overridden by later keys", `const OPEN = { 'gateway-rates': 'allow', 'gateway-cyr': 'allow' };\nconst R = { r: { path: "/dashboard/reports", cells: { ...OPEN, ${CLOSED} } } };`, EXCLUDED("gateway-cyr upgrade, gateway-rates upgrade")],
+    ["a spread of a const object overrides earlier keys", `const OPEN = { 'gateway-rates': 'allow', 'gateway-cyr': 'allow' };\nconst R = { r: { path: "/dashboard/reports", cells: { ${CLOSED}, ...OPEN } } };`, "open"],
+    ["a row-level spread of a const row, its cells overridden", `const BASE = { path: "/dashboard/reports", cells: { 'gateway-rates': 'allow', 'gateway-cyr': 'allow' } };\nconst R = { r: { ...BASE, cells: { ${CLOSED} } } };`, EXCLUDED("gateway-cyr upgrade, gateway-rates upgrade")],
+    ["a non-literal cell in a non-gateway column is ignored", `const R = { r: { path: "/dashboard/reports", cells: { full: soon() ? "allow" : "home", lapsed: pick(), ${CLOSED} } } };`, EXCLUDED("gateway-cyr upgrade, gateway-rates upgrade")],
+    ["a path: null row is skipped before its cells are read", `const R = { "r#tab": { path: null, cells: chooseCells() }, r: { path: "/dashboard/reports", cells: { ${CLOSED} } } };`, EXCLUDED("gateway-cyr upgrade, gateway-rates upgrade")],
+    // The auditor's M17 (audit 12): "on sale" is any gateway-* column, never a hand-typed list of today's modes.
+    ["auditor M17: another gateway column that allows the page keeps it in Y", `const R = { r: { path: "/dashboard/reports", cells: { ${CLOSED}, 'gateway-new': 'allow' } } };`, "open"],
+  ];
+  for (const [label, src, expect] of resolves) {
+    it(label, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 0, `${label}: ${r.lines.join("\n")}`);
+      assert.match(r.lines[0] ?? "", expect === "open" ? / 1 of 1 pages / : / 0 of 0 pages /, `${label}: ${r.lines.join("\n")}`);
+      const excluded = r.lines.filter((l) => l.startsWith("EXCLUDED (no plan on sale opens it)"));
+      assert.deepEqual(excluded, expect === "open" ? [] : [expect], label);
+    });
+  }
 });

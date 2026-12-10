@@ -21,7 +21,7 @@ lastChecked: "2026-12-10"
 checkedAt: "4841c1d5"
 quickAnswer: >-
   Refi Radar isn't on sale yet, so no plan can add it. Its menu item has a 🔒. It opens a page that says
-  **Refi Radar is coming soon.**, with **Coming soon** where a button would be.
+  **Refi Radar is coming soon.** (with **Coming soon** where a button would be).
 related:
   - what-each-plan-includes
 shortLink: faq-refi-radar

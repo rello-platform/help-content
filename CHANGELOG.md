@@ -4,8 +4,13 @@
 
 - `npm run reach` leaves out of Y each page whose route-map row (`src/lib/gateway/route-map.ts`, read from the syntax
   tree) sends every gateway mode elsewhere (`upgrade`, `home`, or `gateway-home` below the row's own page), and prints
-  each as `EXCLUDED (no plan on sale opens it)` with the row and its cells. A cell it can't read as a literal counts as
-  open (`KEPT` line). No route map: no change. A route map with no readable table: `UNKNOWN`.
+  each as `EXCLUDED (no plan on sale opens it)` with the row and its cells. No route map: no change. A route map with
+  no readable table: `UNKNOWN`.
+- R-74 (HA-740): a route-map shape reach can't read is one `REACH <app>: UNKNOWN (route map: <shape> at <row>)` line
+  and exit 1, never a count: a call or condition in a gateway cell, a whole `cells: f()`, a spread, computed key or name
+  that doesn't resolve, a row- or table-level spread that doesn't resolve. Literals, `const` strings and objects,
+  spreads of `const` objects and computed keys from a `const` string still resolve; a non-literal cell in a column that
+  isn't a gateway mode is ignored. The `KEPT` line is gone.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

@@ -9,7 +9,8 @@
  *       route map (`ROUTE_MAP_FILE`), also structurally: its row's cell for every gateway mode sends that mode elsewhere
  *       (`upgrade`, `home`, or `gateway-home` on a page below the row's own). Each is printed as
  *       `EXCLUDED (no plan on sale opens it)` with the row and its cells. An app without a route map excludes nothing
- *       this way. A cell reach can't read as a literal counts as open (the page stays in Y) and is printed as `KEPT`.
+ *       this way. A route-map shape reach can't read (R-74) is `REACH <app>: UNKNOWN (route map: <shape> at <row>)`
+ *       and exit 1: an unread cell, spread, computed key or row override is never "open" and never "absent".
  *   X = those pages for which `articlesForPath` gives ≥ 1 article, for the page itself, any `?tab=` of it, or a literal
  *       path tagged in the bundle that Next.js serves from this page (`/dashboard/locked/check-your-rate` →
  *       `/dashboard/locked/[slug]`, unless a literal page of that name exists).
@@ -130,13 +131,29 @@ const CLOSED_CELLS: ReadonlySet<string> = new Set(["upgrade", "home"]);
 /** `gateway-home`: the row's own page is the mode's home and renders; a page below it does not (MAP §2). */
 const OWN_PAGE_ONLY_CELL = "gateway-home";
 
-/** One route-map row as reach reads it. A cell is null when its value is not a string literal reach can resolve. */
+/** One route-map row as reach reads it. Every cell is a string: a gateway cell reach can't read makes the map unreadable. */
 export interface RouteMapRow {
   key: string;
   path: string;
   /** The identifier the row's cells are, when the whole `cells` is one (e.g. `TODAY_ONLY`); else null. */
   cellsName: string | null;
-  cells: Record<string, string | null>;
+  /** The cells reach read. A non-literal cell in a column that isn't a gateway mode is left out (the rule never reads it). */
+  cells: Record<string, string>;
+}
+
+/**
+ * R-74 (HA-740): a shape in the route map reach can't read, so the page set can't be known. `shape` names it with its
+ * source text; `where` names the row (and its cells or cell). runReach prints it as one
+ * `REACH <app>: UNKNOWN (route map: <shape> at <where>)` and exits 1: never "open", never "absent".
+ */
+export class RouteMapUnreadable extends Error {
+  constructor(
+    readonly shape: string,
+    readonly where: string,
+  ) {
+    super(`${shape} at ${where}`);
+    this.name = "RouteMapUnreadable";
+  }
 }
 
 /** A page left out of Y with the reason printed beside it. */
@@ -153,8 +170,6 @@ export interface AppPages {
   help: Page[];
   /** R-70: pages whose route-map row sends every plan on sale elsewhere. */
   notOnSale: ExcludedPage[];
-  /** R-70: pages kept in Y only because a cell couldn't be read as a literal. */
-  keptUnreadable: ExcludedPage[];
 }
 
 const unwrap = (e: ts.Expression): ts.Expression => {
@@ -166,21 +181,53 @@ const unwrap = (e: ts.Expression): ts.Expression => {
 const propName = (n: ts.PropertyName): string | null => (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isNumericLiteral(n) ? n.text : null);
 
 /**
- * R-70: the route table in a route-map module, read from the syntax tree (never run): the first top-level `const` whose
- * value is an object literal of rows, each an object literal with `path` and `cells`. `path` is a string literal, a
- * `const` naming one, or null (a section inside another page: skipped). `cells` is an object literal or a `const` naming
- * one; spreads of such a `const` are followed, later keys win. A cell that isn't a string literal (a call, a condition)
- * is null: unreadable, never guessed. null when the module has no such table. Throws when a row's path is neither a
- * literal, a `const` string nor null: a page could then fall to the wrong row, so the whole answer is unknown.
+ * R-70, R-74: the route table in a route-map module, read from the syntax tree (never run, never imported). The table is
+ * the first top-level `const` object literal whose properties are rows (objects with `path` and `cells`) or spreads.
+ *
+ * Supported, and resolved: string literals, `const` strings, `const` objects, spreads of `const` objects (later keys
+ * win), and computed keys from a `const` string, in the table, in a row and in its cells. A row whose `path` is null (a
+ * section inside another page) is skipped. A non-literal cell in a column that isn't a gateway mode is left out: the
+ * rule reads only gateway columns.
+ *
+ * Anything else throws `RouteMapUnreadable`: a spread, a computed key or a name that doesn't resolve, a call, a
+ * condition, a method, a path that isn't a string, or a gateway cell that isn't one. Each of those could open, close or
+ * move a page, so the whole answer is unknown. null when the module has no such table.
  */
 export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow[] | null {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const consts = new Map<string, ts.Expression>();
   for (const st of sf.statements) {
-    if (!ts.isVariableStatement(st)) continue;
+    if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
     for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, unwrap(d.initializer));
   }
-  const objectOf = (e: ts.Expression, seen: Set<string> = new Set()): ts.ObjectLiteralExpression | null => {
+  const text = (n: ts.Node): string => {
+    const t = n.getText(sf).replace(/\s+/g, " ");
+    return t.length > 60 ? `${t.slice(0, 57)}...` : t;
+  };
+  /** What an expression reach can't read is, for the UNKNOWN line. */
+  const kindOf = (e: ts.Expression): string => {
+    const x = unwrap(e);
+    if (ts.isCallExpression(x)) return "a call";
+    if (ts.isConditionalExpression(x)) return "a condition";
+    if (ts.isIdentifier(x)) return "a name that is no const in this file";
+    return "an expression";
+  };
+  const fail = (shape: string, where: string): never => {
+    throw new RouteMapUnreadable(shape, where);
+  };
+
+  /** A string literal, or a `const` naming one (followed through other consts). null otherwise. */
+  const stringOf = (e: ts.Expression, seen: ReadonlySet<string> = new Set()): string | null => {
+    const x = unwrap(e);
+    if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text;
+    if (ts.isIdentifier(x) && !seen.has(x.text)) {
+      const v = consts.get(x.text);
+      return v === undefined ? null : stringOf(v, new Set([...seen, x.text]));
+    }
+    return null;
+  };
+  /** An object literal, or a `const` naming one. null otherwise (no throw: used to recognise rows). */
+  const objectOf = (e: ts.Expression, seen: ReadonlySet<string> = new Set()): ts.ObjectLiteralExpression | null => {
     const x = unwrap(e);
     if (ts.isObjectLiteralExpression(x)) return x;
     if (ts.isIdentifier(x) && !seen.has(x.text)) {
@@ -189,65 +236,73 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     }
     return null;
   };
-  const prop = (o: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined => {
-    for (const p of o.properties) if (ts.isPropertyAssignment(p) && propName(p.name) === name) return p.initializer;
-    return undefined;
+  /**
+   * The object's properties, key → value expression, in order, later keys winning: spreads of `const` objects followed,
+   * computed keys from a `const` string resolved. Throws on any shape it can't read (`where` names the place).
+   */
+  const entriesOf = (e: ts.Expression, where: string, seen: ReadonlySet<string> = new Set()): Map<string, ts.Expression> => {
+    const x = unwrap(e);
+    if (ts.isIdentifier(x)) {
+      if (seen.has(x.text)) return fail(`a cycle (${x.text})`, where);
+      const v = consts.get(x.text);
+      if (v === undefined) return fail(`a name that is no const in this file (${x.text})`, where);
+      return entriesOf(v, where, new Set([...seen, x.text]));
+    }
+    if (!ts.isObjectLiteralExpression(x)) return fail(`${kindOf(x)} (${text(x)})`, where);
+    const out = new Map<string, ts.Expression>();
+    for (const p of x.properties) {
+      if (ts.isSpreadAssignment(p)) {
+        let inner: Map<string, ts.Expression>;
+        try {
+          inner = entriesOf(p.expression, where, seen);
+        } catch (err) {
+          if (err instanceof RouteMapUnreadable) return fail(`a spread reach can't resolve (${text(p)})`, where);
+          throw err;
+        }
+        for (const [k, v] of inner) out.set(k, v);
+        continue;
+      }
+      if (!ts.isPropertyAssignment(p)) return fail(`a property reach can't read (${text(p)})`, where);
+      const k = ts.isComputedPropertyName(p.name) ? stringOf(p.name.expression) : propName(p.name);
+      if (k === null) return fail(`a computed key reach can't resolve (${text(p.name)})`, where);
+      out.set(k, p.initializer);
+    }
+    return out;
   };
+  /** Row-shaped: an object with its own `path` or `cells`, or a spread (that may carry them). Read whole further down. */
   const isRow = (e: ts.Expression): boolean => {
     const o = objectOf(e);
-    return o !== null && prop(o, "path") !== undefined && prop(o, "cells") !== undefined;
+    return o !== null && o.properties.some((p) => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && (propName(p.name) === "path" || propName(p.name) === "cells")));
   };
   let table: ts.ObjectLiteralExpression | null = null;
   for (const v of consts.values()) {
-    if (!ts.isObjectLiteralExpression(v) || v.properties.length === 0) continue;
-    if (v.properties.every((p) => ts.isPropertyAssignment(p) && isRow(p.initializer))) {
+    if (!ts.isObjectLiteralExpression(v)) continue;
+    const props = v.properties;
+    if (props.some((p) => ts.isPropertyAssignment(p)) && props.every((p) => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && isRow(p.initializer)))) {
       table = v;
       break;
     }
   }
   if (table === null) return null;
 
-  const stringOf = (e: ts.Expression): string | null => {
-    const x = unwrap(e);
-    if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text;
-    if (ts.isIdentifier(x)) {
-      const v = consts.get(x.text);
-      return v && (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) ? v.text : null;
-    }
-    return null;
-  };
-  const cellsOf = (e: ts.Expression, seen: ReadonlySet<string> = new Set()): Record<string, string | null> => {
-    const x = unwrap(e);
-    if (ts.isIdentifier(x)) {
-      // A `const` naming the cells (or a spread of one): follow it once; a cycle reads as no cells.
-      const v = seen.has(x.text) ? undefined : consts.get(x.text);
-      return v === undefined ? {} : cellsOf(v, new Set([...seen, x.text]));
-    }
-    const out: Record<string, string | null> = {};
-    if (!ts.isObjectLiteralExpression(x)) return out;
-    for (const p of x.properties) {
-      if (ts.isSpreadAssignment(p)) Object.assign(out, cellsOf(p.expression, seen));
-      else if (ts.isPropertyAssignment(p)) {
-        const k = propName(p.name);
-        if (k === null) continue;
-        const v = unwrap(p.initializer);
-        out[k] = ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v) ? v.text : null;
-      }
-    }
-    return out;
-  };
-
   const rows: RouteMapRow[] = [];
-  for (const p of table.properties) {
-    if (!ts.isPropertyAssignment(p)) continue;
-    const key = propName(p.name) ?? p.name.getText(sf);
-    const row = objectOf(p.initializer) as ts.ObjectLiteralExpression;
-    const pathExpr = unwrap(prop(row, "path") as ts.Expression);
-    if (pathExpr.kind === ts.SyntaxKind.NullKeyword) continue;
+  for (const [key, rowExpr] of entriesOf(table, "the route table")) {
+    const where = `row "${key}"`;
+    const row = entriesOf(rowExpr, where);
+    const pathExpr = row.get("path");
+    const cellsExpr = row.get("cells");
+    if (pathExpr === undefined || cellsExpr === undefined) return fail("a row without path and cells", where);
+    if (unwrap(pathExpr).kind === ts.SyntaxKind.NullKeyword) continue;
     const path = stringOf(pathExpr);
-    if (path === null) throw new Error(`${file}: row "${key}" has a path reach can't read (${pathExpr.getText(sf).slice(0, 60)})`);
-    const cellsExpr = unwrap(prop(row, "cells") as ts.Expression);
-    rows.push({ key, path, cellsName: ts.isIdentifier(cellsExpr) ? cellsExpr.text : null, cells: cellsOf(cellsExpr) });
+    if (path === null) return fail(`a path reach can't read (${text(pathExpr)})`, where);
+    const cells: Record<string, string> = {};
+    for (const [mode, cellExpr] of entriesOf(cellsExpr, `${where} cells`)) {
+      const cell = stringOf(cellExpr);
+      if (cell !== null) cells[mode] = cell;
+      else if (ON_SALE_MODE.test(mode)) return fail(`a gateway cell reach can't read (${mode}: ${text(cellExpr)})`, `${where} cells`);
+    }
+    const c = unwrap(cellsExpr);
+    rows.push({ key, path, cellsName: ts.isIdentifier(c) ? c.text : null, cells });
   }
   return rows;
 }
@@ -259,30 +314,20 @@ function rowFor(route: string, rows: readonly RouteMapRow[]): RouteMapRow | null
   return best;
 }
 
-/**
- * R-70: whether any plan on sale can open the page, from its row's gateway cells. "closed" carries the reason line;
- * "unreadable" means no readable cell opens it but at least one cell couldn't be read (kept, and printed).
- */
-function onSaleAccess(page: Page, rows: readonly RouteMapRow[]): { kind: "open" } | { kind: "closed" | "unreadable"; reason: string } {
+/** R-70: whether any plan on sale can open the page, from its row's gateway cells. "closed" carries the reason line. */
+function onSaleAccess(page: Page, rows: readonly RouteMapRow[]): { kind: "open" } | { kind: "closed"; reason: string } {
   const row = rowFor(page.route, rows);
   if (row === null) return { kind: "open" };
   const modes = Object.keys(row.cells).filter((m) => ON_SALE_MODE.test(m)).sort();
   if (modes.length === 0) return { kind: "open" };
-  const unreadable: string[] = [];
   for (const m of modes) {
-    const cell = row.cells[m];
-    if (cell === null || cell === undefined) {
-      unreadable.push(m);
-      continue;
-    }
+    const cell = row.cells[m] as string;
     const closed = CLOSED_CELLS.has(cell) || (cell === OWN_PAGE_ONLY_CELL && page.route !== row.path);
     if (!closed) return { kind: "open" };
   }
-  const head = `route-map row "${row.key}"`;
-  if (unreadable.length > 0) return { kind: "unreadable", reason: `${head}: ${unreadable.map((m) => `${m} unreadable`).join(", ")}` };
   const cells = modes.map((m) => `${m} ${row.cells[m]}`).join(", ");
   const ownOnly = modes.some((m) => row.cells[m] === OWN_PAGE_ONLY_CELL) ? `; only ${row.path} is their home` : "";
-  return { kind: "closed", reason: `${head}${row.cellsName ? `, cells ${row.cellsName}` : ""}: ${cells}${ownOnly}` };
+  return { kind: "closed", reason: `route-map row "${row.key}"${row.cellsName ? `, cells ${row.cellsName}` : ""}: ${cells}${ownOnly}` };
 }
 
 const git = (repo: string, args: string[]): string => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
@@ -305,7 +350,7 @@ export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } =
     if (read === null) throw new Error(`${ROUTE_MAP_FILE} @ ${commit.slice(0, 7)} has no route table reach can read`);
     rows = read;
   }
-  const out: AppPages = { commit, pages: [], redirectOnly: [], help: [], notOnSale: [], keptUnreadable: [] };
+  const out: AppPages = { commit, pages: [], redirectOnly: [], help: [], notOnSale: [] };
   for (const file of files) {
     const page = { file, route: routeOf(file) };
     if (isHelpPage(page.route)) {
@@ -321,7 +366,6 @@ export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } =
       out.notOnSale.push({ ...page, reason: access.reason });
       continue;
     }
-    if (access.kind === "unreadable") out.keptUnreadable.push({ ...page, reason: access.reason });
     out.pages.push(page);
   }
   return out;
@@ -514,7 +558,6 @@ export function reachLines(app: string, bundle: HelpBundle, pages: AppPages, at:
     ...pages.redirectOnly.map((p) => `EXCLUDED (redirect-only): ${p.route} (${p.file})`),
     ...pages.help.map((p) => `EXCLUDED (help page): ${p.route}`),
     ...pages.notOnSale.map((p) => `EXCLUDED (no plan on sale opens it): ${p.route} (${p.reason})`),
-    ...pages.keptUnreadable.map((p) => `KEPT (route-map cell not a literal): ${p.route} (${p.reason})`),
     `UNTAGGED: ${r.untagged.length} of ${r.y}`,
     ...r.untagged.map((p) => `  ${p.route}`),
     `DEAD TAGS: ${r.deadTags.length}`,
@@ -547,6 +590,8 @@ export async function runReach(o: ReachRunOptions): Promise<number> {
   try {
     app = appPages(o.appRepo, { fetch: !o.noFetch });
   } catch (err) {
+    // R-74: a route-map shape reach can't read is its own unknown line, naming the shape and the row.
+    if (err instanceof RouteMapUnreadable) return unknown(`route map: ${err.message}`);
     return unknown(`app repo unreadable: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
   }
   let lines: string[];

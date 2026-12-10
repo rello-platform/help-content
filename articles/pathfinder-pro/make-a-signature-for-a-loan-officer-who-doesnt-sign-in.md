@@ -3,7 +3,7 @@
 # Labels checked at PathfinderPro origin/main 3648dc36. FACTS says $5 a month (the live pricing page); PathfinderPro's
 # code holds no price (extras/catalog.ts:26-29: prices come only from Rello's catalog read, "no price literal in PFP"),
 # so the article points to the price on the Extras row instead of typing a number.
-# No goTo on the two Extras steps: the Extras section carries no data-guide key (BillingTab.tsx:171 renders it bare).
+# No goTo on the two Extras steps: the Extras section carries no data-guide key (BillingTab.tsx:168 renders it bare).
 title: Make a signature for a loan officer who doesn't sign in
 type: how-to
 topic: email-signature

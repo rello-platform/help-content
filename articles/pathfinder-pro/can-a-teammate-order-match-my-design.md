@@ -4,7 +4,9 @@
 # anything is written or charged); signature/match-my-design-owner.ts:15-17 (the refusal is the billing line, word for
 # word) → gateway/billing-owner-lines.ts:22 ("Only your account's owner or an admin can manage billing.");
 # email-signature/MatchMyDesign.tsx:143-146 (the line replaces the button). FACTS-vs-code: FACTS H-6 says "one request
-# per company"; the route allows one OPEN request per signature (route.ts:36), so this FAQ doesn't repeat it.
+# per company". The service allows one OPEN request per account (signature/design-request.ts:815-817 openOnAccount by
+# tenantId; :985-987 refuses a second, 409 open_request); route.ts:36's "per signature" comment is stale (HA-601, R-65).
+# This FAQ doesn't repeat the limit.
 # R-47: Check Your Rate plans don't include Email Signature (gateway/route-map.ts:621).
 title: Can a teammate order Match my design?
 type: faq

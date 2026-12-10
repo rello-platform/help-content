@@ -4,6 +4,8 @@
 # :129-145, where Settings has no Compliance link and the way there is Get Started; readiness.ts:4-8). The Identity form
 # is another app's form framed inside PathfinderPro: its labels are not in PathfinderPro code, so this article names
 # only the Get Started step and its coach line.
+# HA-366 (R-51): the visible legend is "Licensed states" (settings/compliance/ComplianceSettingsForm.tsx:395 @ 1fc4004b);
+# "Licensed US states" is only the group's aria-label (:408).
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
@@ -48,7 +50,7 @@ Under **Your licensing**, type your number in **Individual NMLS ID**.
 :::
 
 :::step{title="Tick your states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Under **Licensed US states**, tick every state you're licensed in.
+Under **Licensed states**, tick every state you're licensed in.
 :::
 
 :::step{title="Save" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}

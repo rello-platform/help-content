@@ -2,6 +2,8 @@
 # FACTS-PFP-HELP-261209 §4.1 H-17 (§1.5, §2C trial). Labels checked at PathfinderPro origin/main 3648dc36
 # (locked-features.ts:57,88; lock-button.ts; CyrAddOnOffer.tsx; cyr-addon/shared.ts). Trial words: R-43 ("a free 14-day
 # trial the first time you add it"). The lock page and the plans page carry no data-guide key: no goTo there.
+# HA-364 (R-51): the stop takes two presses: gateway/CyrAddOnOffer.tsx:836-854 @ 1fc4004b (first press :836, then "Turn off your free trial?" :844,
+# "Turn off my trial" :851, "Keep my trial" :854).
 title: Start a Check Your Rate free trial on Signature or Rates
 type: how-to
 topic: check-your-rate
@@ -72,7 +74,7 @@ Choose **Check Your Rate** in your menu again. It opens now. See [[put-your-chec
 - The card shows the price after the trial.
 - We email you a reminder at least 3 days before your trial ends.
 - Check Your Rate is billed on its own, so nothing on your plan changes.
-- To stop, press **Turn off my trial** before the trial ends. You find it on the trial card in **Settings & Billing**, under **Billing**. You aren't charged, and Check Your Rate stays on until the trial ends.
+- To stop, press **Turn off my trial** before the trial ends. You find it on the trial card in **Settings & Billing**, under **Billing**. A box asks you to confirm: press **Turn off my trial** again, or **Keep my trial** to go back. You aren't charged, and Check Your Rate stays on until the trial ends.
 :::
 
 :::callout{kind="tip"}

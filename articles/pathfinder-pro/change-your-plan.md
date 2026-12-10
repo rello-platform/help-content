@@ -2,6 +2,8 @@
 # FACTS-PFP-HELP-261209 §4.1 H-18 (§1.5 "Change plan"). Labels checked at PathfinderPro origin/main 3648dc36
 # (UpgradeSalesPage.tsx, PlanSwitchPanel.tsx, plan-switch/outcome.ts:156-178, billing-owner-lines.ts). The plans page
 # carries no data-guide key: no goTo. The credit line is FACTS §1.5's wording (PFP-GATEWAY spec §4.10), → Rallyroo KA.
+# HA-364 (R-51): with requiresConfirmation the terms box is not on the preview (components/gateway/PlanSwitchPanel.tsx:739-740)
+# but inside the Review and confirm dialog (:315-326, opened by :774); Confirm the change stays off until it is ticked (:336-339) @ 1fc4004b.
 title: Change your plan
 type: how-to
 topic: plan-billing
@@ -54,11 +56,11 @@ Press **Switch to** and the plan's name. Nothing changes yet. You see the lines 
 :::
 
 :::step{title="Agree to the terms" shot="pfp.upgrade.plan-preview"}
-If there is a box to tick, read the terms and tick it.
+If there is a box to tick, read the terms and tick it. On some changes the box shows only after **Review and confirm**, in the next step.
 :::
 
 :::step{title="Confirm the change" shot="pfp.upgrade.plan-confirm"}
-Press **Switch to** and the plan's name again. If it shows **Review and confirm**, press it, check the details, then press **Confirm the change**. When it is done, it says **Your plan has changed.**
+Press **Switch to** and the plan's name again. If it shows **Review and confirm** instead, press it and check the details. If there is a box to tick there, read the terms and tick it. Then press **Confirm the change**. When it is done, it says **Your plan has changed.**
 :::
 
 ## More about this

@@ -1,6 +1,10 @@
 ---
 # FACTS-PFP-HELP-261209 §4.1 H-12 (§2C Screen 2). Labels checked at PathfinderPro origin/main 3648dc36.
 # plans: the two Check Your Rate plans; Signature and Rates get it only with the add-on, said in the text (R-20 item 2).
+# HA-361 (R-51): empty Logo = follow settings: check-your-rate/editor-rules.ts:72-88 (logoInUse, logoToSave) @ 1fc4004b;
+# settings logo = the officer's brand logo, else the company's (settings-logo.ts:1-18); team: company look first
+# (CheckYourRateEditor.tsx:1064-1065, company-look.ts:66-77); company name only when there is no settings logo (:2402-2404);
+# "From your settings" :2406.
 title: Change how your Check Your Rate page looks
 type: how-to
 topic: check-your-rate
@@ -49,7 +53,9 @@ Press the **Titles & Paragraph** step. Type in **Title**, **Top paragraph**, **C
 :::
 
 :::step{title="Add your logo" shot="pfp.cyr.style-logo" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Style** step. In **Logo**, type the web address of your logo. Leave it empty to show your company name.
+Press the **Style** step. In **Logo**, type the web address of your logo.
+
+If you leave it empty, the page uses the logo from your settings, if you have one. The box then shows that address and says "From your settings". On {{plan:check-your-rate-team}}, the company look's logo comes first. With no logo anywhere, the page shows your company name.
 :::
 
 :::step{title="Pick your colors" shot="pfp.cyr.style-colors" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

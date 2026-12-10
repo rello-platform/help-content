@@ -45,7 +45,7 @@ Press **Download my data**. It says **Preparing your download…**, then your do
 :::
 
 :::step{title="Open the ZIP file" shot="pfp.settings.data-export"}
-Find the ZIP file in your browser's downloads. Inside is a spreadsheet (CSV) for each kind of record, and a README that explains each file.
+Find the ZIP file in your browser's downloads. A ZIP file packs many files into one. Open it, often with a double-click, to see them. Inside is a spreadsheet (CSV) for each kind of record, and a README: a short file that explains each one.
 :::
 
 ## After your plan ends

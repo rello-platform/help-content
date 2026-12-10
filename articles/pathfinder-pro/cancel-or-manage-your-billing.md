@@ -2,7 +2,9 @@
 # FACTS-PFP-HELP-261209 §4.1 H-19 (§1.5 "Cancel a plan"). Labels checked at PathfinderPro origin/main 3648dc36
 # (settings/BillingTab.tsx, RateWatchWarning.tsx:8-12, billing-owner-lines.ts; the "Manage billing" button is rello-ui
 # v2.62.0 SpendPanel.tsx:161). What the billing portal offers is set in the payment provider, not in PFP code: FACTS's
-# "cards, invoices and cancelling" is kept, and the difference is listed in the a4-91 paste-back.
+# "cards, invoices and cancelling" was kept in the first draft; HA-362 / R-51 replaced it: PFP opens the portal with only a
+# return address (settings/BillingTab.tsx:79-85), and no code we hold shows the portal's cancel setting, so the article says
+# only what the code holds (card, invoices) and R-51's cancel words, exactly.
 title: Cancel or manage your billing
 type: how-to
 topic: plan-billing
@@ -12,8 +14,9 @@ audience: owner
 lastChecked: "2026-12-10"
 checkedAt: "3648dc36"
 quickAnswer: >-
-  Open **Settings & Billing** and the **Billing** tab. Press **Manage billing** to open the secure billing portal. There
-  you can change your card, see your invoices and cancel. Only your account's owner or an admin can do this.
+  Open **Settings & Billing** and the **Billing** tab. Press **Manage billing** to open your billing page, where you can
+  update your card and see invoices. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it
+  for you. Only your account's owner or an admin can do this.
 path: [Your name, Settings & Billing, Billing, Manage billing]
 shots:
   - id: pfp.settings.billing
@@ -41,16 +44,18 @@ shortLink: billing
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 
-:::step{title="Open the billing portal" shot="pfp.settings.billing-manage" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Press **Manage billing**. The secure billing portal opens.
+:::step{title="Open your billing page" shot="pfp.settings.billing-manage" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Press **Manage billing**. Your billing page opens.
 :::
 
 :::step{title="Make your change" shot="pfp.illustration.billing-portal"}
-In the portal, change your card, see and download your invoices, or cancel your plan. Follow the portal's steps.
+On your billing page, update your card or see your invoices. Follow the page's steps.
+
+To cancel: if you see **Cancel plan** there, use it. If you don't, contact us and we'll cancel it for you.
 :::
 
 :::step{title="Come back" shot="pfp.settings.billing"}
-When you are done, use the portal's link back. You return to **Billing**.
+When you are done, use the page's link back. You return to **Billing**.
 :::
 
 ## More about this

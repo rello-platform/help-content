@@ -3,6 +3,10 @@
 # (step-status.ts, RateCheckTextSection.tsx, status-copy.ts, texts-copy.ts). Title: FACTS's "Let agents text you for a
 # rate (Rate Check by Text)" starts with "Let", which HOW_TO_VERBS (src/schema.ts:76) refuses; this title keeps the
 # meaning (KA asked in the a4-91 paste-back). Price: R-43 ("Rate Check by Text setup $29 one time").
+# HA-360 (R-51): the form's variants, settings/RateCheckTextSection.tsx @ 1fc4004b (unchanged since 3648dc36): registered
+# team business :547-553 ("Your team's business is already registered … You don't need to enter business details again");
+# no EIN question for Sole proprietorship / Branch of a brokerage :505-509, :579-581 (contract.ts:138); company pays
+# :454-464 (status-copy.ts:95 COMPANY_PAYS_SETUP_COPY) in place of the fee checkbox :465-485; Submit off until ticked :662.
 title: Turn on Rate Check by Text so agents can text you for a rate
 type: how-to
 topic: check-your-rate
@@ -33,10 +37,10 @@ shortLink: rate-check-text
 ---
 
 :::callout{kind="before-you-start"}
-- Have your business type and your EIN, if you have one.
-- Have your exact legal name, as printed on your IRS letter, and your website. The website must start with https:// and open without a login.
-- Have the name and job title of the person who can sign for your business.
-- No EIN? Have a real US mobile number, not an internet phone number.
+- On a team whose business is already registered, you need none of this. The form says so.
+- Otherwise, have your business type and your EIN, if you have one. An EIN is your business's tax number from the IRS.
+- With an EIN: have your exact legal name, as printed on your IRS letter, and your website. The website must start with https:// and open without a login. Have the name and job title of the person who can sign for your business.
+- No EIN, or your business type is Sole proprietorship or Branch of a brokerage? Have a real US mobile number, not an internet phone number.
 :::
 
 ## Steps
@@ -50,11 +54,15 @@ Press **Turn on Rate Check by text**.
 :::
 
 :::step{title="Fill in your business details" shot="pfp.cyr.rate-check-form" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Choose your **Business type**. Answer **Do you have an EIN?** Then fill in each box the form shows.
+If the form says "Your team's business is already registered", there is nothing to fill in here. Go to the next step.
+
+Otherwise, choose your **Business type**. Most types then ask **Do you have an EIN?**: answer it. **Sole proprietorship** and **Branch of a brokerage** don't ask. Then fill in each box the form shows.
 :::
 
 :::step{title="Agree to the setup fee" shot="pfp.cyr.rate-check-fee" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Read the **Texting setup fee** box and tick it.
+If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is nothing to tick. Go to the next step.
+
+Otherwise, read the **Texting setup fee** box and tick it. **Submit** stays off until you do.
 :::
 
 :::step{title="Send it" shot="pfp.cyr.rate-check-fee" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
@@ -71,7 +79,7 @@ Come back to this step to see where it stands. It starts at **Sent to the carrie
 - It is optional. Check Your Rate works the same either way.
 - Agents can text RATE CHECK, RATE or REVIEW, then the price, down payment or loan amount, credit score and ZIP, in any order. Missing details are asked for by text.
 - Their texts show in **Pipeline**, under **Rate Checks**.
-- Your first rate checks each month are free. The setup box shows how many.
+- Your first rate checks each month are free. When you pay the setup yourself, the setup box shows how many.
 - The setup fee is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
 - On {{plan:check-your-rate-team}}, your company may pay the setup for you. Then the box says so, and nothing is charged to you.
 - A review can take minutes, or 7 or more business days.

@@ -32,7 +32,7 @@ shortLink: cyr-domain
 
 :::callout{kind="before-you-start"}
 - Use a subdomain of your own website, like rates.yourcompany.com. A bare domain like yourcompany.com isn't supported.
-- Know where your domain's DNS is managed, and have that sign-in. It is often the company you bought the domain from.
+- Know where your domain's {{term:DNS}} is managed, and have that sign-in. DNS is your domain's settings: they tell the internet where your domain points. They are often kept by the company you bought the domain from.
 - Save your main page first. Any change saves it.
 :::
 

@@ -7,6 +7,7 @@
 # The unknown state's screen words contain a word the build refuses (DISCOVERED by wave 1), so they are described, not quoted.
 # Team member (R-47): gateway/setup-progress.ts stepIdsFor (team step owner-only), readBatch lenders read by tenantId
 # (the company's lenders); no Add a lender for a member (MyRatesSimple.tsx:56-59).
+# HA-445 (R-55, as R-51 HA-366): visible legend "Licensed states" (compliance/ComplianceSettingsForm.tsx:395; :408 is the aria-label).
 title: What your Get started steps check
 type: explainer
 topic: account-settings
@@ -44,7 +45,7 @@ shortLink: setup-steps
 - **Set assumptions for any rate:** every loan type your lenders have rates for has assumptions. They can be its own, or your default where it fits.
 - **Turn on your lenders:** at least one lender is turned on.
 - **Set how you're paid:** your pay is saved for a lender you turned on.
-- **Confirm your licensed states:** at least one state is saved under **Licensed US states**. The step's line says "your disclosures are saved".
+- **Confirm your licensed states:** at least one state is saved under **Licensed states**. The step's line says "your disclosures are saved".
 - **Put your rates on your website:** your widget is first seen on your website.
 - **Add rates to your email signature:** your signature is saved.
 - **Set up Check Your Rate:** your page is turned on and saved.

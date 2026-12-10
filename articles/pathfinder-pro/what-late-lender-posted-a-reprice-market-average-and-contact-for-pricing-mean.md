@@ -7,6 +7,8 @@
 # ("Yesterday's sheet", "Last sheet <date>") and reads "Late" only when that day can't be read.
 # Team member (R-47): chip lines live in LenderChips (owner-only, MyRatesSimple.tsx:56-59, 127-134); a member sees
 # TeamLendersCard and TodaysRatesTable (MyRatesSimple.tsx:126, 136); member edits only when Unlocked (TeamLendersCard.tsx:315).
+# HA-443 (R-55): "Rates in" = fresh with no valid time, or received_time_unknown (pricing exists, its receipt time doesn't):
+# board2-shared.tsx:66-67, 76-77; tenant-lender-freshness.ts:35-39, 75-81 @ 1fc4004b.
 title: What "Late", "Lender posted a reprice", "Market average" and "Contact for pricing" mean
 type: explainer
 topic: rates
@@ -37,7 +39,8 @@ You see these words on **My Rates**: under each lender in **Your lenders**, and 
 
 ## Under each lender
 
-- **"Updated"** and a time, or **"Rates in":** a current {{term:rate sheet}} came in. The time is when it came.
+- **"Updated"** and a time: the lender's {{term:rate sheet}} is current. The time is when it came in.
+- **"Rates in":** the lender has rates. It doesn't say when its sheet came in, so it doesn't mean a sheet came today.
 - **"Yesterday's sheet"** or **"Last sheet"** and a date: the lender is {{term:Late}}. No new sheet came by the end of the next business day. Sometimes this reads **"Late"**.
 - **"No rates yet":** this lender hasn't sent a sheet yet.
 

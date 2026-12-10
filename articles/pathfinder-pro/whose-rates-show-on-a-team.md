@@ -6,6 +6,8 @@
 # officer-lender-layer.ts:1-23 (rules), :48-62 (words); rates/my-rates-simple/TeamLendersCard.tsx:60-62, 151-306, 406-470,
 # 662-663. The rate source has no screen to change it @ 1fc4004b (setSharedRateSourceByOwner has no caller), so the
 # article names none.
+# HA-446 (R-55): the source is chosen at first setup as the one active loan officer who owns the account, and kept after
+# (gateway/shared-rate-source.ts:38-55, 59-71 @ 1fc4004b), so the article says "normally your account owner".
 title: Whose rates show on a team
 type: explainer
 topic: rates
@@ -15,7 +17,8 @@ audience: everyone
 lastChecked: "2026-12-10"
 checkedAt: "1fc4004b"
 quickAnswer: >-
-  Every email signature on an account shows the same rates: your account owner's. On Check Your Rate Team, the owner
+  Every email signature on an account shows the same rates: the account's rate source, normally your account owner. On
+  Check Your Rate Team, the owner
   chooses Locked or Unlocked. Locked: every loan officer quotes with the company's lenders and pricing. Unlocked: each
   officer starts there and can change their own, and their changes affect only their quotes.
 shots:
@@ -35,11 +38,11 @@ shortLink: team-rates
 
 ## Email signatures on Signature and Rates
 
-Every signature on your account shows the same rates: those of your account's {{term:Rate source|rate source}}. That is your account owner.
+Every signature on your account shows the same rates: those of your account's {{term:Rate source|rate source}}. That is normally your account owner.
 
 - This includes the signatures you make for loan officers who don't sign in.
 - It includes loan officers with their own login, too. They edit their own signature, but the rate line shows the account's rates.
-- The rates come from the owner's lenders, pay and sample borrower on **My Rates**.
+- The rates come from the rate source's lenders, pay and sample borrower on **My Rates**.
 
 ::figure{image="pfp.email-signature.page" caption="Email Signature. Every signature on the account shows the account's rates."}
 

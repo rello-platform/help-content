@@ -7,6 +7,7 @@
 # Rate Watch: check-your-rate/rate-watch-end.ts:6-8. LEFT OUT: what happens after the 30 days (decided outside
 # PathfinderPro, which never times the window: export-only.ts:6-8).
 # Team member (R-47): download owner/admin (data-export/words.ts); start a plan owner/admin (billing-owner-lines.ts:19, 22).
+# HA-445 (R-55): ZIP explained in the same words as wave 2b's download-your-data (#10 @ 5bb79b07).
 title: What happens when your plan ends
 type: explainer
 topic: plan-billing
@@ -53,7 +54,7 @@ The menu shows only **Settings & Billing** and **Resubscribe**. If you still pay
 
 :::step{title="Download your data" shot="pfp.plan-ended"}
 <!-- No goTo: /plan-ended carries no data-guide key @ 1fc4004b. -->
-On **Your plan has ended**, press **Download my data**. Check your browser's downloads for the ZIP file.
+On **Your plan has ended**, press **Download my data**. Check your browser's downloads for the ZIP file. A ZIP file packs many files into one. Open it, often with a double-click, to see them.
 :::
 
 :::step{title="Start a plan again" shot="pfp.plan-ended"}

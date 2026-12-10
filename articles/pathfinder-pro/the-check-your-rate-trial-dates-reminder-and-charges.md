@@ -7,6 +7,9 @@
 # Turn off: CyrAddOnOffer.tsx:830-851, words shared.ts:169-172. Owner or admin only: CyrAddOnOffer.tsx:26-28.
 # "The first time you add it": R-43 (one trial per company). No price is written (R-43 lists none for Check Your Rate).
 # Team member (R-47): gateway/billing-owner-lines.ts:18 (cyr), :22 (billing); BillingOwnerNote in BillingTab.tsx:152-157.
+# HA-441 (R-55 → R-51): Manage billing opens the portal with only a return address (settings/BillingTab.tsx:79-85); the cancel
+# words are R-51's exactly. HA-442 (R-55): Team texting setup at checkout: app/pricing/PricingClient.tsx:437-451
+# ("Texting setup, charged now", officers × companyPaidTextingSetup); amount $29 per number from R-43.
 title: "The Check Your Rate trial: dates, reminder and charges"
 type: explainer
 topic: plan-billing
@@ -61,7 +64,8 @@ Before you start, the screen shows these terms, with your own dates and price fi
 
 ## Charges
 
-- Nothing is charged when the trial starts.
+- Nothing is charged for Check Your Rate when the trial starts.
+- On {{plan:check-your-rate-team}}, if your company pays for texting, the one-time $29 texting setup for each loan officer's number is charged at checkout. Checkout shows it as "Texting setup, charged now".
 - When the trial ends, you are charged the price shown, plus tax, unless you cancelled. Then it renews until you cancel.
 - On Signature or Rates, Check Your Rate is billed on its own. Nothing on your plan changes.
 
@@ -79,6 +83,6 @@ Press **Turn off my trial**. Then press **Turn off my trial** again to confirm, 
 You see: "Your trial is turned off. Check Your Rate stays on until" the end date, "then it stops. Nothing is charged."
 
 :::callout{kind="good-to-know"}
-- On the Check Your Rate plans, cancel through **Manage billing** on the **Billing** tab before the trial ends. Only your account's owner or an admin sees **Manage billing**. Anyone else sees: "Only your account's owner or an admin can manage billing."
+- On the Check Your Rate plans, press **Manage billing** on the **Billing** tab before the trial ends. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it for you. Only your account's owner or an admin sees **Manage billing**. Anyone else sees: "Only your account's owner or an admin can manage billing."
 - When Check Your Rate stops, your borrowers' Rate Watch emails stop too. See [[rate-watch-what-your-borrowers-get]].
 :::

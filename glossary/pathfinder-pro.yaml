@@ -131,6 +131,9 @@ terms:
     meaning: "A subdomain of your own website, like rates.yourcompany.com, that shows your Check Your Rate page."
     aliases: [custom domain]
     seeAlso: connect-your-own-domain-to-check-your-rate
+  - term: DNS
+    meaning: "Your domain's settings. They tell the internet where your domain points. Often kept where you bought the domain."
+    seeAlso: connect-your-own-domain-to-check-your-rate
   - term: CNAME record
     meaning: "The one DNS record that points your own domain at your Check Your Rate page."
     aliases: [CNAME]
@@ -142,7 +145,7 @@ terms:
     meaning: "The web address where borrowers apply with you. Your Check Your Rate page uses it."
     seeAlso: add-your-apply-now-link-to-check-your-rate
   - term: Billing portal
-    meaning: "The secure page Manage billing opens, for your card, your invoices and cancelling."
+    meaning: "The secure page Manage billing opens, where you can update your card and see invoices."
     seeAlso: cancel-or-manage-your-billing
   - term: Locked
     meaning: "On Check Your Rate Team, every loan officer uses the company's lenders and pricing. New teams start Locked."

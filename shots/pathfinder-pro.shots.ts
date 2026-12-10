@@ -126,6 +126,9 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // R-59: this list is 1043 px at 1440 wide (a1-104), taller than the list's 900 px view; 1200 fits it with the
+      // runner's 80 px of headroom (1123) and 77 px to spare. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1200 },
     },
     {
       id: "pfp.my-rates.lenders",

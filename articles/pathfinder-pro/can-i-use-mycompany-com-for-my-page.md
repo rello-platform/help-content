@@ -16,6 +16,7 @@ quickAnswer: >-
   Not the bare domain. Use a subdomain of it, like rates.mycompany.com. A bare domain like mycompany.com isn't
   supported.
 related:
+  - connect-your-own-domain-to-check-your-rate
   - my-custom-domain-wont-connect
   - put-your-check-your-rate-page-live-and-share-it
 shortLink: faq-bare-domain
@@ -25,4 +26,5 @@ shortLink: faq-bare-domain
 
 - Your company's owner account adds the domain, under **Use your own domain** on **Go Live**. On Check Your Rate Team, as a loan officer, ask your owner.
 - Once it's connected, your other pages answer on the same domain.
+- See [[connect-your-own-domain-to-check-your-rate]] for the steps.
 - Is it not connecting? See [[my-custom-domain-wont-connect]].

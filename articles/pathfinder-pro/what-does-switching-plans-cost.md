@@ -17,6 +17,7 @@ quickAnswer: >-
   You see the exact cost before anything changes. On the plans page, press **Switch to** and the plan's name. You see
   each line of your new bill, the **Total** and what is **Due now**. Nothing changes until you confirm.
 related:
+  - change-your-plan
   - checkout-didnt-go-through
 shortLink: faq-switch-cost
 ---
@@ -24,3 +25,4 @@ shortLink: faq-switch-cost
 ## More
 
 - Only your account's owner or an admin can change the plan. On Check Your Rate Team, as a loan officer, ask your owner.
+- See [[change-your-plan]] for each step.

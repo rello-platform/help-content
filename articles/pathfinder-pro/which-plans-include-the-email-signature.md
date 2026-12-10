@@ -17,6 +17,7 @@ quickAnswer: >-
   {{plan:signature}} and {{plan:rates}}. Check Your Rate and Check Your Rate Team don't include it. On those plans,
   your menu shows **Email Signature** with a lock.
 related:
+  - start-a-check-your-rate-free-trial-on-signature-or-rates
   - get-started-with-signature
   - get-started-with-rates
 shortLink: faq-signature-plans
@@ -24,5 +25,5 @@ shortLink: faq-signature-plans
 
 ## More
 
-- To have both, choose {{plan:signature}} or {{plan:rates}} and add Check Your Rate to it.
+- To have both, choose {{plan:signature}} or {{plan:rates}} and add Check Your Rate to it. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
 - See [[get-started-with-signature]] to set yours up.

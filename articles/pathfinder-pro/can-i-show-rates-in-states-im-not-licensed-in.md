@@ -17,6 +17,7 @@ checkedAt: "1fc4004b"
 quickAnswer: >-
   Yes. Quotes work in every state. The states you're licensed in decide which state disclosure shows on a quote.
 related:
+  - save-your-nmls-and-licensed-states
   - get-started-with-check-your-rate
   - put-your-check-your-rate-page-live-and-share-it
 shortLink: faq-states
@@ -24,5 +25,5 @@ shortLink: faq-states
 
 ## More
 
-- Save your states on **Get Started**, in the **Confirm your licensed states** step.
+- Save your states on **Get Started**, in the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].
 - A state you don't save still gets quotes. It doesn't get that state's disclosure.

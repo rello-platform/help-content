@@ -32,6 +32,9 @@ related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
   - set-the-sample-borrower-behind-your-rates
+  - give-a-loan-type-its-own-sample-borrower
+  - ask-us-to-add-a-lender
+  - choose-locked-or-unlocked-lenders-for-your-team
 shortLink: market-average
 ---
 
@@ -54,7 +57,7 @@ Click your name in the top right corner and choose **My Rates**. Under **Your le
 :::
 
 :::step{title="Turn on more lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Add more lenders and turn them on, so more lenders compete for that loan type. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+Add more lenders and turn them on, so more lenders compete for that loan type. See [[turn-on-your-lenders-and-set-how-youre-paid]]. Is the lender you want missing from the list? See [[ask-us-to-add-a-lender]].
 :::
 
 :::step{title="Check your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
@@ -62,13 +65,13 @@ Under **Set Your Default Assumptions**, check the credit score and loan amount m
 :::
 
 :::step{title="Give the loan type its own borrower" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Give that loan type its own borrower, like a jumbo loan amount, then press **Save**.
+On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Give that loan type its own borrower, like a jumbo loan amount, then press **Save**. See [[give-a-loan-type-its-own-sample-borrower]].
 :::
 
 ## On Check Your Rate Team, as a loan officer
 
 :::step{title="Use your company's lenders" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Find **Your company's lenders**. If you can change your own, press **Use this lender** on one your company doesn't use. If they are locked, ask your owner to turn on more lenders.
+Find **Your company's lenders**. If you can change your own, press **Use this lender** on one your company doesn't use. If they are locked, ask your owner to turn on more lenders. Your owner can also unlock them. See [[choose-locked-or-unlocked-lenders-for-your-team]].
 :::
 
 ## More about this

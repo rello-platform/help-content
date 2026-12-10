@@ -27,6 +27,8 @@ related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
   - add-your-signature-to-gmail-outlook-or-apple-mail
+  - choose-which-loans-show-in-your-signature
+  - cancel-or-manage-your-billing
 shortLink: rate-line-gone
 ---
 
@@ -51,7 +53,7 @@ Turn on another lender whose sheets are current. If no lender is on, see [[my-le
 :::
 
 :::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Choose **Settings & Billing** in your menu and press the **Billing** tab. Check your plan is still active.
+Choose **Settings & Billing** in your menu and press the **Billing** tab. Check your plan is still active. See [[cancel-or-manage-your-billing]].
 :::
 
 :::step{title="Look at your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -61,7 +63,7 @@ Open **Email Signature** and check the preview. When your rates are current, the
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Keep at least one loan in your rate line.
+- Keep at least one loan in your rate line. See [[choose-which-loans-show-in-your-signature]].
 - Rates refresh on their own each morning.
 - **Late** is a warning only. A sheet counts as current for up to 7 days.
 :::

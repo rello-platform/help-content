@@ -27,6 +27,7 @@ related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate
   - my-page-says-live-but-borrowers-see-its-off
+  - save-your-nmls-and-licensed-states
 shortLink: cyr-wont-turn-on
 ---
 
@@ -47,7 +48,7 @@ In the message at the top of your page, press **Go to Identity →**.
 :::
 
 :::step{title="Save your NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Add your personal NMLS number, and your company NMLS number if it isn't there. Save.
+Add your personal NMLS number, and your company NMLS number if it isn't there. Save. See [[save-your-nmls-and-licensed-states]].
 :::
 
 :::step{title="Switch Page on again" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

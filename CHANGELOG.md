@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (R-49: the runner waits for the page; repo tooling, not in the package)
+
+- Before it captures, the runner waits until the page's own requests have settled (none in flight for 500 ms) and
+  nothing on the page is `aria-busy="true"` or shows a "Loading…" status. It waits after the first load, after the
+  last step and after any scroll. Past the limit (20 s; `settleTimeoutMs` in tests) the shot fails as "the page never
+  settled …", naming up to three pending requests or the loading indicator. A loading state is never captured. From
+  the first PathfinderPro shoot (a1-89): 4 of 7 pictures had caught a loading state.
+- A marker target below the fold is scrolled into view before markers are measured (80 px of headroom when the view
+  has room). A target, or the targets together, taller than the view fails the shot by name ("… is taller than the
+  view (H px in a V px view)"). On the phone picture the scroll is best effort.
+- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/taller` and `test/shoot-wait.test.ts` (5 tests, each red on
+  1d0e9f01; 5 of 5 mutants red).
+
 ## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
 
 - **`npm run preview -- --app <app> [--port 4400] [--host 127.0.0.1]`** (`scripts/preview.ts`, `scripts/preview-core.ts`;

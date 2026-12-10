@@ -1,5 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 H-2 (§2A Style). Labels checked at PathfinderPro origin/main 3648dc36.
+# HA-501 (R-47/R-56): a Check Your Rate Team loan officer sees "Your company's lenders" on My Rates
+# (MyRatesSimple.tsx:59, :125-133; TeamLendersCard.tsx:302); the member steps are in wave 1 ★5.
 title: Choose which loans show in your signature
 type: how-to
 topic: email-signature
@@ -65,5 +67,5 @@ Under **How the rate line shows**, press **Fade**, **Still row** or **Headline**
 Desktop Outlook for Windows shows only the first rate, not the fading list. Put the loan you most want seen in **Loan 1**.
 
 ### My rate line is gone.
-If your rates go 4 days without an update, the line hides until they're current. Check that your lenders are on in **My Rates**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+If your rates go 4 days without an update, the line hides until they're current. Check that your lenders are on in **My Rates**. See [[turn-on-your-lenders-and-set-how-youre-paid]]. A loan officer on a Check Your Rate Team sees **Your company's lenders** on **My Rates**. That article has the steps for loan officers.
 :::

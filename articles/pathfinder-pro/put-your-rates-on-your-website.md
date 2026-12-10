@@ -4,6 +4,9 @@
 # Wave 2a (H-8): PathfinderPro's own words re-checked at 3648dc36 (the page, its explainer card, "Turn on lenders").
 # The designer's control names are Home Scout's and not in PathfinderPro's code, so they are kept as M2 wrote them.
 # goTo: section:rate-widget is the Rate Widget page's own wrapper (HsEmbedPage.tsx:47-49, rate-widget/page.tsx:11).
+# HA-500 (R-47/R-56): a Check Your Rate Team loan officer has no Add a lender (MyRatesSimple.tsx:59, :125-133
+# showOwnerCards; TeamLendersCard.tsx:302 "Your company's lenders") and asks the owner. "Turn on lenders":
+# rate-widget-explainer-copy.ts:20-22, RateWidgetExplainer.tsx:48.
 title: Put your rates on your website
 type: how-to
 topic: rates
@@ -45,7 +48,7 @@ shortLink: rate-widget
 ---
 
 :::callout{kind="before-you-start"}
-- Turn on at least one lender on **My Rates**. Until a lender is on, the preview can't show your rates.
+- Turn on at least one lender on **My Rates**. Until a lender is on, the preview can't show your rates. A loan officer on a Check Your Rate Team sees **Your company's lenders** there instead.
 - Have a way to change your website. That might be your website builder (such as WordPress, Wix or Squarespace), or the person who runs your site.
 - Have the web address where borrowers apply. Your button will send them there.
 :::
@@ -102,6 +105,8 @@ Open your website builder. Add a block named HTML, Code or Embed where you want 
 :::callout{kind="troubleshooting"}
 ### The preview says it can't show my rates.
 No lender is turned on yet. Press **Turn on lenders** on the Rate Widget page, or go to **My Rates** and add one.
+
+On a Check Your Rate Team, a loan officer has no **Add a lender**. **My Rates** shows **Your company's lenders** instead. Ask your account owner to turn a lender on. See [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
 
 ### A loan says "Contact for pricing."
 None of your lenders has a price for that loan today. Pick a different loan, or turn on a lender who offers it.

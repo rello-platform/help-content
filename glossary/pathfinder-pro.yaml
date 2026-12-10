@@ -29,6 +29,7 @@ terms:
     meaning: "A $5-a-month signature for a loan officer who doesn't sign in."
   - term: Late
     meaning: "A lender hasn't sent a new sheet by the end of the next business day. A warning only."
+    seeAlso: what-late-lender-posted-a-reprice-market-average-and-contact-for-pricing-mean
   - term: Lender-paid (LPC)
     meaning: "You're paid by the lender; your markup raises the rate shown."
     aliases: [LPC, lender-paid]
@@ -69,6 +70,7 @@ terms:
     seeAlso: how-the-rates-your-clients-see-are-made
   - term: Rate Watch
     meaning: "Emails that keep a borrower up to date on their rate."
+    seeAlso: rate-watch-what-your-borrowers-get
   - term: Rate Widget
     meaning: "Your live rates on your own website."
     seeAlso: put-your-rates-on-your-website
@@ -147,3 +149,19 @@ terms:
   - term: Licensed states
     meaning: "The states you're licensed in. They decide which state disclosure shows on a quote."
     seeAlso: save-your-nmls-and-licensed-states
+  # Added in wave 2c (E-1..E-10); PathfinderPro @ 1fc4004b.
+  - term: Rate source
+    meaning: "The one person whose rates every email signature on your account shows: your account owner."
+    seeAlso: whose-rates-show-on-a-team
+  - term: Free trial
+    meaning: "Check Your Rate free for 14 days. Unless you cancel before it ends, it is then charged."
+    seeAlso: the-check-your-rate-trial-dates-reminder-and-charges
+  - term: Plan ended
+    meaning: "The 30 days after your plan ends. You can sign in to download your data and see Billing."
+    seeAlso: what-happens-when-your-plan-ends
+  - term: Copy again
+    meaning: "Paste your signature into your mail app again, after you change its words, buttons, contact details or design."
+    seeAlso: when-to-copy-your-signature-again
+  - term: Full PathfinderPro
+    meaning: "The Starter, Pro and Team plans: {{app}}'s full workstation. Not on sale yet: they say Coming soon."
+    seeAlso: what-each-plan-includes

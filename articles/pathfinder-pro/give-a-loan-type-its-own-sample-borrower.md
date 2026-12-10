@@ -1,0 +1,89 @@
+---
+# FACTS-PFP-HELP-261209 H-9 (§2B card 5, Custom Assumptions). Labels checked at PathfinderPro origin/main 3648dc36.
+# "Pick lender" is left out on purpose: FACTS §2B asks the PFP owner to confirm what it changes before an article says.
+# The category tab names come from @rello-platform/rate-types, not PFP, so the article doesn't quote them.
+title: Give a loan type its own sample borrower
+type: how-to
+topic: rates
+plans: [rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/rates]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Some loans need their own sample borrower, such as VA, jumbo or DSCR. On **My Rates**, open **Custom Assumptions**,
+  pick the loan type, fill in **Assumptions for this rate** and press **Save**. Loan types without one use your default
+  where it fits, or the standard one.
+path: [Your name, My Rates, Custom Assumptions]
+shots:
+  - id: pfp.my-rates.custom-assumptions
+    standIn: true
+  - id: pfp.my-rates.set-default
+    standIn: true
+video: coming-soon
+related:
+  - set-the-sample-borrower-behind-your-rates
+  - how-the-rates-your-clients-see-are-made
+  - turn-on-your-lenders-and-set-how-youre-paid
+shortLink: loan-type-borrower
+# R-47: Custom Assumptions renders for every Check Your Rate Team officer (rates/page.tsx:35 gateway-cyr; MyRatesSimple.tsx:140-145,
+# outside showOwnerCards); its writes are the officer's own (api/agent/assumptions/[rateType]/route.ts:399, session.agentId).
+---
+
+:::callout{kind="before-you-start"}
+- Save your main sample borrower first. See [[set-the-sample-borrower-behind-your-rates]].
+:::
+
+## Steps
+
+### Set one loan type
+
+:::step{title="Open My Rates" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Click your name in the top right corner. In the menu, choose **My Rates**.
+:::
+
+:::step{title="Find Custom Assumptions" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Scroll down to **Custom Assumptions**, below your sample borrower.
+:::
+
+:::step{title="Pick the loan type" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Press the tab for the kind of loan, then find the loan type in the list.
+:::
+
+:::step{title="Open its assumptions" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Press **Assumptions for this rate** on that loan type. To start from your default borrower, press **Set to Default**.
+:::
+
+:::step{title="Fill it in and save" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Change the details to fit this loan's usual borrower. Press **Save**.
+:::
+
+### Copy your default to every loan type
+
+:::step{title="Open Set Default" shot="pfp.my-rates.set-default" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+In **Custom Assumptions**, press **Set Default**. Once a default is saved, it reads **Default set · Set Default**.
+:::
+
+:::step{title="Match all to it" shot="pfp.my-rates.set-default" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Press **Match all to Default**. A warning names any loan types your default doesn't fit. Those are skipped.
+:::
+
+:::step{title="Confirm" shot="pfp.my-rates.set-default" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+Press **Proceed**. Your default is copied to every loan type it fits.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- The line under each loan type says which borrower it uses: your own for that loan, your default, or the standard one.
+- **Using your default assumptions** means your main sample borrower fits this loan.
+- **Your default doesn't fit this loan** means it uses the standard borrower instead. For example, a $400k loan doesn't fit a jumbo loan.
+- {{term:Standard assumptions}} are {{app}}'s sample borrower for a loan type you haven't set.
+- **Set Default** changes the same default borrower as **Set Your Default Assumptions** on this page.
+- On the {{plan:signature}} plan, **Custom Assumptions** isn't on the page.
+- On {{plan:check-your-rate-team}}, every loan officer sees **Custom Assumptions**, owner or not. Each one sets their own.
+:::
+
+:::callout{kind="tip"}
+- To go back to the default for one loan type, press **Remove** on it. Your browser asks you to confirm. Press **OK**.
+:::

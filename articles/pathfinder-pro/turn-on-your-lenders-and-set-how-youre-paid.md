@@ -36,6 +36,7 @@ related:
   - get-started-with-check-your-rate-team
   - get-started-with-rates
   - put-your-rates-on-your-website
+  - ask-us-to-add-a-lender
 shortLink: lenders
 ---
 

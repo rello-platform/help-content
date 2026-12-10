@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { isRedirectOnly, ownerPage, readRouteMap, routeOf, runReach } from "./reach-core.js";
+import { isRedirectOnly, ownerPage, readRouteMap, RouteMapUnreadable, routeOf, runReach } from "./reach-core.js";
 
 const APP = "pathfinder-pro";
 const BUNDLE_COMMIT = "1234567abcdef0123456789abcdef0123456789a";
@@ -267,6 +267,7 @@ const ROUTE_MAP_DATA = {
   "settings#billing": { label: "Billing", path: null, apiPrefixes: ["/api/billing"], cells: TODAY_ONLY },
   locked: { label: "Locked", path: LOCKED_PATH, apiPrefixes: [], cells: { full: soon() ? "allow" : "home", "gateway-rates": "allow", "gateway-cyr": "upgrade", lapsed: "upgrade" } },
 } as const satisfies Record<string, X>;
+export const ROUTE_MAP: Record<string, X> = ROUTE_MAP_DATA;
 export const ROUTE_KEYS = Object.keys(ROUTE_MAP_DATA);
 `;
 
@@ -374,12 +375,11 @@ describe("R-70: pages no plan on sale can open leave Y, each printed with its re
     assert.ok(!r.lines.includes("  /dashboard/leads/new"), r.lines.join("\n"));
   });
 
-  it("a route-map file with no table reach can read is UNKNOWN, exit 1, never a count", async () => {
+  it("R-77: a route-map file with no exported ROUTE_MAP is UNKNOWN, exit 1, never a count", async () => {
     const broken = commitApp({ ...GATED_PAGES, "src/lib/gateway/route-map.ts": "export const NOTHING = 1;\n" });
     const r = await reach({ appRepo: broken, bundlePath: bundleAt(GATED_BUNDLE) });
     assert.equal(r.code, 1, r.lines.join("\n"));
-    assert.equal(r.lines.length, 1, r.lines.join("\n"));
-    assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(app repo unreadable: .*route-map\\.ts.*no route table`));
+    assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: no exported const ROUTE_MAP at the module)`]);
   });
 
   it("a row whose path reach can't read makes the route map UNKNOWN (a page could fall to the wrong row)", async () => {
@@ -405,9 +405,10 @@ describe("R-70: the route map is read from the syntax tree", () => {
     assert.equal(map.length, 8);
   });
 
-  it("a file with no route table is null", () => {
-    assert.equal(readRouteMap("export const X = { a: 1 };\n"), null);
-    assert.equal(readRouteMap("const ROUTES = { a: { label: 'x' } };\n"), null);
+  it("R-77: a module without an exported const ROUTE_MAP throws RouteMapUnreadable, never null or a guessed table", () => {
+    for (const src of ["export const X = { a: 1 };\n", "const ROUTES = { a: { path: '/x', cells: {} } };\n"]) {
+      assert.throws(() => readRouteMap(src), (e: unknown) => e instanceof RouteMapUnreadable && e.message === "no exported const ROUTE_MAP at the module", src);
+    }
   });
 });
 
@@ -433,7 +434,8 @@ describe("R-70: which page Next.js serves a path from", () => {
 describe("R-74: a route-map shape reach can't read is UNKNOWN, exit 1, one line", () => {
   const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
   const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
-  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
+  // R-77: reach reads the table the module exports as ROUTE_MAP (PathfinderPro: `export const ROUTE_MAP = ROUTE_MAP_DATA`).
+  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": `${routeMap}\nexport const ROUTE_MAP = R;\n` }), bundlePath: bundleAt(ONE_BUNDLE) });
   const EXCLUDED = (cells: string, row = "r") => `EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "${row}": ${cells})`;
   const CLOSED = `'gateway-rates': 'upgrade', 'gateway-cyr': 'upgrade'`;
 
@@ -485,4 +487,79 @@ describe("R-74: a route-map shape reach can't read is UNKNOWN, exit 1, one line"
       assert.deepEqual(excluded, expect === "open" ? [] : [expect], label);
     });
   }
+});
+
+/**
+ * R-77 (HA-760, HA-761, A1): reach reads the table the module exports as `ROUTE_MAP`, followed to the const it names,
+ * never the first table-shaped const. AUDIT 14's inputs put a helper of rows before the real table; each is shown here
+ * with PathfinderPro's export line (route-map.ts:320 @ 4841c1d5), and once verbatim (no export: UNKNOWN).
+ */
+describe("R-77: the route table is the exported ROUTE_MAP", () => {
+  const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
+  const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
+  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
+  const EXPORT = "\nexport const ROUTE_MAP = ROUTE_MAP_DATA;\n";
+  const unknown = (shape: string) => [`REACH ${APP}: UNKNOWN (route map: ${shape})`];
+
+  it("AUDIT 14: a helper first, then the table's unresolved spread, is UNKNOWN", async () => {
+    const r = await run(`const BASE={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}}; export const ROUTE_MAP_DATA={...BASE,...chooseRows()};${EXPORT}`);
+    assert.equal(r.code, 1, r.lines.join("\n"));
+    assert.deepEqual(r.lines, unknown(`a spread reach can't resolve (...chooseRows()) at the route table`));
+  });
+
+  it("AUDIT 14: a helper first, then a row the table sets from a call, is UNKNOWN", async () => {
+    const r = await run(`const BASE={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade','gateway-cyr':'upgrade'}}}; export const ROUTE_MAP_DATA={...BASE,r:chooseRow()};${EXPORT}`);
+    assert.equal(r.code, 1, r.lines.join("\n"));
+    assert.deepEqual(r.lines, unknown(`a call (chooseRow()) at row "r"`));
+  });
+
+  it("AUDIT 14: a helper first, then the table's closed override: 0 of 0 with the row excluded", async () => {
+    const r = await run(`const BASE={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}}; export const ROUTE_MAP_DATA={...BASE,r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade','gateway-cyr':'upgrade'}}};${EXPORT}`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /, r.lines.join("\n"));
+    assert.deepEqual(
+      r.lines.filter((l) => l.startsWith("EXCLUDED (no plan on sale opens it)")),
+      ['EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "r": gateway-cyr upgrade, gateway-rates upgrade)'],
+    );
+  });
+
+  it("AUDIT 14's first input verbatim (no ROUTE_MAP export) is UNKNOWN: reach never guesses which const is the table", async () => {
+    const r = await run(`const BASE={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}}; export const ROUTE_MAP_DATA={...BASE,...chooseRows()};`);
+    assert.equal(r.code, 1, r.lines.join("\n"));
+    assert.deepEqual(r.lines, unknown("no exported const ROUTE_MAP at the module"));
+  });
+
+  it("HA-761: const-string computed path and cells keys make a row", async () => {
+    const r = await run(`const P='path'; const C='cells'; const ROUTE_MAP_DATA={r:{[P]:'/dashboard/reports',[C]:{'gateway-rates':'upgrade'}}};${EXPORT}`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /, r.lines.join("\n"));
+    assert.ok(r.lines.includes('EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "r": gateway-rates upgrade)'), r.lines.join("\n"));
+  });
+
+  it("A1: a row with only a non-gateway cell stays open", async () => {
+    const r = await run(`const ROUTE_MAP_DATA={r:{path:'/dashboard/reports',cells:{full:'allow'}}};${EXPORT}`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 1 of 1 pages /, r.lines.join("\n"));
+    assert.ok(!r.lines.some((l) => l.startsWith("EXCLUDED (no plan on sale opens it)")), r.lines.join("\n"));
+  });
+
+  const exports: [string, string, string][] = [
+    ["ROUTE_MAP set from a call", `const ROUTE_MAP_DATA={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}};\nexport const ROUTE_MAP = buildMap(ROUTE_MAP_DATA);`, `a call (buildMap(ROUTE_MAP_DATA)) at the route table`],
+    ["ROUTE_MAP naming an import", `import { ROUTE_MAP_DATA } from "./data";\nexport const ROUTE_MAP = ROUTE_MAP_DATA;`, `a name that is no const in this file (ROUTE_MAP_DATA) at the route table`],
+    ["ROUTE_MAP not exported", `const ROUTE_MAP_DATA={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}};\nconst ROUTE_MAP = ROUTE_MAP_DATA;`, "no exported const ROUTE_MAP at the module"],
+    ["ROUTE_MAP an exported let", `const ROUTE_MAP_DATA={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}};\nexport let ROUTE_MAP = ROUTE_MAP_DATA;`, "no exported const ROUTE_MAP at the module"],
+  ];
+  for (const [label, src, shape] of exports) {
+    it(`${label} is UNKNOWN`, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+      assert.deepEqual(r.lines, unknown(shape), label);
+    });
+  }
+
+  it("ROUTE_MAP written as the object itself is read", async () => {
+    const r = await run(`export const ROUTE_MAP = { r: { path: '/dashboard/reports', cells: { 'gateway-rates': 'upgrade' } } } as const;`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /, r.lines.join("\n"));
+  });
 });

@@ -174,7 +174,9 @@ STAND-INS: n of m shots
 Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages, minus
 redirect-only pages (every path through the default export calls `redirect()`), and (R-70, D-1 amended) minus pages
 no plan on sale can open. That last rule reads the app's route map (`src/lib/gateway/route-map.ts`) from its syntax
-tree, never by running it: a page belongs to the row with the longest path at or above it, and leaves Y when that
+tree, never by running it. The table is what the module exports as `export const ROUTE_MAP` (R-77), followed to the
+const object it names, never a const that only looks like a table. A page belongs to the row with the longest path at
+or above it, and leaves Y when that
 row's cell for every gateway mode (the plans on sale) sends the mode elsewhere: `upgrade`, `home`, or `gateway-home`
 on a page below the row's own page. It resolves string literals, `const` strings, `const` objects, spreads of `const`
 objects (later keys win) and computed keys from a `const` string; a cell that isn't a string in a column that isn't a
@@ -182,7 +184,7 @@ gateway mode is ignored. Any other shape (R-74) could open, close or move a page
 `REACH <app>: UNKNOWN (route map: <shape> at <row>)`, exit 1: a gateway cell that is a call or a condition, a whole
 `cells: f()`, a spread, computed key or name that doesn't resolve (an import, a `let`), a spread at the row or table
 level that doesn't resolve, or a path that isn't a string. An app without that file excludes nothing this way; a file
-with no route table reach can read is `UNKNOWN` too.
+with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too.
 
 X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path
 in the bundle that Next.js serves from the page: `/dashboard/locked/check-your-rate` credits `/dashboard/locked/[slug]`

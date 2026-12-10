@@ -11,6 +11,9 @@
   that doesn't resolve, a row- or table-level spread that doesn't resolve. Literals, `const` strings and objects,
   spreads of `const` objects and computed keys from a `const` string still resolve; a non-literal cell in a column that
   isn't a gateway mode is ignored. The `KEPT` line is gone.
+- R-77 (HA-760, HA-761): the route table is the module's `export const ROUTE_MAP`, followed to the const object it
+  names, never the first table-shaped const. No such export, or one that isn't a const object: `UNKNOWN`. Rows are
+  read whole by the R-74 rules, so a const-string computed `path` / `cells` key makes a row.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

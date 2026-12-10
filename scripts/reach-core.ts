@@ -124,6 +124,8 @@ function blockOutcome(stmts: readonly ts.Statement[]): "redirects" | "may-render
  * this file excludes no page by plan.
  */
 export const ROUTE_MAP_FILE = "src/lib/gateway/route-map.ts";
+/** R-77: the name the route-map module exports its table under (PathfinderPro route-map.ts:320 @ 4841c1d5). */
+export const ROUTE_MAP_EXPORT = "ROUTE_MAP";
 /** R-70: the route map's columns for the plans on sale are its gateway modes (PFP: gateway-rates, -signature, -cyr). */
 const ON_SALE_MODE = /^gateway-/;
 /** Cells that send a mode away from the page: the upgrade page, or the mode's home. */
@@ -181,8 +183,10 @@ const unwrap = (e: ts.Expression): ts.Expression => {
 const propName = (n: ts.PropertyName): string | null => (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isNumericLiteral(n) ? n.text : null);
 
 /**
- * R-70, R-74: the route table in a route-map module, read from the syntax tree (never run, never imported). The table is
- * the first top-level `const` object literal whose properties are rows (objects with `path` and `cells`) or spreads.
+ * R-70, R-74, R-77: the route table in a route-map module, read from the syntax tree (never run, never imported). The
+ * table is what the module exports as `export const ROUTE_MAP` (PathfinderPro route-map.ts:320 @ 4841c1d5:
+ * `export const ROUTE_MAP: … = ROUTE_MAP_DATA`), followed to the const object it names; never a const that merely looks
+ * like a table. No exported const `ROUTE_MAP`, or one that isn't a const object, throws `RouteMapUnreadable`.
  *
  * Supported, and resolved: string literals, `const` strings, `const` objects, spreads of `const` objects (later keys
  * win), and computed keys from a `const` string, in the table, in a row and in its cells. A row whose `path` is null (a
@@ -191,9 +195,9 @@ const propName = (n: ts.PropertyName): string | null => (ts.isIdentifier(n) || t
  *
  * Anything else throws `RouteMapUnreadable`: a spread, a computed key or a name that doesn't resolve, a call, a
  * condition, a method, a path that isn't a string, or a gateway cell that isn't one. Each of those could open, close or
- * move a page, so the whole answer is unknown. null when the module has no such table.
+ * move a page, so the whole answer is unknown.
  */
-export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow[] | null {
+export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow[] {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const consts = new Map<string, ts.Expression>();
   for (const st of sf.statements) {
@@ -223,16 +227,6 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     if (ts.isIdentifier(x) && !seen.has(x.text)) {
       const v = consts.get(x.text);
       return v === undefined ? null : stringOf(v, new Set([...seen, x.text]));
-    }
-    return null;
-  };
-  /** An object literal, or a `const` naming one. null otherwise (no throw: used to recognise rows). */
-  const objectOf = (e: ts.Expression, seen: ReadonlySet<string> = new Set()): ts.ObjectLiteralExpression | null => {
-    const x = unwrap(e);
-    if (ts.isObjectLiteralExpression(x)) return x;
-    if (ts.isIdentifier(x) && !seen.has(x.text)) {
-      const v = consts.get(x.text);
-      return v ? objectOf(v, new Set([...seen, x.text])) : null;
     }
     return null;
   };
@@ -269,21 +263,15 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     }
     return out;
   };
-  /** Row-shaped: an object with its own `path` or `cells`, or a spread (that may carry them). Read whole further down. */
-  const isRow = (e: ts.Expression): boolean => {
-    const o = objectOf(e);
-    return o !== null && o.properties.some((p) => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && (propName(p.name) === "path" || propName(p.name) === "cells")));
-  };
-  let table: ts.ObjectLiteralExpression | null = null;
-  for (const v of consts.values()) {
-    if (!ts.isObjectLiteralExpression(v)) continue;
-    const props = v.properties;
-    if (props.some((p) => ts.isPropertyAssignment(p)) && props.every((p) => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && isRow(p.initializer)))) {
-      table = v;
-      break;
-    }
+  // R-77: the table is the exported const ROUTE_MAP, never the first table-shaped const (a helper of rows declared
+  // before the real table would be read in its place, and the table's own spreads and overrides never seen).
+  let table: ts.Expression | undefined;
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
+    if (!ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.name.text === ROUTE_MAP_EXPORT && d.initializer) table = d.initializer;
   }
-  if (table === null) return null;
+  if (table === undefined) return fail(`no exported const ${ROUTE_MAP_EXPORT}`, "the module");
 
   const rows: RouteMapRow[] = [];
   for (const [key, rowExpr] of entriesOf(table, "the route table")) {
@@ -342,14 +330,9 @@ export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } =
     .filter((f) => f === `${DASHBOARD_DIR}/page.tsx` || f.endsWith("/page.tsx"))
     .sort();
   // R-70: the route map, when the app has one. Absent (ls-tree names no such file) = no plan exclusion; present but
-  // without a table reach can read = the whole answer is unknown (throws), never "no exclusions".
+  // without an exported table reach can read = the whole answer is unknown (RouteMapUnreadable), never "no exclusions".
   const hasMap = git(repo, ["ls-tree", "--name-only", commit, "--", ROUTE_MAP_FILE]).trim() === ROUTE_MAP_FILE;
-  let rows: RouteMapRow[] = [];
-  if (hasMap) {
-    const read = readRouteMap(git(repo, ["show", `${commit}:${ROUTE_MAP_FILE}`]), ROUTE_MAP_FILE);
-    if (read === null) throw new Error(`${ROUTE_MAP_FILE} @ ${commit.slice(0, 7)} has no route table reach can read`);
-    rows = read;
-  }
+  const rows: RouteMapRow[] = hasMap ? readRouteMap(git(repo, ["show", `${commit}:${ROUTE_MAP_FILE}`]), ROUTE_MAP_FILE) : [];
   const out: AppPages = { commit, pages: [], redirectOnly: [], help: [], notOnSale: [] };
   for (const file of files) {
     const page = { file, route: routeOf(file) };

@@ -17,6 +17,7 @@ terms:
     meaning: "On Check Your Rate Team, the owner's default style for every officer's page."
   - term: Contact for pricing
     meaning: "No usable price for that loan type right now."
+    seeAlso: a-rate-says-contact-for-pricing
   - term: Custom Assumptions
     meaning: "A sample borrower for one loan type that replaces your default for it."
   - term: Default Assumptions
@@ -43,6 +44,7 @@ terms:
     meaning: "Your Check Your Rate page at /check-your-rate/; it holds your address and domain and can't be deleted."
   - term: Market average
     meaning: "The national average rate, shown on your own screens when no lender of yours prices a loan type. Never your rate."
+    seeAlso: my-rates-show-market-average
   - term: Markup
     meaning: "Your lender-paid pay, in points (0 to 9.9999)."
   - term: NMLS
@@ -91,3 +93,10 @@ terms:
   - term: Wholesale lender
     meaning: "A lender that makes loans through loan officers and brokers. {{app}} collects their rate sheets for you."
     seeAlso: how-the-rates-your-clients-see-are-made
+  # Added in wave 2d (T-1–T-14); PathfinderPro @ 1fc4004b.
+  - term: Fade
+    meaning: "A rate line that shows one loan at a time, fading between them. Desktop Outlook for Windows shows only the first."
+    seeAlso: outlook-shows-only-one-rate
+  - term: Still row
+    meaning: "A rate line that shows every loan side by side, with no motion."
+    seeAlso: outlook-shows-only-one-rate

@@ -77,4 +77,39 @@ synonyms:
     - qr code
   why is my rate:
     - how the rates
-
+  # Added in wave 2d (T-1–T-14).
+  no rate:
+    - contact for pricing
+    - market average
+  missing rate:
+    - contact for pricing
+  market avg:
+    - market average
+  national average:
+    - market average
+  lender off:
+    - lender won't turn on
+  rate line gone:
+    - rate line disappeared
+  copy failed:
+    - signature won't copy
+  clipboard:
+    - signature won't copy
+  plain text:
+    - looks plain on my phone
+  iphone:
+    - phone
+  android:
+    - phone
+  only one rate:
+    - outlook shows only one rate
+  page off:
+    - live but borrowers see it's off
+  payment failed:
+    - checkout didn't go through
+  card declined:
+    - checkout didn't go through
+  setting up:
+    - still being set up
+  delete main page:
+    - main check your rate page

@@ -151,7 +151,7 @@ terms:
     seeAlso: save-your-nmls-and-licensed-states
   # Added in wave 2c (E-1..E-10); PathfinderPro @ 1fc4004b.
   - term: Rate source
-    meaning: "The one person whose rates every email signature on your account shows: your account owner."
+    meaning: "The one person whose rates every email signature on your account shows, normally your account owner."
     seeAlso: whose-rates-show-on-a-team
   - term: Free trial
     meaning: "Check Your Rate free for 14 days. Unless you cancel before it ends, it is then charged."

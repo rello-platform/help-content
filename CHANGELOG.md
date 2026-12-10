@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
+
+- **`npm run preview -- --app <app> [--port 4400] [--host 127.0.0.1]`** (`scripts/preview.ts`, `scripts/preview-core.ts`;
+  spec §4.2 "Preview before publish"). Builds the app's bundle with `buildApp` and serves, on loopback only, the home
+  (`/`), every article (`/<slug>`), the bubble's Help tab at 380 px (`/tab?path=<route>`, `articlesForPath`) and a
+  390 px phone frame (`/phone/<slug>`), rendered on the server and hydrated in the browser with the published
+  rello-ui components. Refuses a non-loopback `--host`; answers a non-loopback Host header with 421; every page
+  carries a Content-Security-Policy that allows only the preview itself.
+- devDependencies: `@rello-platform/ui` `github:rello-platform/rello-ui#v2.66.0`, `react`/`react-dom` 19.2.3 (as
+  PathfinderPro), `@types/react` 19.2.7, `@types/react-dom` 19.2.3. `next` is not installed: the preview's esbuild
+  bundles alias rello-ui's `next/link` import to a plain anchor (`scripts/preview-next-link.ts`).
+- Tests: `scripts/preview.test.ts` (smoke: `/`, every article's h1, the tab for `/dashboard/rates`, the phone frame,
+  404, CSP, the Host and bind refusals; prints `articles previewable: N of N in the bundle`) and
+  `test/preview-browser.test.ts` (hydration with no console error, search in the page, the tab's open and Back focus,
+  no request to another host, the policy refusing one).
+- `.github/pull_request_template.md` asks for the `BUILD` line and the preview command.
+
 ## 0.5.0 (P-10: measurement; HA-102)
 
 - **Event types finalised against PathfinderPro's `POST /api/help/events` (origin/main 3648dc36).** `validateHelpEvent`

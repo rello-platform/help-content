@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (R-49: the runner waits for the page; repo tooling, not in the package)
+## 0.7.0 (R-49: the runner waits for the page; R-59 adds `HelpShot.height` to the package types)
 
 - Before it captures, the runner waits until the page's own requests have settled (none in flight for 500 ms) and
   nothing on the page is `aria-busy="true"` or shows a "Loading…" status. It waits after the first load, after the
@@ -18,6 +18,7 @@
   scrolled to the top of the view, with no step-back, and the page settles again after that scroll.
 - Fixture pages `/late`, `/hang`, `/never`, `/below`, `/at-end`, `/taller`, `/tall-below`, `/tall-lazy` and
   `test/shoot-wait.test.ts` (10 tests; 5 red on 1d0e9f01, `/at-end` red on 96de8496, the R-59 ones red on 07b871af).
+- HA-640: the runner guards' healthy control prints the run's lines when it fails (`test/shoot-guards.test.ts`).
 
 ## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
 

@@ -4,7 +4,7 @@ Help Center articles for every Rello Platform app, and the package `@rello-platf
 
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFORM-261209.md` (HELP PAGES KA).
 
-## What's here (v0.5.0, units P-1 to P-4, P-9 and P-10)
+## What's here (v0.6.0, units P-1 to P-4 and P-8 to P-10)
 
 | Path | What |
 |---|---|
@@ -15,11 +15,11 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `articles/<app>/<slug>.md` | One article: YAML front matter, then the body (`:::step`, `:::callout` blocks). |
 | `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
 | `src/` | The package: `types.ts` (every help type), `schema.ts` (the validators), `routes.ts` (root), `search.ts` (`./search`), `server.ts` (`./server`). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
-| `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test. |
+| `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test, the preview (`preview*.ts`, P-8). |
 | `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only, and counts views (P-10, `stats.ts`). `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
 | `wrangler.jsonc` | The Worker `help-content`, its R2 binding `HELP_CONTENT` → bucket `rello-help-content`, and the `HELP_STATS` Durable Object. |
 
-Later units add the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
+`CHANGELOG.md` lists what each version added.
 
 ## Build the bundles
 
@@ -215,12 +215,38 @@ per change of state.
 1. Add `articles/<app>/<slug>.md`. The file name is the slug: lowercase-hyphenated.
 2. Run `npm run check:content`. Every refusal prints `file:line  path  message`.
 3. A how-to title starts with a verb in `HOW_TO_VERBS` (`src/schema.ts`); add a verb in the same PR if needed.
+4. Read it in the preview (below) at page, tab and phone size, then paste the `BUILD` line into the PR.
+
+## Preview before you open a PR (P-8)
+
+```sh
+npm run preview -- --app pathfinder-pro            # http://127.0.0.1:4400/   (--port <n> for another port)
+```
+
+It builds the app's bundle (the same build and refusals as `npm run build`; a refusal prints and nothing is served)
+and shows it with the published rello-ui components (`@rello-platform/ui`, a devDependency pinned to a tag), as the
+app will:
+
+| Page | What |
+|---|---|
+| `/` | The Help Center home (HelpCenterHome, M1) |
+| `/<slug>` | The article as a page (HelpArticle, M2) |
+| `/tab?path=/dashboard/rates` | The bubble's Help tab at 380 px (HelpTab, M3), listing `articlesForPath` for that route |
+| `/phone/<slug>` | The article in a 390 px phone frame |
+| `?plans=rates` on any page | The reader's plan, to see R-20's plan line; without it the plan is "not known" |
+
+Stand-in pictures show rello-ui's "Stand-in" box. Presses that would reach the app (Message us, Yes/No, Take me
+there) print a line in the preview's status bar instead; nothing is sent. It listens on this machine only: a
+non-loopback `--host` is refused, a request with a non-loopback Host header gets 421, and every page's
+Content-Security-Policy lets it load only from the preview itself. The first line it prints is the `BUILD` summary;
+restart it to pick up edits. `scripts/preview.test.ts` (every article, the home and the tab, over HTTP) and
+`test/preview-browser.test.ts` (hydration, search, the tab's open and Back, no other host) are its tests.
 
 ## Before you push
 
 `npm install`, then `npm run hooks` once per clone (sets `core.hooksPath` to `.husky`; `npm test` fails until it is
 set). The pre-push hook runs typecheck, compile, stale-`dist/` check, tests, the screenshot runner's browser tests
-(`npm run test:shoot`), the consumer test, lint and the content check. It runs both test commands through
+and the preview's browser test (`npm run test:shoot`), the consumer test, lint and the content check. It runs both test commands through
 `scripts/strict-test.mjs`, which refuses any `not ok` line even when the exit
 code is 0 (a `describe()` that throws while registering drops its tests and exits 0 on Node 22); only a real
 `# TODO` / `# SKIP` directive is excepted, never a test name that contains one. Put setup that can

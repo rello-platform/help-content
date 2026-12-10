@@ -1,0 +1,65 @@
+---
+# FACTS-PFP-HELP-261209 §4.4 T-9 (§2C; gaps list). Checked at PathfinderPro origin/main 1fc4004b: site-config.ts:611-621
+# servedEnabled (page on AND add-on trialing/active/past due AND plan not ended AND officer not removed);
+# api/public/check-your-rate/site/route.ts:76,94 (60 s cache); CYR/CheckYourRateEditor.tsx:25 ("Not gated on payment"):
+# the editor shows no warning when the add-on or plan stops the page (product gap, listed for the KA; no control is
+# promised here); editor-pages.ts (each page has its own Page on and address); page-address.ts:25-38 (old links stop).
+title: My page says Live but borrowers see it's off
+type: troubleshooting
+topic: check-your-rate
+plans: [check-your-rate, check-your-rate-team]
+routes: [/dashboard/check-your-rate, /dashboard/settings?tab=billing]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  Changes take about a minute to reach your live page, so wait and reload. Then check the borrower has the right
+  page's link, and that your plan or Check Your Rate add-on is active in Billing. The editor's Live badge doesn't check
+  your plan.
+path: [Your name, Check Your Rate, Edit]
+shots:
+  - id: pfp.cyr.pages-list
+    standIn: true
+  - id: pfp.cyr.page-on
+    standIn: true
+  - id: pfp.settings.billing
+    standIn: true
+related:
+  - put-your-check-your-rate-page-live-and-share-it
+  - my-check-your-rate-page-wont-turn-on
+  - get-started-with-check-your-rate-team
+shortLink: cyr-live-but-off
+---
+
+## What you see
+
+Your editor shows **Live**, but a borrower who opens your link sees that your page is off.
+
+## Likely causes, in order
+
+1. You switched the page on less than a minute ago. Changes take about a minute to reach the live page.
+2. The borrower has a link to a different page. Each page has its own **Page on** switch and its own address.
+3. You changed your web address. Links you shared to the old address stop working.
+4. Your plan or Check Your Rate add-on isn't active. The page is off for borrowers whatever the switch says.
+5. On {{plan:check-your-rate-team}}, the company removed this loan officer. All their pages show as off.
+
+## Fix it
+
+:::step{title="Wait a minute" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Wait about a minute, then ask the borrower to reload the page.
+:::
+
+:::step{title="Check which page is live" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check the page the borrower has says **Page on**. Press **Copy link** on that row and send them that link.
+:::
+
+:::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Choose **Settings & Billing** in your menu and press the **Billing** tab. Check that your plan, or your Check Your Rate add-on, is active. If it isn't, contact us.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- The editor doesn't warn you when your plan or add-on stops your page. Check **Billing** if borrowers say it's off.
+- Turning your main page off also stops your borrowers' Rate Watch emails.
+:::

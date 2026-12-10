@@ -1,0 +1,75 @@
+---
+# FACTS-PFP-HELP-261209 §4.4 T-13 (§1.4). Checked at PathfinderPro origin/main 1fc4004b: checkout/pricing-rules.ts:492-502
+# (PRICING_MESSAGES), buyer-error-copy.ts:34-91 (add-on and team-size refusals, already-started line),
+# app/pricing/PricingClient.tsx:489, :509 ("Continue to secure checkout", "Continue without add-ons"),
+# app/login/page.tsx:107 (account ready line). /checkout carries no data-guide key: no goTo.
+title: Checkout didn't go through
+type: troubleshooting
+topic: plan-billing
+plans: [all]
+routes: [/checkout]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "1fc4004b"
+quickAnswer: >-
+  If checkout stops with a message, you weren't charged for that try. Read the message: it says what to change. If an add-on isn't
+  offered, continue without it. If you already have an account with that email, sign in instead.
+path: [Pricing, Continue to secure checkout]
+shots:
+  - id: pfp.checkout.page
+    standIn: true
+related:
+  - get-started-with-signature
+  - get-started-with-rates
+  - get-started-with-check-your-rate
+  - get-started-with-check-your-rate-team
+shortLink: checkout-failed
+---
+
+## What you see
+
+You press **Continue to secure checkout**, and a message shows instead of the payment page.
+
+## Likely causes, in order
+
+1. The email box is empty or the email isn't valid.
+2. You already have an account with this email. The message says to sign in instead.
+3. An add-on you chose isn't offered with this plan or billing choice.
+4. Checkout isn't available right now.
+5. The same checkout was already started with different details.
+
+## Fix it
+
+:::step{title="Read the message" shot="pfp.checkout.page"}
+Read the message under the button. It says what to change, and whether anything was charged.
+:::
+
+:::step{title="Fix your email" shot="pfp.checkout.page"}
+If it asks for your email, type it in **Your email**, like name@example.com. If you already have an account, sign in instead.
+:::
+
+:::step{title="Continue without the add-on" shot="pfp.checkout.page"}
+If an add-on isn't offered, press **Continue without add-ons**.
+:::
+
+:::step{title="Try again" shot="pfp.checkout.page"}
+If checkout isn't available, wait a minute and press **Continue to secure checkout** again.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- When checkout works, you pay on a secure payment page, then come straight back signed in.
+- If you can't be signed in, we email you a sign-in link. It works once, for 10 minutes.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says the checkout was already started with different details.
+If you already paid, check your email for your sign-in link. Otherwise, try again in a few minutes, or contact us.
+
+### It says that's more loan officers than the plan can start with.
+Choose a smaller number, or contact us for a larger team.
+
+### It says the plan already includes Check Your Rate.
+Continue without add-ons. Check Your Rate is already in the plan.
+:::

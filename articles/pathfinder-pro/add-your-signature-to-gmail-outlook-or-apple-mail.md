@@ -1,8 +1,8 @@
 ---
 # FACTS-PFP-HELP-261209 ★7 (§2A Add to Email, CopyPanel install steps and Known limits). Labels and mail-app steps
 # checked at PathfinderPro origin/main 3648dc36 (CopyPanel.tsx:62-99). The mail-app steps are drawings: PathfinderPro
-# can't shoot another company's app. goTo is left out: PathfinderPro's data-guide keys carry a colon, which the build
-# refuses (wave-1 BLOCKER). The intended keys are in a comment in each step.
+# can't shoot another company's app.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Add your signature to Gmail, Outlook or Apple Mail
 type: how-to
 topic: email-signature

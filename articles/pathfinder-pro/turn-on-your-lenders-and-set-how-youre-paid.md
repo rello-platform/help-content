@@ -1,7 +1,11 @@
 ---
 # FACTS-PFP-HELP-261209 ★5 (§2B My Rates, pay editor, the two turn-on rules). Labels checked at PathfinderPro
-# origin/main 3648dc36. goTo is left out: PathfinderPro's data-guide keys carry a colon, which the build refuses
-# (wave-1 BLOCKER). The intended keys are in a comment in each step.
+# origin/main 3648dc36. Two paths (R-44, HA-260): the account owner and the Signature, Rates and Check Your Rate plans
+# get Add a lender / Your lenders / the pay editor; a Check Your Rate Team loan officer gets "Your company's lenders"
+# instead (MyRatesSimple.tsx:56-59 showOwnerCards, :127-134; TeamLendersCard.tsx:300-306, :424-454, :582). The schema has
+# no per-section audience, so each path has its own heading. Member steps use section:lenders, which renders for both
+# (MyRatesSimple.tsx:115); section:comp is owner-only.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Turn on your lenders and set how you're paid
 type: how-to
 topic: rates
@@ -12,7 +16,8 @@ lastChecked: "2026-12-10"
 checkedAt: "3648dc36"
 quickAnswer: >-
   Your rates come only from the lenders you turn on. Open **My Rates**, press **Add** next to a lender, then pick how
-  you're paid for it and press **Save and turn on**. Fill in your sample borrower first, or the lender can't turn on.
+  you're paid for it and press **Save and turn on**. A loan officer on a Check Your Rate Team works from **Your
+  company's lenders** instead.
 path: [Your name, My Rates, Add a lender, Your lenders, Save and turn on]
 shots:
   - id: pfp.my-rates.lenders
@@ -21,10 +26,13 @@ shots:
     standIn: true
   - id: pfp.my-rates.pay-editor
     standIn: true
+  - id: pfp.my-rates.team-lenders
+    standIn: true
 video: coming-soon
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made
+  - get-started-with-check-your-rate-team
   - get-started-with-rates
   - put-your-rates-on-your-website
 shortLink: lenders
@@ -33,9 +41,12 @@ shortLink: lenders
 :::callout{kind="before-you-start"}
 - Save your {{term:sample borrower}} first. A lender can't turn on until it is saved. See [[set-the-sample-borrower-behind-your-rates]].
 - Know how you are paid by each lender: by the lender, or by the borrower at closing.
+- Are you a loan officer on a Check Your Rate Team? Skip to the steps for you below.
 :::
 
-## Steps
+## Steps on your own plan, or as a team's owner
+
+These steps are for the Signature, Rates and Check Your Rate plans, and for the owner of a Check Your Rate Team.
 
 :::step{title="Open My Rates" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
@@ -54,11 +65,35 @@ Paid by the lender? Choose **Lender-paid (LPC)** and type your markup in **Marku
 :::
 
 :::step{title="Turn the lender on" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
-Press **Save and turn on**. The button reads **Saved ✓**. The lender now says **On**, with the time its rates came in.
+Press **Save and turn on**. The button reads **Saved ✓**, and the lender now says **On**. Next to it you may see **Updated** with a time, **Rates in**, or **No rates yet** until its first rate sheet arrives. Sometimes there is no time line at all.
 :::
 
 :::step{title="Add the rest of your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Do the same for each lender you work with. To turn a lender off, press **×** next to its name.
+:::
+
+## Steps as a loan officer on a Check Your Rate Team
+
+Your company owner picks the lenders and pay. Your My Rates page shows **Your company's lenders** in place of **Add a lender** and **Your lenders**.
+
+:::step{title="Open My Rates" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Click your name in the top right corner. In the menu, choose **My Rates**. Find **Your company's lenders**.
+:::
+
+:::step{title="See if your team is locked" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Read the line at the top of the card. If it says your company owner has locked lenders and pricing, you use the company's settings. There is nothing for you to change. You can stop here.
+:::
+
+:::step{title="Choose which lenders you use" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself.
+:::
+
+:::step{title="Set your own pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Press **Set my own pay** next to a lender. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save my pay**. If your company has no pay for a lender you add, press **Save pay and use this lender**.
+:::
+
+:::step{title="Go back to the company's settings" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Changed your mind? Press **Use company settings** next to that lender.
 :::
 
 ## More about this
@@ -68,6 +103,7 @@ Do the same for each lender you work with. To turn a lender off, press **×** ne
 - You can be {{term:lender-paid}} by some lenders and {{term:borrower-paid}} by others.
 - There is no default pay. A lender stays off until you save how you're paid for it.
 - The list only has lenders whose {{term:rate sheet|rate sheets}} {{app}} already collects. You never send in a rate sheet yourself.
+- On a Check Your Rate Team, a loan officer's changes affect only that loan officer. The company's lenders don't change.
 - Your rates show in your signature, your website widget and your Check Your Rate page, based on your plan.
 :::
 
@@ -77,6 +113,9 @@ Do the same for each lender you work with. To turn a lender off, press **×** ne
 :::
 
 :::callout{kind="troubleshooting"}
+### I don't see Add a lender or Your lenders.
+You are a loan officer on a Check Your Rate Team. Only the account owner sees them. Use **Your company's lenders** and the steps for loan officers above.
+
 ### It says "Set your comp to turn it on."
 Open the lender's pay settings, pick how you're paid, and press **Save and turn on**.
 

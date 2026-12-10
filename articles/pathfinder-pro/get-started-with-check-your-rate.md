@@ -1,7 +1,6 @@
 ---
 # FACTS-PFP-HELP-261209 ★3 (§1.3, §1.4, §2C). Labels checked at PathfinderPro origin/main 3648dc36.
-# goTo is left out of every step: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1
-# BLOCKER). The intended keys are in a comment in each step.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Get started with Check Your Rate
 type: getting-started
 topic: check-your-rate
@@ -94,6 +93,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 - The **Ready to quote** list on **Go Live** is there to help you. Nothing on it stops your page from going live.
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Every change saves as you go. There is no Save button in the page editor.
+- A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
 :::callout{kind="tip"}

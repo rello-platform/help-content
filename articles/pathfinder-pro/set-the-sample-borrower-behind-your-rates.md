@@ -1,8 +1,8 @@
 ---
 # FACTS-PFP-HELP-261209 ★6 (§2B card 4, AssumedBorrowerCard). Labels checked at PathfinderPro origin/main 3648dc36.
 # The suggested 780 credit score is the one the plan screens show (FACTS §5 item 1: other screens differ; the PFP owner
-# settles it). goTo is left out: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1
-# BLOCKER). The intended keys are in a comment in each step.
+# settles it).
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Set the sample borrower behind your rates
 type: how-to
 topic: rates

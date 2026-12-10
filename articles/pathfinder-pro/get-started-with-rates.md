@@ -1,7 +1,6 @@
 ---
 # FACTS-PFP-HELP-261209 ★2 (§1.3, §1.4). Labels checked at PathfinderPro origin/main 3648dc36.
-# goTo is left out of every step: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1
-# BLOCKER). The intended keys are in a comment in each step.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Get started with Rates
 type: getting-started
 topic: rates
@@ -97,7 +96,7 @@ Open **Email Signature** from the menu and press **New signature**. Work through
 :::
 
 :::callout{kind="tip"}
-- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}} with a free 14-day trial. It adds two more steps to your list.
+- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}, with a free 14-day trial the first time you add it. It adds two more steps to your list.
 :::
 
 :::callout{kind="troubleshooting"}

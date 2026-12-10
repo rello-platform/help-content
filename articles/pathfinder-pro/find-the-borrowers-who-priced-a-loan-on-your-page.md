@@ -3,7 +3,7 @@
 # FACTS-vs-code: FACTS step 3 "Press Open to work the lead" holds only on Full. On the plans on sale the card shows a
 # lock in its place (route-map.ts:429-433 leadOpenFor; PipelineQuotesPanel.tsx:78-96), so this article doesn't say
 # Open. Where a new-lead alert comes from is not stated (FACTS §2C: PathfinderPro sends none; owner to confirm).
-# goTo is left out: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1 BLOCKER).
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Find the borrowers who priced a loan on your page
 type: how-to
 topic: leads-pipeline

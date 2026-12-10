@@ -1,8 +1,8 @@
 ---
 # FACTS-PFP-HELP-261209 ★8 (§2C Go Live, the NMLS rule, Share it). Labels checked at PathfinderPro origin/main
 # 3648dc36. plans: the two Check Your Rate plans; Signature and Rates get it only with the add-on, said in the text
-# (so the "Part of …" line still shows for a Signature or Rates reader without it, R-20 item 2). goTo is left out:
-# PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1 BLOCKER).
+# (so the "Part of …" line still shows for a Signature or Rates reader without it, R-20 item 2).
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Put your Check Your Rate page live and share it
 type: how-to
 topic: check-your-rate
@@ -35,7 +35,7 @@ shortLink: cyr-live
 :::callout{kind="before-you-start"}
 - Save your personal NMLS number. Your page can't go live without it.
 - Turn on at least one lender, so your page has rates to show. See [[turn-on-your-lenders-and-set-how-youre-paid]].
-- On the {{plan:signature}} or {{plan:rates}} plan, start the Check Your Rate free trial first.
+- On the {{plan:signature}} or {{plan:rates}} plan, add Check Your Rate first. It has a free 14-day trial the first time you add it.
 :::
 
 ## Steps

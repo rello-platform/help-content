@@ -1,7 +1,6 @@
 ---
 # FACTS-PFP-HELP-261209 ★4 (§1.3, §1.4, §2B team card). Labels checked at PathfinderPro origin/main 3648dc36.
-# goTo is left out of every step: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1
-# BLOCKER). The intended keys are in a comment in each step.
+# goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Get started with Check Your Rate Team
 type: getting-started
 topic: check-your-rate
@@ -55,14 +54,18 @@ Press **Team login**. Type their **First name**, **Last name** and **Email**. Pr
 Open **My Rates**. Under **Lenders and pricing for your team**, choose **Locked** or **Unlocked**.
 :::
 
+## For your loan officers
+
+Each loan officer signs in and sees their own **Get started** list of eight steps. On **My Rates** they don't see **Add a lender** or **Your lenders**. They see **Your company's lenders**. If you chose **Locked**, there is nothing for them to change there. If you chose **Unlocked**, they can pick their own lenders and pay. Send them [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
+
 ## More about this
 
 :::callout{kind="good-to-know"}
 - **Locked** means every loan officer uses the company's lenders and pricing. Only you can change them.
 - **Unlocked** means each loan officer starts with the company's lenders and pricing. They can change their own, and their changes affect only them.
 - A new team starts out **Locked**.
-- Each loan officer signs in and sees their own **Get started** list of eight steps. Their lenders and pay may already be filled in for them.
-- The plan includes five loan officers. You can add more, up to ten in all. For 11 or more, contact us.
+- A loan officer's lenders and pay may already be filled in for them from the company's.
+- The plan includes five loan officers. Each one more is $39 a month. For a large team, contact us.
 :::
 
 :::callout{kind="tip"}

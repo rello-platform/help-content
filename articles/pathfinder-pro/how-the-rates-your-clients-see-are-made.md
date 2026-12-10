@@ -43,7 +43,7 @@ A rate only means something for a certain borrower. {{app}} picks the borrower f
 
 1. The borrower you set for that loan type under Custom Assumptions.
 2. Your {{term:sample borrower}}, if it fits that loan.
-3. The {{term:Standard assumptions|standard borrower}}: a 760 credit score, a $400,000 loan ($1.1 million for jumbo), a main home, a purchase, a single-family home and a 30-day lock.
+3. The {{term:Standard assumptions|standard borrower}}: a 760 credit score, a $400,000 loan ($1.1 million for jumbo), a main home, a purchase, a single-family home and a 30-day lock. A few loans differ. FHA Streamline and VA IRRRL loans are priced as a refinance. DSCR loans are priced for an investment property.
 
 ::figure{image="pfp.my-rates.sample-borrower" caption="Your sample borrower on My Rates."}
 

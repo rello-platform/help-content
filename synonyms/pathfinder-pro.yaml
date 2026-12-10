@@ -237,3 +237,34 @@ synonyms:
     - rate source
   borrower view:
     - check your rate
+  # Added in the FAQ wave (FACTS §4.3).
+  wp:
+    - wordpress
+  plugin:
+    - wordpress plugin
+  magic link:
+    - sign-in link
+  login link:
+    - sign-in link
+  seats:
+    - loan officers
+  users:
+    - loan officers
+  autosave:
+    - save
+  notification:
+    - alert
+    - quotes
+  notify:
+    - alert
+    - quotes
+  refresh:
+    - rates update
+  bare domain:
+    - subdomain
+  lender fee:
+    - adding a lender
+  va only:
+    - va loans
+  proration:
+    - switching plans

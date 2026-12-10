@@ -21,6 +21,8 @@
 - R-83 (HA-764, HA-765): the R-78 rule checks are replaced by an allow-list. Any second module-level value binding
   named `ROUTE_MAP` (enum, namespace, import, re-export included) is UNKNOWN, and every reference to a watched name
   outside the five read contexts is `UNKNOWN (route map: <chain> used as <kind> at line <n>)`.
+- R-86: a sixth read context, the iterable of a `for…of` whose loop variable is a `const` declaration (PathfinderPro
+  route-map.ts:702). A `let`/`var`/`using` loop variable, a `for…in`, an existing target and `for await` stay UNKNOWN.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

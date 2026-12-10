@@ -190,7 +190,8 @@ function, class, enum, namespace, import or re-export; types don't count) is `RO
 reference to `ROUTE_MAP`, a const the table resolves through, or a const alias of one must only read: its declaration, a
 type position, the sole argument of `Object.keys` / `Object.values` / `Object.entries` / `Object.freeze` /
 `Object.isFrozen` / `JSON.stringify`, a chain whose value is a const's initializer, a comparison operand, a condition, a
-return value, an untagged template's `${…}` or a value in such a literal, or a spread reach follows into the table.
+return value, an untagged template's `${…}` or a value in such a literal, a spread reach follows into the table, or
+the iterable of a `for…of` whose loop variable is a `const` (R-86; not `let`/`var`, an existing target or `for await`).
 Anything else is `<chain> used as <kind> at line <n>`.
 
 X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path

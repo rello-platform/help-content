@@ -417,9 +417,11 @@ function inTypePosition(n: ts.Node): boolean {
  *   4. the object of a property/element chain (or the bare name) whose value is a const's initializer, a comparison
  *      operand, a condition, a return value or concise arrow body, an untagged template's ${…}, or a value in an
  *      object/array literal that itself sits in one of these places (a literal passed to a call is a call argument);
- *   5. a spread reach followed while reading the table (R-74).
+ *   5. a spread reach followed while reading the table (R-74; R-86 confirms: in any const the table resolves through);
+ *   6. the iterable of a for…of whose loop variable is a const declaration (R-86; not let/var/using, an existing
+ *      target or for await). A write through such a loop variable, like one through a run-time-key const, is not seen.
  * Everything else is `<chain> used as <kind>`: callee, tagged-template tag or argument, new-expression, assignment or
- * update target, delete, for-in/of target or iterable, a let/var initializer, any other spread, a decorator, a call
+ * update target, delete, a for-in/of target, any other for-in/of iterable, a let/var initializer, any other spread, a decorator, a call
  * argument. A local that shadows a watched name reads as the watched name (accepted: no scope analysis).
  */
 function firstUnreadUse(sf: ts.SourceFile, watched: Set<string>, tableSpreads: ReadonlySet<ts.Node>): { name: string; kind: string; node: ts.Node } | null {
@@ -479,6 +481,12 @@ function firstUnreadUse(sf: ts.SourceFile, watched: Set<string>, tableSpreads: R
       return p.operator === ts.SyntaxKind.PlusPlusToken || p.operator === ts.SyntaxKind.MinusMinusToken ? "an update target" : `an operand of ${ts.tokenToString(p.operator)}`;
     }
     if (ts.isDeleteExpression(p)) return "a delete operand";
+    if (ts.isForOfStatement(p) && p.expression === e) {
+      // R-86 context 6: a const loop variable (identifier or pattern) only reads the iterable. let / var / using, an
+      // existing name or chain as the target, and for await are not reads.
+      if (p.awaitModifier !== undefined) return "the iterable of a for await";
+      if (ts.isVariableDeclarationList(p.initializer) && (p.initializer.flags & ts.NodeFlags.BlockScoped) === ts.NodeFlags.Const) return null;
+    }
     if (ts.isForOfStatement(p) || ts.isForInStatement(p)) return `${p.initializer === e ? "a" : "the iterable of a"} ${ts.isForOfStatement(p) ? "for-of" : "for-in"}${p.initializer === e ? " target" : ""}`;
     if (ts.isSpreadElement(p)) return "a spread outside the table";
     if (ts.isDecorator(p)) return "a decorator";

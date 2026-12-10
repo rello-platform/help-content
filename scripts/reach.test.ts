@@ -725,3 +725,46 @@ describe("R-83: the route table is read by an allow-list", () => {
     assert.ok(r.lines.includes('EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "r": gateway-rates upgrade)'), r.lines.join("\n"));
   });
 });
+
+/**
+ * R-86: context 6. The iterable of a for…of whose loop variable is a const declaration (an identifier or a destructuring
+ * pattern) is a read (PathfinderPro route-map.ts:702). A let/var loop variable, a for…in, a for-of whose target is an
+ * existing name or chain, and for await stay UNKNOWN. (Accepted gap: a write through the loop variable.)
+ */
+describe("R-86: a const for-of over a table chain is a read", () => {
+  const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
+  const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
+  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
+  const EXPORT = `export const ROUTE_MAP = { r: { path: "/dashboard/reports", apiPrefixes: ["/api/reports"], cells: { "gateway-rates": "upgrade" } } };`;
+
+  const numbers: [string, string][] = [
+    ["the :702 shape: a const loop variable over a run-time-key chain, inside a function", `${EXPORT}\nexport function prefixes(key: "r") {\n  const out: string[] = [];\n  for (const prefix of ROUTE_MAP[key].apiPrefixes) {\n    out.push(prefix);\n  }\n  return out;\n}`],
+    ["a const destructuring loop variable", `${EXPORT}\nfor (const { length } of ROUTE_MAP.r.apiPrefixes) void length;`],
+  ];
+  for (const [label, src] of numbers) {
+    it(label, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 0, `${label}: ${r.lines.join("\n")}`);
+      assert.match(r.lines[0] ?? "", / 0 of 0 pages /, label);
+      assert.ok(r.lines.includes('EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "r": gateway-rates upgrade)'), r.lines.join("\n"));
+    });
+  }
+
+  const unknowns: [string, string, string][] = [
+    ["a let loop variable", `${EXPORT}\nfor (let p of ROUTE_MAP.r.apiPrefixes) void p;`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 2"],
+    ["a var loop variable", `${EXPORT}\nfor (var p of ROUTE_MAP.r.apiPrefixes) void p;`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 2"],
+    ["a for-in", `${EXPORT}\nfor (const k in ROUTE_MAP) void k;`, "ROUTE_MAP used as the iterable of a for-in at line 2"],
+    ["a for-of whose target is an existing name", `${EXPORT}\nlet p = "";\nfor (p of ROUTE_MAP.r.apiPrefixes) void p;`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 3"],
+    ["a for-of whose target is an existing chain", `${EXPORT}\nconst o = { p: "" };\nfor (o.p of ROUTE_MAP.r.apiPrefixes) void o;`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 3"],
+    ["for await with a const loop variable", `${EXPORT}\nexport async function f() {\n  for await (const p of ROUTE_MAP.r.apiPrefixes) void p;\n}`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for await at line 3"],
+    ["an await using loop variable", `${EXPORT}\nexport async function f() {\n  for (await using p of ROUTE_MAP.r.apiPrefixes) void p;\n}`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 3"],
+    ["a using loop variable", `${EXPORT}\nfor (using p of ROUTE_MAP.r.apiPrefixes) void p;`, "ROUTE_MAP.r.apiPrefixes used as the iterable of a for-of at line 2"],
+  ];
+  for (const [label, src, shape] of unknowns) {
+    it(label, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+      assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: ${shape})`], label);
+    });
+  }
+});

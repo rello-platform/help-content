@@ -202,6 +202,8 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
   const consts = new Map<string, ts.Expression>();
   /** R-78: ROUTE_MAP and every const the table resolves through; a write to any of them changes the table. */
   const watched = new Set<string>();
+  /** R-83 context 5: the spreads reach followed while reading the table (R-74), the only spreads of a watched name that read. */
+  const tableSpreads = new Set<ts.Node>();
   for (const st of sf.statements) {
     if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
     for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, unwrap(d.initializer));
@@ -257,6 +259,7 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
           throw err;
         }
         for (const [k, v] of inner) out.set(k, v);
+        tableSpreads.add(p);
         continue;
       }
       if (!ts.isPropertyAssignment(p)) return fail(`a property reach can't read (${text(p)})`, where);
@@ -266,15 +269,11 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     }
     return out;
   };
-  // R-78 rule 1: ROUTE_MAP declared twice at module level (exported or not) is ambiguous, whichever one a reader picks.
+  // R-83: a second module-level value binding named ROUTE_MAP (any declaration, import or re-export) is ambiguous,
+  // whichever one a reader picks. Type-only declarations bind no value and are ignored.
   let declared = 0;
   for (const st of sf.statements) {
-    const names = ts.isVariableStatement(st)
-      ? st.declarationList.declarations.flatMap((d) => boundNames(d.name))
-      : (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name
-        ? [st.name]
-        : [];
-    for (const n of names) if (n.text === ROUTE_MAP_EXPORT && ++declared > 1) return fail(`${ROUTE_MAP_EXPORT} declared more than once`, lineOf(n));
+    for (const n of valueBindings(st)) if (n.text === ROUTE_MAP_EXPORT && ++declared > 1) return fail(`${ROUTE_MAP_EXPORT} declared more than once`, lineOf(n));
   }
   // R-77: the table is the exported const ROUTE_MAP, never the first table-shaped const (a helper of rows declared
   // before the real table would be read in its place, and the table's own spreads and overrides never seen).
@@ -306,8 +305,8 @@ export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow
     const c = unwrap(cellsExpr);
     rows.push({ key, path, cellsName: ts.isIdentifier(c) ? c.text : null, cells });
   }
-  const write = firstWrite(sf, watched);
-  if (write !== null) return fail(write.shape, lineOf(write.node));
+  const use = firstUnreadUse(sf, watched, tableSpreads);
+  if (use !== null) return fail(`${use.name} used as ${use.kind}`, lineOf(use.node));
   return rows;
 }
 
@@ -344,49 +343,86 @@ function rootOf(e: ts.Expression, literalKeysOnly = false): string | null {
   return ts.isIdentifier(x) ? x.text : null;
 }
 
-/** R-78 rule 5: calls that only read what they are passed. */
+/** R-83 context 3: calls that only read their sole argument. */
 const READERS: ReadonlySet<string> = new Set(["Object.keys", "Object.values", "Object.entries", "Object.freeze", "Object.isFrozen", "JSON.stringify"]);
 
-const ASSIGNMENT_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
-  ts.SyntaxKind.EqualsToken,
-  ts.SyntaxKind.PlusEqualsToken,
-  ts.SyntaxKind.MinusEqualsToken,
-  ts.SyntaxKind.AsteriskEqualsToken,
-  ts.SyntaxKind.AsteriskAsteriskEqualsToken,
-  ts.SyntaxKind.SlashEqualsToken,
-  ts.SyntaxKind.PercentEqualsToken,
-  ts.SyntaxKind.LessThanLessThanEqualsToken,
-  ts.SyntaxKind.GreaterThanGreaterThanEqualsToken,
-  ts.SyntaxKind.GreaterThanGreaterThanGreaterThanEqualsToken,
-  ts.SyntaxKind.AmpersandEqualsToken,
-  ts.SyntaxKind.BarEqualsToken,
-  ts.SyntaxKind.CaretEqualsToken,
-  ts.SyntaxKind.BarBarEqualsToken,
-  ts.SyntaxKind.AmpersandAmpersandEqualsToken,
-  ts.SyntaxKind.QuestionQuestionEqualsToken,
+/** R-83 context 4: the comparison operators (an operand of one is only read). */
+const COMPARISONS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+  ts.SyntaxKind.InstanceOfKeyword,
+  ts.SyntaxKind.InKeyword,
 ]);
 
-/** The expressions an assignment's left side writes: itself, or each target inside a destructuring pattern. */
-function targetsOf(left: ts.Expression): ts.Expression[] {
-  const x = bare(left);
-  if (ts.isArrayLiteralExpression(x)) return x.elements.flatMap((el) => targetsOf(ts.isSpreadElement(el) ? el.expression : el));
-  if (ts.isObjectLiteralExpression(x)) {
-    return x.properties.flatMap((p) =>
-      ts.isPropertyAssignment(p) ? targetsOf(p.initializer) : ts.isShorthandPropertyAssignment(p) ? [p.name] : ts.isSpreadAssignment(p) ? targetsOf(p.expression) : [],
-    );
+/**
+ * R-83: the value bindings a module-level statement introduces: variables (also destructured), functions, classes, enums,
+ * namespaces, imports and re-exports (`export { x as ROUTE_MAP }`, `export * as ROUTE_MAP from …`). Interfaces, type
+ * aliases and type-only imports and exports bind no value.
+ */
+function valueBindings(st: ts.Statement): ts.Identifier[] {
+  if (ts.isVariableStatement(st)) return st.declarationList.declarations.flatMap((d) => boundNames(d.name));
+  if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st) || ts.isEnumDeclaration(st)) && st.name) return [st.name];
+  if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) return [st.name];
+  if (ts.isImportEqualsDeclaration(st)) return st.isTypeOnly ? [] : [st.name];
+  if (ts.isImportDeclaration(st)) {
+    const c = st.importClause;
+    if (c === undefined || c.isTypeOnly) return [];
+    const out: ts.Identifier[] = c.name ? [c.name] : [];
+    const b = c.namedBindings;
+    if (b !== undefined && ts.isNamespaceImport(b)) out.push(b.name);
+    if (b !== undefined && ts.isNamedImports(b)) for (const el of b.elements) if (!el.isTypeOnly) out.push(el.name);
+    return out;
   }
-  if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.EqualsToken) return targetsOf(x.left); // a default: [a = 1] = …
-  return [x];
+  if (ts.isExportDeclaration(st) && !st.isTypeOnly && st.exportClause !== undefined) {
+    const c = st.exportClause;
+    if (ts.isNamespaceExport(c)) return ts.isIdentifier(c.name) ? [c.name] : [];
+    return c.elements.flatMap((el) => (!el.isTypeOnly && ts.isIdentifier(el.name) ? [el.name] : []));
+  }
+  return [];
+}
+
+/** True when `id` names something rather than referring to a binding: a declared name, a property key, a label. */
+function isNameNotReference(id: ts.Identifier): boolean {
+  const p = id.parent;
+  if (ts.isShorthandPropertyAssignment(p)) return false; // `{ R }` reads R
+  if (ts.isExportSpecifier(p)) return p.parent.parent.moduleSpecifier !== undefined || (p.propertyName ?? p.name) !== id;
+  if (ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)) return true;
+  if (ts.isQualifiedName(p)) return p.right === id;
+  const named = p as ts.Node & { name?: ts.Node; propertyName?: ts.Node };
+  return named.name === id || named.propertyName === id;
+}
+
+/** True when `n` sits in a type position (`typeof X`, `keyof typeof X`, an annotation); a class's `extends X` is a value. */
+function inTypePosition(n: ts.Node): boolean {
+  for (let a: ts.Node | undefined = n.parent; a !== undefined && !ts.isSourceFile(a); a = a.parent) {
+    if (ts.isExpressionWithTypeArguments(a) && ts.isHeritageClause(a.parent) && a.parent.token === ts.SyntaxKind.ExtendsKeyword && ts.isClassLike(a.parent.parent)) return false;
+    if (ts.isTypeNode(a)) return true;
+  }
+  return false;
 }
 
 /**
- * R-78: the first place, in source order, the module may change the table after its initializer, or null. Watched names:
- * the ones the table resolved through, plus every `const` alias of one (a name or a literal-key chain rooted in one,
- * also through destructuring), found to a fixed point. Rules 2–6: an assignment to, `++`/`--` or `delete` of, or a call
- * on a chain rooted in a watched name; a watched name passed to a call that isn't a reader; a `let` or `var` alias. At any
- * depth; a local that shadows a watched name reads as a write (accepted: no scope analysis).
+ * R-83: the first reference to a watched name, in source order, that is not in a read context, or null. Watched names:
+ * ROUTE_MAP, every const the table resolved through, and their `const` aliases (R-78: a name or a literal-key chain
+ * rooted in one, also destructured; to a fixed point). A reference reads only as
+ *   1. a declaration's own name, or the ROUTE_MAP export's initializer (a const initializer, 4);
+ *   2. inside a type position;
+ *   3. the sole argument of one of READERS;
+ *   4. the object of a property/element chain (or the bare name) whose value is a const's initializer, a comparison
+ *      operand, a condition, a return value or concise arrow body, an untagged template's ${…}, or a value in an
+ *      object/array literal that itself sits in one of these places (a literal passed to a call is a call argument);
+ *   5. a spread reach followed while reading the table (R-74).
+ * Everything else is `<chain> used as <kind>`: callee, tagged-template tag or argument, new-expression, assignment or
+ * update target, delete, for-in/of target or iterable, a let/var initializer, any other spread, a decorator, a call
+ * argument. A local that shadows a watched name reads as the watched name (accepted: no scope analysis).
  */
-function firstWrite(sf: ts.SourceFile, watched: Set<string>): { shape: string; node: ts.Node } | null {
+function firstUnreadUse(sf: ts.SourceFile, watched: Set<string>, tableSpreads: ReadonlySet<ts.Node>): { name: string; kind: string; node: ts.Node } | null {
   const text = (n: ts.Node): string => {
     const t = n.getText(sf).replace(/\s+/g, " ");
     return t.length > 60 ? `${t.slice(0, 57)}...` : t;
@@ -407,36 +443,70 @@ function firstWrite(sf: ts.SourceFile, watched: Set<string>): { shape: string; n
       for (const n of boundNames(d.name)) if (!watched.has(n.text)) grew = watched.add(n.text) !== undefined;
     }
   }
-  const isWatched = (e: ts.Expression, literalKeysOnly = false): boolean => {
-    const root = rootOf(e, literalKeysOnly);
-    return root !== null && watched.has(root);
+  const isWrapper = (n: ts.Node): n is ts.ParenthesizedExpression | ts.AsExpression | ts.SatisfiesExpression | ts.NonNullExpression | ts.TypeAssertion =>
+    ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n) || ts.isTypeAssertionExpression(n);
+  /** Why the value `e` is not only read where it sits, or null when it is (contexts 1, 3, 4, 5). */
+  const unread = (e: ts.Expression): string | null => {
+    const p = e.parent;
+    if (ts.isVariableDeclaration(p) && p.initializer === e) {
+      if ((p.parent.flags & ts.NodeFlags.Const) !== 0) return null;
+      return (p.parent.flags & ts.NodeFlags.Let) !== 0 ? "a let initializer" : "a var initializer";
+    }
+    if (ts.isCallExpression(p)) {
+      if (p.expression === e) return "a callee";
+      return p.arguments.length === 1 && READERS.has(text(bare(p.expression))) ? null : "a call argument";
+    }
+    if (ts.isSpreadAssignment(p)) return tableSpreads.has(p) ? null : "a spread outside the table";
+    if (ts.isBinaryExpression(p)) {
+      if (COMPARISONS.has(p.operatorToken.kind)) return null;
+      if (p.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && p.operatorToken.kind <= ts.SyntaxKind.LastAssignment) return p.left === e ? "an assignment target" : "an assigned value";
+      return `an operand of ${p.operatorToken.getText(sf)}`;
+    }
+    if ((ts.isIfStatement(p) || ts.isWhileStatement(p) || ts.isDoStatement(p)) && p.expression === e) return null;
+    if (ts.isForStatement(p) && p.condition === e) return null;
+    if (ts.isConditionalExpression(p)) return p.condition === e ? null : "a conditional branch";
+    if (ts.isPrefixUnaryExpression(p) && p.operator === ts.SyntaxKind.ExclamationToken) return null;
+    if (ts.isReturnStatement(p)) return null;
+    if (ts.isArrowFunction(p) && p.body === e) return null;
+    if (ts.isTemplateSpan(p)) return ts.isTaggedTemplateExpression(p.parent.parent) ? "a tagged-template argument" : null;
+    if (ts.isPropertyAssignment(p) && p.initializer === e && ts.isObjectLiteralExpression(p.parent)) return unread(p.parent);
+    if (ts.isShorthandPropertyAssignment(p)) return unread(p.parent);
+    if (ts.isArrayLiteralExpression(p)) return unread(p);
+    if (isWrapper(p)) return unread(p);
+    if (ts.isTaggedTemplateExpression(p)) return "a tagged-template tag";
+    if (ts.isNewExpression(p)) return "a new-expression";
+    if (ts.isPrefixUnaryExpression(p) || ts.isPostfixUnaryExpression(p)) {
+      return p.operator === ts.SyntaxKind.PlusPlusToken || p.operator === ts.SyntaxKind.MinusMinusToken ? "an update target" : `an operand of ${ts.tokenToString(p.operator)}`;
+    }
+    if (ts.isDeleteExpression(p)) return "a delete operand";
+    if (ts.isForOfStatement(p) || ts.isForInStatement(p)) return `${p.initializer === e ? "a" : "the iterable of a"} ${ts.isForOfStatement(p) ? "for-of" : "for-in"}${p.initializer === e ? " target" : ""}`;
+    if (ts.isSpreadElement(p)) return "a spread outside the table";
+    if (ts.isDecorator(p)) return "a decorator";
+    if (ts.isExpressionWithTypeArguments(p)) return "a class heritage";
+    if (ts.isExportAssignment(p)) return "an export default";
+    if (ts.isExpressionStatement(p)) return "an expression statement";
+    return `an expression in ${ts.SyntaxKind[p.kind]}`;
   };
-  let found: { shape: string; node: ts.Node } | null = null;
+  let found: { name: string; kind: string; node: ts.Node } | null = null;
   const visit = (n: ts.Node): void => {
     if (found !== null) return;
-    if (ts.isVariableDeclaration(n) && n.initializer && (n.parent.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) !== ts.NodeFlags.Const && isWatched(n.initializer, true)) {
-      const kind = (n.parent.flags & ts.NodeFlags.Let) !== 0 ? "let" : "var";
-      found = { shape: `a ${kind} alias of ${text(n.initializer)} (${boundNames(n.name).map((b) => b.text).join(", ")})`, node: n };
-    } else if (ts.isBinaryExpression(n) && ASSIGNMENT_OPERATORS.has(n.operatorToken.kind)) {
-      const t = targetsOf(n.left).find((x) => isWatched(x));
-      if (t !== undefined) found = { shape: `an assignment to ${text(bare(t))}`, node: n };
-    } else if ((ts.isForOfStatement(n) || ts.isForInStatement(n)) && !ts.isVariableDeclarationList(n.initializer)) {
-      const t = targetsOf(n.initializer).find((x) => isWatched(x));
-      if (t !== undefined) found = { shape: `an assignment to ${text(bare(t))}`, node: n };
-    } else if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken) && isWatched(n.operand)) {
-      found = { shape: `an update of ${text(bare(n.operand))}`, node: n };
-    } else if (ts.isDeleteExpression(n) && isWatched(n.expression)) {
-      found = { shape: `a delete of ${text(bare(n.expression))}`, node: n };
-    } else if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
-      const callee = bare(n.expression);
-      const calleeName = text(callee);
-      if (ts.isCallExpression(n) && isWatched(callee)) found = { shape: `a call on ${calleeName}`, node: n };
-      else if (!READERS.has(calleeName)) {
-        const arg = (n.arguments ?? []).map((a) => (ts.isSpreadElement(a) ? a.expression : a)).find((a) => isWatched(a));
-        if (arg !== undefined) found = { shape: `${text(bare(arg))} passed to ${calleeName}()`, node: n };
+    if (ts.isIdentifier(n) && watched.has(n.text) && !isNameNotReference(n) && !inTypePosition(n)) {
+      if (ts.isExportSpecifier(n.parent)) {
+        found = { name: n.text, kind: "an export specifier", node: n };
+        return;
       }
+      // The chain the reference is the object of: R, R.r, R["r"].cells, (R.r as X).cells …
+      let top: ts.Expression = n;
+      for (;;) {
+        const p = top.parent;
+        if ((ts.isPropertyAccessExpression(p) || ts.isElementAccessExpression(p)) && p.expression === top) top = p;
+        else if (isWrapper(p) && p.expression === top) top = p;
+        else break;
+      }
+      const kind = unread(top);
+      if (kind !== null) found = { name: text(bare(top)), kind, node: top };
     }
-    if (found === null) ts.forEachChild(n, visit);
+    ts.forEachChild(n, visit);
   };
   visit(sf);
   return found;

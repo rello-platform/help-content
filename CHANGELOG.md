@@ -18,6 +18,9 @@
   `REACH <app>: UNKNOWN (route map: <shape> at line <n>)`: `ROUTE_MAP` declared twice, or an assignment, `++`/`--`,
   `delete`, method call, non-reader call argument or `let`/`var` alias touching `ROUTE_MAP`, a const the table resolves
   through, or a const alias of one. `ROUTE_MAP[key]` with a run-time key is a read, not an alias.
+- R-83 (HA-764, HA-765): the R-78 rule checks are replaced by an allow-list. Any second module-level value binding
+  named `ROUTE_MAP` (enum, namespace, import, re-export included) is UNKNOWN, and every reference to a watched name
+  outside the five read contexts is `UNKNOWN (route map: <chain> used as <kind> at line <n>)`.
 - A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
   `/dashboard/locked/[slug]`).
 - Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`

@@ -184,11 +184,14 @@ gateway mode is ignored. Any other shape (R-74) could open, close or move a page
 `REACH <app>: UNKNOWN (route map: <shape> at <row>)`, exit 1: a gateway cell that is a call or a condition, a whole
 `cells: f()`, a spread, computed key or name that doesn't resolve (an import, a `let`), a spread at the row or table
 level that doesn't resolve, or a path that isn't a string. An app without that file excludes nothing this way; a file
-with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too. So is a table the module may change after
-its initializer (R-78): `ROUTE_MAP` declared twice; an assignment, `++`/`--`, `delete` or method call on `ROUTE_MAP`,
-a const it resolves through or a const alias of one; one of those passed to a call other than `Object.keys`,
-`Object.values`, `Object.entries`, `Object.freeze`, `Object.isFrozen` or `JSON.stringify`; or a `let`/`var` alias.
-That line names the shape and the source line.
+with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too. So is a table the module might change after
+its initializer, read by an allow-list (R-83). A second module-level value binding named `ROUTE_MAP` (a variable,
+function, class, enum, namespace, import or re-export; types don't count) is `ROUTE_MAP declared more than once`. Every
+reference to `ROUTE_MAP`, a const the table resolves through, or a const alias of one must only read: its declaration, a
+type position, the sole argument of `Object.keys` / `Object.values` / `Object.entries` / `Object.freeze` /
+`Object.isFrozen` / `JSON.stringify`, a chain whose value is a const's initializer, a comparison operand, a condition, a
+return value, an untagged template's `${…}` or a value in such a literal, or a spread reach follows into the table.
+Anything else is `<chain> used as <kind> at line <n>`.
 
 X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path
 in the bundle that Next.js serves from the page: `/dashboard/locked/check-your-rate` credits `/dashboard/locked/[slug]`

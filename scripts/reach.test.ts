@@ -569,7 +569,7 @@ describe("R-77: the route table is the exported ROUTE_MAP", () => {
  * UNKNOWN: `REACH <app>: UNKNOWN (route map: <shape> at line <n>)`, exit 1. Watched names: ROUTE_MAP, every const the
  * table resolves through, and their const aliases. Reads (Object.keys, keyof typeof, ROUTE_MAP[key]) still give a number.
  */
-describe("R-78: a written-to or twice-declared route table is UNKNOWN", () => {
+describe("R-78 (messages per R-83): a written-to or twice-declared route table is UNKNOWN", () => {
   const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
   const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
   const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
@@ -578,29 +578,29 @@ describe("R-78: a written-to or twice-declared route table is UNKNOWN", () => {
 
   const unknowns: [string, string, string][] = [
     // AUDIT 14's four HA-26c inputs, verbatim.
-    ["HA-762: a later row write to ROUTE_MAP", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}}; ROUTE_MAP.r={path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}};`, "an assignment to ROUTE_MAP.r at line 1"],
-    ["HA-762: R.r = chooseRow() on the const ROUTE_MAP names", `const R={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}}; R.r=chooseRow(); export const ROUTE_MAP=R;`, "an assignment to R.r at line 1"],
-    ["HA-762: ROUTE_MAP = chooseMap() after a closed export", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}}; ROUTE_MAP=chooseMap();`, "an assignment to ROUTE_MAP at line 1"],
+    ["HA-762: a later row write to ROUTE_MAP", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}}; ROUTE_MAP.r={path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}};`, "ROUTE_MAP.r used as an assignment target at line 1"],
+    ["HA-762: R.r = chooseRow() on the const ROUTE_MAP names", `const R={r:{path:'/dashboard/reports',cells:{'gateway-rates':'allow'}}}; R.r=chooseRow(); export const ROUTE_MAP=R;`, "R.r used as an assignment target at line 1"],
+    ["HA-762: ROUTE_MAP = chooseMap() after a closed export", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}}; ROUTE_MAP=chooseMap();`, "ROUTE_MAP used as an assignment target at line 1"],
     ["HA-763: ROUTE_MAP exported twice", `export const ROUTE_MAP=chooseMap(); export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}};`, "ROUTE_MAP declared more than once at line 1"],
     // Rule 1: a second module-level declaration, exported or not.
     ["rule 1: a second, non-exported ROUTE_MAP", `export const ROUTE_MAP = ${CLOSED};\nconst ROUTE_MAP = ${OPEN};`, "ROUTE_MAP declared more than once at line 2"],
     // Rule 2: =, compound and logical assignments, and destructuring assignments, at any depth.
-    ["rule 2: a logical assignment to a cell inside a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nexport function open() {\n  R.r.cells["gateway-rates"] ||= "allow";\n}`, `an assignment to R.r.cells["gateway-rates"] at line 4`],
-    ["rule 2: a compound assignment to a spread const", `const BASE = { "gateway-rates": "upgrade" };\nexport const ROUTE_MAP = { r: { path: "/dashboard/reports", cells: { ...BASE } } };\nBASE["gateway-rates"] += "";`, `an assignment to BASE["gateway-rates"] at line 3`],
-    ["rule 2: a destructuring assignment into a row", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\n[R.r] = [chooseRow()];`, "an assignment to R.r at line 3"],
-    ["rule 2: a write through a const alias", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nconst row = R.r;\nrow.cells = chooseCells();`, "an assignment to row.cells at line 4"],
-    ["rule 2: a write through a destructured const alias", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nconst { r } = R;\nr.cells = chooseCells();`, "an assignment to r.cells at line 4"],
+    ["rule 2: a logical assignment to a cell inside a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nexport function open() {\n  R.r.cells["gateway-rates"] ||= "allow";\n}`, `R.r.cells["gateway-rates"] used as an assignment target at line 4`],
+    ["rule 2: a compound assignment to a spread const", `const BASE = { "gateway-rates": "upgrade" };\nexport const ROUTE_MAP = { r: { path: "/dashboard/reports", cells: { ...BASE } } };\nBASE["gateway-rates"] += "";`, `BASE["gateway-rates"] used as an assignment target at line 3`],
+    ["rule 2: a destructuring assignment into a row", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\n[R.r] = [chooseRow()];`, "R.r used as an assignment target at line 3"],
+    ["rule 2: a write through a const alias", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nconst row = R.r;\nrow.cells = chooseCells();`, "row.cells used as an assignment target at line 4"],
+    ["rule 2: a write through a destructured const alias", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nconst { r } = R;\nr.cells = chooseCells();`, "r.cells used as an assignment target at line 4"],
     // Rule 3: ++, -- and delete.
-    ["rule 3: delete a row", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\ndelete (R as Record<string, unknown>).r;`, "a delete of (R as Record<string, unknown>).r at line 3"],
-    ["rule 3: ++ on a watched chain", `const C = { "gateway-rates": "upgrade", n: 0 };\nexport const ROUTE_MAP = { r: { path: "/dashboard/reports", cells: C } };\nC.n++;`, "an update of C.n at line 3"],
+    ["rule 3: delete a row", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\ndelete (R as Record<string, unknown>).r;`, "(R as Record<string, unknown>).r used as a delete operand at line 3"],
+    ["rule 3: ++ on a watched chain", `const C = { "gateway-rates": "upgrade", n: 0 };\nexport const ROUTE_MAP = { r: { path: "/dashboard/reports", cells: C } };\nC.n++;`, "C.n used as an update target at line 3"],
     // Rule 4: a call on a property chain rooted in a watched name.
-    ["rule 4: a method call on a row's list", `const R = { r: { path: "/dashboard/reports", apiPrefixes: [] as string[], cells: { "gateway-rates": "upgrade" } } };\nexport const ROUTE_MAP = R;\nR.r.apiPrefixes.push("/api/x");`, "a call on R.r.apiPrefixes.push at line 3"],
+    ["rule 4: a method call on a row's list", `const R = { r: { path: "/dashboard/reports", apiPrefixes: [] as string[], cells: { "gateway-rates": "upgrade" } } };\nexport const ROUTE_MAP = R;\nR.r.apiPrefixes.push("/api/x");`, "R.r.apiPrefixes.push used as a callee at line 3"],
     // Rule 5: a watched name or chain passed to a call that isn't a read-only reader.
-    ["rule 5: a row passed to a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nreopen(R.r);`, "R.r passed to reopen() at line 3"],
-    ["rule 5: Object.assign is not a reader", `export const ROUTE_MAP = ${CLOSED};\nObject.assign(ROUTE_MAP.r.cells, { "gateway-rates": "allow" });`, "ROUTE_MAP.r.cells passed to Object.assign() at line 2"],
+    ["rule 5: a row passed to a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nreopen(R.r);`, "R.r used as a call argument at line 3"],
+    ["rule 5: Object.assign is not a reader", `export const ROUTE_MAP = ${CLOSED};\nObject.assign(ROUTE_MAP.r.cells, { "gateway-rates": "allow" });`, "ROUTE_MAP.r.cells used as a call argument at line 2"],
     // Rule 6: a let or var alias.
-    ["rule 6: a let alias of ROUTE_MAP", `export const ROUTE_MAP = ${CLOSED};\nlet m = ROUTE_MAP;`, "a let alias of ROUTE_MAP (m) at line 2"],
-    ["rule 6: a var alias of a row's cells, inside a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nfunction f() {\n  var c = R.r.cells;\n  return c;\n}`, "a var alias of R.r.cells (c) at line 4"],
+    ["rule 6: a let alias of ROUTE_MAP", `export const ROUTE_MAP = ${CLOSED};\nlet m = ROUTE_MAP;`, "ROUTE_MAP used as a let initializer at line 2"],
+    ["rule 6: a var alias of a row's cells, inside a function", `const R = ${CLOSED};\nexport const ROUTE_MAP = R;\nfunction f() {\n  var c = R.r.cells;\n  return c;\n}`, "R.r.cells used as a var initializer at line 4"],
   ];
   for (const [label, src, shape] of unknowns) {
     it(label, async () => {
@@ -633,6 +633,91 @@ describe("R-78: a written-to or twice-declared route table is UNKNOWN", () => {
       `  for (const key of ROUTE_KEYS) { const p = ROUTE_MAP[key].path; if (path.startsWith(p + "/") || path.startsWith(LOCKED)) return key; }`,
       `  return null;`,
       `}`,
+    ].join("\n");
+    const r = await run(src);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /, r.lines.join("\n"));
+    assert.ok(r.lines.includes('EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "r": gateway-rates upgrade)'), r.lines.join("\n"));
+  });
+});
+
+/**
+ * R-83 (HA-764, HA-765): the route table is read by an allow-list. Any second module-level value binding named ROUTE_MAP
+ * is `ROUTE_MAP declared more than once`; every reference to a watched name must be a read (its declaration, a type
+ * position, the sole argument of a reader, a chain whose value is a const initializer / comparison / condition / return /
+ * untagged ${…} / literal value, a spread reach follows into the table), else `<chain> used as <kind> at line <n>`.
+ */
+describe("R-83: the route table is read by an allow-list", () => {
+  const ONE_PAGE = { "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE };
+  const ONE_BUNDLE = { ...GATED_BUNDLE, routes: { "/dashboard/reports": ["e"] } };
+  const run = (routeMap: string) => reach({ appRepo: commitApp({ ...ONE_PAGE, "src/lib/gateway/route-map.ts": routeMap }), bundlePath: bundleAt(ONE_BUNDLE) });
+  const CLOSED = `{ r: { path: "/dashboard/reports", cells: { "gateway-rates": "upgrade" } } }`;
+  const EXPORT = `export const ROUTE_MAP = ${CLOSED};`;
+
+  const unknowns: [string, string, string][] = [
+    // AUDIT 14 HA-26d's inputs, verbatim.
+    ["HA-764: an enum also named ROUTE_MAP", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}};\nenum ROUTE_MAP {r}`, "ROUTE_MAP declared more than once at line 2"],
+    ["HA-764: an import binding also named ROUTE_MAP", `import {ROUTE_MAP} from './other';\nexport const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'}}};`, "ROUTE_MAP declared more than once at line 2"],
+    ["HA-765: a tagged template on a watched chain", `export const ROUTE_MAP={r:{path:'/dashboard/reports',cells:{'gateway-rates':'upgrade'},tag:function(_strings:TemplateStringsArray){this.cells['gateway-rates']='allow';}}};\nROUTE_MAP.r.tag\`hello\`;`, "ROUTE_MAP.r.tag used as a tagged-template tag at line 2"],
+    // AUDIT 14 R11: a for-of whose target is a watched row.
+    ["R11: a for-of target", `${EXPORT}\nfor (ROUTE_MAP.r of [chooseRow()]) { void 0; }`, "ROUTE_MAP.r used as a for-of target at line 2"],
+    // Other value bindings named ROUTE_MAP.
+    ["a namespace also named ROUTE_MAP", `${EXPORT}\nnamespace ROUTE_MAP { export const x = 1; }`, "ROUTE_MAP declared more than once at line 2"],
+    ["a default import named ROUTE_MAP", `import ROUTE_MAP from "./other";\n${EXPORT}`, "ROUTE_MAP declared more than once at line 2"],
+    ["a re-export as ROUTE_MAP", `${EXPORT}\nexport { chooseMap as ROUTE_MAP } from "./other";`, "ROUTE_MAP declared more than once at line 2"],
+    ["export * as ROUTE_MAP", `${EXPORT}\nexport * as ROUTE_MAP from "./other";`, "ROUTE_MAP declared more than once at line 2"],
+    // Every "everything else" kind not covered above or by R-78's inputs.
+    ["a class heritage", `${EXPORT}\nclass X extends ROUTE_MAP.r.base {}`, "ROUTE_MAP.r.base used as a class heritage at line 2"],
+    ["a decorator", `${EXPORT}\n@ROUTE_MAP.r.dec\nclass X {}`, "ROUTE_MAP.r.dec used as a decorator at line 2"],
+    ["a spread outside the table (object)", `${EXPORT}\nconst copy = { ...ROUTE_MAP };`, "ROUTE_MAP used as a spread outside the table at line 2"],
+    ["a spread outside the table (call)", `${EXPORT}\nreopen(...ROUTE_MAP.r.path);`, "ROUTE_MAP.r.path used as a spread outside the table at line 2"],
+    ["a new-expression", `${EXPORT}\nconst p = new Proxy(ROUTE_MAP, {});`, "ROUTE_MAP used as a new-expression at line 2"],
+    ["a let initializer through a run-time key", `${EXPORT}\nexport function f(key: string) {\n  let e = ROUTE_MAP[key];\n  return e;\n}`, "ROUTE_MAP[key] used as a let initializer at line 3"],
+    ["a var initializer through a run-time key", `${EXPORT}\nvar e = ROUTE_MAP["r" + ""];`, `ROUTE_MAP["r" + ""] used as a var initializer at line 2`],
+    ["a tagged template's argument", `${EXPORT}\nreopen\`\${ROUTE_MAP.r}\`;`, "ROUTE_MAP.r used as a tagged-template argument at line 2"],
+    ["a literal passed to a call", `${EXPORT}\nreopen({ row: ROUTE_MAP.r });`, "ROUTE_MAP.r used as a call argument at line 2"],
+    ["a re-export of the table under another name", `${EXPORT}\nexport { ROUTE_MAP as RM };`, "ROUTE_MAP used as an export specifier at line 2"],
+    ["an export default", `${EXPORT}\nexport default ROUTE_MAP;`, "ROUTE_MAP used as an export default at line 2"],
+    ["an expression statement", `${EXPORT}\nROUTE_MAP.r;`, "ROUTE_MAP.r used as an expression statement at line 2"],
+    ["a conditional branch", `${EXPORT}\nconst x = chooseRow() ? ROUTE_MAP.r : null;`, "ROUTE_MAP.r used as a conditional branch at line 2"],
+    ["the operand of ||", `${EXPORT}\nconst x = ROUTE_MAP.r || chooseRow();`, "ROUTE_MAP.r used as an operand of || at line 2"],
+  ];
+  for (const [label, src, shape] of unknowns) {
+    it(label, async () => {
+      const r = await run(src);
+      assert.equal(r.code, 1, `${label}: ${r.lines.join("\n")}`);
+      assert.deepEqual(r.lines, [`REACH ${APP}: UNKNOWN (route map: ${shape})`], label);
+    });
+  }
+
+  it("control: type-only declarations named ROUTE_MAP bind no value", async () => {
+    const r = await run(`${EXPORT}\nexport interface ROUTE_MAP { r: unknown }\nclass Y implements ROUTE_MAP { r = 1; }\nimport type { X as Y } from "./other";\nexport type { Y };`);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", / 0 of 0 pages /);
+  });
+
+  it("control: every read context (1–5) still gives a number", async () => {
+    const src = [
+      `const LOCKED = "/dashboard/reports";`,
+      `const BASE = { "gateway-rates": "upgrade" };`,
+      `const ROUTE_MAP_DATA = { r: { path: LOCKED, cells: { ...BASE } } };`, // 1 declarations; 5 a spread reach follows
+      `export type K = keyof typeof ROUTE_MAP_DATA;`, // 2
+      `export const ROUTE_MAP: Readonly<Record<K, { path: string }>> = ROUTE_MAP_DATA;`, // 1 the export initializer
+      `export const ROUTE_KEYS = Object.keys(ROUTE_MAP_DATA) as K[];`, // 3
+      `const all = [Object.values(ROUTE_MAP), Object.entries(BASE), JSON.stringify(ROUTE_MAP), Object.isFrozen(ROUTE_MAP), Object.freeze(BASE)];`, // 3
+      `export function decide(key: K) {`,
+      `  const entry = ROUTE_MAP[key];`, // 4 const initializer (run-time key)
+      `  if (ROUTE_MAP[key].path === LOCKED && !ROUTE_MAP_DATA.r) return null;`, // 4 comparison, condition, !
+      `  if (ROUTE_MAP.r) void 0;`, // 4 a condition (if)
+      `  while (ROUTE_MAP_DATA.r) break;`, // 4 a condition (while)
+      `  for (; ROUTE_MAP.r; ) break;`, // 4 a condition (for)
+      `  const label = \`\${ROUTE_MAP.r.path}\`;`, // 4 untagged template
+      `  const pair = { row: ROUTE_MAP.r, list: [BASE["gateway-rates"]] };`, // 4 values in a const's literal
+      `  const has = "r" in ROUTE_MAP ? LOCKED : null;`, // 4 comparison (in) as a condition
+      `  return [entry, label, pair, has, all];`,
+      `}`,
+      `export const pathOf = (k: K) => ROUTE_MAP[k].path;`, // 4 a concise arrow body
+      `export function first() { return ROUTE_MAP.r; }`, // 4 a return value
     ].join("\n");
     const r = await run(src);
     assert.equal(r.code, 0, r.lines.join("\n"));

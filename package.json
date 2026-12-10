@@ -35,13 +35,14 @@
   },
   "scripts": {
     "compile": "tsc",
-    "typecheck": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p worker/tsconfig.json",
     "lint": "eslint .",
     "hooks": "git config core.hooksPath .husky",
-    "test": "tsx --test src/*.test.ts scripts/*.test.ts",
+    "test": "tsx --test src/*.test.ts scripts/*.test.ts worker/*.test.ts",
     "test:consumer": "node scripts/consumer-test.mjs",
     "check:content": "tsx scripts/check-content.ts",
-    "build": "tsx scripts/build.ts"
+    "build": "tsx scripts/build.ts",
+    "publish:ci": "node scripts/publish-ci.mjs"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -56,17 +57,21 @@
     "minisearch": "7.2.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261123.1",
     "@rello-platform/eslint-config": "github:rello-platform/eslint-config#v0.4.0",
     "@types/mdast": "4.0.4",
     "@types/node": "^22.20.7",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "mdast-util-directive": "3.2.1",
+    "miniflare": "5.20261123.1-beta",
     "remark-directive": "4.0.0",
     "remark-parse": "11.0.0",
     "syllable": "5.0.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "unified": "11.0.5",
+    "wrangler": "4.168.0",
     "yaml": "^2.9.1"
   }
 }

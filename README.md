@@ -16,8 +16,10 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `shots/`, `images/` | Empty until P-9 (screenshot runner) fills them. |
 | `src/` | The package: `types.ts` (every help type), `schema.ts` (the validators), `routes.ts` (root), `search.ts` (`./search`), `server.ts` (`./server`). `src/build/` is the content build (pure; not compiled into `dist/`, not exported). |
 | `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test. |
+| `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only. `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
+| `wrangler.jsonc` | The Worker `help-content` and its R2 binding `HELP_CONTENT` → bucket `rello-help-content`. |
 
-Later units add publishing through the Worker (P-3), the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
+Later units add the preview (P-8), the shot runner (P-9) and measurement (P-10). `CHANGELOG.md` lists what each version added.
 
 ## Build the bundles
 
@@ -40,6 +42,30 @@ A step can carry "Take me there" (R-19): `:::step{title="…" goTo="/dashboard/r
 
 The last line is `BUILD <app>: <n> articles, <n> terms, <n> shots (<n> stand-in), grade max <x>, <n> refusals`.
 Paste it in the PR body.
+
+## Publishing (P-3): every push to main, no step to remember
+
+Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it
+from a laptop. It:
+
+0. deepens a shallow clone, so each article's `updatedAt` is its own last commit (on a depth-1 clone every file
+   reads as HEAD); if it can't, the run fails before the build;
+1. builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing;
+2. per app, uploads the pictures `<app>/img/index.json` doesn't list, then the index, then `<app>/v/<commit>/bundle.json`;
+3. reads the live `<app>/current.json` and writes the new one only if this commit's `commitTime` ≥ the live one
+   (else `POINTER: kept <sha> (newer)`), then reads it back. A live pointer that can't be read (anything but R2's
+   "key does not exist") is UNKNOWN: that app fails and its pointer is left alone;
+4. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`;
+5. prints `PUBLISHED <app> <commit> (<n> articles)` per app.
+
+| Path | Cache-Control |
+|---|---|
+| `/<app>/v/<commit>/bundle.json`, `/<app>/img/<sha8>.webp` | `public, max-age=31536000, immutable` |
+| `/<app>/current.json` (strong ETag `"<commit>"`, 304 on If-None-Match) | `public, max-age=30, must-revalidate` |
+| `/health` → `{ worker, apps: { <app>: <commit> \| null \| "unknown"> } }` | `no-store` |
+
+Anything else is 404. An R2 read that fails is 503, never 404. Check a merge went live:
+`GET <base>/<app>/current.json` → `commit` = the merge SHA.
 
 ## Use the package
 

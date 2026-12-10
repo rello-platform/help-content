@@ -19,3 +19,8 @@ Rulings: the HELP PAGES KA's `KA-RULINGS` (iCloud `Prompts/help-pages/`).
   left out of the package (`files` lists only top-level `dist/*`). `src/build/` is excluded from `tsc` emit: never
   export it from `src/index.ts`. Brand words come from `PLATFORM_BRAND` and other apps' `apps/*.yaml` names; never
   type a brand word into the build. No per-article override of any refusal: rewrite the text.
+- **Publish (P-3):** Workers Builds runs `npm run publish:ci` on every push to main; it is the only writer of R2 and
+  the only `wrangler deploy`. Never run either from a laptop (the local token has no R2 scope anyway). R2 keys and
+  Cache-Control live once, in `worker/paths.mjs`, imported by both the Worker and `scripts/publish-ci.mjs`. Unknown is
+  not absent: only wrangler's "The specified key does not exist." counts as no pointer; keep that split and its tests.
+  `.node-version` pins Node 22 for Workers Builds (its default is 24, which `engine-strict` refuses).

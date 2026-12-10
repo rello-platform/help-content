@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse as yamlParse } from "yaml";
-import { buildBundle, type BuildResult, type ManifestShot } from "../src/build/bundle.js";
+import { buildBundle, COMPILER, type BuildResult, type Compiler, type ManifestShot } from "../src/build/bundle.js";
 import type { BuildRule } from "../src/build/markdown.js";
 import { SHOT_ID_PATTERN, validateAppConfig, validateMarkers } from "../src/schema.js";
 import type { HelpBundle, HelpImageVariant, HelpPointer } from "../src/types.js";
@@ -162,7 +162,8 @@ function otherAppNames(root: string, app: string, issues: Issue[]): { app: strin
   return out;
 }
 
-export function buildApp(root: string, app: string, opts: { today: string; git: GitInfo }): AppBuild {
+/** `opts.compiler` is for tests only (HA-183's fault injection); a real build always compiles with COMPILER. */
+export function buildApp(root: string, app: string, opts: { today: string; git: GitInfo; compiler?: Compiler }): AppBuild {
   const content = loadApp(root, app, opts.today);
   const pre: Issue[] = content.issues.map((i) => ({ file: i.file, line: i.line, path: "", rule: "schema", message: `${i.path ? `${i.path}: ` : ""}${i.message}` }));
   const others = otherAppNames(root, app, pre);
@@ -184,7 +185,7 @@ export function buildApp(root: string, app: string, opts: { today: string; git: 
       manifestFile: manifest.file,
       commit: opts.git.commit,
       commitTime: opts.git.commitTime,
-    });
+    }, opts.compiler ?? COMPILER);
   } else if (!content.library && pre.length === 0) {
     pre.push({ file: `apps/${app}.yaml`, line: 1, path: "", rule: "schema", message: "the app's files could not be read" });
   }

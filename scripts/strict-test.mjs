@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * `node scripts/strict-test.mjs <command> [args…]` — runs a test command, streams its output, and refuses (exit 1)
- * when the command fails OR when any line of its output is a TAP `not ok` (TODO lines excepted).
+ * when the command fails OR when any line of its output is a TAP `not ok` (a real `# TODO` / `# SKIP` directive
+ * excepted, see `refuses`).
  *
  * Why: under Node 22's test runner a describe() callback that throws while registering prints `not ok` for the
  * suite, drops its tests, and still exits 0 (DISCOVERED-HELP-CONTENT-DESCRIBE-THROW-DROPS-TESTS-EXIT-0). The exit
@@ -15,27 +16,47 @@ if (!cmd) {
   process.exit(2);
 }
 
-const NOT_OK = /^\s*not ok\b(?!.*#\s*TODO)/;
-const found = [];
-let tail = "";
+const NOT_OK = /^\s*not ok\b/;
+/** A TAP 13 directive, case-insensitive, then whitespace or the end of the line (`# TODOLIST` is no directive). */
+const DIRECTIVE = /^\s*(?:todo|skip)(?:\s|$)/i;
 
-function scan(chunk, out) {
+/**
+ * True for a `not ok` line that is not excepted (HA-181, R-34). The exception is only a directive: the text after the
+ * line's first UNESCAPED `#`. Node escapes a `#` in a test name as `\#` (and a backslash as `\\`), so a name that
+ * merely contains "# TODO" carries no directive and still refuses.
+ */
+function refuses(line) {
+  if (!NOT_OK.test(line)) return false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "\\") i++; // skip the escaped character
+    else if (line[i] === "#") return !DIRECTIVE.test(line.slice(i + 1));
+  }
+  return true;
+}
+
+const found = [];
+/** One partial-line buffer per stream (HA-182): a line is only ever assembled from its own stream. */
+const tails = { stdout: "", stderr: "" };
+
+function scan(stream, chunk, out) {
   out.write(chunk);
-  const text = tail + chunk.toString("utf8");
-  const lines = text.split("\n");
-  tail = lines.pop() ?? "";
-  for (const line of lines) if (NOT_OK.test(line)) found.push(line.trim());
+  const lines = (tails[stream] + chunk).split("\n");
+  tails[stream] = lines.pop() ?? "";
+  for (const line of lines) if (refuses(line)) found.push(line.trim());
 }
 
 const child = spawn(cmd, args, { stdio: ["inherit", "pipe", "pipe"] });
-child.stdout.on("data", (c) => scan(c, process.stdout));
-child.stderr.on("data", (c) => scan(c, process.stderr));
+// Decoded per stream, so a character split across two chunks stays whole.
+child.stdout.setEncoding("utf8");
+child.stderr.setEncoding("utf8");
+child.stdout.on("data", (c) => scan("stdout", c, process.stdout));
+child.stderr.on("data", (c) => scan("stderr", c, process.stderr));
 child.on("error", (err) => {
   console.error(`strict-test: could not start ${cmd}: ${err.message}`);
   process.exit(1);
 });
 child.on("close", (code, signal) => {
-  if (NOT_OK.test(tail)) found.push(tail.trim());
+  for (const tail of [tails.stdout, tails.stderr]) if (refuses(tail)) found.push(tail.trim());
   if (code !== 0) {
     console.error(`strict-test: ${[cmd, ...args].join(" ")} exited ${code ?? signal}`);
     process.exit(code || 1);

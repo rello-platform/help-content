@@ -129,7 +129,8 @@ per change of state.
 `npm install`, then `npm run hooks` once per clone (sets `core.hooksPath` to `.husky`; `npm test` fails until it is
 set). The pre-push hook runs typecheck, compile, stale-`dist/` check, tests, the consumer test, lint and the content
 check. It runs the tests through `scripts/strict-test.mjs`, which refuses any `not ok` line even when the exit
-code is 0 (a `describe()` that throws while registering drops its tests and exits 0 on Node 22). Put setup that can
+code is 0 (a `describe()` that throws while registering drops its tests and exits 0 on Node 22); only a real
+`# TODO` / `# SKIP` directive is excepted, never a test name that contains one. Put setup that can
 throw in `before()`, never in a `describe` callback. Never `--no-verify`.
 
 ## Releasing

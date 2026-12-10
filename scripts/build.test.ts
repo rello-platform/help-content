@@ -11,7 +11,7 @@ import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
 import { PLATFORM_BRAND } from "@rello-platform/slugs";
-import { emitBundle } from "../src/build/bundle.js";
+import { COMPILER, emitBundle, type Compiler } from "../src/build/bundle.js";
 import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
 import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
 
@@ -745,6 +745,7 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       ["video", (a) => (a.video = { status: "ready", src: "x", captions: "y" }), "video.transcript", /list/],
       ["video status", (a) => (a.video = { status: "soon" }), "video", /coming-soon/],
       ["body not a list", (a) => (a.body = {}), "body", /list/],
+      ["video poster (HA-180)", (a) => (a.video.poster = 42), "video.poster", /42 where a string belongs/],
     ];
     for (const [name, mutate, path, message] of cases) {
       const a = everyKind() as Record<string, any>;
@@ -755,5 +756,64 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       assert.equal(out.issues[0]?.rule, "output", name);
       assert.match(out.issues[0]?.message ?? "", message, name);
     }
+  });
+});
+
+describe("HA-180: a ready video's poster is a string when present", () => {
+  it("a string poster passes; an omitted one passes (the every-kind control above); 42 is refused (the table above)", () => {
+    const b = accepted(buildBody("A plain paragraph."));
+    const a = b.articles[0] as unknown as Record<string, unknown>;
+    a.video = { status: "ready", src: "https://example.com/v.mp4", captions: "https://example.com/v.vtt", poster: "https://example.com/p.jpg", transcript: [] };
+    const out = emitBundle(b);
+    assert.deepEqual(out.issues, []);
+    assert.match(out.bundleJson ?? "", /"poster":"https:\/\/example\.com\/p\.jpg"/);
+  });
+});
+
+describe("HA-183: a compiler fault is the named output refusal, never a throw (the walk runs before search and every reader)", () => {
+  /** The real compiler with one fault: `fault` corrupts the compiled body of the article. */
+  const faulty = (fault: (body: HelpBlock[]) => void): Compiler => ({
+    ...COMPILER,
+    body: (text, ctx) => {
+      const body = COMPILER.body(text, ctx);
+      if (ctx.lineOffset > 0) fault(body); // the article body (the transcript compiles with lineOffset 0)
+      return body;
+    },
+  });
+  const steps = ':::step{title="Open the page"}\nPress the page in the menu.\n:::\n\n:::step{title="Press Save"}\nIt saves by itself.\n:::';
+  const run = (compiler: Compiler) =>
+    buildApp(fixture({ articles: { "save-your-widget": article({ body: steps }) } }), "pathfinder-pro", { today: TODAY, git: GIT, compiler });
+
+  it("control: the same article with the real compiler builds with 0 refusals", () => {
+    accepted(run(COMPILER));
+  });
+
+  it("body.push(null) after compileBody (the auditor's injection): one output refusal naming body[n]; nothing is written", () => {
+    let n = -1;
+    const b = run(faulty((body) => {
+      n = body.length;
+      body.push(null as unknown as HelpBlock);
+    }));
+    assert.ok(n > 0);
+    assert.deepEqual(b.issues.map((i) => [i.file, i.rule]), [["articles/pathfinder-pro/save-your-widget.md", "output"]]);
+    assert.match(b.issues[0]?.message ?? "", new RegExp(`the build emitted body\\[${n}\\]: null`));
+    assert.equal(b.bundle, null);
+    assert.equal(b.bundleJson, null);
+    assert.equal(b.pointerJson, null);
+  });
+
+  it("a null step inside a steps block (search reads step titles): named, not a throw", () => {
+    let at = "";
+    const b = run(faulty((body) => {
+      const i = body.findIndex((x) => x.t === "steps");
+      const blk = body[i];
+      if (blk?.t !== "steps") return;
+      blk.items[0] = null as unknown as (typeof blk.items)[number];
+      at = `body[${i}].items[0]`;
+    }));
+    assert.ok(at, "the fixture has a steps block");
+    assert.deepEqual(b.issues.map((i) => i.rule), ["output"]);
+    assert.ok(b.issues[0]?.message.includes(`the build emitted ${at}: null`), b.issues[0]?.message);
+    assert.equal(b.bundle, null);
   });
 });

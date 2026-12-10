@@ -94,7 +94,17 @@ function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-export function buildBundle(input: BuildInput): BuildResult {
+/**
+ * The compile steps, a parameter so a test can stand in a faulty compiler (HA-183: a compiler fault must end as the
+ * named "output" refusal, never a throw). Every real build uses COMPILER.
+ */
+export interface Compiler {
+  body: typeof compileBody;
+  inlineText: typeof compileInlineText;
+}
+export const COMPILER: Compiler = { body: compileBody, inlineText: compileInlineText };
+
+export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): BuildResult {
   const { library } = input;
   const app = library.app.app;
   const issues: BuildIssue[] = [];
@@ -181,14 +191,14 @@ export function buildBundle(input: BuildInput): BuildResult {
     const declared = new Set(fm.shots.map((s) => s.id));
     const prose: ProseUnit[] = [];
     const bodyCtx = context(la.file, "", src.bodyLine - 1, declared, prose, titles);
-    const quickAnswer = compileInlineText(fm.quickAnswer, context(la.file, "quickAnswer", 0, declared, prose, titles), null);
-    const body = compileBody(src.body, bodyCtx);
+    const quickAnswer = compile.inlineText(fm.quickAnswer, context(la.file, "quickAnswer", 0, declared, prose, titles), null);
+    const body = compile.body(src.body, bodyCtx);
     const path = fm.path.map((p, i) => emit(p, la.file, `path[${i}]`));
 
     let video: HelpVideo | null = null;
     if (fm.video === "coming-soon") video = { status: "coming-soon" };
     else if (fm.video !== null) {
-      const transcript: HelpBlock[] = compileBody(fm.video.transcript, context(la.file, "video.transcript", 0, declared, null, titles));
+      const transcript: HelpBlock[] = compile.body(fm.video.transcript, context(la.file, "video.transcript", 0, declared, null, titles));
       video = { status: "ready", src: fm.video.src, captions: fm.video.captions, transcript, ...(fm.video.poster ? { poster: fm.video.poster } : {}) };
     }
 
@@ -245,6 +255,11 @@ export function buildBundle(input: BuildInput): BuildResult {
       shortLink: fm.shortLink,
     });
   }
+
+  // The output walk, here: on the compiled articles, before search indexing, the route map or anything else reads
+  // them (HA-183), so a compiler fault is the named "output" refusal and never a throw further on. emitBundle walks
+  // the written bytes again as the last step.
+  issues.push(...outputIssues(app, JSON.parse(stableStringify(articles)) as unknown[]));
 
   const topicsFile = `topics/${app}.yaml`;
   const topics: HelpTopic[] = library.topics.topics
@@ -412,10 +427,23 @@ export function checkEmittedArticle(article: unknown): Problem[] {
     else if (video.status === "ready") {
       str(video, "src", "video", out);
       str(video, "captions", "video", out);
+      str(video, "poster", "video", out, true); // HA-180: optional, a string when present
       blocks(video.transcript, "video.transcript", out);
     }
   }
   return out;
+}
+
+/** Every article's output problems as "output" refusals, each naming the article's file and the exact path. */
+function outputIssues(app: string, articles: unknown[]): BuildIssue[] {
+  const issues: BuildIssue[] = [];
+  articles.forEach((a, i) => {
+    const slug = isNode(a) && typeof a.slug === "string" ? a.slug : `#${i}`;
+    for (const p of checkEmittedArticle(a)) {
+      issues.push({ file: `articles/${app}/${slug}.md`, line: null, path: p.path, rule: "output", message: `the build emitted ${p.path}: ${p.problem}. This is a compiler bug; nothing is written` });
+    }
+  });
+  return issues;
 }
 
 /**
@@ -426,13 +454,7 @@ export function checkEmittedArticle(article: unknown): Problem[] {
 export function emitBundle(bundle: HelpBundle): EmittedBundle {
   const bundleJson = stableStringify(bundle);
   const written = JSON.parse(bundleJson) as { app: string; articles: unknown[] };
-  const issues: BuildIssue[] = [];
-  written.articles.forEach((a, i) => {
-    const slug = isNode(a) && typeof a.slug === "string" ? a.slug : `#${i}`;
-    for (const p of checkEmittedArticle(a)) {
-      issues.push({ file: `articles/${written.app}/${slug}.md`, line: null, path: p.path, rule: "output", message: `the build emitted ${p.path}: ${p.problem}. This is a compiler bug; nothing is written` });
-    }
-  });
+  const issues = outputIssues(written.app, written.articles);
   if (issues.length > 0) return { issues, bundleJson: null, pointer: null, pointerJson: null };
   const pointer: HelpPointer = {
     schemaVersion: HELP_BUNDLE_SCHEMA_VERSION,

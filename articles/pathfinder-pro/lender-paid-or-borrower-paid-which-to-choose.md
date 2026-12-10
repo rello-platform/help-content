@@ -24,6 +24,7 @@ quickAnswer: >-
   default, so a lender can't turn on until you save its pay.
 shots:
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.my-rates.pay-editor
     standIn: true
   - id: pfp.my-rates.team-lenders

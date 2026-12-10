@@ -21,6 +21,7 @@ shots:
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.settings.compliance
   - id: pfp.rate-widget.list
     standIn: true

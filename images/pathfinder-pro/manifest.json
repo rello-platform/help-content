@@ -28,34 +28,6 @@
         "h": 2532
       }
     },
-    "pfp.account-menu.open": {
-      "alt": "PathfinderPro with the account menu open in the top right. The menu lists Home, Get Started, My Rates, Rate Widget, Email Signature and more.",
-      "shotAt": "2026-12-10T18:45:53.416Z",
-      "markers": [
-        {
-          "n": 1,
-          "kind": "circle",
-          "x": 0.937,
-          "y": 0.0306
-        },
-        {
-          "n": 2,
-          "kind": "circle",
-          "x": 0.9111,
-          "y": 0.3078
-        }
-      ],
-      "desktop": {
-        "file": "pfp.account-menu.open.desktop.c5fd6083.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      "phone": {
-        "file": "pfp.account-menu.open.phone.54caa9f6.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
     "pfp.cyr.page-on": {
       "alt": "The Check Your Rate editor. At the top right are the Live or Off badge and the Page on switch.",
       "shotAt": "2026-12-10T18:48:33.515Z",
@@ -196,53 +168,6 @@
         "h": 2532
       }
     },
-    "pfp.locked.check-your-rate": {
-      "alt": "The Check Your Rate page on the Signature plan, locked, with the Start your free 14-day trial button.",
-      "shotAt": "2026-12-10T18:47:15.507Z",
-      "markers": [],
-      "desktop": {
-        "file": "pfp.locked.check-your-rate.desktop.5bea6f78.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      "phone": {
-        "file": "pfp.locked.check-your-rate.phone.f3a16ae7.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
-    "pfp.my-rates.lenders": {
-      "alt": "My Rates. Lenders explains how your lenders compete, Your lenders lists each lender with its status, and Add a lender sits below.",
-      "shotAt": "2026-12-10T18:45:53.416Z",
-      "markers": [
-        {
-          "n": 1,
-          "kind": "box",
-          "x": 0.1611,
-          "y": 0.0733,
-          "w": 0.6778,
-          "h": 0.9267
-        },
-        {
-          "n": 2,
-          "kind": "box",
-          "x": 0.1611,
-          "y": 0.2022,
-          "w": 0.6778,
-          "h": 0.1178
-        }
-      ],
-      "desktop": {
-        "file": "pfp.my-rates.lenders.desktop.0953b877.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      "phone": {
-        "file": "pfp.my-rates.lenders.phone.bf631510.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
     "pfp.my-rates.sample-borrower": {
       "alt": "The Set Your Default Assumptions card on My Rates, with Loan amount, Down payment (%), Credit score, Other details and the Save borrower button.",
       "shotAt": "2026-12-10T18:45:53.416Z",
@@ -263,30 +188,6 @@
       },
       "phone": {
         "file": "pfp.my-rates.sample-borrower.phone.1b2a62e0.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
-    "pfp.my-rates.team-choice": {
-      "alt": "My Rates for a Check Your Rate Team owner. Lenders and pricing for your team offers Locked and Unlocked, above Your lenders.",
-      "shotAt": "2026-12-10T18:49:47.699Z",
-      "markers": [
-        {
-          "n": 1,
-          "kind": "box",
-          "x": 0.1611,
-          "y": 0.0615,
-          "w": 0.6778,
-          "h": 0.8677
-        }
-      ],
-      "desktop": {
-        "file": "pfp.my-rates.team-choice.desktop.d6e4a548.webp",
-        "w": 2880,
-        "h": 2600
-      },
-      "phone": {
-        "file": "pfp.my-rates.team-choice.phone.c6a26935.webp",
         "w": 1170,
         "h": 2532
       }
@@ -322,7 +223,7 @@
       }
     },
     "pfp.settings.compliance": {
-      "alt": "The licensing page, with Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
+      "alt": "The Compliance page's Your licensing form: the Individual NMLS ID box and the top of the Licensed states list.",
       "shotAt": "2026-12-10T18:45:53.416Z",
       "markers": [],
       "desktop": {
@@ -332,21 +233,6 @@
       },
       "phone": {
         "file": "pfp.settings.compliance.phone.e9129f7f.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
-    "pfp.upgrade.signature": {
-      "alt": "The plans page: your current package at the top, then a card for each plan and add-on you can move to.",
-      "shotAt": "2026-12-10T18:47:15.507Z",
-      "markers": [],
-      "desktop": {
-        "file": "pfp.upgrade.signature.desktop.a411eada.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      "phone": {
-        "file": "pfp.upgrade.signature.phone.bdfc23d8.webp",
         "w": 1170,
         "h": 2532
       }

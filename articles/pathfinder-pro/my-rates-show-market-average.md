@@ -21,6 +21,7 @@ shots:
   - id: pfp.my-rates.todays-rates
     standIn: true
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.custom-assumptions
     standIn: true

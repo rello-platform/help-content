@@ -20,6 +20,7 @@ shots:
     standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.settings.compliance
   - id: pfp.email-signature.page
     standIn: true

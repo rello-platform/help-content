@@ -25,6 +25,7 @@ shots:
   - id: pfp.email-signature.page
     standIn: true
   - id: pfp.my-rates.team-choice
+    standIn: true
   - id: pfp.my-rates.team-lenders-member
     standIn: true
 related:

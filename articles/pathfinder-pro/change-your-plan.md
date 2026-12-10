@@ -21,6 +21,7 @@ quickAnswer: >-
 path: [Upgrade, Switch to]
 shots:
   - id: pfp.upgrade.signature
+    standIn: true
   - id: pfp.upgrade.plan-preview
     standIn: true
   - id: pfp.upgrade.plan-confirm

@@ -23,6 +23,7 @@ quickAnswer: >-
   "Contact for pricing" means there is no usable price right now.
 shots:
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.my-rates.todays-rates
     standIn: true
 related:

@@ -18,7 +18,9 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Start your free 14-day trial]
 shots:
   - id: pfp.locked.check-your-rate
+    standIn: true
   - id: pfp.upgrade.signature
+    standIn: true
   - id: pfp.upgrade.cyr-confirm
     standIn: true
   - id: pfp.upgrade.cyr-started

@@ -20,6 +20,7 @@ shots:
   - id: pfp.email-signature.page
     standIn: true
   - id: pfp.my-rates.lenders
+    standIn: true
   - id: pfp.settings.billing
     standIn: true
 related:

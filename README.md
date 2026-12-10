@@ -57,20 +57,29 @@ production or on a timer. Commit what it writes as a normal pull request.
 
 - **It refuses before opening a browser** when the base isn't `http://localhost` or `http://127.0.0.1` (the port
   comes from the list's `port`), or when the app's mode probe (`modeProbePath`; PathfinderPro:
-  `/api/dev/help-shoot-mode`) does not answer 200 naming a Neon branch. A 404 means the app is outside its dev
+  `/api/dev/help-shoot-mode`) does not answer 200 naming a Neon branch, headers and body within 5 s. A 404 means the app is outside its dev
   guard. A redirect, or a `--db-branch` that isn't the branch the app reports, is also refused. Otherwise the first
   line is the mode line: `SHOOT app=… base=… db=<branch> branch-expires=<ISO|not-given> mode=demo-branch`. The
   runner only prints the branch id; it never creates or deletes branches.
-- **Writes can't leave the browser.** Every request that isn't a GET is aborted and printed as `ABORTED …`.
+- **Writes can't leave the browser.** Every request that isn't a GET is aborted and printed as `ABORTED …`, and every
+  WebSocket is closed unconnected and printed as `ABORTED WEBSOCKET …` (a still picture needs none; a dev server's
+  reload socket is refused too).
+- **Only the app the probe checked.** A request to any other origin (scheme, host and port) is aborted and printed,
+  redirects included: the runner reads a redirect before the browser follows it. `data:`, `blob:` and `about:` stay
+  in the page. After each navigation and step the page must still be on that origin, or the shot fails and its old
+  files stay.
 - **Personas.** With `signInPath: null` the app signs itself in as one persona for the whole run (PathfinderPro's
   `getDevSession` bypass), and shots for other personas are printed as `SKIPPED`. With a `signInPath`, each persona
   signs in with `GET <signInPath>?persona=<value>`.
 - **Markers** are read from each target's box as fractions of the desktop picture and written into
   `images/<app>/manifest.json`. Nothing is drawn into the pixels. A target matching 0 or 2+ elements fails that shot,
-  and its old pictures and manifest entry stay. The manifest holds one marker list per shot, measured at desktop.
+  and so does a target that isn't visible (no size, `display: none`, `visibility: hidden`, or opacity 0 on it or an
+  ancestor); its old pictures and manifest entry stay. The manifest holds one marker list per shot, measured at desktop.
 - **Masks.** Every `[data-help-mask]` element (`rate`, `date`, `count`, `time`; R-27) and every selector in the shot's
   `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
+  A masked canvas, picture, video, frame, SVG or form control is filled the same colour by an SVG filter, so its own
+  painted content can't change the picture either.
 - **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
   `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
 - **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).

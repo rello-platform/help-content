@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
-import { checkBase, parseShootArgs, validateShotList } from "./shoot-core.js";
+import { checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -111,5 +111,32 @@ describe("needs-a-look.json", () => {
   test("an entry with no articles says so", () => {
     writeNeedsALook(root, "pathfinder-pro", [{ id: "pfp.c", width: "desktop", changed: 0.5, file: "pfp.c.desktop.00000000.webp", articles: [] }]);
     assert.match(needsALookLines(root, "pathfinder-pro")[0] ?? "", /articles: none yet$/);
+  });
+});
+
+describe("HA-160: the mode probe's 5 s deadline covers the whole answer, body included", () => {
+  let root = "";
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "help-probe-"));
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  test("a 200 whose JSON body never finishes is refused within the deadline, in one line, with nothing written", async () => {
+    // The auditor's input: headers arrive at once, the body never settles.
+    const stalled = (async () => ({ status: 200, json: () => new Promise(() => undefined), body: null })) as unknown as typeof fetch;
+    const lines: string[] = [];
+    const started = Date.now();
+    let timer: NodeJS.Timeout | undefined;
+    const outcome = await Promise.race([
+      runShoot({ root, list: clone(pfp), fetch: stalled, log: (l) => lines.push(l) }),
+      new Promise<"pending">((resolve) => (timer = setTimeout(() => resolve("pending"), 7_000))),
+    ]).finally(() => clearTimeout(timer));
+    assert.notEqual(outcome, "pending", "runShoot was still pending 7 s after the probe started");
+    if (outcome === "pending") return;
+    assert.ok(Date.now() - started >= 4_900, "refused at the deadline, not before");
+    assert.equal(outcome.code, 1);
+    assert.match(outcome.refused ?? "", /mode probe .* did not finish within 5 s/);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0] ?? "", /^SHOOT REFUSED app=pathfinder-pro /);
   });
 });

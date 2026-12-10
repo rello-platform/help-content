@@ -6,6 +6,10 @@
   (`scripts/shoot.ts`, `scripts/shoot-core.ts`; spec §4.6). It covers the mode line and its refusals, aborting every
   non-GET request, markers as fractions, masks over every `[data-help-mask]` kind painted in the page, WebP q80 at
   2×/3×, the 2 % pixelmatch check, `needs-a-look.json` and deleting unnamed files.
+- Audit HA-10 (R-36): requests and redirects to any origin but the probed one are aborted and the page must stay on
+  it (HA-161); every WebSocket is closed unconnected (HA-162); masked replaced elements (canvas, img, video, iframe,
+  svg, …) are filled too (HA-163); the probe's 5 s deadline covers the body (HA-160); a hidden marker target fails
+  the shot (HA-164).
 - `shots/pathfinder-pro.shots.ts` with the spec's one shot, `pfp.account-menu.open`.
 - The build prints `NEEDS A LOOK` lines from `images/<app>/needs-a-look.json` (a report, never a refusal).
 - devDependencies `playwright` 1.65.1 and `pixelmatch` 8.0.0, both exact. `npm run test:shoot` (the browser tests

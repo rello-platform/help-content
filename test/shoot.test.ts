@@ -131,6 +131,18 @@ describe("the mode line and its refusals", () => {
     assert.deepEqual(pictures(), []);
   });
 
+  test("an app that reports the demo branch but runs with nodeEnv production is refused (the auditor's own guard check)", async () => {
+    fixture.state.probe = "production";
+    const run = await shoot({ dbBranch: FIXTURE_BRANCH });
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.match(run.refused ?? "", /nodeEnv development/);
+    assert.equal(run.lines.length, 1);
+    assert.match(run.lines[0] ?? "", /^SHOOT REFUSED /);
+    assert.equal(run.modeLine, null);
+    assert.equal(fixture.probes, 1);
+    assert.deepEqual(pictures(), []);
+  });
+
   test("--db-branch that is not the branch the app runs on is refused", async () => {
     const run = await shoot({ dbBranch: "br-some-other-branch" });
     assert.equal(run.code, 1);

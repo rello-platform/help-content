@@ -278,26 +278,47 @@ type Probe = { ok: true; branch: string; persona: string | null } | { ok: false;
 async function probeMode(origin: string, path: string, fetchFn: typeof fetch, dbBranch: string | undefined): Promise<Probe> {
   const url = `${origin}${path}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-  let res: Response;
+  // HA-160: one deadline over the whole answer, headers AND body; a stalled body is a refusal, never a wait.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<"late">((resolve) => {
+    timer = setTimeout(() => {
+      resolve("late");
+      controller.abort();
+    }, PROBE_TIMEOUT_MS);
+  });
+  const late: Probe = { ok: false, reason: `the mode probe GET ${url} did not finish within ${PROBE_TIMEOUT_MS / 1000} s (headers and body); start the app on its demo branch first` };
   try {
-    res = await fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json" } });
-  } catch (err) {
-    return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first` };
+    let res: Response;
+    try {
+      const r = await Promise.race([fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json" } }), deadline]);
+      if (r === "late") return late;
+      res = r;
+    } catch (err) {
+      return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first` };
+    }
+    let body: unknown = null;
+    if (res.status === 200) {
+      try {
+        const b: unknown = await Promise.race([res.json() as Promise<unknown>, deadline]);
+        if (b === "late") return late;
+        body = b;
+      } catch (err) {
+        return { ok: false, reason: `the mode probe GET ${url} answered 200 with no JSON (${message(err)})` };
+      }
+    } else {
+      const closing = res.body?.cancel().catch((err: unknown) => console.error(`[shoot] closing the mode probe's ${res.status} answer failed: ${message(err)}`));
+      if ((await Promise.race([closing, deadline])) === "late") console.error(`[shoot] closing the mode probe's ${res.status} answer did not finish within the deadline`);
+    }
+    return checkProbe(url, res.status, body, dbBranch);
   } finally {
     clearTimeout(timer);
   }
-  let body: unknown = null;
-  try {
-    body = res.status === 200 ? await res.json() : null;
-  } catch (err) {
-    return { ok: false, reason: `the mode probe GET ${url} answered 200 with no JSON (${message(err)})` };
-  } finally {
-    if (res.status !== 200) await res.body?.cancel().catch((err: unknown) => console.error(`[shoot] closing the mode probe's ${res.status} answer failed: ${message(err)}`));
-  }
-  if (res.status >= 300 && res.status < 400) return { ok: false, reason: `the mode probe GET ${url} answered ${res.status} (a redirect); it must answer 200 itself` };
-  if (res.status === 404) return { ok: false, reason: `the mode probe GET ${url} answered 404: the app is outside its dev guard (or has no probe), so this is not a demo branch` };
-  if (res.status !== 200) return { ok: false, reason: `the mode probe GET ${url} answered ${res.status}` };
+}
+
+function checkProbe(url: string, status: number, body: unknown, dbBranch: string | undefined): Probe {
+  if (status >= 300 && status < 400) return { ok: false, reason: `the mode probe GET ${url} answered ${status} (a redirect); it must answer 200 itself` };
+  if (status === 404) return { ok: false, reason: `the mode probe GET ${url} answered 404: the app is outside its dev guard (or has no probe), so this is not a demo branch` };
+  if (status !== 200) return { ok: false, reason: `the mode probe GET ${url} answered ${status}` };
   const h = isObj(body) ? body.helpShoot : undefined;
   if (!isObj(h) || typeof h.dbBranch !== "string" || !BRANCH_PATTERN.test(h.dbBranch) || h.nodeEnv !== "development") {
     return { ok: false, reason: `the mode probe GET ${url} answered 200 without the demo branch (expected helpShoot.dbBranch br-… and nodeEnv development)` };
@@ -444,7 +465,45 @@ function maskStyle(color: string): string {
   return [
     `:is(${masked}) { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: ${color} !important; border-color: ${color} !important; box-shadow: none !important; outline: none !important; }`,
     `:is(${masked}) *, :is(${masked})::before, :is(${masked})::after { visibility: hidden !important; }`,
+    // HA-163: a replaced element paints its own content (a canvas bitmap, a picture, a frame, a native control) over
+    // its background, so CSS colour can't cover it. The fill filter repaints the element's whole box in the token
+    // colour; it stays in the element's own place, so a menu open over it still shows (R-32).
+    `:is(${masked}):is(${REPLACED.join(", ")}) { filter: url(#${MASK_FILTER_ID}) !important; }`,
   ].join("\n");
+}
+
+/** Elements whose painted content CSS colour can't cover (HA-163). */
+const REPLACED = ["canvas", "img", "video", "iframe", "svg", "picture", "object", "embed", "input", "textarea", "select"] as const;
+const MASK_FILTER_ID = "help-shot-mask-fill";
+
+/** The fill filter: every pixel of the element's box (its background is the opaque token colour) becomes `color`. */
+async function addMaskFilter(page: Page, color: string): Promise<void> {
+  await page.evaluate(
+    ({ id, fill }) => {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("width", "0");
+      svg.setAttribute("height", "0");
+      svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
+      const filter = document.createElementNS(ns, "filter");
+      filter.setAttribute("id", id);
+      filter.setAttribute("x", "0");
+      filter.setAttribute("y", "0");
+      filter.setAttribute("width", "1");
+      filter.setAttribute("height", "1");
+      filter.setAttribute("color-interpolation-filters", "sRGB");
+      const flood = document.createElementNS(ns, "feFlood");
+      flood.setAttribute("flood-color", fill);
+      const clip = document.createElementNS(ns, "feComposite");
+      clip.setAttribute("in2", "SourceAlpha");
+      clip.setAttribute("operator", "in");
+      filter.append(flood, clip);
+      svg.append(filter);
+      document.body.append(svg);
+    },
+    { id: MASK_FILTER_ID, fill: color },
+  );
 }
 
 interface WidthResult {
@@ -480,6 +539,9 @@ async function readMarkers(page: Page, shot: HelpShot, size: { width: number; he
     if (count !== 1) throw new ShotFailure(`${label} matches ${count} elements (it must match exactly 1)`);
     const box = await target.boundingBox();
     if (!box || box.width <= 0 || box.height <= 0) throw new ShotFailure(`${label} is not visible`);
+    // HA-164: a box is not enough; hidden by visibility or opacity (its own or an ancestor's) is not visible either.
+    const shown = await target.evaluate((el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
+    if (!shown) throw new ShotFailure(`${label} is not visible`);
     const n = m.n === undefined ? {} : { n: m.n };
     if (m.kind === "circle") {
       const x = round4((box.x + box.width / 2) / size.width);
@@ -502,6 +564,15 @@ async function readMarkers(page: Page, shot: HelpShot, size: { width: number; he
 
 async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
   const size = ctx.list.widths[width];
+  const probed = new URL(ctx.origin).origin;
+  const offOrigin = (url: string): boolean => {
+    if (/^(?:data|blob|about):/i.test(url)) return false;
+    try {
+      return new URL(url).origin !== probed;
+    } catch {
+      return true;
+    }
+  };
   const context = await ctx.browser.newContext({
     viewport: size,
     deviceScaleFactor: SHOT_SCALE[width],
@@ -516,23 +587,56 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     timezoneId: "America/Denver",
   });
   try {
-    // R-15 G-5: every request that is not a GET is aborted in the browser, so a click can never write.
+    // HA-162: no WebSocket reaches the app. Each one is closed unconnected (never connectToServer) and printed.
+    await context.routeWebSocket(/.*/, async (ws) => {
+      ctx.aborted.push(`WEBSOCKET ${ws.url()}`);
+      ctx.log(`ABORTED WEBSOCKET ${ws.url()} (${shot.id} ${width}): the runner opens no WebSocket to the app`);
+      await ws.close().catch((err: unknown) => console.error(`[shoot] closing the WebSocket ${ws.url()} for ${shot.id} ${width} failed: ${message(err)}`));
+    });
+    // R-15 G-5: every request that is not a GET is aborted in the browser, so a click can never write. HA-161: so is
+    // every request to any origin but the one the mode probe checked (data:, blob: and about: stay in the page).
     await context.route("**/*", async (route) => {
       const req = route.request();
       try {
+        if (offOrigin(req.url())) {
+          ctx.aborted.push(`${req.method()} ${req.url()}`);
+          ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): not the probed origin ${probed}`);
+          await route.abort("blockedbyclient");
+          return;
+        }
         if (req.method() !== "GET") {
           ctx.aborted.push(`${req.method()} ${req.url()}`);
           ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET requests out`);
           await route.abort("blockedbyclient");
           return;
         }
-        await route.continue();
+        // HA-161: the browser follows a redirect without asking the route again, so the runner fetches the answer
+        // itself, without following, and refuses a Location on another origin before anything is sent there.
+        const response = await route.fetch({ maxRedirects: 0 });
+        const location = response.status() >= 300 && response.status() < 400 ? response.headers()["location"] : undefined;
+        if (location !== undefined) {
+          const next = new URL(location, req.url()).href;
+          if (offOrigin(next)) {
+            ctx.aborted.push(`GET ${next}`);
+            ctx.log(`ABORTED GET ${next} (${shot.id} ${width}): a redirect from ${req.url()} to another origin than the probed ${probed}`);
+            await route.abort("blockedbyclient");
+            return;
+          }
+        }
+        await route.fulfill({ response });
       } catch (err) {
         console.error(`[shoot] routing ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(err)}`);
+        // Never left hanging: a request the runner could not check is aborted (the step or the shot then fails).
+        await route.abort("failed").catch((e: unknown) => console.error(`[shoot] aborting ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(e)}`));
       }
     });
     const page = await context.newPage();
     page.setDefaultTimeout(STEP_TIMEOUT_MS);
+    // HA-161: after each navigation and each step the page must still be on the probed origin.
+    const stayOn = (after: string): void => {
+      const now = page.url();
+      if (offOrigin(now)) throw new ShotFailure(`the page left the probed origin ${probed}: it is at ${now} after ${after}; the runner shoots only the app the mode probe checked`);
+    };
     if (ctx.list.signInPath !== null) {
       const persona = ctx.list.personas[shot.persona] ?? "";
       const signIn = `${ctx.list.signInPath}?persona=${encodeURIComponent(persona)}`;
@@ -540,11 +644,13 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         throw new ShotFailure(`sign-in GET ${signIn} failed: ${message(err)}`);
       });
       if (!res || res.status() !== 200) throw new ShotFailure(`sign-in GET ${signIn} answered ${res?.status() ?? "nothing"}`);
+      stayOn(`sign-in GET ${signIn}`);
     }
     const res = await page.goto(`${ctx.origin}${shot.path}`, { waitUntil: "load" }).catch((err: unknown) => {
       throw new ShotFailure(`GET ${shot.path} failed: ${message(err)}`);
     });
     if (!res || res.status() >= 400) throw new ShotFailure(`GET ${shot.path} answered ${res?.status() ?? "nothing"}`);
+    stayOn(`GET ${shot.path}`);
     for (const [j, step] of shot.steps.entries()) {
       try {
         if ("click" in step) await page.locator(step.click).click();
@@ -554,6 +660,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
       } catch (err) {
         throw new ShotFailure(`step ${j + 1} ${JSON.stringify(step)} failed at ${width}: ${message(err)}`);
       }
+      stayOn(`step ${j + 1} ${JSON.stringify(step)}`);
     }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
@@ -571,7 +678,9 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         throw new ShotFailure(`mask selector ${selector} can't be used: ${message(err)}`);
       }
     }
+    await addMaskFilter(page, maskColor);
     await page.addStyleTag({ content: maskStyle(maskColor) });
+    stayOn("the last step");
     const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
     return { png, markers };
   } finally {

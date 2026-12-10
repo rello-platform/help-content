@@ -14,8 +14,11 @@ export const FIXTURE_BRANCH = "br-fixture-demo-123456";
 export const FIXTURE_PERSONA = "fixture-officer";
 
 export interface FixtureState {
-  /** What the mode probe answers: the demo branch, a 404 (outside the guard), 200 without the demo branch, or a redirect. */
-  probe: "demo" | "404" | "not-demo" | "redirect";
+  /**
+   * What the mode probe answers: the demo branch, a 404 (outside the guard), 200 without the demo branch, a redirect,
+   * or the demo branch's shape from an app running with nodeEnv "production".
+   */
+  probe: "demo" | "404" | "not-demo" | "redirect" | "production";
   /** The persona the probe reports (the app's own dev sign-in, signInPath null). */
   persona: string | null;
   headline: string;
@@ -90,6 +93,7 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
       if (state.probe === "404") return send(404, "application/json", "{\"error\":\"Not found\"}");
       if (state.probe === "redirect") return send(302, "text/plain", "", { Location: "https://example.com/api/dev/help-shoot-mode" });
       if (state.probe === "not-demo") return send(200, "application/json", "{\"ok\":true}");
+      if (state.probe === "production") return send(200, "application/json", JSON.stringify({ helpShoot: { dbBranch: FIXTURE_BRANCH, dbEndpoint: "ep-fixture-demo-123456", nodeEnv: "production", persona: state.persona } }));
       return send(200, "application/json", JSON.stringify({ helpShoot: { dbBranch: FIXTURE_BRANCH, dbEndpoint: "ep-fixture-demo-123456", nodeEnv: "development", persona: state.persona } }));
     }
     if (url.pathname === "/api/dev/fixture-session") {

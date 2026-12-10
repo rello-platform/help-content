@@ -38,7 +38,12 @@ const script = (() => {
   return () => (s ??= workerScript());
 })();
 
-async function start(): Promise<Miniflare> {
+/** home-ready, published at the SAME commit as pathfinder-pro (one help-content HEAD builds every app). */
+const OTHER = "home-ready";
+const otherPointer = JSON.stringify({ ...JSON.parse(pointer), app: OTHER, bundlePath: `/${OTHER}/v/${COMMIT}/bundle.json`, articleCount: 1 });
+const otherBundle = JSON.stringify({ schemaVersion: 1, app: OTHER, commit: COMMIT, articles: [{ slug: "other-only" }] });
+
+async function start(withOther = false): Promise<Miniflare> {
   const m = new Miniflare(
     convertV4MiniflareOptions({
       modules: true,
@@ -51,6 +56,10 @@ async function start(): Promise<Miniflare> {
   const r2 = await m.getR2Bucket("HELP_CONTENT");
   await r2.put(recordKey(APP, T1, COMMIT), pointer);
   await r2.put(`${APP}/v/${COMMIT}/bundle.json`, bundle);
+  if (withOther) {
+    await r2.put(recordKey(OTHER, T1, COMMIT), otherPointer);
+    await r2.put(`${OTHER}/v/${COMMIT}/bundle.json`, otherBundle);
+  }
   return m;
 }
 
@@ -143,7 +152,57 @@ describe("view counter: POST /e and GET /<app>/stats.json (R-13)", () => {
     assert.equal(pre.headers.get("access-control-allow-headers"), "content-type");
     assert.equal(pre.headers.get("access-control-max-age"), "86400");
     assert.equal(pre.headers.get("access-control-allow-credentials"), null);
-    assert.equal((await mf.dispatchFetch(`${BASE}/e`)).status, 404, "GET /e is not a route");
+    const get = await mf.dispatchFetch(`${BASE}/e`);
+    assert.equal(get.status, 405, "GET /e is the wrong method");
+    await get.text();
+  });
+});
+
+describe("HA-300: two apps at the same commit never share slugs", () => {
+  afterEach(async () => {
+    await mf.dispose();
+  });
+  for (const first of [APP, OTHER]) {
+    it(`warming ${first} first: each app counts only its own slugs`, async () => {
+      mf = await start(true);
+      const order = first === APP ? [APP, OTHER] : [OTHER, APP];
+      for (const app of order) {
+        const own = app === APP ? "sign-in" : "other-only";
+        const res = await view(own, app);
+        assert.equal(res.status, 204, `${app}/${own}: ${await res.text()}`);
+      }
+      const wrong = await view("sign-in", OTHER);
+      assert.equal(wrong.status, 400, "pathfinder-pro's slug was counted for home-ready");
+      await wrong.text();
+      const wrong2 = await view("other-only", APP);
+      assert.equal(wrong2.status, 400, "home-ready's slug was counted for pathfinder-pro");
+      await wrong2.text();
+      assert.deepEqual((await stats(OTHER)).body.top, [{ slug: "other-only", views: 1 }]);
+      assert.deepEqual((await stats(APP)).body.top, [{ slug: "sign-in", views: 1 }]);
+    });
+  }
+});
+
+describe("HA-302: every /e and stats.json answer carries Access-Control-Allow-Origin *", () => {
+  beforeEach(async () => {
+    mf = await start();
+  });
+  afterEach(async () => {
+    await mf.dispose();
+  });
+  it("404 and 405 included", async () => {
+    const cases: [string, { method?: string; body?: string }, number][] = [
+      [`${BASE}/e`, {}, 405],
+      [`${BASE}/e`, { method: "PUT", body: "x" }, 405],
+      [`${BASE}/BAD_APP/stats.json`, {}, 404],
+      [`${BASE}/${APP}/stats.json`, { method: "POST", body: "x" }, 405],
+    ];
+    for (const [url, init, status] of cases) {
+      const res = await mf.dispatchFetch(url, init);
+      assert.equal(res.status, status, `${init.method ?? "GET"} ${url}`);
+      assert.equal(res.headers.get("access-control-allow-origin"), "*", `${init.method ?? "GET"} ${url}`);
+      await res.text();
+    }
   });
 });
 

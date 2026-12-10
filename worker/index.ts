@@ -120,6 +120,9 @@ async function currentFor(env: Env, app: string): Promise<Resolved> {
 
 type Handler = (req: Request, env: Env, m: RegExpExecArray) => Promise<Response>;
 
+const BEACON_PATH = /^\/e$/;
+const STATS_PATH = /^\/([^/]+)\/stats\.json$/;
+
 const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[] = [
   { pattern: /^\/health$/, methods: ["GET", "HEAD"], handle: (req, env) => health(req, env) },
   { pattern: /^\/([^/]+)\/current\.json$/, methods: ["GET", "HEAD"], handle: (req, env, m) => pointer(req, env, m[1] ?? "") },
@@ -133,8 +136,8 @@ const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[]
     methods: ["GET", "HEAD"],
     handle: (req, env, m) => immutable(req, env, m[1] ?? "", m[2] ?? "", "image"),
   },
-  { pattern: /^\/e$/, methods: ["POST", "OPTIONS"], handle: (req, env) => (req.method === "OPTIONS" ? Promise.resolve(preflight()) : beacon(req, env)) },
-  { pattern: /^\/([^/]+)\/stats\.json$/, methods: ["GET", "HEAD"], handle: (req, env, m) => stats(req, env, m[1] ?? "") },
+  { pattern: BEACON_PATH, methods: ["POST", "OPTIONS"], handle: (req, env) => (req.method === "OPTIONS" ? Promise.resolve(preflight()) : beacon(req, env)) },
+  { pattern: STATS_PATH, methods: ["GET", "HEAD"], handle: (req, env, m) => stats(req, env, m[1] ?? "") },
 ];
 
 function json(status: number, body: unknown, cacheControl: string = CACHE.none, extra: Record<string, string> = {}): Response {
@@ -236,6 +239,16 @@ async function health(req: Request, env: Env): Promise<Response> {
   });
 }
 
+/** The view routes (POST /e, GET /<app>/stats.json): every answer on them, any status, carries ANY_ORIGIN (HA-302). */
+const CORS_ROUTES: RegExp[] = [BEACON_PATH, STATS_PATH];
+const isCorsPath = (path: string): boolean => CORS_ROUTES.some((r) => r.test(path));
+function withCors(path: string, res: Response): Response {
+  if (!isCorsPath(path) || res.headers.get("access-control-allow-origin") !== null) return res;
+  const headers = new Headers(res.headers);
+  headers.set("access-control-allow-origin", "*");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 // ─── Views (P-10, R-13) ──────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -259,7 +272,11 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const preflight = (): Response => new Response(null, { status: 204, headers: { ...BEACON_CORS, "cache-control": CACHE.none } });
 
-/** Per-bucket: the article slugs of each bundle commit (bundles are immutable, so a commit's set never changes). */
+/**
+ * Per-bucket: the article slugs of each bundle, keyed by its R2 key `<app>/v/<commit>/bundle.json` (immutable, so a
+ * key's set never changes). Keyed by app AND commit (HA-300): every app is built from one help-content HEAD, so two
+ * apps share a commit, and a commit-only key let one app's slugs count for the other.
+ */
 const slugSets = new WeakMap<object, Map<string, Set<string>>>();
 
 /** The slugs of the app's newest valid bundle; null when the app has no pointer record. Throws when R2 can't answer. */
@@ -275,14 +292,15 @@ async function currentSlugs(env: Env, app: string): Promise<Set<string> | null> 
     perBucket = new Map();
     slugSets.set(env.HELP_CONTENT, perBucket);
   }
-  const cached = perBucket.get(commit);
+  const key = bundleKey(app, commit);
+  const cached = perBucket.get(key);
   if (cached) return cached;
-  const obj = await env.HELP_CONTENT.get(bundleKey(app, commit));
-  if (obj === null) throw new Error(`the bundle ${bundleKey(app, commit)} named by the pointer is missing`);
-  const bundle = (await obj.json()) as { articles?: { slug?: unknown }[] };
-  if (!Array.isArray(bundle.articles)) throw new Error(`the bundle ${bundleKey(app, commit)} has no articles list`);
+  const obj = await env.HELP_CONTENT.get(key);
+  if (obj === null) throw new Error(`the bundle ${key} named by the pointer is missing`);
+  const bundle = (await obj.json()) as { app?: unknown; articles?: { slug?: unknown }[] } | null;
+  if (bundle === null || typeof bundle !== "object" || bundle.app !== app || !Array.isArray(bundle.articles)) throw new Error(`the bundle ${key} is not ${app}'s bundle with an articles list`);
   const set = new Set(bundle.articles.map((a) => a.slug).filter((s): s is string => typeof s === "string"));
-  perBucket.set(commit, set);
+  perBucket.set(key, set);
   return set;
 }
 
@@ -362,12 +380,15 @@ export default {
       const path = new URL(req.url).pathname;
       for (const route of ROUTES) {
         const m = route.pattern.exec(path);
-        if (m && route.methods.includes(req.method)) return await route.handle(req, env, m);
+        if (m && route.methods.includes(req.method)) return withCors(path, await route.handle(req, env, m));
       }
-      return notFound();
+      // HA-302: a view path with the wrong method is 405 (with Allow), and every answer on it carries the CORS header.
+      const view = ROUTES.find((r) => CORS_ROUTES.includes(r.pattern) && r.pattern.test(path));
+      if (view) return withCors(path, json(405, { error: `${req.method} is not allowed here` }, CACHE.none, { allow: view.methods.join(", ") }));
+      return withCors(path, notFound());
     } catch (err) {
       console.error(`help-content worker: ${req.method} ${req.url} failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
-      return json(500, { error: "internal error" });
+      return withCors(new URL(req.url).pathname, json(500, { error: "internal error" }));
     }
   },
 } satisfies ExportedHandler<Env>;

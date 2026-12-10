@@ -125,6 +125,16 @@ describe("reach: the §4.7 line from the app's origin/main and a bundle", () => 
     assert.deepEqual(seen, [`https://help.example/${APP}/current.json`]);
   });
 
+  it("HA-301: a current.json body that is null, an array, a string or lacks bundlePath is UNKNOWN, exit 1, never a throw", async () => {
+    for (const [body, why] of [["null", /is not a pointer object/], ["[]", /is not a pointer object/], ['"x"', /is not a pointer object/], ["42", /is not a pointer object/], ["{}", /no usable bundlePath/]] as const) {
+      const r = await reach({ bundlePath: undefined, base: "https://help.example", fetch: async () => new Response(body, { status: 200 }) });
+      assert.equal(r.code, 1, body);
+      assert.equal(r.lines.length, 1, `${body}: ${r.lines.join("\n")}`);
+      assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(bundle unreadable: `), body);
+      assert.match(r.lines[0] ?? "", why, body);
+    }
+  });
+
   it("from the Worker: exactly 2 GETs (current.json, then its bundle), sha256 checked", async () => {
     const text = JSON.stringify(BUNDLE);
     const path = `/${APP}/v/${BUNDLE_COMMIT}/bundle.json`;
@@ -154,6 +164,26 @@ describe("reach: redirect-only pages are found from the syntax tree", () => {
     assert.equal(isRedirectOnly(JSX_PAGE), false);
     assert.equal(isRedirectOnly(`export default function P() { return null; }\n`), false);
     assert.equal(isRedirectOnly(`const s = "redirect(";\nexport default function P() { return <p>{s}</p>; }\n`), false);
+  });
+
+  it("HA-303: only a page whose EVERY path redirects is redirect-only; any returned element is a screen", () => {
+    const yes = [
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); else redirect("/b"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) { redirect("/a"); } redirect("/b"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P() { return redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default () => redirect("/a");\n`,
+      `import { redirect } from "next/navigation";\nexport default async function P() { const h = await headers(); const p = h.get("x") ? "/e" : ""; redirect(p + "/a"); }\n`,
+    ];
+    const no = [
+      // The auditor's repro (HA-303): signed-in requests render Screen.
+      'import {createElement} from "react"; import {redirect} from "next/navigation"; export default async function Page(){const session=await auth();if(!session)redirect("/sign-in");return createElement(Screen);}',
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); return null; }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P({ a }: { a: boolean }) { if (a) { return Screen(); } redirect("/a"); }\n`,
+      `import { redirect } from "next/navigation";\nexport default function P() { try { redirect("/a"); } catch { return null; } }\n`,
+    ];
+    for (const src of yes) assert.equal(isRedirectOnly(src), true, src);
+    for (const src of no) assert.equal(isRedirectOnly(src), false, src);
   });
 
   it("maps a page file to its URL path: route groups and slots dropped", () => {

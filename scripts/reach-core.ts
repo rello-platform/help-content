@@ -46,9 +46,11 @@ export function routeOf(file: string): string {
 export const isHelpPage = (route: string): boolean => route === "/dashboard/help" || route.startsWith("/dashboard/help/");
 
 /**
- * True when the module's default export only redirects: somewhere it calls `redirect(…)` (or `permanentRedirect(…)`),
- * and the default export contains no JSX at all, so it can never render a screen. Read from the syntax tree, so a
- * comment or a string that says "redirect(" counts for nothing.
+ * True only when EVERY path through the module's default export ends in `redirect(…)` / `permanentRedirect(…)` (HA-303):
+ * such a page can never render a screen. Anything else is a screen, conservatively: a path that returns any value (JSX,
+ * `createElement(…)`, null, a call), falls off the end, or runs through a statement this check doesn't follow (a loop,
+ * try, switch) keeps the page in Y. Read from the syntax tree, so a comment or string saying "redirect(" counts for
+ * nothing. Next.js's `redirect()` throws, so the statements after one are never reached.
  */
 export function isRedirectOnly(source: string, file = "page.tsx"): boolean {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -64,16 +66,49 @@ export function isRedirectOnly(source: string, file = "page.tsx"): boolean {
     if (ts.isFunctionDeclaration(st) && isDefault) target = st;
     if (ts.isExportAssignment(st) && !st.isExportEquals) target = ts.isIdentifier(st.expression) ? local.get(st.expression.text) : st.expression;
   }
-  if (target === undefined) return false;
-  let jsx = false;
-  let redirects = false;
-  const visit = (n: ts.Node): void => {
-    if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n)) jsx = true;
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && (n.expression.text === "redirect" || n.expression.text === "permanentRedirect")) redirects = true;
-    ts.forEachChild(n, visit);
-  };
-  visit(target);
-  return redirects && !jsx;
+  while (target !== undefined && ts.isParenthesizedExpression(target)) target = target.expression;
+  if (target === undefined || !(ts.isFunctionDeclaration(target) || ts.isFunctionExpression(target) || ts.isArrowFunction(target)) || target.body === undefined) return false;
+  if (!ts.isBlock(target.body)) return isRedirectCall(target.body);
+  return alwaysRedirects(target.body.statements);
+}
+
+/** `redirect(…)` / `permanentRedirect(…)`, optionally awaited or parenthesised. */
+function isRedirectCall(e: ts.Expression): boolean {
+  let x: ts.Expression = e;
+  while (ts.isParenthesizedExpression(x) || ts.isAwaitExpression(x)) x = x.expression;
+  return ts.isCallExpression(x) && ts.isIdentifier(x.expression) && (x.expression.text === "redirect" || x.expression.text === "permanentRedirect");
+}
+
+/** True when running `stmts` in order can only end in a redirect (never a return of anything else, never the end). */
+function alwaysRedirects(stmts: readonly ts.Statement[]): boolean {
+  return blockOutcome(stmts) === "redirects"; // "continues" = fell off the end: undefined, not a redirect
+}
+
+/**
+ * "redirects": every path through `st` redirects. "may-render": some path returns (anything but a redirect) or can't be
+ * followed. "continues": no path returns or redirects for certain; the next statement decides.
+ */
+function statementOutcome(st: ts.Statement): "redirects" | "may-render" | "continues" {
+  if (ts.isExpressionStatement(st)) return isRedirectCall(st.expression) ? "redirects" : "continues";
+  if (ts.isReturnStatement(st)) return st.expression !== undefined && isRedirectCall(st.expression) ? "redirects" : "may-render";
+  if (ts.isBlock(st)) return blockOutcome(st.statements);
+  if (ts.isIfStatement(st)) {
+    const a = statementOutcome(st.thenStatement);
+    const b = st.elseStatement ? statementOutcome(st.elseStatement) : "continues";
+    if (a === "may-render" || b === "may-render") return "may-render";
+    return a === "redirects" && b === "redirects" ? "redirects" : "continues";
+  }
+  if (ts.isVariableStatement(st) || ts.isEmptyStatement(st) || ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isInterfaceDeclaration(st)) return "continues";
+  // try / switch / loops / throw / labelled: not followed; conservatively a screen.
+  return "may-render";
+}
+
+function blockOutcome(stmts: readonly ts.Statement[]): "redirects" | "may-render" | "continues" {
+  for (const st of stmts) {
+    const o = statementOutcome(st);
+    if (o !== "continues") return o;
+  }
+  return "continues";
 }
 
 export interface AppPages {
@@ -121,7 +156,7 @@ export function bundleFromFile(path: string, app: string): BundleRead {
 
 function checkBundle(parsed: unknown, app: string, source: string): BundleRead {
   const b = parsed as Partial<HelpBundle> | null;
-  if (typeof b !== "object" || b === null) return { ok: false, reason: `${source} is not a bundle object` };
+  if (typeof b !== "object" || b === null || Array.isArray(b)) return { ok: false, reason: `${source} is not a bundle object` };
   if (b.app !== app) return { ok: false, reason: `${source} is the bundle of ${JSON.stringify(b.app)}, not ${app}` };
   if (typeof b.commit !== "string" || !Array.isArray(b.articles) || typeof b.routes !== "object" || b.routes === null || typeof b.images !== "object" || b.images === null) {
     return { ok: false, reason: `${source} lacks commit, articles, routes or images` };
@@ -146,12 +181,15 @@ export async function bundleFromWorker(base: string, app: string, fetchImpl: Fet
   const ptrUrl = `${root}/${app}/current.json`;
   const p = await get(ptrUrl);
   if (!p.ok) return p;
-  let pointer: Partial<HelpPointer>;
+  let parsed: unknown;
   try {
-    pointer = JSON.parse(p.text) as Partial<HelpPointer>;
+    parsed = JSON.parse(p.text);
   } catch {
     return { ok: false, reason: `${ptrUrl} is not JSON` };
   }
+  // HA-301: null, an array, a string or a number is not a pointer; it is UNKNOWN, never a throw.
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return { ok: false, reason: `${ptrUrl} is not a pointer object` };
+  const pointer = parsed as Partial<HelpPointer>;
   if (typeof pointer.bundlePath !== "string" || !pointer.bundlePath.startsWith(`/${app}/`) || typeof pointer.bundleSha256 !== "string") {
     return { ok: false, reason: `${ptrUrl} has no usable bundlePath / bundleSha256` };
   }
@@ -160,13 +198,13 @@ export async function bundleFromWorker(base: string, app: string, fetchImpl: Fet
   if (!b.ok) return b;
   const sha = createHash("sha256").update(b.text).digest("hex");
   if (sha !== pointer.bundleSha256) return { ok: false, reason: `${bundleUrl} sha256 ${sha.slice(0, 12)}… is not the pointer's ${pointer.bundleSha256.slice(0, 12)}…` };
-  let parsed: unknown;
+  let bundle: unknown;
   try {
-    parsed = JSON.parse(b.text);
+    bundle = JSON.parse(b.text);
   } catch {
     return { ok: false, reason: `${bundleUrl} is not JSON` };
   }
-  return checkBundle(parsed, app, bundleUrl);
+  return checkBundle(bundle, app, bundleUrl);
 }
 
 /** The `?tab=` values the bundle's route map uses, per pattern path. */
@@ -232,11 +270,17 @@ export async function runReach(o: ReachRunOptions): Promise<number> {
     return unknown(`app repo unreadable: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
   }
   let read: BundleRead;
-  if (o.bundlePath !== undefined) read = bundleFromFile(o.bundlePath, o.app);
-  else if (o.base === undefined || o.base === "") read = { ok: false, reason: "no --bundle and no help Worker base URL (--base or HELP_CONTENT_BASE_URL)" };
-  else read = await bundleFromWorker(o.base, o.app, o.fetch);
-  if (!read.ok) return unknown(`bundle unreadable: ${read.reason}`);
-  const r = reach(read.bundle, app.pages);
+  let r: ReachResult;
+  try {
+    if (o.bundlePath !== undefined) read = bundleFromFile(o.bundlePath, o.app);
+    else if (o.base === undefined || o.base === "") read = { ok: false, reason: "no --bundle and no help Worker base URL (--base or HELP_CONTENT_BASE_URL)" };
+    else read = await bundleFromWorker(o.base, o.app, o.fetch);
+    if (!read.ok) return unknown(`bundle unreadable: ${read.reason}`);
+    r = reach(read.bundle, app.pages);
+  } catch (err) {
+    // HA-301: whatever fails while reading or measuring is an unknown answer, never a crash and never a count.
+    return unknown(`bundle unreadable: ${err instanceof Error ? err.message : String(err)}`);
+  }
   const at = (o.now ?? (() => new Date()))().toISOString().replace(/\.\d{3}Z$/, "Z");
   const label = read.bundle.names?.app || o.app;
   log(`REACH ${o.app}: ${r.x} of ${r.y} pages have ≥ 1 tagged article (bundle ${read.bundle.commit.slice(0, 7)}, ${label} ${app.commit.slice(0, 7)}, ${at})`);

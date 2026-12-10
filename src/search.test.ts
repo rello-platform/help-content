@@ -1,0 +1,150 @@
+/**
+ * P-4 search tests (platform spec §4.4 "Search", §8 "Search with 1 character, emoji or a 500-character paste").
+ * The typo and synonym proofs run on a bundle the real build makes from this repo's content plus one fixture
+ * article; the AND/OR and cap tests run on an index from the build's own `buildSearch`.
+ */
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import { fileURLToPath } from "node:url";
+import { buildApp } from "../scripts/build.js";
+import { buildSearch } from "./build/search.js";
+import { createHelpSearch } from "./search.js";
+import type { HelpArticle, HelpBundle } from "./types.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const APP = "pathfinder-pro";
+
+const dirs: string[] = [];
+after(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
+/** This repo's real pathfinder-pro content, plus the signature article the typo example needs, through the real build. */
+function realBundle(): HelpBundle {
+  const dir = mkdtempSync(join(tmpdir(), "help-content-search-"));
+  dirs.push(dir);
+  for (const d of ["apps", "topics", "glossary", "synonyms", "articles", "images"]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+  writeFileSync(
+    join(dir, `articles/${APP}/create-and-design-your-email-signature.md`),
+    [
+      "---",
+      "title: Create and design your email signature",
+      "type: how-to",
+      "topic: rates",
+      "plans: [signature]",
+      "routes: [/dashboard/signature]",
+      "audience: everyone",
+      'lastChecked: "2026-12-09"',
+      'checkedAt: "f2fc9ff5cb"',
+      "quickAnswer: Open the page and press Save.",
+      "video: coming-soon",
+      "---",
+      "",
+      "Open Email Signature from your account menu. Pick a layout and your photo, then press Copy.",
+      "",
+    ].join("\n"),
+  );
+  const b = buildApp(dir, APP, {
+    today: "2026-12-09",
+    git: { commit: "0123456789abcdef0123456789abcdef01234567", commitTime: "2026-12-09T23:11:57.000Z", updatedAt: () => "2026-12-09T20:00:00.000Z" },
+  });
+  assert.deepEqual(b.issues, [], "the fixture must build with 0 refusals");
+  assert.ok(b.bundle);
+  // As an app gets it: parsed from the JSON the loader read.
+  return JSON.parse(b.bundleJson ?? "") as HelpBundle;
+}
+
+function art(slug: string, title: string, body = "Open the page and press Save."): HelpArticle {
+  return {
+    slug, title, type: "how-to", topic: "rates", plans: ["rates"], routes: ["/dashboard/rates"], audience: "everyone",
+    lastChecked: "2026-12-09", checkedAt: "f2fc9ff5cb", readMinutes: 1, updatedAt: "2026-12-09T00:00:00.000Z",
+    quickAnswer: [{ t: "text", v: title }], path: [], body: [{ t: "p", c: [{ t: "text", v: body }] }], video: null, related: [], shortLink: null,
+  };
+}
+
+function bundleOf(articles: HelpArticle[]): Pick<HelpBundle, "app" | "search"> {
+  return JSON.parse(JSON.stringify({ app: APP, search: buildSearch(articles, [], []) })) as Pick<HelpBundle, "app" | "search">;
+}
+
+let errors: ReturnType<typeof mock.method>;
+beforeEach(() => {
+  errors = mock.method(console, "error", () => undefined);
+});
+afterEach(() => errors.mock.restore());
+
+describe("createHelpSearch", () => {
+  const real = realBundle();
+
+  it('"signture" (a typo) finds the signature article first', () => {
+    const hits = createHelpSearch(real)("signture");
+    assert.equal(hits.reason, "ok");
+    assert.equal(hits[0]?.slug, "create-and-design-your-email-signature");
+    assert.equal(hits[0]?.title, "Create and design your email signature");
+    assert.equal(hits[0]?.topic, "rates");
+    assert.ok((hits[0]?.score ?? 0) > 0);
+    assert.ok(hits[0]?.matchedTerms.includes("signature"), JSON.stringify(hits[0]?.matchedTerms));
+  });
+
+  it('"website rates" (an everyday phrase) finds the Rate Widget article first', () => {
+    const hits = createHelpSearch(real)("website rates");
+    assert.equal(hits[0]?.slug, "put-your-rates-on-your-website");
+  });
+
+  it('"a" is too short: [] with reason "too-short"; so are "", spaces, and one emoji', () => {
+    const search = createHelpSearch(real);
+    for (const q of ["a", "", "   ", " a ", "😀"]) {
+      const hits = search(q);
+      assert.deepEqual([...hits], [], q);
+      assert.equal(hits.reason, "too-short", q);
+    }
+    assert.equal(search(" sig ").reason, "ok", "trimmed, 3 characters is searched");
+  });
+
+  it("a word that matches nothing: [] with reason no-match (not too-short, not unavailable)", () => {
+    const hits = createHelpSearch(real)("zzqqxxvv");
+    assert.deepEqual([...hits], []);
+    assert.equal(hits.reason, "no-match");
+  });
+
+  it("returns at most 8 hits", () => {
+    const many = Array.from({ length: 12 }, (_, i) => art(`lender-guide-${String(i).padStart(2, "0")}`, `Lender guide number ${i}`));
+    const hits = createHelpSearch(bundleOf(many))("lender");
+    assert.equal(hits.length, 8);
+    assert.equal(hits.reason, "ok");
+  });
+
+  it("AND first: when every word matches somewhere, only articles holding all of them", () => {
+    const b = bundleOf([art("rate-widget-colors", "Rate widget colors"), art("upload-a-rate-sheet", "Upload a rate sheet"), art("widget-sizes", "Widget sizes")]);
+    const slugs = createHelpSearch(b)("rate widget").map((h) => h.slug);
+    assert.deepEqual(slugs, ["rate-widget-colors"]);
+  });
+
+  it("OR fallback when AND finds nothing", () => {
+    const b = bundleOf([art("rate-widget-colors", "Rate widget colors"), art("upload-a-rate-sheet", "Upload a rate sheet")]);
+    const hits = createHelpSearch(b)("upload zzqqxxvv");
+    assert.deepEqual(hits.map((h) => h.slug), ["upload-a-rate-sheet"]);
+    assert.equal(hits.reason, "ok");
+  });
+
+  it("a 500-character paste is cut to 100 characters before search", () => {
+    const b = bundleOf([art("upload-a-rate-sheet", "Upload a rate sheet")]);
+    const search = createHelpSearch(b);
+    assert.equal(search(`${"x".repeat(99)} upload`).reason, "no-match", "a word starting past character 100 is not searched");
+    assert.deepEqual(search(`upload ${"x".repeat(493)}`).map((h) => h.slug), ["upload-a-rate-sheet"]);
+  });
+
+  it("an index that can't be read: every query → [] with reason unavailable, logged once", () => {
+    const search = createHelpSearch({ app: APP, search: { index: { nonsense: true }, options: real.search.options } });
+    for (const q of ["signature", "rates", "widget"]) {
+      const hits = search(q);
+      assert.deepEqual([...hits], [], q);
+      assert.equal(hits.reason, "unavailable", q);
+    }
+    assert.equal(search("a").reason, "unavailable", "a broken index shows as broken whatever the query");
+    const logged = errors.mock.calls.filter((c) => c.arguments[0] === "[help-search]");
+    assert.equal(logged.length, 1);
+  });
+});

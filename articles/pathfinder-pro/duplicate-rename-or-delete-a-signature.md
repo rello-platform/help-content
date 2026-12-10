@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Your name, Email Signature, ⋯]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.list-more
-    standIn: true
   - id: pfp.email-signature.top-card
     standIn: true
 video: coming-soon

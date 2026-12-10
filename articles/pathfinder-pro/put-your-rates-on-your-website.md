@@ -24,7 +24,6 @@ path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
 # read-only capture from a production test account, so it can't be published as the real shot.
 shots:
   - id: pfp.account-menu.open
-    standIn: true
   - id: pfp.rate-widget.list
     standIn: true
   - id: pfp.rate-widget.loans

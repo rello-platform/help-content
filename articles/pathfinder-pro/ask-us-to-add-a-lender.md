@@ -20,13 +20,11 @@ quickAnswer: >-
 path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
   - id: pfp.my-rates.add-lender
-    standIn: true
   - id: pfp.my-rates.request-lender
     standIn: true
   - id: pfp.my-rates.lender-requests
     standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 video: coming-soon
 related:
   - turn-on-your-lenders-and-set-how-youre-paid

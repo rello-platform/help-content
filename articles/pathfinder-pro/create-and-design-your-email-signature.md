@@ -15,7 +15,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, New signature]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.design
     standIn: true
   - id: pfp.email-signature.style-images

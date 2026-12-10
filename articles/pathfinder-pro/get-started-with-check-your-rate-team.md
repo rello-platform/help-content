@@ -17,9 +17,7 @@ path: [Your name, Settings & Billing, People, Add a person]
 shots:
   - id: pfp.get-started.cyr-team-owner
   - id: pfp.settings.people
-    standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 video: coming-soon
 related:
   - get-started-with-check-your-rate

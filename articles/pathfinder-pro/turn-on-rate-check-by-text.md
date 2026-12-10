@@ -21,11 +21,8 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Rate Check by Text]
 shots:
   - id: pfp.cyr.rate-check
-    standIn: true
   - id: pfp.cyr.rate-check-form
-    standIn: true
   - id: pfp.cyr.rate-check-fee
-    standIn: true
   - id: pfp.cyr.rate-check-status
     standIn: true
 video: coming-soon

@@ -22,13 +22,9 @@ quickAnswer: >-
 path: [Your name, My Rates, Add a lender, Your lenders, Save and turn on]
 shots:
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.my-rates.add-lender
-    standIn: true
   - id: pfp.my-rates.pay-editor
-    standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 video: coming-soon
 related:
   - set-the-sample-borrower-behind-your-rates

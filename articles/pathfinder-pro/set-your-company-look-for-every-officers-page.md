@@ -16,9 +16,7 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, Company look]
 shots:
   - id: pfp.settings.company-look
-    standIn: true
   - id: pfp.cyr.style-colors
-    standIn: true
 video: coming-soon
 related:
   - change-how-your-check-your-rate-page-looks

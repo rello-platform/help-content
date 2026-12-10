@@ -21,7 +21,6 @@ shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.page-on
   - id: pfp.settings.billing
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-check-your-rate-page-wont-turn-on

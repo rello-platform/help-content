@@ -20,7 +20,6 @@ quickAnswer: >-
   paste it into your mail app to use the new wording."
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.add-to-email
     standIn: true
 related:

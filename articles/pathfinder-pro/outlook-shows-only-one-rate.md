@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Style, How the rate line shows]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.rate-view
     standIn: true
 related:

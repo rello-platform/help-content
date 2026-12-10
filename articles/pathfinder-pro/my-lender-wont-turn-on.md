@@ -19,10 +19,8 @@ quickAnswer: >-
 path: [Your name, My Rates, Your lenders]
 shots:
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.team-lenders
-    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - set-the-sample-borrower-behind-your-rates

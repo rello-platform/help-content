@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, Your data]
 shots:
   - id: pfp.settings.data-export
-    standIn: true
   - id: pfp.plan-ended
     standIn: true
 video: coming-soon

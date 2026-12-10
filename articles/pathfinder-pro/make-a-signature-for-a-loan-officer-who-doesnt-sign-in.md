@@ -21,7 +21,6 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
   - id: pfp.settings.people-signature
-    standIn: true
   - id: pfp.email-signature.loan-officers
     standIn: true
 video: coming-soon

@@ -23,11 +23,8 @@ quickAnswer: >-
   officer starts there and can change their own, and their changes affect only their quotes.
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.my-rates.team-choice
-    standIn: true
   - id: pfp.my-rates.team-lenders-member
-    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - get-started-with-check-your-rate-team

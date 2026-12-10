@@ -15,7 +15,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Edit, Banner]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.banner
     standIn: true
 video: coming-soon

@@ -20,7 +20,6 @@ quickAnswer: >-
 path: [Pricing, Continue to secure checkout]
 shots:
   - id: pfp.checkout.page
-    standIn: true
 related:
   - get-started-with-signature
   - get-started-with-rates

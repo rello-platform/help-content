@@ -24,11 +24,8 @@ quickAnswer: >-
   default, so a lender can't turn on until you save its pay.
 shots:
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.my-rates.pay-editor
-    standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

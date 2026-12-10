@@ -4,60 +4,39 @@
  * Every marker target is a stable hook PathfinderPro ships (`data-help="<name>"`, its src/lib/help-shoot/star-shots.ts,
  * HELP CENTER U-1) or the menu's own markup. Masks: the runner covers every `[data-help-mask]` element (rate, date,
  * count, time; R-27) on every shot; the list below names the kinds this screen has, for the reader.
- *
- * Not here yet (stand-ins in put-your-rates-on-your-website.md): pfp.rate-widget.list, .loans, .look, .buttons and
- * .add-to-website target the Rate Widget page, which has no data-help hook on PathfinderPro main (aae67e78); each is
- * added here when PathfinderPro adds its hooks.
+ * Two values change between runs with no data-help-mask of their own, so their shots name them here (R-27): the month on
+ * rello-ui's Usage & spend card (every Billing-tab shot), and the trial's end date and time on the plans page's trial
+ * confirm (now + 14 days).
  *
  * R-69 C: the six drawings of other companies' screens (pfp.illustration.paste-code, .gmail-signature,
  * .outlook-signature, .apple-mail-signature, .cname-record and .billing-portal) left their articles: no truthful
- * screenshot is possible, so the step text carries them. The shots below are 79 of the old 85.
+ * screenshot is possible, so the step text carries them. The shots below are 64 of the 79.
  * R-76: pfp.checkout.page (the public checkout) is shot inside a persona run, because /checkout reads no session.
+ * R-69 A, B and E (second shoot, part 2): every target PathfinderPro's SHOT_HOOKS names (src/lib/help-shoot/star-shots.ts,
+ * #1272 squash-merged as 6295404e) that a shoot server reaches has its entry here, with the same persona, path, clicks and
+ * hook; every hook and click is in that file's allTargetedHooks() (the orphan rule). Class E (the Rello / Home Scout
+ * reads) is the demo-answer seam inside PathfinderPro, so it needs nothing here beyond the entries.
  *
- * Wave 1 (★1–★10, FACTS-PFP-HELP-261209 §4.0): the shots below this list's first are the ones whose markers target a
- * hook in PathfinderPro's STAR_SHOT_HOOKS (src/lib/help-shoot/star-shots.ts @ 3648dc36), or that need no marker (a
- * whole page). Still stand-ins only, waiting on a hook or a click path PathfinderPro doesn't mark yet:
- *   pfp.setup.identity (the identity form has no data-help), pfp.my-rates.custom-assumptions, .add-lender, .pay-editor
- *   (opens on a lender click) and .team-lenders, pfp.email-signature.add-to-email (the Add to Email tab),
- *   pfp.cyr.go-live-address and .share-it (the Go Live step).
+ * Stand-ins only (15 of 79), each with its reason:
+ *   pfp.rate-widget.list, .loans, .look, .buttons and .add-to-website: the target is inside Home Scout's Rate Widget
+ *   designer frame, which PathfinderPro cannot mark (star-shots.ts UNHOOKABLE_SHOTS).
+ *   Not reachable on a shoot server (a2-147's walk, 43 of 53; DISCOVERED-PFP-HELP-SHOOT-NEON-RUN-SIDE-FINDINGS-261210
+ *   items 7-9, R-80): pfp.cyr.nmls-required and .apply-link (Home Scout reads with no demo answer);
+ *   pfp.email-signature.match-my-design-form (a Rello offer read); pfp.upgrade.plan-preview and .plan-confirm (Rello's
+ *   plan-change preview); pfp.my-rates.lender-requests, pfp.email-signature.loan-officers, pfp.cyr.page-address and
+ *   .rate-check-status (each needs a seed row: a lender request, an officer with no login, a second page, a texting
+ *   registration); pfp.plan-ended (the dev sign-in always answers plan "full", so /plan-ended redirects).
+ * Listed but refused at review (a1-185, 24 of the 64): they shoot, but the picture shows a wrong state, so they stay
+ * stand-ins in the articles until PathfinderPro gives the shoot a demo answer or a seed row. The 12
+ * pfp.email-signature editor shots (the preview's render call leaves the origin, so it reads "We couldn't build your
+ * signature right now"); pfp.cyr.go-live-address, .ready-to-quote, .share-it and .domain-add (Ready to quote's Home
+ * Scout reads); pfp.setup.identity (Home Scout identity read); pfp.settings.billing-manage (the usage read has no
+ * billing portal); pfp.my-rates.todays-rates and .custom-assumptions (no rate sheet for the demo lenders);
+ * pfp.cyr.domain-status (no domain row); pfp.upgrade.cyr-started (the trial is still starting); pfp.my-rates.request-lender
+ * (its placeholder names a real lender); pfp.setup.not-finished (it shows the Rallyroo support address).
  *
- * Wave 2d (troubleshooting T-1–T-14, FACTS-PFP-HELP-261209 §4.4; PathfinderPro @ 1fc4004b): no new whole-page shot, since
- * each picture needs a state the personas don't have or a click PathfinderPro doesn't mark. Stand-ins only:
- *   pfp.my-rates.todays-rates (Today's rates sits below the first screen; no data-help), pfp.email-signature.copy-panel
- *   and .rate-view (the editor's Add to Email and Style steps open on a click with no hook), pfp.cyr.nmls-required (needs
- *   a persona with no personal NMLS), pfp.setup.not-finished and .still-setting-up (need an account whose setup didn't
- *   finish).
- *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing and pfp.cyr.domain-status. They are
- *   stand-ins on this branch so the two lists don't both define them.
- * Wave 2a (H-1..H-11, FACTS §2A-§2B): one new shot has a real target, pfp.settings.people-signature (the People
- * section's data-help="team-people", PeopleSection.tsx:281 @ 3648dc36, as the Signature-plan owner who adds a loan
- * officer without a login). Still stand-ins only, waiting on a PathfinderPro data-help hook for the part each shows:
- *   the email signature editor's tabs and cards, pfp.email-signature.design, .style-images, .style-colors,
- *   .style-loans, .buttons, .wording, .banner, .match-my-design, .match-my-design-form (a dialog), .list-more (the ⋯
- *   menu), .top-card and .loan-officers; and on My Rates,
- *   pfp.my-rates.set-default, .request-lender (a dialog), .lender-requests and .todays-rates.
- *   HA-340 fix round: H-5 no longer shows Extras (People's Add buys the extra signature), so pfp.settings.extras is gone.
- *   H-10's Team-member step reuses wave 1's stand-in pfp.my-rates.team-lenders.
- * Wave 2b (H-12–H-23, FACTS-PFP-HELP-261209 §4.1; PathfinderPro @ 3648dc36): pfp.cyr.rate-check,
- * pfp.locked.check-your-rate, pfp.upgrade.signature and pfp.settings.billing above are whole pages, no marker. Still
- * stand-ins only, waiting on a hook or a click path PathfinderPro doesn't mark yet:
- *   the editor's steps and Go Live (no data-help on a step button or a Go Live row): pfp.cyr.editor-words, .style-logo,
- *   .style-colors, .style-header-links, .page-address, .ready-to-quote, .apply-link, .domain-add, .domain-status,
- *   .rate-check-form, .rate-check-fee, .rate-check-status, and .page-more (the row's ⋯ menu);
- *   the plans page after a click (no data-help on /dashboard/upgrade): pfp.upgrade.cyr-confirm, .cyr-started,
- *   .plan-preview and .plan-confirm;
- *   Billing sections below the first screen (no data-help): pfp.settings.billing-manage, .company-look and
- *   .data-export; pfp.my-rates.team-lenders-member (a team member's view; the personas have no team member);
- *   pfp.plan-ended (needs a persona whose plan has ended; none exists).
- *
- * Wave 2c (E-1..E-10, FACTS-PFP-HELP-261209 §4.2; PathfinderPro @ 1fc4004b): pfp.account-menu.cyr circles the menu's
- * locked Email Signature item (data-guide="nav:locked:email-signature", UserMenu.tsx:164) and pfp.my-rates.team-choice
- * boxes My Rates' lenders section, which holds "Lenders and pricing for your team" for the owner (MyRatesSimple.tsx:115,
- * 126). Still stand-ins only, waiting on a hook or a persona PathfinderPro doesn't have yet:
- *   pfp.my-rates.todays-rates (no data-help on the Today's rates table), pfp.settings.rate-watch (the Rate Watch line on
- *   Billing has no data-help and its count no data-help-mask), pfp.settings.cyr-trial (the running trial's card on
- *   Billing has no data-help, and no persona has a running trial). E-1, E-7, E-8 and E-10 also name wave 2b's stand-ins
- *   pfp.upgrade.signature, .cyr-confirm, pfp.plan-ended and pfp.my-rates.team-lenders-member by the same ids.
+ * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
+ * (signInPath null), so a run skips every other persona's shots.
  */
 import type { HelpShotList } from "../src/types.js";
 
@@ -74,6 +53,11 @@ export default {
     cyr: "megan-cyr",
     cyrTeamOwner: "megan-cyr-team-owner",
     locked: "megan-signature",
+    // R-69 B personas (PathfinderPro scripts/help-demo, src/lib/help-shoot/personas.ts @ 6295404e; all made up).
+    teamMember: "tyler-cyr-team-member",
+    cyrTrial: "megan-cyr-trial",
+    setupUnfinished: "megan-setup-unfinished",
+    stillSettingUp: "megan-still-setting-up",
   },
   shots: [
     {
@@ -144,6 +128,9 @@ export default {
       ],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // R-59: this target is 1040 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1200 },
     },
     {
       id: "pfp.my-rates.sample-borrower",
@@ -182,7 +169,7 @@ export default {
       steps: [],
       alt: "Settings and Billing, People section: the people on the account and the Add a person form with Team login.",
       markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
       widths: ["desktop", "phone"],
     },
     {
@@ -190,9 +177,9 @@ export default {
       persona: "signature",
       path: "/dashboard/settings?tab=billing",
       steps: [],
-      alt: "Settings and Billing, People section: the people on the account and the form to add a loan officer without a login.",
+      alt: "Settings and Billing, People section: the account owner, and the form to add a person, with the Team login and Loan officer without a login tabs.",
       markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
       widths: ["desktop", "phone"],
     },
     {
@@ -263,9 +250,9 @@ export default {
       persona: "rates",
       path: "/dashboard/settings?tab=billing",
       steps: [],
-      alt: "Settings and Billing with the Billing tab open: your usage and the Manage billing button.",
+      alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       markers: [],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
       widths: ["desktop", "phone"],
     },
     {
@@ -290,9 +277,9 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='lenders']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // R-59: the owner's lenders section is 1128 px at 1440 wide (a1-145), taller than the 900 px view; 1300 fits it
-      // with the runner's 80 px of headroom (1208) and 92 px to spare. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1300 },
+      // R-59: the owner's lenders section is 1128 px at 1440 wide (a1-145), 1334 px with lenders on (a1-185); 1450 fits it
+      // with the runner's 80 px of headroom (1414) and 36 px to spare. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1450 },
     },
     {
       // R-69 D, R-76: the public checkout with no query (every plan). It reads no session (PathfinderPro
@@ -301,8 +288,461 @@ export default {
       persona: "rates",
       path: "/checkout",
       steps: [],
-      alt: "The checkout page, listing every plan under the heading Show borrowers the numbers early. You choose Monthly or Yearly and enter your email. The plans sit in three groups: Start here, Check Your Rate and The full workstation.",
+      alt: "The checkout page under the heading Show borrowers the numbers early. You choose Monthly or Yearly and enter your email; the first group of plans, Start here, begins below.",
       markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A (PathfinderPro #1272 @ 6295404e, star-shots.ts SHOT_HOOKS): the Check Your Rate editor's steps and Go Live.
+    {
+      id: "pfp.cyr.editor-words",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-words']" }, { waitFor: "[data-help='cyr-editor-words']" }],
+      alt: "The Check Your Rate editor on the Titles & Paragraph step, with Title, Top paragraph, Card title, Card wording and Progress bar.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-editor-words']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.style-logo",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-style']" }, { waitFor: "[data-help='cyr-style-logo']" }],
+      alt: "The Check Your Rate editor on the Style step, with the Logo box.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-style-logo']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.style-colors",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-style']" }, { waitFor: "[data-help='cyr-style-colors']" }],
+      alt: "The Check Your Rate editor on the Style step: Main color and Accent color, each with its swatches and a color code.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-style-colors']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.style-header-links",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-style']" }, { waitFor: "[data-help='cyr-style-header-links']" }],
+      alt: "The Check Your Rate editor on the Style step, with Header links and + Add link.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-style-header-links']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.go-live-address",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-web-address']" }],
+      alt: "The Check Your Rate editor on the Go Live step, with Your web address.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-web-address']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.share-it",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-share-it']" }],
+      alt: "The Go Live step's Share it section: Copy link, the QR code and the code for your website.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-share-it']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // R-59: this target is 1049 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1200 },
+    },
+    {
+      id: "pfp.cyr.domain-add",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-domain']" }],
+      alt: "The Go Live step's Use your own domain section, with Your domain and Add domain.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-domain']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.domain-status",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-domain']" }],
+      alt: "The Go Live step's Use your own domain section, where your domain's status shows.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-domain']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.ready-to-quote",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-ready-to-quote']" }],
+      alt: "The Go Live step's Ready to quote card.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-ready-to-quote']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.page-more",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-more']" }, { waitFor: "[data-help='cyr-main-page-more-menu']" }],
+      alt: "Check Your Rate pages with the main page's ⋯ menu open: Duplicate, and a note that your main page can't be deleted.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-main-page-more-menu']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.rate-check-form",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate?tab=text",
+      steps: [{ click: "[data-help='cyr-rate-check-turn-on']" }, { waitFor: "[data-help='cyr-rate-check-form']" }],
+      alt: "Rate Check by Text after Turn on Rate Check by text: the business details form.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-rate-check-form']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // R-59: this target is 1088 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1200 },
+    },
+    {
+      id: "pfp.cyr.rate-check-fee",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate?tab=text",
+      steps: [{ click: "[data-help='cyr-rate-check-turn-on']" }, { waitFor: "[data-help='cyr-rate-check-fee']" }],
+      alt: "The Rate Check by Text form's Texting setup fee box, above Submit and Cancel.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-rate-check-fee']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A: the email signature editor's cards and steps (a signature is made on the branch first, through the app).
+    {
+      id: "pfp.email-signature.top-card",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { waitFor: "[data-help='email-signature-top-card']" }],
+      alt: "The email signature editor's top card, with Signature name.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-top-card']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.design",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-designs']" }],
+      alt: "The email signature editor on Design, with the design tiles 01 to 10.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-designs']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.match-my-design",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-match-my-design']" }],
+      alt: "Match my design, below the design tiles on the Design step.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-match-my-design']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.style-images",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-images']" }],
+      alt: "The email signature editor on Style, with Headshot and Logo.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-images']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.style-colors",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-colors']" }],
+      alt: "The Colors section on the Style step: Name and text, Buttons and links, Details and Divider.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-colors']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.style-loans",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }],
+      alt: "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-loans']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.rate-view",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-rate-view']" }],
+      alt: "How the rate line shows on the Style step: Fade, Still row and Headline.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-rate-view']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.buttons",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-buttons']" }, { waitFor: "[data-help='email-signature-buttons']" }],
+      alt: "The email signature editor on Buttons, with Button 1 and Button 2.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-buttons']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.wording",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }],
+      alt: "The email signature editor on Wording.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-wording']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // R-59: this target is 1692 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1800 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1800 },
+    },
+    {
+      id: "pfp.email-signature.banner",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-banner']" }, { waitFor: "[data-help='email-signature-banner']" }],
+      alt: "The email signature editor on Banner: Banner wording, Banner color, Banner link and When it shows.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-banner']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.add-to-email",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email']" }],
+      alt: "The email signature editor on Add to Email, with the Copy signature button.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.copy-panel",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email']" }],
+      alt: "The Add to Email step: the Copy signature button and the line under it.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.list-more",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-more']" }, { waitFor: "[data-help='email-signature-row-more-menu']" }],
+      alt: "The Email Signature page with a signature's ⋯ open: Duplicate and Delete.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-row-more-menu']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A: My Rates (lenders turned on through the app's own routes first, R-72).
+    {
+      id: "pfp.my-rates.todays-rates",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "Today's rates on My Rates: each loan with its Rate, APR, Points and From, and Copy as email table.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-todays-rates']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.custom-assumptions",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "Custom Assumptions on My Rates, below the sample borrower.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-custom-assumptions']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // R-59: this target is 1894 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 2000 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 2000 },
+    },
+    {
+      id: "pfp.my-rates.set-default",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [{ click: "[data-help='my-rates-set-default-open']" }, { waitFor: "[data-help='my-rates-set-default']" }],
+      alt: "The Set Default Assumptions box, with Match all to Default, Cancel and Save Default.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-set-default']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.add-lender",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "Add a lender on My Rates: Search lenders, the lender list with Added or Add, and Request a lender.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-add-lender']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.request-lender",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [{ click: "[data-help='my-rates-request-lender-open']" }, { waitFor: "[data-help='my-rates-request-lender']" }],
+      alt: "The Request a lender form: Lender name, where the rate sheets come from, a sample rate sheet, Notes and Send request.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-request-lender']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.pay-editor",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [{ click: "[data-help='my-rates-first-lender']" }, { waitFor: "[data-help='my-rates-pay-editor']" }],
+      alt: "A lender's pay settings open on My Rates: Lender-paid (LPC) or Borrower-paid (BPC), Markup %, and Save compensation.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-pay-editor']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 B: Tyler Hansen, a loan officer on the Check Your Rate Team company.
+    {
+      id: "pfp.my-rates.team-lenders",
+      persona: "teamMember",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "My Rates for a loan officer on a team: Your company's lenders, locked by the company owner, each on with the company's pay.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-team-lenders']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.team-lenders-member",
+      persona: "teamMember",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "Your company's lenders as a loan officer on a team sees them: locked by the company owner, so the company's settings apply.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-team-lenders']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A: Settings & Billing below the first screen.
+    {
+      id: "pfp.settings.billing-manage",
+      persona: "rates",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "The Billing tab, with Manage billing.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='settings-billing-panel']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+      // R-59: this target is 1106 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1250 fits it with the
+      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1250 },
+    },
+    {
+      id: "pfp.settings.rate-watch",
+      persona: "cyr",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "The Billing tab's Rate Watch line: your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='settings-rate-watch']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.company-look",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Company look on the Billing tab: Logo address, the colors, the fonts and Save company look.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='settings-company-look']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.data-export",
+      persona: "rates",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Your data on the Billing tab, with Download my data.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='settings-data-export']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 B: a running Check Your Rate trial.
+    {
+      id: "pfp.settings.cyr-trial",
+      persona: "cyrTrial",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Your Check Your Rate free trial on the Billing tab: the trial's dates, the price after the trial, how to cancel, and Turn off my trial.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='settings-cyr-trial']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A/B: the identity page, and the two accounts whose setup isn't done.
+    {
+      id: "pfp.setup.identity",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      steps: [],
+      alt: "The identity page, where you add your licensing info and logo.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='setup-identity']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.setup.not-finished",
+      persona: "setupUnfinished",
+      path: "/dashboard/setup/identity",
+      steps: [],
+      alt: "The identity page saying Your account didn't finish setting up, with Try again and Contact us.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='setup-embed-state']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.setup.still-setting-up",
+      persona: "stillSettingUp",
+      path: "/dashboard/setup/identity",
+      steps: [],
+      alt: "Your licensing and logo, saying Still being set up: we're finishing your account, and there's nothing you need to do.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='setup-embed-state']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-69 A: the plans page after a click (every non-GET is aborted, so nothing starts).
+    {
+      id: "pfp.upgrade.cyr-confirm",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      steps: [{ click: "[data-help='upgrade-cyr-start']" }, { waitFor: "[data-help='upgrade-cyr-confirm']" }],
+      alt: "The plans page after Start your free 14-day trial: Start your free trial? and its terms.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-cyr-confirm']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help='upgrade-cyr-confirm'] li:has-text('Your trial ends on')"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.upgrade.cyr-started",
+      persona: "signature",
+      path: "/dashboard/upgrade?cyr_card=done",
+      steps: [],
+      alt: "The plans page after a card is saved: your free trial has started.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-cyr-started']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },

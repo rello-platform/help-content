@@ -19,7 +19,6 @@ shots:
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.set-default
-    standIn: true
 video: coming-soon
 related:
   - set-the-sample-borrower-behind-your-rates

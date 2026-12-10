@@ -6,7 +6,7 @@
 # then the market average: freshness-states.ts:8. Code vs FACTS: a late lender's chip names the sheet's day
 # ("Yesterday's sheet", "Last sheet <date>") and reads "Late" only when that day can't be read.
 # Team member (R-47): chip lines live in LenderChips (owner-only, MyRatesSimple.tsx:56-59, 127-134); a member sees
-# TeamLendersCard and TodaysRatesTable (MyRatesSimple.tsx:125, 136); member edits only when Unlocked (TeamLendersCard.tsx:315).
+# TeamLendersCard and TodaysRatesTable (MyRatesSimple.tsx:126, 136); member edits only when Unlocked (TeamLendersCard.tsx:315).
 title: What "Late", "Lender posted a reprice", "Market average" and "Contact for pricing" mean
 type: explainer
 topic: rates

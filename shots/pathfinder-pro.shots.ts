@@ -51,7 +51,7 @@
  * Wave 2c (E-1..E-10, FACTS-PFP-HELP-261209 §4.2; PathfinderPro @ 1fc4004b): pfp.account-menu.cyr circles the menu's
  * locked Email Signature item (data-guide="nav:locked:email-signature", UserMenu.tsx:164) and pfp.my-rates.team-choice
  * boxes My Rates' lenders section, which holds "Lenders and pricing for your team" for the owner (MyRatesSimple.tsx:115,
- * 125). Still stand-ins only, waiting on a hook or a persona PathfinderPro doesn't have yet:
+ * 126). Still stand-ins only, waiting on a hook or a persona PathfinderPro doesn't have yet:
  *   pfp.my-rates.todays-rates (no data-help on the Today's rates table), pfp.settings.rate-watch (the Rate Watch line on
  *   Billing has no data-help and its count no data-help-mask), pfp.settings.cyr-trial (the running trial's card on
  *   Billing has no data-help, and no persona has a running trial). E-1, E-7, E-8 and E-10 also name wave 2b's stand-ins

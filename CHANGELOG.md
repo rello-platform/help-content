@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (R-70: reach counts the pages a buyer on a plan on sale can land on; repo tooling and content, not in the package)
+
+- `npm run reach` leaves out of Y each page whose route-map row (`src/lib/gateway/route-map.ts`, read from the syntax
+  tree) sends every gateway mode elsewhere (`upgrade`, `home`, or `gateway-home` below the row's own page), and prints
+  each as `EXCLUDED (no plan on sale opens it)` with the row and its cells. A cell it can't read as a literal counts as
+  open (`KEPT` line). No route map: no change. A route map with no readable table: `UNKNOWN`.
+- A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
+  `/dashboard/locked/[slug]`).
+- Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`
+  and `/checkout` left the route tags (the bubble mounts only in the dashboard); "Checkout didn't go through" is a faq
+  now ("Why didn't my checkout go through?"), same slug and body.
+- PathfinderPro at 4841c1d: 27 of 27 (was 12 of 31).
+
 ## 0.7.0 (R-49: the runner waits for the page; R-59 adds `HelpShot.height` to the package types)
 
 - Before it captures, the runner waits until the page's own requests have settled (none in flight for 500 ms) and

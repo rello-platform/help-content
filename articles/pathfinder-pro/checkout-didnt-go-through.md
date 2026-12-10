@@ -4,11 +4,13 @@
 # CHECKOUT_OFFICER_COUNT_OUT_OF_RANGE), :109-110 (already-started line, CHECKOUT_KEY_REUSED; HA-422 fix, was :34-91),
 # app/pricing/PricingClient.tsx:489, :509 ("Continue to secure checkout", "Continue without add-ons"),
 # app/login/page.tsx:107 (account ready line), settings/PeopleSection.tsx:4-6, :36 (owner adds people, sends sign-in link). /checkout carries no data-guide key: no goTo.
-title: Checkout didn't go through
-type: troubleshooting
+# R-70 (a3-148): /checkout left the route tags (the help bubble mounts only in the (dashboard) layout). A troubleshooting
+# article must carry a route, and no dashboard screen is where checkout fails, so this is a faq now: same slug, short
+# link and body; the title became a question, as every faq title is.
+title: Why didn't my checkout go through?
+type: faq
 topic: plan-billing
 plans: [all]
-routes: [/checkout]
 audience: everyone
 lastChecked: "2026-12-10"
 checkedAt: "1fc4004b"

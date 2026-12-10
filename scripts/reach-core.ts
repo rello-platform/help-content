@@ -2,10 +2,17 @@
  * The reach query (platform spec §4.7, P-10; R-14 D-1): how many of an app's dashboard pages have at least one help
  * article tagged to them, measured from the app repo's origin/main and the help bundle readers get.
  *
- *   Y = `src/app/(dashboard)/**\/page.tsx` at the app's origin/main, minus the help pages themselves and minus
- *       redirect-only pages. A redirect-only page is found structurally on every run (its default export calls
- *       `redirect(…)` and contains no JSX), never from a typed list, and each one is printed as `EXCLUDED (redirect-only)`.
- *   X = those pages for which `articlesForPath` gives ≥ 1 article (for the page itself or any `?tab=` of it).
+ *   Y = `src/app/(dashboard)/**\/page.tsx` at the app's origin/main, minus the help pages themselves, minus
+ *       redirect-only pages, and (R-70, D-1 amended) minus pages no plan on sale can open. A redirect-only page is found
+ *       structurally on every run (every path through its default export calls `redirect(…)`), never from a typed list,
+ *       and each one is printed as `EXCLUDED (redirect-only)`. A page no plan on sale can open is read from the app's
+ *       route map (`ROUTE_MAP_FILE`), also structurally: its row's cell for every gateway mode sends that mode elsewhere
+ *       (`upgrade`, `home`, or `gateway-home` on a page below the row's own). Each is printed as
+ *       `EXCLUDED (no plan on sale opens it)` with the row and its cells. An app without a route map excludes nothing
+ *       this way. A cell reach can't read as a literal counts as open (the page stays in Y) and is printed as `KEPT`.
+ *   X = those pages for which `articlesForPath` gives ≥ 1 article, for the page itself, any `?tab=` of it, or a literal
+ *       path tagged in the bundle that Next.js serves from this page (`/dashboard/locked/check-your-rate` →
+ *       `/dashboard/locked/[slug]`, unless a literal page of that name exists).
  *
  * The bundle comes from the help Worker (1 GET current.json + 1 GET bundle, one pass, sha256 checked) or a local file.
  * Unknown is not absent: a bundle that can't be read is `REACH <app>: UNKNOWN (bundle unreadable: <reason>)` and exit 1,
@@ -111,6 +118,32 @@ function blockOutcome(stmts: readonly ts.Statement[]): "redirects" | "may-render
   return "continues";
 }
 
+/**
+ * R-70: where an app keeps its plan route map (PathfinderPro's `src/lib/gateway/route-map.ts`, §4.6). An app without
+ * this file excludes no page by plan.
+ */
+export const ROUTE_MAP_FILE = "src/lib/gateway/route-map.ts";
+/** R-70: the route map's columns for the plans on sale are its gateway modes (PFP: gateway-rates, -signature, -cyr). */
+const ON_SALE_MODE = /^gateway-/;
+/** Cells that send a mode away from the page: the upgrade page, or the mode's home. */
+const CLOSED_CELLS: ReadonlySet<string> = new Set(["upgrade", "home"]);
+/** `gateway-home`: the row's own page is the mode's home and renders; a page below it does not (MAP §2). */
+const OWN_PAGE_ONLY_CELL = "gateway-home";
+
+/** One route-map row as reach reads it. A cell is null when its value is not a string literal reach can resolve. */
+export interface RouteMapRow {
+  key: string;
+  path: string;
+  /** The identifier the row's cells are, when the whole `cells` is one (e.g. `TODAY_ONLY`); else null. */
+  cellsName: string | null;
+  cells: Record<string, string | null>;
+}
+
+/** A page left out of Y with the reason printed beside it. */
+export interface ExcludedPage extends Page {
+  reason: string;
+}
+
 export interface AppPages {
   /** The app repo's origin/main commit the pages were read at. */
   commit: string;
@@ -118,6 +151,138 @@ export interface AppPages {
   pages: Page[];
   redirectOnly: Page[];
   help: Page[];
+  /** R-70: pages whose route-map row sends every plan on sale elsewhere. */
+  notOnSale: ExcludedPage[];
+  /** R-70: pages kept in Y only because a cell couldn't be read as a literal. */
+  keptUnreadable: ExcludedPage[];
+}
+
+const unwrap = (e: ts.Expression): ts.Expression => {
+  let x = e;
+  while (ts.isParenthesizedExpression(x) || ts.isAsExpression(x) || ts.isSatisfiesExpression(x) || ts.isTypeAssertionExpression(x)) x = x.expression;
+  return x;
+};
+
+const propName = (n: ts.PropertyName): string | null => (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isNumericLiteral(n) ? n.text : null);
+
+/**
+ * R-70: the route table in a route-map module, read from the syntax tree (never run): the first top-level `const` whose
+ * value is an object literal of rows, each an object literal with `path` and `cells`. `path` is a string literal, a
+ * `const` naming one, or null (a section inside another page: skipped). `cells` is an object literal or a `const` naming
+ * one; spreads of such a `const` are followed, later keys win. A cell that isn't a string literal (a call, a condition)
+ * is null: unreadable, never guessed. null when the module has no such table. Throws when a row's path is neither a
+ * literal, a `const` string nor null: a page could then fall to the wrong row, so the whole answer is unknown.
+ */
+export function readRouteMap(source: string, file = "route-map.ts"): RouteMapRow[] | null {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const consts = new Map<string, ts.Expression>();
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, unwrap(d.initializer));
+  }
+  const objectOf = (e: ts.Expression, seen: Set<string> = new Set()): ts.ObjectLiteralExpression | null => {
+    const x = unwrap(e);
+    if (ts.isObjectLiteralExpression(x)) return x;
+    if (ts.isIdentifier(x) && !seen.has(x.text)) {
+      const v = consts.get(x.text);
+      return v ? objectOf(v, new Set([...seen, x.text])) : null;
+    }
+    return null;
+  };
+  const prop = (o: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined => {
+    for (const p of o.properties) if (ts.isPropertyAssignment(p) && propName(p.name) === name) return p.initializer;
+    return undefined;
+  };
+  const isRow = (e: ts.Expression): boolean => {
+    const o = objectOf(e);
+    return o !== null && prop(o, "path") !== undefined && prop(o, "cells") !== undefined;
+  };
+  let table: ts.ObjectLiteralExpression | null = null;
+  for (const v of consts.values()) {
+    if (!ts.isObjectLiteralExpression(v) || v.properties.length === 0) continue;
+    if (v.properties.every((p) => ts.isPropertyAssignment(p) && isRow(p.initializer))) {
+      table = v;
+      break;
+    }
+  }
+  if (table === null) return null;
+
+  const stringOf = (e: ts.Expression): string | null => {
+    const x = unwrap(e);
+    if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text;
+    if (ts.isIdentifier(x)) {
+      const v = consts.get(x.text);
+      return v && (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) ? v.text : null;
+    }
+    return null;
+  };
+  const cellsOf = (e: ts.Expression, seen: ReadonlySet<string> = new Set()): Record<string, string | null> => {
+    const x = unwrap(e);
+    if (ts.isIdentifier(x)) {
+      // A `const` naming the cells (or a spread of one): follow it once; a cycle reads as no cells.
+      const v = seen.has(x.text) ? undefined : consts.get(x.text);
+      return v === undefined ? {} : cellsOf(v, new Set([...seen, x.text]));
+    }
+    const out: Record<string, string | null> = {};
+    if (!ts.isObjectLiteralExpression(x)) return out;
+    for (const p of x.properties) {
+      if (ts.isSpreadAssignment(p)) Object.assign(out, cellsOf(p.expression, seen));
+      else if (ts.isPropertyAssignment(p)) {
+        const k = propName(p.name);
+        if (k === null) continue;
+        const v = unwrap(p.initializer);
+        out[k] = ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v) ? v.text : null;
+      }
+    }
+    return out;
+  };
+
+  const rows: RouteMapRow[] = [];
+  for (const p of table.properties) {
+    if (!ts.isPropertyAssignment(p)) continue;
+    const key = propName(p.name) ?? p.name.getText(sf);
+    const row = objectOf(p.initializer) as ts.ObjectLiteralExpression;
+    const pathExpr = unwrap(prop(row, "path") as ts.Expression);
+    if (pathExpr.kind === ts.SyntaxKind.NullKeyword) continue;
+    const path = stringOf(pathExpr);
+    if (path === null) throw new Error(`${file}: row "${key}" has a path reach can't read (${pathExpr.getText(sf).slice(0, 60)})`);
+    const cellsExpr = unwrap(prop(row, "cells") as ts.Expression);
+    rows.push({ key, path, cellsName: ts.isIdentifier(cellsExpr) ? cellsExpr.text : null, cells: cellsOf(cellsExpr) });
+  }
+  return rows;
+}
+
+/** The row a page belongs to: the longest row path equal to the page's route or above it (PFP routeKeyForPath). */
+function rowFor(route: string, rows: readonly RouteMapRow[]): RouteMapRow | null {
+  let best: RouteMapRow | null = null;
+  for (const r of rows) if ((route === r.path || route.startsWith(`${r.path}/`)) && (best === null || r.path.length > best.path.length)) best = r;
+  return best;
+}
+
+/**
+ * R-70: whether any plan on sale can open the page, from its row's gateway cells. "closed" carries the reason line;
+ * "unreadable" means no readable cell opens it but at least one cell couldn't be read (kept, and printed).
+ */
+function onSaleAccess(page: Page, rows: readonly RouteMapRow[]): { kind: "open" } | { kind: "closed" | "unreadable"; reason: string } {
+  const row = rowFor(page.route, rows);
+  if (row === null) return { kind: "open" };
+  const modes = Object.keys(row.cells).filter((m) => ON_SALE_MODE.test(m)).sort();
+  if (modes.length === 0) return { kind: "open" };
+  const unreadable: string[] = [];
+  for (const m of modes) {
+    const cell = row.cells[m];
+    if (cell === null || cell === undefined) {
+      unreadable.push(m);
+      continue;
+    }
+    const closed = CLOSED_CELLS.has(cell) || (cell === OWN_PAGE_ONLY_CELL && page.route !== row.path);
+    if (!closed) return { kind: "open" };
+  }
+  const head = `route-map row "${row.key}"`;
+  if (unreadable.length > 0) return { kind: "unreadable", reason: `${head}: ${unreadable.map((m) => `${m} unreadable`).join(", ")}` };
+  const cells = modes.map((m) => `${m} ${row.cells[m]}`).join(", ");
+  const ownOnly = modes.some((m) => row.cells[m] === OWN_PAGE_ONLY_CELL) ? `; only ${row.path} is their home` : "";
+  return { kind: "closed", reason: `${head}${row.cellsName ? `, cells ${row.cellsName}` : ""}: ${cells}${ownOnly}` };
 }
 
 const git = (repo: string, args: string[]): string => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
@@ -131,12 +296,33 @@ export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } =
     .split("\n")
     .filter((f) => f === `${DASHBOARD_DIR}/page.tsx` || f.endsWith("/page.tsx"))
     .sort();
-  const out: AppPages = { commit, pages: [], redirectOnly: [], help: [] };
+  // R-70: the route map, when the app has one. Absent (ls-tree names no such file) = no plan exclusion; present but
+  // without a table reach can read = the whole answer is unknown (throws), never "no exclusions".
+  const hasMap = git(repo, ["ls-tree", "--name-only", commit, "--", ROUTE_MAP_FILE]).trim() === ROUTE_MAP_FILE;
+  let rows: RouteMapRow[] = [];
+  if (hasMap) {
+    const read = readRouteMap(git(repo, ["show", `${commit}:${ROUTE_MAP_FILE}`]), ROUTE_MAP_FILE);
+    if (read === null) throw new Error(`${ROUTE_MAP_FILE} @ ${commit.slice(0, 7)} has no route table reach can read`);
+    rows = read;
+  }
+  const out: AppPages = { commit, pages: [], redirectOnly: [], help: [], notOnSale: [], keptUnreadable: [] };
   for (const file of files) {
     const page = { file, route: routeOf(file) };
-    if (isHelpPage(page.route)) out.help.push(page);
-    else if (isRedirectOnly(git(repo, ["show", `${commit}:${file}`]), file)) out.redirectOnly.push(page);
-    else out.pages.push(page);
+    if (isHelpPage(page.route)) {
+      out.help.push(page);
+      continue;
+    }
+    if (isRedirectOnly(git(repo, ["show", `${commit}:${file}`]), file)) {
+      out.redirectOnly.push(page);
+      continue;
+    }
+    const access = onSaleAccess(page, rows);
+    if (access.kind === "closed") {
+      out.notOnSale.push({ ...page, reason: access.reason });
+      continue;
+    }
+    if (access.kind === "unreadable") out.keptUnreadable.push({ ...page, reason: access.reason });
+    out.pages.push(page);
   }
   return out;
 }
@@ -217,10 +403,54 @@ function tabsOf(bundle: Pick<HelpBundle, "routes">): string[] {
   return [...tabs];
 }
 
-/** True when `articlesForPath` gives the page ≥ 1 article, for the page itself or one of the bundle's tabs. */
-function tagged(bundle: Pick<HelpBundle, "articles" | "routes">, route: string, tabs: string[]): boolean {
+/** Left to right, the first segment where the ranks differ decides: a literal (0) beats a `[param]` (1). */
+function moreSpecific(a: readonly number[], b: readonly number[]): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) < (b[i] as number);
+  return false;
+}
+
+const isParamSegment = (s: string): boolean => s.length > 2 && s.startsWith("[") && s.endsWith("]");
+
+/**
+ * The page route (of `routes`) Next.js serves `path` from, or null: same segment count, each page segment equal or a
+ * `[param]`; a literal segment beats a `[param]`, left to right (as `articlesForPath` ranks patterns).
+ */
+export function ownerPage(path: string, routes: readonly string[]): string | null {
+  const segs = path === "/" ? [] : path.replace(/^\//, "").split("/");
+  let best: { route: string; rank: number[] } | null = null;
+  for (const route of routes) {
+    const parts = route === "/" ? [] : route.replace(/^\//, "").split("/");
+    if (parts.length !== segs.length) continue;
+    const rank: number[] = [];
+    let ok = true;
+    for (let i = 0; i < parts.length && ok; i++) {
+      const p = parts[i] as string;
+      const s = segs[i] as string;
+      if (p === s) rank.push(0);
+      else if (isParamSegment(p) && s !== "") rank.push(1);
+      else ok = false;
+    }
+    if (!ok) continue;
+    if (best === null || moreSpecific(rank, best.rank)) best = { route, rank };
+  }
+  return best?.route ?? null;
+}
+
+/**
+ * True when the page has ≥ 1 article: `articlesForPath` for the page itself or one of the bundle's tabs, or for a
+ * literal path in the bundle's route map that Next.js serves from this page (R-70: `/dashboard/locked/check-your-rate`
+ * credits `/dashboard/locked/[slug]`; readers there get it, since the app passes the real pathname).
+ */
+function tagged(bundle: Pick<HelpBundle, "articles" | "routes">, route: string, tabs: string[], allRoutes: readonly string[]): boolean {
   if (articlesForPath(bundle, route).length > 0) return true;
-  return tabs.some((t) => articlesForPath(bundle, route, `?tab=${encodeURIComponent(t)}`).length > 0);
+  if (tabs.some((t) => articlesForPath(bundle, route, `?tab=${encodeURIComponent(t)}`).length > 0)) return true;
+  for (const key of Object.keys(bundle.routes)) {
+    const q = key.indexOf("?tab=");
+    const path = q === -1 ? key : key.slice(0, q);
+    if (path === route || ownerPage(path, allRoutes) !== route) continue;
+    if (articlesForPath(bundle, path, q === -1 ? undefined : key.slice(q)).length > 0) return true;
+  }
+  return false;
 }
 
 export interface ReachResult {
@@ -233,11 +463,15 @@ export interface ReachResult {
   shots: number;
 }
 
-export function reach(bundle: HelpBundle, pages: Page[]): ReachResult {
+/**
+ * X of Y. `allRoutes` is every page the app has (Y and the excluded ones): a literal tag is credited only to the page
+ * Next.js serves it from, which may be an excluded page (then the tag is dead). Defaults to Y's own routes.
+ */
+export function reach(bundle: HelpBundle, pages: Page[], allRoutes: readonly string[] = pages.map((p) => p.route)): ReachResult {
   const tabs = tabsOf(bundle);
-  const untagged = pages.filter((p) => !tagged(bundle, p.route, tabs));
+  const untagged = pages.filter((p) => !tagged(bundle, p.route, tabs, allRoutes));
   const deadTags = Object.entries(bundle.routes)
-    .filter(([key, slugs]) => !pages.some((p) => tagged({ articles: bundle.articles, routes: { [key]: slugs } }, p.route, tabs)))
+    .filter(([key, slugs]) => !pages.some((p) => tagged({ articles: bundle.articles, routes: { [key]: slugs } }, p.route, tabs, allRoutes)))
     .map(([route, slugs]) => ({ route, slugs }));
   const images = Object.values(bundle.images);
   return { x: pages.length - untagged.length, y: pages.length, untagged, deadTags, standIns: images.filter((i) => i.standIn).length, shots: images.length };
@@ -272,12 +506,15 @@ export function reachDataProblem(bundle: HelpBundle): string | null {
  * UNKNOWN answer, never a count followed by a crash.
  */
 export function reachLines(app: string, bundle: HelpBundle, pages: AppPages, at: string): string[] {
-  const r = reach(bundle, pages.pages);
+  const allRoutes = [...pages.pages, ...pages.redirectOnly, ...pages.help, ...pages.notOnSale].map((p) => p.route);
+  const r = reach(bundle, pages.pages, allRoutes);
   const label = bundle.names?.app || app;
   return [
     `REACH ${app}: ${r.x} of ${r.y} pages have ≥ 1 tagged article (bundle ${bundle.commit.slice(0, 7)}, ${label} ${pages.commit.slice(0, 7)}, ${at})`,
     ...pages.redirectOnly.map((p) => `EXCLUDED (redirect-only): ${p.route} (${p.file})`),
     ...pages.help.map((p) => `EXCLUDED (help page): ${p.route}`),
+    ...pages.notOnSale.map((p) => `EXCLUDED (no plan on sale opens it): ${p.route} (${p.reason})`),
+    ...pages.keptUnreadable.map((p) => `KEPT (route-map cell not a literal): ${p.route} (${p.reason})`),
     `UNTAGGED: ${r.untagged.length} of ${r.y}`,
     ...r.untagged.map((p) => `  ${p.route}`),
     `DEAD TAGS: ${r.deadTags.length}`,

@@ -10,7 +10,7 @@ title: How many loan officers on Check Your Rate Team?
 type: faq
 topic: plan-billing
 plans: [check-your-rate-team]
-routes: [/checkout, /dashboard/settings?tab=billing]
+routes: [/dashboard/settings?tab=billing]
 audience: everyone
 lastChecked: "2026-12-10"
 checkedAt: "1fc4004b"

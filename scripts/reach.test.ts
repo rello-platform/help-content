@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { isRedirectOnly, routeOf, runReach } from "./reach-core.js";
+import { isRedirectOnly, ownerPage, readRouteMap, routeOf, runReach } from "./reach-core.js";
 
 const APP = "pathfinder-pro";
 const BUNDLE_COMMIT = "1234567abcdef0123456789abcdef0123456789a";
@@ -238,5 +238,189 @@ describe("reach: redirect-only pages are found from the syntax tree", () => {
     assert.equal(routeOf("src/app/(dashboard)/dashboard/page.tsx"), "/dashboard");
     assert.equal(routeOf("src/app/(dashboard)/dashboard/leads/[id]/page.tsx"), "/dashboard/leads/[id]");
     assert.equal(routeOf("src/app/(dashboard)/dashboard/@modal/(x)/page.tsx"), "/dashboard");
+  });
+});
+
+/**
+ * R-70 (D-1 amended): Y counts only pages a buyer on a plan on sale can land on. A page whose route-map row sends every
+ * gateway mode elsewhere (upgrade, home, or gateway-home below the row's own page) is excluded and printed with its
+ * reason. Read from the app's route map structurally; an app without one keeps today's behaviour (the tests above).
+ */
+const ROUTE_MAP_SRC = `import type { X } from "y";
+export const LOCKED_PATH = "/dashboard/locked";
+const TODAY_ONLY = { full: "allow", "gateway-rates": "upgrade", "gateway-cyr": "upgrade", lapsed: "upgrade" };
+const PREVIEW_FOR_GATEWAY = { ...TODAY_ONLY, "gateway-rates": "preview", "gateway-cyr": "preview" };
+const soon = (): boolean => true;
+const ROUTE_MAP_DATA = {
+  leads: { label: "Leads", path: "/dashboard/leads", apiPrefixes: [], cells: { full: "allow", "gateway-rates": "allow", "gateway-cyr": "upgrade", lapsed: "upgrade" } },
+  reports: { label: "Reports", path: "/dashboard/reports", apiPrefixes: [], cells: TODAY_ONLY },
+  "leads/import": { label: "Import", path: "/dashboard/leads/import", apiPrefixes: [], cells: TODAY_ONLY },
+  events: { label: "Events", path: "/dashboard/events", apiPrefixes: [], cells: PREVIEW_FOR_GATEWAY },
+  scenarios: {
+    label: "Home",
+    path: "/dashboard/scenarios",
+    apiPrefixes: ["/api/scenarios"],
+    cells: { full: "allow", "gateway-rates": "gateway-home", "gateway-cyr": "gateway-home", lapsed: "home" },
+  },
+  "settings/closing-costs": { label: "Closing", path: "/dashboard/settings/closing-costs", apiPrefixes: [], cells: { ...TODAY_ONLY, "gateway-cyr": "home" } },
+  settings: { label: "Settings", path: "/dashboard/settings", apiPrefixes: [], cells: { full: "allow", "gateway-rates": "allow", "gateway-cyr": "allow", lapsed: "billing-only" } },
+  "settings#billing": { label: "Billing", path: null, apiPrefixes: ["/api/billing"], cells: TODAY_ONLY },
+  locked: { label: "Locked", path: LOCKED_PATH, apiPrefixes: [], cells: { full: soon() ? "allow" : "home", "gateway-rates": soon() ? "allow" : "upgrade", "gateway-cyr": "upgrade", lapsed: "upgrade" } },
+} as const satisfies Record<string, X>;
+export const ROUTE_KEYS = Object.keys(ROUTE_MAP_DATA);
+`;
+
+/** The second fixture app: a route map, and pages each row covers. */
+const GATED_PAGES: Record<string, string> = {
+  "src/lib/gateway/route-map.ts": ROUTE_MAP_SRC,
+  "src/app/(dashboard)/dashboard/page.tsx": REDIRECT_ONLY,
+  "src/app/(dashboard)/dashboard/leads/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/leads/[id]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/leads/new/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/leads/import/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/reports/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/events/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/events/[eventId]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/scenarios/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/scenarios/[scenarioId]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/settings/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/settings/closing-costs/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/locked/[slug]/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/notes/page.tsx": JSX_PAGE,
+  "src/app/(dashboard)/dashboard/help/page.tsx": JSX_PAGE,
+};
+
+const GATED_BUNDLE = {
+  ...BUNDLE,
+  articles: ["a", "c", "d", "e", "f", "g"].map((slug) => ({ slug, title: slug })),
+  routes: {
+    "/dashboard/leads": ["a"],
+    // A literal path a dynamic page serves credits that page; a literal page of its own takes it first (Next.js).
+    "/dashboard/leads/new": ["c"],
+    "/dashboard/locked/check-your-rate": ["d"],
+    // Tags on excluded pages reach no page in Y: dead.
+    "/dashboard/reports": ["e"],
+    "/dashboard/scenarios/7": ["f"],
+    // An excluded literal page takes its own path: never credited to the dynamic sibling in Y (/dashboard/leads/[id]).
+    "/dashboard/leads/import": ["g"],
+  },
+};
+
+function commitApp(pages: Record<string, string>): string {
+  const dir = tmp("gated");
+  git(dir, ["init", "-q", "-b", "main"]);
+  for (const [file, src] of Object.entries(pages)) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), src);
+  }
+  git(dir, ["add", "-A"]);
+  git(dir, ["commit", "-q", "-m", "pages"]);
+  git(dir, ["update-ref", "refs/remotes/origin/main", git(dir, ["rev-parse", "HEAD"])]);
+  return dir;
+}
+
+function bundleAt(bundle: unknown): string {
+  const f = join(tmp("gb"), "bundle.json");
+  writeFileSync(f, JSON.stringify(bundle));
+  return f;
+}
+
+describe("R-70: pages no plan on sale can open leave Y, each printed with its reason", () => {
+  let gated: string;
+  let gatedCommit: string;
+  before(() => {
+    gated = commitApp(GATED_PAGES);
+    gatedCommit = git(gated, ["rev-parse", "HEAD"]);
+  });
+
+  it("prints the exact lines: exclusions with reasons, the unreadable cell kept, literal tags credited, dead tags", async () => {
+    const r = await reach({ appRepo: gated, bundlePath: bundleAt(GATED_BUNDLE) });
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.deepEqual(r.lines, [
+      `REACH ${APP}: 3 of 9 pages have ≥ 1 tagged article (bundle 1234567, PathfinderPro ${gatedCommit.slice(0, 7)}, 2026-12-10T15:00:00Z)`,
+      "EXCLUDED (redirect-only): /dashboard (src/app/(dashboard)/dashboard/page.tsx)",
+      "EXCLUDED (help page): /dashboard/help",
+      'EXCLUDED (no plan on sale opens it): /dashboard/leads/import (route-map row "leads/import", cells TODAY_ONLY: gateway-cyr upgrade, gateway-rates upgrade)',
+      'EXCLUDED (no plan on sale opens it): /dashboard/reports (route-map row "reports", cells TODAY_ONLY: gateway-cyr upgrade, gateway-rates upgrade)',
+      'EXCLUDED (no plan on sale opens it): /dashboard/scenarios/[scenarioId] (route-map row "scenarios": gateway-cyr gateway-home, gateway-rates gateway-home; only /dashboard/scenarios is their home)',
+      'EXCLUDED (no plan on sale opens it): /dashboard/settings/closing-costs (route-map row "settings/closing-costs": gateway-cyr home, gateway-rates upgrade)',
+      'KEPT (route-map cell not a literal): /dashboard/locked/[slug] (route-map row "locked": gateway-rates unreadable)',
+      "UNTAGGED: 6 of 9",
+      "  /dashboard/events/[eventId]",
+      "  /dashboard/events",
+      "  /dashboard/leads/[id]",
+      "  /dashboard/notes",
+      "  /dashboard/scenarios",
+      "  /dashboard/settings",
+      "DEAD TAGS: 3",
+      "  /dashboard/reports (e)",
+      "  /dashboard/scenarios/7 (f)",
+      "  /dashboard/leads/import (g)",
+      "STAND-INS: 2 of 3 shots",
+    ]);
+  });
+
+  it("a literal tag credits the dynamic page Next.js would serve it from", async () => {
+    const only = (routes: Record<string, string[]>) => reach({ appRepo: gated, bundlePath: bundleAt({ ...GATED_BUNDLE, routes }) });
+    const r = await only({ "/dashboard/leads/42": ["a"] });
+    assert.match(r.lines[0] ?? "", /: 1 of 9 pages/, r.lines.join("\n"));
+    assert.ok(!r.lines.includes("  /dashboard/leads/[id]"), r.lines.join("\n"));
+    assert.ok(r.lines.includes("DEAD TAGS: 0"), r.lines.join("\n"));
+  });
+
+  it("a literal tag that names a literal page credits that page, never the dynamic sibling", async () => {
+    const r = await reach({ appRepo: gated, bundlePath: bundleAt({ ...GATED_BUNDLE, routes: { "/dashboard/leads/new": ["c"] } }) });
+    assert.match(r.lines[0] ?? "", /: 1 of 9 pages/, r.lines.join("\n"));
+    assert.ok(r.lines.includes("  /dashboard/leads/[id]"), r.lines.join("\n"));
+    assert.ok(!r.lines.includes("  /dashboard/leads/new"), r.lines.join("\n"));
+  });
+
+  it("a route-map file with no table reach can read is UNKNOWN, exit 1, never a count", async () => {
+    const broken = commitApp({ ...GATED_PAGES, "src/lib/gateway/route-map.ts": "export const NOTHING = 1;\n" });
+    const r = await reach({ appRepo: broken, bundlePath: bundleAt(GATED_BUNDLE) });
+    assert.equal(r.code, 1, r.lines.join("\n"));
+    assert.equal(r.lines.length, 1, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", new RegExp(`^REACH ${APP}: UNKNOWN \\(app repo unreadable: .*route-map\\.ts.*no route table`));
+  });
+
+  it("a row whose path reach can't read makes the route map UNKNOWN (a page could fall to the wrong row)", async () => {
+    const src = ROUTE_MAP_SRC.replace('path: "/dashboard/reports"', "path: pathOf(\"reports\")");
+    const broken = commitApp({ ...GATED_PAGES, "src/lib/gateway/route-map.ts": src });
+    const r = await reach({ appRepo: broken, bundlePath: bundleAt(GATED_BUNDLE) });
+    assert.equal(r.code, 1, r.lines.join("\n"));
+    assert.match(r.lines[0] ?? "", /UNKNOWN \(app repo unreadable: .*row "reports".*path/);
+  });
+});
+
+describe("R-70: the route map is read from the syntax tree", () => {
+  it("resolves identifier cells, spreads and overrides, keeps non-literal cells as unreadable (null), skips path: null rows", () => {
+    const map = readRouteMap(ROUTE_MAP_SRC);
+    assert.ok(map !== null);
+    const row = (k: string) => map.find((r) => r.key === k);
+    assert.deepEqual(row("reports"), { key: "reports", path: "/dashboard/reports", cellsName: "TODAY_ONLY", cells: { full: "allow", "gateway-rates": "upgrade", "gateway-cyr": "upgrade", lapsed: "upgrade" } });
+    assert.deepEqual(row("events")?.cells, { full: "allow", "gateway-rates": "preview", "gateway-cyr": "preview", lapsed: "upgrade" });
+    assert.deepEqual(row("settings/closing-costs")?.cells, { full: "allow", "gateway-rates": "upgrade", "gateway-cyr": "home", lapsed: "upgrade" });
+    assert.equal(row("settings/closing-costs")?.cellsName, null);
+    assert.deepEqual(row("locked"), { key: "locked", path: "/dashboard/locked", cellsName: null, cells: { full: null, "gateway-rates": null, "gateway-cyr": "upgrade", lapsed: "upgrade" } });
+    assert.equal(row("settings#billing"), undefined);
+    assert.equal(map.length, 8);
+  });
+
+  it("a file with no route table is null", () => {
+    assert.equal(readRouteMap("export const X = { a: 1 };\n"), null);
+    assert.equal(readRouteMap("const ROUTES = { a: { label: 'x' } };\n"), null);
+  });
+});
+
+describe("R-70: which page Next.js serves a path from", () => {
+  const routes = ["/dashboard/leads", "/dashboard/leads/[id]", "/dashboard/leads/new", "/dashboard/locked/[slug]", "/dashboard/x/[a]/y", "/dashboard/x/b/[c]"];
+  it("a literal page beats a dynamic one; a dynamic page takes any other single segment; no page is null", () => {
+    assert.equal(ownerPage("/dashboard/leads/new", routes), "/dashboard/leads/new");
+    assert.equal(ownerPage("/dashboard/leads/42", routes), "/dashboard/leads/[id]");
+    assert.equal(ownerPage("/dashboard/leads", routes), "/dashboard/leads");
+    assert.equal(ownerPage("/dashboard/locked/check-your-rate", routes), "/dashboard/locked/[slug]");
+    assert.equal(ownerPage("/dashboard/x/b/y", routes), "/dashboard/x/b/[c]");
+    assert.equal(ownerPage("/dashboard/leads/42/more", routes), null);
+    assert.equal(ownerPage("/dashboard/nope", routes), null);
   });
 });

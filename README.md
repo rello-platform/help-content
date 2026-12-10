@@ -165,17 +165,28 @@ charset), at most 1024 bytes, body exactly `{app, slug, kind:"view"}`. `OPTIONS 
 REACH pathfinder-pro: X of Y pages have ≥ 1 tagged article (bundle <sha7>, PathfinderPro <sha7>, <UTC>)
 EXCLUDED (redirect-only): <route> (<file>)     every run, found from the syntax tree (R-14 D-1)
 EXCLUDED (help page): <route>
+EXCLUDED (no plan on sale opens it): <route> (route-map row "<key>"[, cells <NAME>]: <mode> <cell>, …)   (R-70)
+KEPT (route-map cell not a literal): <route> (route-map row "<key>": <mode> unreadable)
 UNTAGGED: n of Y, then each route
 DEAD TAGS: n, then each article route that matches no page, with its slugs
 STAND-INS: n of m shots
 ```
 
-Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages and minus
-redirect-only pages (the default export calls `redirect()` and contains no JSX). X = those pages with ≥ 1 article from
-`articlesForPath`, for the page or any `?tab=` the bundle uses. The bundle is the Worker's (`--base`, else
+Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages, minus
+redirect-only pages (every path through the default export calls `redirect()`), and (R-70, D-1 amended) minus pages
+no plan on sale can open. That last rule reads the app's route map (`src/lib/gateway/route-map.ts`) from its syntax
+tree, never by running it: a page belongs to the row with the longest path at or above it, and leaves Y when that
+row's cell for every gateway mode (the plans on sale) sends the mode elsewhere: `upgrade`, `home`, or `gateway-home`
+on a page below the row's own page. A cell that isn't a string literal (a call, a condition) counts as open and is
+printed as `KEPT`. An app without that file excludes nothing this way; a file with no route table reach can read, or
+a row whose path it can't read, is `UNKNOWN`.
+
+X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path
+in the bundle that Next.js serves from the page: `/dashboard/locked/check-your-rate` credits `/dashboard/locked/[slug]`
+(a literal page of that name would take it first). The bundle is the Worker's (`--base`, else
 `$HELP_CONTENT_BASE_URL`, else `https://help-content.hellorallyroo.com`: 2 GETs, sha256 checked, no retry) or a local
-file with `--bundle`. A bundle or app repo that can't be read prints `REACH <app>: UNKNOWN (…)` and exits 1, never a
-count.
+file with `--bundle` (build it with `npm run build -- --app <app>` to measure a branch). A bundle or app repo that
+can't be read prints `REACH <app>: UNKNOWN (…)` and exits 1, never a count.
 
 ## Use the package
 

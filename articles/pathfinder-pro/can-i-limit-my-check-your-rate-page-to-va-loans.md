@@ -17,6 +17,7 @@ quickAnswer: >-
   Not today. Every Check Your Rate page prices all the loans on its **Loans** step. A loan shows when your lenders price
   it for the visitor's answers, so a VA loan shows after a Yes to the military question.
 related:
+  - what-borrowers-see-on-your-check-your-rate-page
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate
 shortLink: faq-va-only
@@ -25,3 +26,4 @@ shortLink: faq-va-only
 ## More
 
 - The **Loans** step lists every loan your page prices. You can't untick one.
+- See [[what-borrowers-see-on-your-check-your-rate-page]] for what a visitor answers and sees.

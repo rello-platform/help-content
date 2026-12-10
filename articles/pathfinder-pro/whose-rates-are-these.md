@@ -19,6 +19,7 @@ quickAnswer: >-
   of your lenders prices a loan, My Rates shows **Market average** for it. That is never shown as your rate on your
   website.
 related:
+  - whose-rates-show-on-a-team
   - choose-locked-or-unlocked-lenders-for-your-team
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
@@ -28,5 +29,5 @@ shortLink: faq-whose-rates
 
 ## More
 
-- On Check Your Rate Team, the owner sets the company's lenders and pricing. With **Locked**, every loan officer uses them. With **Unlocked**, each officer starts with them and can change their own, and the change affects only their quotes. See [[choose-locked-or-unlocked-lenders-for-your-team]].
+- On Check Your Rate Team, the owner sets the company's lenders and pricing. With **Locked**, every loan officer uses them. With **Unlocked**, each officer starts with them and can change their own, and the change affects only their quotes. See [[choose-locked-or-unlocked-lenders-for-your-team]] and [[whose-rates-show-on-a-team]].
 - See [[how-the-rates-your-clients-see-are-made]] for each step from rate sheet to the rate a client sees.

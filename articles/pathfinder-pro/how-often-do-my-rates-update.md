@@ -7,6 +7,7 @@
 # Signature: signature/signature-rules.ts:932-937 (the rate view is images resolved when the email is opened, not
 # re-copied). Rate Widget: gateway/rate-widget-explainer-copy.ts:12-13 ("updates by itself every day, so you never touch
 # the code again").
+# "Some other signature changes do need a new copy": signature/signature-rules.ts:938-946 (RECOPY_FIELDS) @ 1fc4004b.
 title: How often do my rates update?
 type: faq
 topic: rates
@@ -20,6 +21,7 @@ quickAnswer: >-
   Your email signature and your Rate Widget show the newest rates by themselves. You don't need to copy or paste
   anything again.
 related:
+  - when-to-copy-your-signature-again
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
 shortLink: faq-rate-updates
@@ -29,3 +31,4 @@ shortLink: faq-rate-updates
 
 - Some lenders email their rate sheets in instead, so their rates arrive when the email does.
 - See [[how-the-rates-your-clients-see-are-made]] for what happens to a sheet after it comes in.
+- Some other signature changes do need a new copy. See [[when-to-copy-your-signature-again]].

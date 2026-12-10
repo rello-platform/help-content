@@ -17,6 +17,7 @@ quickAnswer: >-
   Your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends. Before you cancel, the
   **Billing** tab tells you how many of your borrowers are on it.
 related:
+  - rate-watch-what-your-borrowers-get
   - cancel-or-manage-your-billing
   - find-the-borrowers-who-priced-a-loan-on-your-page
   - my-page-says-live-but-borrowers-see-its-off
@@ -25,5 +26,6 @@ shortLink: faq-rate-watch-cancel
 
 ## More
 
+- See [[rate-watch-what-your-borrowers-get]] for what your borrowers get while it runs.
 - Switching your main Check Your Rate page off ends Rate Watch too. Switching off another page doesn't.
 - Only your account's owner or an admin can manage billing. On Check Your Rate Team, as a loan officer, ask your owner. See [[cancel-or-manage-your-billing]].

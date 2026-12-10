@@ -122,6 +122,14 @@ describe("marker targets below the fold (R-49)", () => {
     assert.ok(m.y >= 0 && m.y + (m.h ?? 0) <= 1.0001, `box inside the picture: ${JSON.stringify(m)}`);
   });
 
+  test("a target at the page's end, where the scroll is clamped, stays whole in the picture (no headroom past its bottom)", async () => {
+    const run = await shoot(shot("/at-end"));
+    assert.deepEqual(run.failed, []);
+    assert.deepEqual(run.shot, [SHOT]);
+    const m = onlyMarker();
+    assert.ok(m.y >= 0 && m.y + (m.h ?? 0) <= 1.0001, `box inside the picture: ${JSON.stringify(m)}`);
+  });
+
   test("a target taller than the view fails by name, not as a crash", async () => {
     const run = await shoot(shot("/taller"));
     assert.deepEqual(run.shot, []);

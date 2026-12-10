@@ -7,11 +7,11 @@
   last step and after any scroll. Past the limit (20 s; `settleTimeoutMs` in tests) the shot fails as "the page never
   settled …", naming up to three pending requests or the loading indicator. A loading state is never captured. From
   the first PathfinderPro shoot (a1-89): 4 of 7 pictures had caught a loading state.
-- A marker target below the fold is scrolled into view before markers are measured (80 px of headroom when the view
-  has room). A target, or the targets together, taller than the view fails the shot by name ("… is taller than the
+- A marker target below the fold is scrolled into view before markers are measured (up to 80 px of headroom above
+  it, never more than the room left below it: at the page's end the scroll is clamped and the target lands lower). A target, or the targets together, taller than the view fails the shot by name ("… is taller than the
   view (H px in a V px view)"). On the phone picture the scroll is best effort.
-- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/taller` and `test/shoot-wait.test.ts` (5 tests, each red on
-  1d0e9f01; 5 of 5 mutants red).
+- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/at-end`, `/taller` and `test/shoot-wait.test.ts` (6 tests;
+  5 red on 1d0e9f01, the `/at-end` one red on 96de8496; 7 of 7 mutants red).
 
 ## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
 

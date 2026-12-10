@@ -55,7 +55,9 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /hang    the target is there at once, but a GET the server never answers stays in flight;
  *   /never   the target is there at once, but the page stays aria-busy with "Loading…" for good;
  *   /below   the target sits 1,200 px down a tall page (the view is 300 px);
- *   /taller  the target itself is 900 px tall.
+ *   /taller  the target itself is 900 px tall;
+ *   /at-end  a 260 px target is the last thing on the page, so scrolling it to the top is clamped by the page's end and
+ *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list).
  */
 const WAIT_PAGES: Record<string, string> = {
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
@@ -68,6 +70,7 @@ fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function
   "/hang": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button></main><script>fetch("/api/hang").catch(function () {});</script></body></html>`,
   "/never": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button><div aria-busy="true"><p>Loading…</p></div></main></body></html>`,
   "/below": `${WAIT_HEAD}<main><div style="height:1200px">Top of the page</div><button type="button" data-help="late-target" style="min-height:44px">Lender A</button><div style="height:400px"></div></main></body></html>`,
+  "/at-end": `${WAIT_HEAD}<main><div style="height:400px">Top of the page</div><div data-help="late-target" style="height:260px;background:#eee">The last card</div></main></body></html>`,
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 

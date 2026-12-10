@@ -632,7 +632,10 @@ async function bringMarkersIntoView(page: Page, shot: HelpShot, size: { width: n
       if (bottom - top > viewHeight) return { kind: "tall" as const, what: `the marker targets together (${found.map((o) => o.target).join(", ")})`, h: Math.round(bottom - top) };
       if (top >= 0 && bottom <= viewHeight) return { kind: "in-view" as const };
       first.el.scrollIntoView({ block: "start", inline: "nearest" });
-      const back = Math.max(0, Math.min(headroom, viewHeight - (bottom - top)));
+      // Measured again: at the page's end the scroll is clamped and the targets land lower than the top. Step back
+      // only for the headroom still missing above them, and never by more than the room left below them.
+      const shift = first.el.getBoundingClientRect().top - top;
+      const back = Math.max(0, Math.min(headroom - (top + shift), viewHeight - (bottom + shift)));
       if (back > 0) window.scrollBy(0, -back);
       return { kind: "scrolled" as const };
     },

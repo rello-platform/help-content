@@ -2,7 +2,7 @@
 # FACTS-PFP-HELP-261209 §4.4 T-11 (§3a). Checked at PathfinderPro origin/main 1fc4004b: gateway/setup-not-finished.ts:19,
 # :39-44, :52-55 (heading, detail, step note, guide lines; 15-minute grace), components/gateway/HsEmbedPage.tsx:44-84 and
 # HsEmbedFrame.tsx:140-149 (Try again, Contact us; the data-guide wrapper renders in every state), buyer-error-copy.ts:41,44
-# (billing and plan-change lines). Support line per R-15: "contact us" (the support address is not quoted: it carries the
+# (billing and plan-change lines), settings/BillingTab.tsx:152-157 (owner or admin manages billing). Support line per R-15: "contact us" (the support address is not quoted: it carries the
 # platform domain, which the build refuses).
 title: "\"Your account didn't finish setting up\""
 type: troubleshooting
@@ -54,5 +54,6 @@ If you still see the message, press **Contact us** and tell us which page shows 
 ## More about this
 
 :::callout{kind="good-to-know"}
+- On {{plan:check-your-rate-team}}, your account's owner or an admin manages billing. If you're a loan officer and see the message on **Billing** or the plans page, tell your owner. Anyone can press **Contact us**.
 - In the first 15 minutes after you buy, these pages say **Still being set up** instead. See [[still-being-set-up]].
 :::

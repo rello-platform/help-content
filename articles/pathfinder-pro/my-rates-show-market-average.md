@@ -47,6 +47,8 @@ In **Today's rates**, the **From** column says **Market average**, and APR and p
 
 ## Fix it
 
+These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and for the account owner on {{plan:check-your-rate-team}}. A Team loan officer doesn't see **Your lenders**: skip to the next section.
+
 :::step{title="Check your lenders are on" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, check each lender says **On**. If none does, see [[my-lender-wont-turn-on]].
 :::

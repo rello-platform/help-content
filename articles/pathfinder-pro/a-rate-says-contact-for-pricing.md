@@ -42,6 +42,8 @@ In **Today's rates** on **My Rates**, a loan shows **Contact for pricing** where
 
 ## Fix it
 
+These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and for the account owner on {{plan:check-your-rate-team}}. A Team loan officer doesn't see **Your lenders**: skip to the next section.
+
 :::step{title="Read the From column" shot="pfp.my-rates.todays-rates" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner and choose **My Rates**. In **Today's rates**, find the row and read its **From** column.
 :::

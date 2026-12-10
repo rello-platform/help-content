@@ -3,7 +3,7 @@
 # servedEnabled (page on AND add-on trialing/active/past due AND plan not ended AND officer not removed);
 # api/public/check-your-rate/site/route.ts:76,94 (60 s cache); CYR/CheckYourRateEditor.tsx:25 ("Not gated on payment"):
 # the editor shows no warning when the add-on or plan stops the page (product gap, listed for the KA; no control is
-# promised here); editor-pages.ts (each page has its own Page on and address); page-address.ts:25-38 (old links stop).
+# promised here); settings/BillingTab.tsx:152-157 (owner or admin manages billing); editor-pages.ts (each page has its own Page on and address); page-address.ts:25-38 (old links stop).
 title: My page says Live but borrowers see it's off
 type: troubleshooting
 topic: check-your-rate
@@ -55,6 +55,12 @@ Click your name in the top right corner and choose **Check Your Rate**. On your 
 
 :::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 Choose **Settings & Billing** in your menu and press the **Billing** tab. Check that your plan, or your Check Your Rate add-on, is active. If it isn't, contact us.
+:::
+
+## On Check Your Rate Team, as a loan officer
+
+:::step{title="Ask your account owner" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+Only your account's owner or an admin manages billing. If waiting a minute and checking your link didn't help, ask your owner to check the plan. If the company removed you from the account, your pages show as off.
 :::
 
 ## More about this

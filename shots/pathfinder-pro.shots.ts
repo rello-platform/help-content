@@ -8,6 +8,14 @@
  * Not here yet (stand-ins in put-your-rates-on-your-website.md): pfp.rate-widget.list, .loans, .look, .buttons and
  * .add-to-website target the Rate Widget page, which has no data-help hook on PathfinderPro main (aae67e78); each is
  * added here when PathfinderPro adds its hooks. pfp.illustration.paste-code is a drawing, not a screen.
+ *
+ * Wave 1 (★1–★10, FACTS-PFP-HELP-261209 §4.0): the shots below this list's first are the ones whose markers target a
+ * hook in PathfinderPro's STAR_SHOT_HOOKS (src/lib/help-shoot/star-shots.ts @ 3648dc36), or that need no marker (a
+ * whole page). Still stand-ins only, waiting on a hook or a click path PathfinderPro doesn't mark yet:
+ *   pfp.setup.identity (the identity form has no data-help), pfp.my-rates.custom-assumptions, .add-lender, .pay-editor
+ *   (opens on a lender click) and .team-lenders, pfp.email-signature.add-to-email (the Add to Email tab),
+ *   pfp.cyr.go-live-address and .share-it (the Go Live step). Drawings, not screens: pfp.illustration.gmail-signature,
+ *   .outlook-signature and .apple-mail-signature (another company's mail app).
  */
 import type { HelpShotList } from "../src/types.js";
 
@@ -35,6 +43,132 @@ export default {
       markers: [
         { n: 1, kind: "circle", target: "[data-help='account-menu-button']" },
         { n: 2, kind: "circle", target: "[role='menu'] a[href='/dashboard/rate-widget']" },
+      ],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.get-started.signature",
+      persona: "signature",
+      path: "/dashboard/setup",
+      steps: [],
+      alt: "PathfinderPro's Get started page on the Signature plan. The Get set up card lists six steps, each with a circle that checks off by itself.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.get-started.rates",
+      persona: "rates",
+      path: "/dashboard/setup",
+      steps: [],
+      alt: "PathfinderPro's Get started page on the Rates plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.get-started.cyr",
+      persona: "cyr",
+      path: "/dashboard/setup",
+      steps: [],
+      alt: "PathfinderPro's Get started page on the Check Your Rate plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.get-started.cyr-team-owner",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/setup",
+      steps: [],
+      alt: "PathfinderPro's Get started page on the Check Your Rate Team plan. The Get set up card lists nine, ending with Invite your loan officers, steps, each with a circle that checks off by itself.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.lenders",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "My Rates. Lenders explains how your lenders compete, Your lenders lists each lender with its status, and Add a lender sits below.",
+      markers: [
+        { n: 1, kind: "box", target: "[data-help='lenders']" },
+        { n: 2, kind: "box", target: "[data-help='comp']" },
+      ],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.sample-borrower",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "The Set Your Default Assumptions card on My Rates, with Loan amount, Down payment (%), Credit score, Other details and the Save borrower button.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='sample-borrower']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.compliance",
+      persona: "rates",
+      path: "/dashboard/settings/compliance",
+      steps: [],
+      alt: "The licensing page, with Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.page",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [],
+      alt: "The Email Signature page, with the New signature button and your signatures.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.people",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Settings and Billing, People section: the people on the account and the Add a person form with Team login.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.pages-list",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [],
+      alt: "Check Your Rate pages: the main page's row with its link, Page on or Page off, and the Edit button.",
+      markers: [{ n: 1, kind: "circle", target: "[data-help='cyr-main-page-edit']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.page-on",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { waitFor: "[data-help='cyr-page-on-switch']" }],
+      alt: "The Check Your Rate editor. At the top right are the Live or Off badge and the Page on switch.",
+      markers: [{ n: 1, kind: "circle", target: "[data-help='cyr-page-on-switch']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.pipeline.quotes",
+      persona: "cyr",
+      path: "/dashboard/pipeline?tab=quotes",
+      steps: [],
+      alt: "Pipeline with the Quotes tab open. Each card shows a borrower, the loan they priced and the rates they saw.",
+      markers: [
+        { n: 1, kind: "circle", target: "[data-help='pipeline-quotes-tab']" },
+        { n: 2, kind: "box", target: "[data-help='pipeline-quotes-panel']" },
       ],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],

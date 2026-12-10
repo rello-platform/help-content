@@ -35,3 +35,46 @@ synonyms:
     - default assumptions
   rate sheet:
     - lender
+  # Added in wave 1 (★1–★10).
+  sample borrower:
+    - default assumptions
+  default assumptions:
+    - sample borrower
+  pay:
+    - how you're paid
+    - comp
+  markup:
+    - lender-paid
+  ysp:
+    - lender-paid
+  gmail:
+    - email signature
+  outlook:
+    - email signature
+  apple mail:
+    - email signature
+  go live:
+    - page on
+  publish:
+    - page on
+  lead:
+    - quotes
+  new lead:
+    - quotes
+  alert:
+    - quotes
+  setup:
+    - get started
+  onboarding:
+    - get started
+  invite:
+    - add a person
+  team:
+    - check your rate team
+  nmls:
+    - licensing
+  qr:
+    - qr code
+  why is my rate:
+    - how the rates
+

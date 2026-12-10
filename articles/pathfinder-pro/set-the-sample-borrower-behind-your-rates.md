@@ -1,0 +1,88 @@
+---
+# FACTS-PFP-HELP-261209 ★6 (§2B card 4, AssumedBorrowerCard). Labels checked at PathfinderPro origin/main 3648dc36.
+# The suggested 780 credit score is the one the plan screens show (FACTS §5 item 1: other screens differ; the PFP owner
+# settles it). goTo is left out: PathfinderPro's data-guide keys carry a colon, which the build refuses (wave-1
+# BLOCKER). The intended keys are in a comment in each step.
+title: Set the sample borrower behind your rates
+type: how-to
+topic: rates
+plans: [signature, rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/rates, /dashboard/setup]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  Every rate you show is priced for one sample borrower, and clients see these details under the rate. On **My Rates**,
+  fill in the loan amount, down payment and credit score, check the other details, and press **Save borrower**. You
+  need this before any lender can turn on.
+path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
+shots:
+  - id: pfp.my-rates.sample-borrower
+    standIn: true
+video: coming-soon
+related:
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - how-the-rates-your-clients-see-are-made
+  - get-started-with-signature
+  - get-started-with-rates
+shortLink: sample-borrower
+---
+
+:::callout{kind="before-you-start"}
+- Think about the buyer most of your clients look like: how much they borrow, how much they put down, and their credit score.
+:::
+
+## Steps
+
+:::step{title="Open My Rates" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+Click your name in the top right corner. In the menu, choose **My Rates**.
+:::
+
+:::step{title="Find your sample borrower" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+Scroll down to **Set Your Default Assumptions (Used for Email Signature)**. On the {{plan:check-your-rate}} plans it is named **Set Your Default Assumptions**.
+:::
+
+:::step{title="Type the loan amount" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+In **Loan amount**, type the loan size most of your buyers have. The screen suggests $400k.
+:::
+
+:::step{title="Type the down payment" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+In **Down payment (%)**, type the share of the price the buyer pays up front. The screen suggests 25.
+:::
+
+:::step{title="Type the credit score" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+In **Credit score**, type a score. The screen suggests 780.
+:::
+
+:::step{title="Check the other details" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+Under **Other details**, check **Occupancy**, **Purpose**, **Property type** and **Rate lock**. They start as a main home, a purchase, a single-family home and a 30-day lock.
+:::
+
+:::step{title="Save it" shot="pfp.my-rates.sample-borrower"}
+<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+Press **Save borrower**. If a line says **Still needed:**, fill in what it names and press **Save borrower** again.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Clients see these details under every rate you show. A strong borrower shows a better rate.
+- The rate shown is at {{term:par}}, so it costs about zero {{term:points}}.
+- Loan types that have no borrower of their own use this one too, where it fits. For example, a $400k loan doesn't fit a jumbo loan, so jumbo uses a standard borrower instead.
+- Your lenders can't turn on until this is saved.
+:::
+
+:::callout{kind="tip"}
+- On the {{plan:rates}} and {{plan:check-your-rate}} plans, you can give a loan type its own borrower under **Custom Assumptions**, lower on the page. This helps for VA, jumbo and other loans.
+:::
+
+:::callout{kind="troubleshooting"}
+### My lender still won't turn on.
+Look for a **Still needed:** line under your sample borrower. Fill in each item it names and press **Save borrower**. Then turn the lender on again. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+:::

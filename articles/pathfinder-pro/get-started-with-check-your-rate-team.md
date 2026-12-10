@@ -39,22 +39,19 @@ shortLink: start-cyr-team
 ## Steps
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr-team-owner"}
-<!-- goTo: /dashboard/setup · guide nav:setup -->
+<!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
 Click your name in the top right corner. In the menu, choose **Get Started**. As the owner, you see nine steps. The first eight are the same as [[get-started-with-check-your-rate]]. Do those first.
 :::
 
-:::step{title="Open People" shot="pfp.settings.people"}
-<!-- goTo: /dashboard/settings?tab=billing · guide tab:billing (then section:team) -->
+:::step{title="Open People" shot="pfp.settings.people" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Open **Invite your loan officers**. Or choose **Settings & Billing** from the menu. Find **People**.
 :::
 
-:::step{title="Add a loan officer" shot="pfp.settings.people"}
-<!-- goTo: /dashboard/settings?tab=billing · guide section:team -->
+:::step{title="Add a loan officer" shot="pfp.settings.people" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Press **Team login**. Type their **First name**, **Last name** and **Email**. Press **Add**. Do this for each loan officer.
 :::
 
-:::step{title="Choose who sets lenders and pay" shot="pfp.my-rates.team-lenders"}
-<!-- goTo: /dashboard/rates · guide section:lenders -->
+:::step{title="Choose who sets lenders and pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Open **My Rates**. Under **Lenders and pricing for your team**, choose **Locked** or **Unlocked**.
 :::
 

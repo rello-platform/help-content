@@ -40,25 +40,23 @@ shortLink: cyr-live
 
 ## Steps
 
-:::step{title="Open your page" shot="pfp.cyr.pages-list"}
-<!-- goTo: /dashboard/check-your-rate · guide section:check-your-rate -->
+:::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on your main page.
 :::
 
-:::step{title="Go to Go Live" shot="pfp.cyr.go-live-address"}
+:::step{title="Go to Go Live" shot="pfp.cyr.go-live-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Press the **Go Live** step.
 :::
 
-:::step{title="Pick your web address" shot="pfp.cyr.go-live-address"}
+:::step{title="Pick your web address" shot="pfp.cyr.go-live-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Under **Your web address**, type a name for your page. Use 3 to 50 characters. When it says the name is available, press **Save**.
 :::
 
-:::step{title="Switch your page on" shot="pfp.cyr.page-on"}
-<!-- goTo: /dashboard/check-your-rate · guide section:check-your-rate -->
+:::step{title="Switch your page on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 At the top, switch **Page on**. The badge changes from **Off** to **Live**.
 :::
 
-:::step{title="Share it" shot="pfp.cyr.share-it"}
+:::step{title="Share it" shot="pfp.cyr.share-it" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Under **Share it**, pick one. Press **Copy link** to text or email your page. Press **Download PNG** under **QR code** for a flyer. Or press **Copy code** under **Copy the code for your website** and paste it once on your site.
 :::
 

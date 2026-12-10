@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (ships in 0.5.0)
+
+- `GUIDE_KEY_PATTERN` accepts ":" between lowercase-hyphenated words (`^[a-z0-9]+(?:[-:][a-z0-9]+)*$`), so a step's
+  `goTo` can name PathfinderPro's real data-guide keys (`section:lenders`, `tab:quotes`, `nav:locked:<seam>`; R-41).
+  A leading, trailing or doubled ":" is still refused.
+- Tests (R-41): checks of the live library use today's UTC date and count what is on disk; the FACTS glossary check is
+  "all 30 FACTS terms present by name"; search-ranking and build-behaviour tests use a fixture library.
+
 ## 0.4.0 (P-9: screenshot runner; repo tooling, not in the package)
 
 - `npm run shoot -- --app <app> [--only <shotId>] [--db-branch <id>] [--branch-expires <ISO>]`

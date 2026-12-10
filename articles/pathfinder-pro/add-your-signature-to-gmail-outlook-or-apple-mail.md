@@ -42,13 +42,11 @@ shortLink: add-signature
 
 ## Steps
 
-:::step{title="Open your signature" shot="pfp.email-signature.page"}
-<!-- goTo: /dashboard/email-signature · guide section:email-signature -->
+:::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Click your name in the top right corner and choose **Email Signature**. Press **Edit** on the signature you want.
 :::
 
-:::step{title="Copy it" shot="pfp.email-signature.add-to-email"}
-<!-- goTo: /dashboard/email-signature · guide section:email-signature -->
+:::step{title="Copy it" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Press the **Add to Email** step. Press **Copy signature**. You see "Copied. Paste it into your mail app's signature settings." The button now reads **Copy again**.
 :::
 

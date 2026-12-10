@@ -3,40 +3,64 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { listApps, loadApp, pathKeys, splitFrontMatter } from "./load-content.js";
+import { listApps, loadApp, pathKeys, splitFrontMatter, todayUtc } from "./load-content.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+/** Fixture tests only: their articles carry this date. */
 const TODAY = "2026-12-09";
 
+/**
+ * FACTS-PFP-HELP-261209 §4.5's 30 glossary terms, by name. The live glossary must hold every one; it may hold more
+ * (R-41: a subset check, so adding a term never edits this test).
+ */
+const FACTS_TERMS = [
+  "APR", "Borrower-paid (BPC)", "Check Your Rate", "Company look", "Contact for pricing", "Custom Assumptions",
+  "Default Assumptions", "Extra signature", "Late", "Lender-paid (LPC)", "LLPA (price adjustment)", "Lock period", "LTV",
+  "Main page", "Market average", "Markup", "NMLS", "Page on", "Par", "Points", "Rate Check by Text", "Rate sheet",
+  "Rate Watch", "Rate Widget", "Ready to quote", "Reprice", "Setup Guide", "Standard lender", "Standard assumptions",
+  "Web address",
+] as const;
+
+/** The live library's article slugs: the .md files on disk (R-41: counts come from the content, never a constant). */
+function articleSlugsOnDisk(app: string): string[] {
+  return readdirSync(join(ROOT, "articles", app)).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+}
+
+// R-41: the live library is checked against today's UTC date (the date the build and check:content use), so an
+// article checked today passes and one dated tomorrow is refused. Fixture tests keep their pinned TODAY.
 describe("the repo's content", () => {
   it("has exactly one app today, pathfinder-pro", () => {
     assert.deepEqual(listApps(ROOT), ["pathfinder-pro"]);
   });
 
   it("passes the schema with 0 issues", () => {
-    const c = loadApp(ROOT, "pathfinder-pro", TODAY);
+    const c = loadApp(ROOT, "pathfinder-pro", todayUtc());
     assert.deepEqual(c.issues, []);
     assert.ok(c.library);
   });
 
-  it("holds FACTS-PFP §4.5's 30 glossary terms, M1's 6 topics in order, and M2's sample article", () => {
-    const lib = loadApp(ROOT, "pathfinder-pro", TODAY).library;
+  it("holds all 30 of FACTS-PFP §4.5's glossary terms by name, M1's 6 topics in order, and every article on disk", () => {
+    const lib = loadApp(ROOT, "pathfinder-pro", todayUtc()).library;
     assert.ok(lib);
-    assert.equal(lib.glossary.terms.length, 30);
+    assert.equal(FACTS_TERMS.length, 30);
+    const names = new Set(lib.glossary.terms.map((t) => t.term));
+    assert.deepEqual(FACTS_TERMS.filter((t) => !names.has(t)), [], "FACTS §4.5 terms missing from glossary/pathfinder-pro.yaml");
     assert.deepEqual(
       lib.topics.topics.map((t) => t.title),
       ["Your plan & billing", "Email Signature", "Rates", "Check Your Rate Add-on", "Leads & pipeline", "Account & settings"],
     );
-    assert.deepEqual(lib.articles.map((a) => a.slug), ["put-your-rates-on-your-website"]);
+    const onDisk = articleSlugsOnDisk("pathfinder-pro");
+    assert.deepEqual(lib.articles.map((a) => a.slug).sort(), onDisk);
+    assert.ok(onDisk.includes("put-your-rates-on-your-website"), "M2's sample article");
   });
 
   it("names no support address or support team in the app file (R-15)", () => {
-    const lib = loadApp(ROOT, "pathfinder-pro", TODAY).library;
+    const lib = loadApp(ROOT, "pathfinder-pro", todayUtc()).library;
     assert.ok(lib);
     assert.deepEqual(Object.keys(lib.app).sort(), ["app", "helpTitle", "name", "otherBrandsAllowed", "plans"]);
   });

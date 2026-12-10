@@ -39,8 +39,12 @@ export const ROUTE_PATTERN = /^(?:\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-zA-Z][a-zA-
 export const SHOT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 export const PLAN_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const TOPIC_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** A step's goTo guide key (R-19): the app's `data-guide="<key>"`, lowercase-hyphenated. */
-export const GUIDE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/**
+ * A step's goTo guide key (R-19): the app's own `data-guide="<key>"`. Lowercase-hyphenated words, joined by ":" for the
+ * app's "<kind>:<value>" keys (R-41; PFP: "section:lenders", "tab:quotes", "nav:locked:rate-widget"). No leading,
+ * trailing or doubled ":".
+ */
+export const GUIDE_KEY_PATTERN = /^[a-z0-9]+(?:[-:][a-z0-9]+)*$/;
 export const SHORT_LINK_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 /** A git commit SHA, 7–40 hex characters. */
 export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
@@ -755,7 +759,7 @@ export function validateGoTo(raw: unknown, file: string, base: string): Checked<
   }
   const guide = str(raw, "guide", p, out);
   if (guide !== undefined && !GUIDE_KEY_PATTERN.test(guide)) {
-    out.add(join(p, "guide"), `"${guide}" must be the app's data-guide key: lowercase-hyphenated`);
+    out.add(join(p, "guide"), `"${guide}" must be the app's data-guide key: lowercase-hyphenated words, joined by ":" (e.g. section:lenders)`);
   }
   return done(out, { path: path ?? "", guide: guide ?? "" });
 }

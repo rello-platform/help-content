@@ -37,33 +37,27 @@ shortLink: lenders
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.lenders"}
-<!-- goTo: /dashboard/rates · guide section:lenders -->
+:::step{title="Open My Rates" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 
-:::step{title="Add a lender" shot="pfp.my-rates.add-lender"}
-<!-- goTo: /dashboard/rates · guide section:lenders -->
+:::step{title="Add a lender" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
 Go to **Add a lender**. Type a name in **Search lenders**, then press **Add**. The lender now shows under **Your lenders**.
 :::
 
-:::step{title="Open its pay settings" shot="pfp.my-rates.pay-editor"}
-<!-- goTo: /dashboard/rates · guide section:comp -->
+:::step{title="Open its pay settings" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
 Under **Your lenders**, press the lender's name. Its pay settings open. A new lender opens them by itself.
 :::
 
-:::step{title="Pick how you're paid" shot="pfp.my-rates.pay-editor"}
-<!-- goTo: /dashboard/rates · guide section:comp -->
+:::step{title="Pick how you're paid" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
 Paid by the lender? Choose **Lender-paid (LPC)** and type your markup in **Markup % (LPC YSP target)**. Paid by the borrower? Choose **Borrower-paid (BPC)** and type your fee in **Fee charged**. For a dollar fee, tick **Dollar amount (uncheck for % of loan)**.
 :::
 
-:::step{title="Turn the lender on" shot="pfp.my-rates.pay-editor"}
-<!-- goTo: /dashboard/rates · guide section:comp -->
+:::step{title="Turn the lender on" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
 Press **Save and turn on**. The button reads **Saved ✓**. The lender now says **On**, with the time its rates came in.
 :::
 
-:::step{title="Add the rest of your lenders" shot="pfp.my-rates.lenders"}
-<!-- goTo: /dashboard/rates · guide section:lenders -->
+:::step{title="Add the rest of your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Do the same for each lender you work with. To turn a lender off, press **×** next to its name.
 :::
 

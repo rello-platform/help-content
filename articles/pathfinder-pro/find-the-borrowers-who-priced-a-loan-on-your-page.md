@@ -28,18 +28,15 @@ shortLink: quotes
 
 ## Steps
 
-:::step{title="Open Pipeline" shot="pfp.pipeline.quotes"}
-<!-- goTo: /dashboard/pipeline?tab=quotes · guide nav:pipeline -->
+:::step{title="Open Pipeline" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline" guide="tab:quotes"}
 Click your name in the top right corner. Choose **Pipeline (Quotes)**. On the {{plan:signature}} and {{plan:rates}} plans it is named **Pipeline**.
 :::
 
-:::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes"}
-<!-- goTo: /dashboard/pipeline?tab=quotes · guide tab:quotes -->
+:::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
 Press **Quotes**. Your newest quote is at the top.
 :::
 
-:::step{title="Read the quote" shot="pfp.pipeline.quotes"}
-<!-- goTo: /dashboard/pipeline?tab=quotes · guide section:test-quote -->
+:::step{title="Read the quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="section:test-quote"}
 Each card shows the borrower's name, email and phone, and when it came in. It shows the loan they priced: **Purpose**, **Loan amount**, **Down payment** and **Product**. Then it lists each rate they saw, with its **Rate**, **APR**, **Monthly payment**, **Monthly total**, and **Closing** or **Lender credit**.
 :::
 

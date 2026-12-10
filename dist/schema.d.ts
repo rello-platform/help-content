@@ -12,7 +12,11 @@ export declare const ROUTE_PATTERN: RegExp;
 export declare const SHOT_ID_PATTERN: RegExp;
 export declare const PLAN_KEY_PATTERN: RegExp;
 export declare const TOPIC_KEY_PATTERN: RegExp;
-/** A step's goTo guide key (R-19): the app's `data-guide="<key>"`, lowercase-hyphenated. */
+/**
+ * A step's goTo guide key (R-19): the app's own `data-guide="<key>"`. Lowercase-hyphenated words, joined by ":" for the
+ * app's "<kind>:<value>" keys (R-41; PFP: "section:lenders", "tab:quotes", "nav:locked:rate-widget"). No leading,
+ * trailing or doubled ":".
+ */
 export declare const GUIDE_KEY_PATTERN: RegExp;
 export declare const SHORT_LINK_PATTERN: RegExp;
 /** A git commit SHA, 7–40 hex characters. */

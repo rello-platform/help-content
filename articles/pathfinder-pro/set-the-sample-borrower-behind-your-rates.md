@@ -34,38 +34,31 @@ shortLink: sample-borrower
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Open My Rates" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 
-:::step{title="Find your sample borrower" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Find your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Scroll down to **Set Your Default Assumptions (Used for Email Signature)**. On the {{plan:check-your-rate}} plans it is named **Set Your Default Assumptions**.
 :::
 
-:::step{title="Type the loan amount" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Type the loan amount" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 In **Loan amount**, type the loan size most of your buyers have. The screen suggests $400k.
 :::
 
-:::step{title="Type the down payment" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Type the down payment" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 In **Down payment (%)**, type the share of the price the buyer pays up front. The screen suggests 25.
 :::
 
-:::step{title="Type the credit score" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Type the credit score" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 In **Credit score**, type a score. The screen suggests 780.
 :::
 
-:::step{title="Check the other details" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Check the other details" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Under **Other details**, check **Occupancy**, **Purpose**, **Property type** and **Rate lock**. They start as a main home, a purchase, a single-family home and a 30-day lock.
 :::
 
-:::step{title="Save it" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Save it" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Press **Save borrower**. If a line says **Still needed:**, fill in what it names and press **Save borrower** again.
 :::
 

@@ -51,47 +51,39 @@ shortLink: start-rates
 ## Steps
 
 :::step{title="Open Get started" shot="pfp.get-started.rates"}
-<!-- goTo: /dashboard/setup · guide nav:setup -->
+<!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
 Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. Press **›** on a step to go to that spot.
 :::
 
-:::step{title="Add your licensing info and logo" shot="pfp.setup.identity"}
-<!-- goTo: /dashboard/setup/identity · guide section:identity -->
+:::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
 Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save.
 :::
 
-:::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower"}
-<!-- goTo: /dashboard/rates · guide section:sample-borrower -->
+:::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
-:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.custom-assumptions"}
-<!-- goTo: /dashboard/rates · guide section:rate-assumptions -->
+:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**, to use your sample borrower for every loan type it fits.
 :::
 
-:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders"}
-<!-- goTo: /dashboard/rates · guide section:lenders -->
+:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
 Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
 :::
 
-:::step{title="Set how you're paid" shot="pfp.my-rates.lenders"}
-<!-- goTo: /dashboard/rates · guide section:comp -->
+:::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
 Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
-:::step{title="Confirm your licensed states" shot="pfp.settings.compliance"}
-<!-- goTo: /dashboard/settings/compliance · guide section:compliance -->
+:::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
 Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
 :::
 
-:::step{title="Put your rates on your website" shot="pfp.rate-widget.list"}
-<!-- goTo: /dashboard/rate-widget · guide section:rate-widget -->
+:::step{title="Put your rates on your website" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Open **Rate Widget** from the menu. Make a widget, then press **Copy code** and paste it into your website. See [[put-your-rates-on-your-website]].
 :::
 
-:::step{title="Add rates to your email signature" shot="pfp.email-signature.page"}
-<!-- goTo: /dashboard/email-signature · guide section:email-signature -->
+:::step{title="Add rates to your email signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Open **Email Signature** from the menu and press **New signature**. Work through each tab. On **Add to Email**, press **Copy signature** and paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 

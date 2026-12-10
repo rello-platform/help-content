@@ -383,6 +383,11 @@ export interface HelpShot {
     /** Selectors covered before capture: rates, dates, counts (R-7). */
     mask: string[];
     widths: HelpShotWidthName[];
+    /**
+     * R-59: this shot's own viewport height in CSS px, per width (1–4000), for a marker target taller than the list's
+     * view. Unset widths use `HelpShotList.widths`. The picture is that much taller; the app never changes for it.
+     */
+    height?: Partial<Record<HelpShotWidthName, number>>;
 }
 export interface HelpShotList {
     app: string;

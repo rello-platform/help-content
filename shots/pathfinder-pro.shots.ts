@@ -7,15 +7,18 @@
  *
  * Not here yet (stand-ins in put-your-rates-on-your-website.md): pfp.rate-widget.list, .loans, .look, .buttons and
  * .add-to-website target the Rate Widget page, which has no data-help hook on PathfinderPro main (aae67e78); each is
- * added here when PathfinderPro adds its hooks. pfp.illustration.paste-code is a drawing, not a screen.
+ * added here when PathfinderPro adds its hooks.
+ *
+ * R-69 C: the six drawings of other companies' screens (pfp.illustration.paste-code, .gmail-signature,
+ * .outlook-signature, .apple-mail-signature, .cname-record and .billing-portal) left their articles: no truthful
+ * screenshot is possible, so the step text carries them. The shots below are 79 of the old 85.
  *
  * Wave 1 (★1–★10, FACTS-PFP-HELP-261209 §4.0): the shots below this list's first are the ones whose markers target a
  * hook in PathfinderPro's STAR_SHOT_HOOKS (src/lib/help-shoot/star-shots.ts @ 3648dc36), or that need no marker (a
  * whole page). Still stand-ins only, waiting on a hook or a click path PathfinderPro doesn't mark yet:
  *   pfp.setup.identity (the identity form has no data-help), pfp.my-rates.custom-assumptions, .add-lender, .pay-editor
  *   (opens on a lender click) and .team-lenders, pfp.email-signature.add-to-email (the Add to Email tab),
- *   pfp.cyr.go-live-address and .share-it (the Go Live step). Drawings, not screens: pfp.illustration.gmail-signature,
- *   .outlook-signature and .apple-mail-signature (another company's mail app).
+ *   pfp.cyr.go-live-address and .share-it (the Go Live step).
  *
  * Wave 2d (troubleshooting T-1–T-14, FACTS-PFP-HELP-261209 §4.4; PathfinderPro @ 1fc4004b): no new whole-page shot, since
  * each picture needs a state the personas don't have or a click PathfinderPro doesn't mark. Stand-ins only:
@@ -23,8 +26,8 @@
  *   and .rate-view (the editor's Add to Email and Style steps open on a click with no hook), pfp.cyr.nmls-required (needs
  *   a persona with no personal NMLS), pfp.setup.not-finished and .still-setting-up (need an account whose setup didn't
  *   finish), pfp.checkout.page (the public checkout; no persona sign-in applies).
- *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing, pfp.cyr.domain-status and
- *   pfp.illustration.cname-record. They are stand-ins on this branch so the two lists don't both define them.
+ *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing and pfp.cyr.domain-status. They are
+ *   stand-ins on this branch so the two lists don't both define them.
  * Wave 2a (H-1..H-11, FACTS §2A-§2B): one new shot has a real target, pfp.settings.people-signature (the People
  * section's data-help="team-people", PeopleSection.tsx:281 @ 3648dc36, as the Signature-plan owner who adds a loan
  * officer without a login). Still stand-ins only, waiting on a PathfinderPro data-help hook for the part each shows:
@@ -45,8 +48,6 @@
  *   Billing sections below the first screen (no data-help): pfp.settings.billing-manage, .company-look and
  *   .data-export; pfp.my-rates.team-lenders-member (a team member's view; the personas have no team member);
  *   pfp.plan-ended (needs a persona whose plan has ended; none exists).
- *   Drawings, not screens: pfp.illustration.cname-record (another company's DNS screen) and .billing-portal (the
- *   payment provider's page).
  *
  * Wave 2c (E-1..E-10, FACTS-PFP-HELP-261209 §4.2; PathfinderPro @ 1fc4004b): pfp.account-menu.cyr circles the menu's
  * locked Email Signature item (data-guide="nav:locked:email-signature", UserMenu.tsx:164) and pfp.my-rates.team-choice

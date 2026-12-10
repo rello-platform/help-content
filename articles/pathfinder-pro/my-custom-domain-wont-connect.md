@@ -22,8 +22,6 @@ path: [Your name, Check Your Rate, Go Live, Use your own domain]
 shots:
   - id: pfp.cyr.domain-status
     standIn: true
-  - id: pfp.illustration.cname-record
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-page-says-live-but-borrowers-see-its-off
@@ -49,7 +47,7 @@ Under **Use your own domain** on **Go Live**, your domain doesn't reach **Live**
 Open your main page, press the **Go Live** step and read the status under **Use your own domain**. For the whole setup, see [[connect-your-own-domain-to-check-your-rate]].
 :::
 
-:::step{title="Check the record" shot="pfp.illustration.cname-record"}
+:::step{title="Check the record"}
 Sign in where your domain's {{term:DNS}} is managed. DNS is your domain's settings: they tell the internet where your domain points. They are often kept by the company you bought the domain from. A {{term:CNAME}} record is the one record that points your domain at your page. Check it is Type **CNAME**, with the **Name** Go Live shows and Target **domains.pathfinder-pro.app**. Fix any typo and save.
 :::
 

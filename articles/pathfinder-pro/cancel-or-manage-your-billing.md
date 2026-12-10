@@ -23,8 +23,6 @@ shots:
     standIn: true
   - id: pfp.settings.billing-manage
     standIn: true
-  - id: pfp.illustration.billing-portal
-    standIn: true
 video: coming-soon
 related:
   - change-your-plan
@@ -48,7 +46,7 @@ Click your name in the top right corner and choose **Settings & Billing**. Press
 Press **Manage billing**. Your billing page opens.
 :::
 
-:::step{title="Make your change" shot="pfp.illustration.billing-portal"}
+:::step{title="Make your change"}
 On your billing page, update your card or see your invoices. Follow the page's steps.
 
 To cancel: if you see **Cancel plan** there, use it. If you don't, contact us and we'll cancel it for you.

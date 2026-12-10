@@ -1,7 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 ★7 (§2A Add to Email, CopyPanel install steps and Known limits). Labels and mail-app steps
-# checked at PathfinderPro origin/main 3648dc36 (CopyPanel.tsx:62-99). The mail-app steps are drawings: PathfinderPro
-# can't shoot another company's app.
+# checked at PathfinderPro origin/main 3648dc36 (CopyPanel.tsx:62-99). The mail-app steps have no picture (R-69 C):
+# PathfinderPro can't shoot another company's app, so the step text carries them.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 title: Add your signature to Gmail, Outlook or Apple Mail
 type: how-to
@@ -19,12 +19,6 @@ shots:
   - id: pfp.email-signature.page
     standIn: true
   - id: pfp.email-signature.add-to-email
-    standIn: true
-  - id: pfp.illustration.gmail-signature
-    standIn: true
-  - id: pfp.illustration.outlook-signature
-    standIn: true
-  - id: pfp.illustration.apple-mail-signature
     standIn: true
 video: coming-soon
 related:
@@ -51,15 +45,15 @@ Click your name in the top right corner and choose **Email Signature**. Press **
 Press the **Add to Email** step. Press **Copy signature**. You see "Copied. Paste it into your mail app's signature settings." The button now reads **Copy again**.
 :::
 
-:::step{title="Paste it into Gmail" shot="pfp.illustration.gmail-signature"}
+:::step{title="Paste it into Gmail"}
 Open Gmail on a computer. Press the gear, then **See all settings**. Under **General**, find **Signature** and press **Create new**. Name it, click in the box and paste. Under **Signature defaults**, pick it for new emails and replies. Press **Save Changes** at the bottom.
 :::
 
-:::step{title="Or paste it into Outlook" shot="pfp.illustration.outlook-signature"}
+:::step{title="Or paste it into Outlook"}
 In Outlook on the web, open **Settings**, then **Mail**, then **Compose and reply**. In Outlook for Windows or Mac, open **Settings**, then **Signatures**. Add a new signature, name it and paste. Choose it for new messages and replies, then press **Save**.
 :::
 
-:::step{title="Or paste it into Apple Mail" shot="pfp.illustration.apple-mail-signature"}
+:::step{title="Or paste it into Apple Mail"}
 Open Mail, then **Settings**, then **Signatures**. Choose your account and press **+**. Untick **Always match my default message font**. Click in the signature area and paste. Close Settings.
 :::
 

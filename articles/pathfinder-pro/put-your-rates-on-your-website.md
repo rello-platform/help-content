@@ -35,8 +35,6 @@ shots:
     standIn: true
   - id: pfp.rate-widget.add-to-website
     standIn: true
-  - id: pfp.illustration.paste-code
-    standIn: true
 video: coming-soon
 # M2's Related list.
 related:
@@ -81,8 +79,6 @@ On **Add it to your website**, press **Copy code**. The button changes to **Copy
 
 :::step{title="Paste it into your website"}
 Open your website builder. Add a block named HTML, Code or Embed where you want your rates. Paste the code, then publish the page. You only do this once.
-
-::figure{image="pfp.illustration.paste-code" caption="Illustration. Every website builder looks a little different."}
 :::
 
 ## More about this

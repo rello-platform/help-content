@@ -32,7 +32,7 @@ related:
   - get-started-with-check-your-rate
   - rate-watch-what-your-borrowers-get
   - what-happens-when-your-plan-ends
-shortLink: cyr-trial
+shortLink: cyr-trial-dates
 ---
 
 ## When the trial starts

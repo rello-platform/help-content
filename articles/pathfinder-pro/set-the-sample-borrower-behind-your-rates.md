@@ -25,6 +25,7 @@ related:
   - how-the-rates-your-clients-see-are-made
   - get-started-with-signature
   - get-started-with-rates
+  - give-a-loan-type-its-own-sample-borrower
 shortLink: sample-borrower
 ---
 

@@ -1,0 +1,78 @@
+---
+# FACTS-PFP-HELP-261209 H-7 (§2A Screen 2, the list). Labels checked at PathfinderPro origin/main 3648dc36.
+# FACTS's title "Duplicate, rename or delete a signature" is refused by the how-to verb check (it reads "Duplicate,"
+# with the comma as the verb), so the title is reworded; the slug keeps FACTS's words.
+title: Duplicate a signature, rename it or delete it
+type: how-to
+topic: email-signature
+plans: [signature, rates]
+routes: [/dashboard/email-signature]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  On **Email Signature**, press **⋯** on a signature to **Duplicate** or **Delete** it. A copy gets the same name with
+  a number, like "Jumbo 01". To rename one, open it with **Edit** and type in **Signature name**. Deleting one stops
+  emails that carry it from showing its photo, logo and rates.
+path: [Your name, Email Signature, ⋯]
+shots:
+  - id: pfp.email-signature.page
+    standIn: true
+  - id: pfp.email-signature.list-more
+    standIn: true
+  - id: pfp.email-signature.top-card
+    standIn: true
+video: coming-soon
+related:
+  - create-and-design-your-email-signature
+  - have-us-match-your-current-signature-design
+shortLink: signature-copy-delete
+---
+
+## Steps
+
+### Duplicate a signature
+
+:::step{title="Open your signatures" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Choose **Email Signature** from the menu under your name. You see your list of signatures.
+:::
+
+:::step{title="Duplicate it" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Press **⋯** on the signature you want to copy, then press **Duplicate**. The copy opens, ready to edit.
+:::
+
+### Rename a signature
+
+:::step{title="Open it" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Press **Edit** on the signature.
+:::
+
+:::step{title="Type the new name" shot="pfp.email-signature.top-card" goTo="/dashboard/email-signature" guide="section:email-signature"}
+At the top, click in **Signature name** and type the new name. It saves on its own.
+:::
+
+### Delete a signature
+
+:::step{title="Start the delete" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Press **⋯** on the signature, then press **Delete**.
+:::
+
+:::step{title="Confirm it" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
+Read the question. Press **Delete** to delete it, or **Keep it** to stop.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- A copy is named like the first one, plus a number. "Jumbo" becomes "Jumbo 01", then "Jumbo 02" and so on.
+- Any email that carries a deleted signature stops showing its photo, logo and rates.
+- The ★ **Copied to email** tag shows on a signature you have copied with **Copy**.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says this signature can't be deleted.
+It has a Match my design request. You can rename it instead. See [[have-us-match-your-current-signature-design]].
+
+### It says "We couldn't copy this signature." or "We couldn't delete the signature."
+Try again. If it keeps happening, contact us.
+:::

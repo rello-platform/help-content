@@ -113,3 +113,40 @@ synonyms:
     - still being set up
   delete main page:
     - main check your rate page
+  # Added in wave 2a (H-1..H-11).
+  promo:
+    - banner
+  announcement:
+    - banner
+  call button:
+    - button
+  text button:
+    - button
+  booking:
+    - button
+  calendar link:
+    - button
+  rename:
+    - signature name
+  copy rates:
+    - copy as email table
+  rate table:
+    - today's rates
+  custom scenario:
+    - custom assumptions
+  va borrower:
+    - custom assumptions
+  jumbo borrower:
+    - custom assumptions
+  new lender:
+    - request a lender
+  missing lender:
+    - request a lender
+  no login:
+    - loan officer without a login
+  assistant:
+    - loan officer without a login
+  match design:
+    - match my design
+  my old signature:
+    - match my design

@@ -1,0 +1,67 @@
+---
+# FACTS-PFP-HELP-261209 H-11 (§2B card 3, Today's rates). Labels checked at PathfinderPro origin/main 3648dc36.
+# No goTo: Today's rates carries no data-guide key (MyRatesSimple.tsx:136 renders TodaysRatesTable outside the
+# section:lenders wrapper, and section:sample-borrower is the card below it), so there is nothing to outline.
+title: Copy today's rates into an email
+type: how-to
+topic: rates
+plans: [signature, rates, check-your-rate, check-your-rate-team]
+routes: [/dashboard/rates]
+audience: everyone
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
+quickAnswer: >-
+  On **My Rates**, find **Today's rates** and press **Copy as email table**. It copies a table of each loan with its
+  rate, APR, points and the lender it came from. Paste it into any email.
+path: [Your name, My Rates, Today's rates, Copy as email table]
+shots:
+  - id: pfp.my-rates.todays-rates
+    standIn: true
+video: coming-soon
+related:
+  - how-the-rates-your-clients-see-are-made
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - put-your-rates-on-your-website
+  - create-and-design-your-email-signature
+shortLink: copy-rates
+---
+
+## Steps
+
+:::step{title="Open My Rates" shot="pfp.my-rates.todays-rates"}
+Click your name in the top right corner. In the menu, choose **My Rates**.
+:::
+
+:::step{title="Find Today's rates" shot="pfp.my-rates.todays-rates"}
+Scroll to **Today's rates**, below your lenders. It lists each loan with its **Rate**, **APR**, **Points** and **From**.
+:::
+
+:::step{title="Copy the table" shot="pfp.my-rates.todays-rates"}
+Press **Copy as email table**. A moment later, **Copied** shows beside the button.
+:::
+
+:::step{title="Paste it into your email"}
+Open your email and paste where you want the rates.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- The copy is plain text: one line per loan, with the loan, rate, APR, points and where it came from.
+- **From** names the lender that gave the best rate. **Market average** means no lender of yours priced that loan, so it shows the national average instead. Check those lines before you send.
+- **Contact for pricing** means no lender has a usable price for that loan today.
+- The copy holds only the table. It doesn't add your name or any other wording.
+- These are today's rates. They change through the day, so copy them again before each email.
+:::
+
+:::callout{kind="tip"}
+- Want your rates in every email without copying? Your email signature shows them and keeps them current. See [[create-and-design-your-email-signature]].
+:::
+
+:::callout{kind="troubleshooting"}
+### I don't see Copy as email table.
+The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+
+### It says "Couldn't copy. Try again."
+Your browser didn't allow copying. Press the button again.
+:::

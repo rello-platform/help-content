@@ -25,6 +25,13 @@
  *   finish), pfp.checkout.page (the public checkout; no persona sign-in applies).
  *   Shared with wave 2b's list (#10), which defines them: pfp.settings.billing, pfp.cyr.domain-status and
  *   pfp.illustration.cname-record. They are stand-ins on this branch so the two lists don't both define them.
+ * Wave 2a (H-1..H-11, FACTS §2A-§2B): one new shot has a real target, pfp.settings.people-signature (the People
+ * section's data-help="team-people", PeopleSection.tsx:281 @ 3648dc36, as the Signature-plan owner who adds a loan
+ * officer without a login). Still stand-ins only, waiting on a PathfinderPro data-help hook for the part each shows:
+ *   the email signature editor's tabs and cards, pfp.email-signature.design, .style-images, .style-colors,
+ *   .style-loans, .buttons, .wording, .banner, .match-my-design, .match-my-design-form (a dialog), .list-more (the ⋯
+ *   menu), .top-card and .loan-officers; pfp.settings.extras (the Extras section has no hook); and on My Rates,
+ *   pfp.my-rates.set-default, .request-lender (a dialog), .lender-requests and .todays-rates.
  */
 import type { HelpShotList } from "../src/types.js";
 
@@ -145,6 +152,16 @@ export default {
       path: "/dashboard/settings?tab=billing",
       steps: [],
       alt: "Settings and Billing, People section: the people on the account and the Add a person form with Team login.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.people-signature",
+      persona: "signature",
+      path: "/dashboard/settings?tab=billing",
+      steps: [],
+      alt: "Settings and Billing, People section: the people on the account and the form to add a loan officer without a login.",
       markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],

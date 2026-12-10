@@ -109,3 +109,16 @@ terms:
     meaning: "The one DNS record that points your own domain at your Check Your Rate page."
     aliases: [CNAME]
     seeAlso: my-custom-domain-wont-connect
+  # Added in wave 2a (H-1..H-11); FACTS §2A, §2B.
+  - term: Rate line
+    meaning: "The row of today's rates in your email signature: 1 to 4 loans, shown as Fade, Still row or Headline."
+    seeAlso: choose-which-loans-show-in-your-signature
+  - term: Banner
+    meaning: "A short note at the bottom of your email signature, shown always or between a start and end date."
+    seeAlso: run-a-banner-for-a-few-days
+  - term: Loan officer without a login
+    meaning: "A loan officer on your account who never signs in. You make their email signature for them, using one extra signature."
+    seeAlso: make-a-signature-for-a-loan-officer-who-doesnt-sign-in
+  - term: Match my design
+    meaning: "A one-time paid request: send a screenshot of your signature and we rebuild it as your own design, with your live rates."
+    seeAlso: have-us-match-your-current-signature-design

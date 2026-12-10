@@ -1,14 +1,17 @@
 ---
 # Approved mockup M2 (R-2), words from FACTS-PFP-HELP-261209.md H-8 and the M2 page.
 # Labels: PathfinderPro menu @ f2fc9ff5cb; the designer's labels are Home Scout's (M2 notes, @ b702cd5).
+# Wave 2a (H-8): PathfinderPro's own words re-checked at 3648dc36 (the page, its explainer card, "Turn on lenders").
+# The designer's control names are Home Scout's and not in PathfinderPro's code, so they are kept as M2 wrote them.
+# goTo: section:rate-widget is the Rate Widget page's own wrapper (HsEmbedPage.tsx:47-49, rate-widget/page.tsx:11).
 title: Put your rates on your website
 type: how-to
 topic: rates
 plans: [rates]
 routes: [/dashboard/rate-widget]
 audience: everyone
-lastChecked: "2026-12-09"
-checkedAt: "f2fc9ff5cb"
+lastChecked: "2026-12-10"
+checkedAt: "3648dc36"
 quickAnswer: >-
   Open your account menu (your name, top right) and choose **Rate Widget**. Press **+ New rate widget**, pick your
   loans, look, colors and buttons. On **Add to Website**, press **Copy code** and paste it into your website. Your
@@ -32,9 +35,12 @@ shots:
   - id: pfp.illustration.paste-code
     standIn: true
 video: coming-soon
-# M2's Related list, added as each article is written: turn-on-your-lenders-and-set-how-youre-paid,
-# set-the-sample-borrower-behind-your-rates, copy-todays-rates-into-an-email, create-and-design-your-email-signature
-related: []
+# M2's Related list.
+related:
+  - turn-on-your-lenders-and-set-how-youre-paid
+  - set-the-sample-borrower-behind-your-rates
+  - copy-todays-rates-into-an-email
+  - create-and-design-your-email-signature
 shortLink: rate-widget
 ---
 
@@ -46,27 +52,27 @@ shortLink: rate-widget
 
 ## Steps
 
-:::step{title="Open the Rate Widget page" shot="pfp.account-menu.open"}
+:::step{title="Open the Rate Widget page" shot="pfp.account-menu.open" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Click your name in the top right corner. In the menu that opens, choose **Rate Widget**.
 :::
 
-:::step{title="Start a new widget" shot="pfp.rate-widget.list"}
+:::step{title="Start a new widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **+ New rate widget**. Already have one? Press **Edit** on it instead. Every widget saves by itself while you work.
 :::
 
-:::step{title="Pick the loans to show" shot="pfp.rate-widget.loans"}
+:::step{title="Pick the loans to show" shot="pfp.rate-widget.loans" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press a preset, such as **Most Popular** or **First-Time Buyers**. Or pick your own with **+ Add a loan**. Then press **Next: Look ›**.
 :::
 
-:::step{title="Pick a look" shot="pfp.rate-widget.look"}
+:::step{title="Pick a look" shot="pfp.rate-widget.look" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Choose how your rates sit on the page: **Table**, **Tiles**, **Rounded**, **Stack**, **Strip** or **Ticker**. The preview changes as you click. Then press **Next: Colors ›**, pick your colors, and press **Next: Buttons ›**.
 :::
 
-:::step{title="Add your button" shot="pfp.rate-widget.buttons"}
+:::step{title="Add your button" shot="pfp.rate-widget.buttons" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Under **Button under your rates**, type the button words (for example, Apply now) and the web address where borrowers apply. The button stays off until you fill it in. Press **Next: Points ›**. Points is optional, so you can press **Next: Add to Website ›**.
 :::
 
-:::step{title="Copy the code" shot="pfp.rate-widget.add-to-website"}
+:::step{title="Copy the code" shot="pfp.rate-widget.add-to-website" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 On **Add it to your website**, press **Copy code**. The button changes to **Copy again**, so you know it worked.
 :::
 

@@ -31,6 +31,7 @@ related:
   - get-started-with-signature
   - get-started-with-rates
   - how-the-rates-your-clients-see-are-made
+  - create-and-design-your-email-signature
 shortLink: add-signature
 ---
 

@@ -25,7 +25,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type APIResponse, type Browser, type Page, type Route } from "playwright";
+import { chromium, type APIResponse, type Browser, type Page, type Request, type Route } from "playwright";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpMarker, HelpShot, HelpShotList, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
@@ -46,6 +46,16 @@ export const MARKER_MOVED = 0.005;
 const WIDTH_NAMES: readonly HelpShotWidthName[] = ["desktop", "phone"];
 const PROBE_TIMEOUT_MS = 5_000;
 const STEP_TIMEOUT_MS = 15_000;
+/**
+ * R-49: the longest the runner waits for a page to settle before it captures. A page that has not settled by then
+ * fails the shot as "never settled": a loading state is never captured.
+ */
+export const SETTLE_TIMEOUT_MS = 20_000;
+/** Settled = no request in flight for this long, and no loading indicator on the page. */
+export const SETTLE_QUIET_MS = 500;
+const SETTLE_POLL_MS = 100;
+/** Room left above a target scrolled into view, so a sticky header does not cover it (when the view has the room). */
+const SCROLL_HEADROOM_PX = 80;
 /** The mask box's colour: the page's --neutral-200 design token, or its documented value. */
 const MASK_TOKEN = "--neutral-200";
 const MASK_FALLBACK = "#E5E7EB";
@@ -75,6 +85,8 @@ export interface ShootOptions {
   launch?: () => Promise<Browser>;
   now?: () => Date;
   log?: (line: string) => void;
+  /** R-49: how long a page may take to settle before the shot fails as "never settled"; default SETTLE_TIMEOUT_MS. */
+  settleTimeoutMs?: number;
 }
 
 export interface ShootRun {
@@ -219,8 +231,19 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     const ids = new Set<string>();
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
-      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths"], p, errors);
+      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height? }`);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height"], p, errors);
+      // R-59: a shot's own viewport height, per width, for a target taller than the list's view (the app never changes
+      // for a picture). Whole CSS px, 1 to 4000.
+      if (s.height !== undefined) {
+        const h = s.height;
+        const fine = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n > 0 && n <= 4_000;
+        if (!isObj(h) || Object.keys(h).length === 0) errors.push(`${p}.height: must be { desktop?, phone? }, naming at least one`);
+        else {
+          onlyKeys(h, WIDTH_NAMES, `${p}.height`, errors);
+          for (const name of WIDTH_NAMES) if (name in h && !fine(h[name])) errors.push(`${p}.height.${name}: must be a whole number of CSS px from 1 to 4000, not ${typeof h[name] === "number" ? String(h[name]) : JSON.stringify(h[name])}`);
+        }
+      }
       if (typeof s.id !== "string" || !SHOT_ID_PATTERN.test(s.id)) errors.push(`${p}.id: ${JSON.stringify(s.id)} is not a shot id (e.g. pfp.account-menu.open)`);
       else if (ids.has(s.id)) errors.push(`${p}.id: duplicate shot id ${s.id}`);
       else ids.add(s.id);
@@ -525,6 +548,7 @@ interface ShotResult {
 }
 
 interface ShotContext {
+  settleTimeoutMs: number;
   browser: Browser;
   codec: Codec;
   origin: string;
@@ -533,6 +557,112 @@ interface ShotContext {
   previous: ManifestEntry | undefined;
   aborted: string[];
   log: (line: string) => void;
+}
+
+/** The page's requests still in flight (R-49), kept by the listeners captureWidth attaches before the first navigation. */
+type InFlight = Set<Request>;
+
+/**
+ * R-49: what on the page still says it is loading, or null. An element with aria-busy="true" that is shown, or a shown
+ * text that reads as a loading status ("Loading…", "Loading your lenders...": starts with "Loading", ends with an
+ * ellipsis, at most 80 characters). Only the page's own markup is read; nothing is clicked.
+ */
+async function loadingIndicator(page: Page): Promise<string | null> {
+  // No named function inside the page function: tsx's keepNames would wrap it in a __name() the page doesn't have.
+  return page.evaluate(() => {
+    const opts = { checkOpacity: true, checkVisibilityCSS: true };
+    for (const el of document.querySelectorAll("[aria-busy='true']")) {
+      if (el.checkVisibility(opts)) return `aria-busy on <${el.tagName.toLowerCase()}>`;
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      const text = (n.nodeValue ?? "").trim();
+      if (text.length > 0 && text.length <= 80 && /^loading\b.*(?:…|\.\.\.)$/i.test(text) && n.parentElement?.checkVisibility(opts)) {
+        return `"${text}" on screen`;
+      }
+    }
+    return null;
+  });
+}
+
+/**
+ * R-49: waits until no request has been in flight for SETTLE_QUIET_MS and nothing on the page says it is loading.
+ * Past `limitMs` the shot fails as "never settled", naming what was still pending; it is never captured.
+ */
+async function waitForSettled(page: Page, inFlight: InFlight, limitMs: number, after: string): Promise<void> {
+  const deadline = Date.now() + limitMs;
+  let quietSince: number | null = null;
+  for (;;) {
+    const loading = await loadingIndicator(page);
+    const now = Date.now();
+    if (inFlight.size > 0 || loading !== null) quietSince = null;
+    else if (quietSince === null) quietSince = now;
+    if (quietSince !== null && now - quietSince >= SETTLE_QUIET_MS) return;
+    if (now >= deadline) {
+      const pending = [...inFlight].slice(0, 3).map((r) => `${r.method()} ${new URL(r.url()).pathname}`);
+      const what = [
+        ...(pending.length > 0 ? [`${inFlight.size} request(s) still in flight (${pending.join(", ")})`] : []),
+        ...(loading !== null ? [`the page still shows a loading state: ${loading}`] : []),
+      ].join("; ");
+      throw new ShotFailure(`the page never settled within ${limitMs / 1000} s after ${after}: ${what || "it kept changing"}`);
+    }
+    await page.waitForTimeout(SETTLE_POLL_MS);
+  }
+}
+
+/**
+ * R-49: brings the marker targets into view before they are measured. Each target that matches exactly one element
+ * is measured (the 0 / 2+ cases are readMarkers' to report). A target taller than the view, or targets that together
+ * are, fail by name when `strict` (the desktop picture, where markers are measured); on the phone picture the scroll is
+ * best effort. Targets already in view are left as they are.
+ */
+async function bringMarkersIntoView(page: Page, shot: HelpShot, size: { width: number; height: number }, strict: boolean): Promise<boolean> {
+  const targets = shot.markers.map((m) => m.target);
+  const r = await page.evaluate(
+    // No named function inside the page function: tsx's keepNames would wrap it in a __name() the page doesn't have.
+    ({ targets, viewHeight, headroom, strict }) => {
+      const found: { el: Element; target: string }[] = [];
+      for (const t of targets) {
+        const l = document.querySelectorAll(t);
+        const el = l.length === 1 ? l.item(0) : null;
+        if (el !== null) found.push({ el, target: t });
+      }
+      let first = found[0];
+      if (first === undefined) return { kind: "none" as const };
+      let top = Infinity;
+      let bottom = -Infinity;
+      let tall: { what: string; h: number } | null = null;
+      for (const o of found) {
+        const r = o.el.getBoundingClientRect();
+        if (r.height > viewHeight && tall === null) tall = { what: `marker target ${o.target}`, h: Math.round(r.height) };
+        if (r.top < top) {
+          top = r.top;
+          first = o;
+        }
+        bottom = Math.max(bottom, r.bottom);
+      }
+      if (tall === null && bottom - top > viewHeight) tall = { what: `the marker targets together (${found.map((o) => o.target).join(", ")})`, h: Math.round(bottom - top) };
+      if (tall !== null) {
+        // R-59: on a picture whose markers are not measured (the phone), the top of what is marked is scrolled to the
+        // top of the view, the same scroll as below without a step-back: a step-back would only push more of it out.
+        if (!strict && Math.abs(top) >= 1) first.el.scrollIntoView({ block: "start", inline: "nearest" });
+        return { kind: "tall" as const, what: tall.what, h: tall.h, scrolled: !strict };
+      }
+      if (top >= 0 && bottom <= viewHeight) return { kind: "in-view" as const };
+      first.el.scrollIntoView({ block: "start", inline: "nearest" });
+      // Measured again: at the page's end the scroll is clamped and the targets land lower than the top. Step back
+      // only for the headroom still missing above them, and never by more than the room left below them.
+      const shift = first.el.getBoundingClientRect().top - top;
+      const back = Math.max(0, Math.min(headroom - (top + shift), viewHeight - (bottom + shift)));
+      if (back > 0) window.scrollBy(0, -back);
+      return { kind: "scrolled" as const };
+    },
+    { targets, viewHeight: size.height, headroom: SCROLL_HEADROOM_PX, strict },
+  );
+  if (r.kind === "tall" && strict) {
+    throw new ShotFailure(`${r.what} is taller than the view (${r.h} px in a ${size.height} px view): mark a smaller part, or give the shot its own height (R-59)`);
+  }
+  return r.kind === "scrolled" || (r.kind === "tall" && r.scrolled);
 }
 
 async function readMarkers(page: Page, shot: HelpShot, size: { width: number; height: number }): Promise<HelpMarker[]> {
@@ -600,8 +730,14 @@ async function walkRedirects(route: Route, start: string, offOrigin: (url: strin
   }
 }
 
+/** R-59: the viewport a shot is taken at: the list's size for the width, with the shot's own height when it sets one. */
+export function shotSize(list: Pick<HelpShotList, "widths">, shot: Pick<HelpShot, "height">, width: HelpShotWidthName): { width: number; height: number } {
+  const base = list.widths[width];
+  return { width: base.width, height: shot.height?.[width] ?? base.height };
+}
+
 async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
-  const size = ctx.list.widths[width];
+  const size = shotSize(ctx.list, shot, width);
   const probed = new URL(ctx.origin).origin;
   const offOrigin = (url: string): boolean => {
     if (/^(?:data|blob|about):/i.test(url)) return false;
@@ -671,6 +807,11 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     });
     const page = await context.newPage();
     page.setDefaultTimeout(STEP_TIMEOUT_MS);
+    // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
+    const inFlight: InFlight = new Set();
+    page.on("request", (r) => inFlight.add(r));
+    page.on("requestfinished", (r) => inFlight.delete(r));
+    page.on("requestfailed", (r) => inFlight.delete(r));
     // HA-161: after each navigation and each step the page must still be on the probed origin.
     const stayOn = (after: string): void => {
       const now = page.url();
@@ -690,6 +831,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     });
     if (!res || res.status() >= 400) throw new ShotFailure(`GET ${shot.path} answered ${res?.status() ?? "nothing"}`);
     stayOn(`GET ${shot.path}`);
+    await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`);
     for (const [j, step] of shot.steps.entries()) {
       try {
         if ("click" in step) await page.locator(step.click).click();
@@ -700,6 +842,11 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         throw new ShotFailure(`step ${j + 1} ${JSON.stringify(step)} failed at ${width}: ${message(err)}`);
       }
       stayOn(`step ${j + 1} ${JSON.stringify(step)}`);
+    }
+    if (shot.steps.length > 0) await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "the last step");
+    // R-49: a marker target below the fold is scrolled into view (and the page settles again after the scroll).
+    if (await bringMarkersIntoView(page, shot, size, width === "desktop")) {
+      await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view");
     }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
@@ -734,7 +881,7 @@ async function shootOne(ctx: ShotContext, shot: HelpShot): Promise<ShotResult> {
     const captured = await captureWidth(ctx, shot, width);
     if (width === "desktop") markers = captured.markers;
     const picture = await ctx.codec.encode(captured.png);
-    const size = ctx.list.widths[width];
+    const size = shotSize(ctx.list, shot, width);
     if (picture.w !== size.width * SHOT_SCALE[width] || picture.h !== size.height * SHOT_SCALE[width]) {
       throw new ShotFailure(`the ${width} capture is ${picture.w}×${picture.h}, expected ${size.width * SHOT_SCALE[width]}×${size.height * SHOT_SCALE[width]}`);
     }
@@ -754,6 +901,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   const { list, root } = opts;
   const log = opts.log ?? ((line: string) => console.log(line));
   const now = opts.now ?? (() => new Date());
+  const settleTimeoutMs = opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS;
   const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], needsALook: [], deleted: [], diffs: {} };
   const refuse = (reason: string, base: string): ShootRun => {
     log(`SHOOT REFUSED app=${list.app} base=${base} reason=${reason}`);
@@ -801,7 +949,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   try {
     const codec = await Codec.open(browser);
     for (const shot of runnable) {
-      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, log };
+      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, log, settleTimeoutMs };
       try {
         results.push(await shootOne(ctx, shot));
       } catch (err) {

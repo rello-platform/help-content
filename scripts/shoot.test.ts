@@ -61,6 +61,41 @@ describe("validateShotList", () => {
   });
 });
 
+describe("validateShotList: a shot's own viewport height (R-59)", () => {
+  test("accepts a desktop height, a phone height, both, and 4000", () => {
+    for (const height of [{ desktop: 1200 }, { phone: 2000 }, { desktop: 1200, phone: 1000 }, { desktop: 4000 }]) {
+      const l = clone(pfp) as Record<string, any>;
+      l.shots[0].height = height;
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, true, `${JSON.stringify(height)}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses a non-number, 0 or less, more than 4000, a fraction, another width, an empty or non-object height", () => {
+    const cases: [string, unknown][] = [
+      ["string", { desktop: "1200" }],
+      ["null", { desktop: null }],
+      ["NaN", { desktop: Number.NaN }],
+      ["zero", { desktop: 0 }],
+      ["negative", { phone: -5 }],
+      ["over 4000", { desktop: 4001 }],
+      ["infinity", { desktop: Number.POSITIVE_INFINITY }],
+      ["fraction", { desktop: 1200.5 }],
+      ["other width", { tablet: 1000 }],
+      ["empty", {}],
+      ["bare number", 1200],
+      ["list", [1200]],
+    ];
+    for (const [name, height] of cases) {
+      const l = clone(pfp) as Record<string, any>;
+      l.shots[0].height = height;
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), /shots\[0\]\.height/, name);
+    }
+  });
+});
+
 describe("checkBase", () => {
   test("accepts localhost and 127.0.0.1 and joins the port", () => {
     assert.deepEqual(checkBase({ baseUrl: "http://localhost", port: 3006 }), { ok: true, value: "http://localhost:3006" });

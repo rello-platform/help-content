@@ -346,7 +346,8 @@ describe("HA-164: a marker target that is not visible fails the shot", () => {
   ];
   for (const [name, css] of cases) {
     test(`${name}: failed, named, the manifest unchanged`, async () => {
-      assert.equal((await shoot()).code, 0);
+      const healthy = await shoot();
+      assert.equal(healthy.code, 0, healthy.lines.join("\n"));
       const before = manifestText();
       Object.assign(apps.state, css);
       const run = await shoot(shot(), 11);

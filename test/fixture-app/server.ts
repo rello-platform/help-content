@@ -47,6 +47,47 @@ export interface Fixture {
 
 const PAGE = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 
+const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><style>body{margin:0;font:16px/1.3 sans-serif}main{padding:8px 12px}</style></head><body>';
+
+/**
+ * R-49 fixture pages for the runner's wait and scroll (test/shoot-wait.test.ts):
+ *   /late    "Loading your lenders…" with aria-busy, then a slow GET (1.2 s) fills in the marker target;
+ *   /hang    the target is there at once, but a GET the server never answers stays in flight;
+ *   /never   the target is there at once, but the page stays aria-busy with "Loading…" for good;
+ *   /below   the target sits 1,200 px down a tall page (the view is 300 px);
+ *   /tall-lazy  as /tall-below, but the target is grey until it is scrolled into view, then aria-busy while a slow GET
+ *            (800 ms) loads, then blue: a runner that does not wait again after the scroll captures it grey;
+ *   /taller  the target itself is 900 px tall;
+ *   /tall-below  a 900 px blue target 1,200 px down the page (R-59: a per-shot height fits it on desktop; on the phone
+ *            its top is scrolled into view);
+ *   /at-end  a 260 px target is the last thing on the page, so scrolling it to the top is clamped by the page's end and
+ *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list).
+ */
+const WAIT_PAGES: Record<string, string> = {
+  "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
+fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function (b) {
+  var m = document.getElementById("m");
+  m.innerHTML = '<button type="button" data-help="late-target">' + b.lenders[0] + "</button>";
+  m.setAttribute("aria-busy", "false");
+});
+</script></body></html>`,
+  "/hang": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button></main><script>fetch("/api/hang").catch(function () {});</script></body></html>`,
+  "/never": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button><div aria-busy="true"><p>Loading…</p></div></main></body></html>`,
+  "/below": `${WAIT_HEAD}<main><div style="height:1200px">Top of the page</div><button type="button" data-help="late-target" style="min-height:44px">Lender A</button><div style="height:400px"></div></main></body></html>`,
+  "/at-end": `${WAIT_HEAD}<main><div style="height:400px">Top of the page</div><div data-help="late-target" style="height:260px;background:#eee">The last card</div></main></body></html>`,
+  "/tall-below": `${WAIT_HEAD}<main><div style="height:1200px">Top of the page</div><div data-help="late-target" style="height:900px;background:#1d4ed8;color:#fff">A tall blue card</div><div style="height:200px"></div></main></body></html>`,
+  "/tall-lazy": `${WAIT_HEAD}<main><div style="height:1200px">Top of the page</div><div id="t" data-help="late-target" style="height:900px;background:#9ca3af">A tall card</div><div style="height:200px"></div></main><script>
+var t = document.getElementById("t");
+new IntersectionObserver(function (es, io) {
+  if (!es.some(function (e) { return e.isIntersecting; })) return;
+  io.disconnect();
+  t.setAttribute("aria-busy", "true");
+  fetch("/api/slow?ms=800").then(function (r) { return r.text(); }).then(function () { t.style.background = "#1d4ed8"; t.setAttribute("aria-busy", "false"); });
+}).observe(t);
+</script></body></html>`,
+  "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
+};
+
 export function defaultState(): FixtureState {
   return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12 };
 }
@@ -103,6 +144,15 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
       return send(200, "text/plain", "signed in", { "Set-Cookie": `fixture_persona=${persona}; Path=/; HttpOnly; SameSite=Lax` });
     }
     if (url.pathname === "/" || url.pathname === "/rates") return send(200, "text/html; charset=utf-8", render(state, cookiePersona(req) || state.persona || ""));
+    // R-49 (the runner waits for the page): pages that load late, never settle, or put a marker target off screen.
+    if (url.pathname === "/api/slow") {
+      const ms = Math.min(5_000, Math.max(0, Number(url.searchParams.get("ms")) || 0));
+      setTimeout(() => send(200, "application/json", "{\"lenders\":[\"Lender A\"]}"), ms);
+      return;
+    }
+    if (url.pathname === "/api/hang") return; // never answered: a request that does not settle
+    const waitPage = WAIT_PAGES[url.pathname];
+    if (waitPage !== undefined) return send(200, "text/html; charset=utf-8", waitPage);
     send(404, "text/plain", "not found");
   });
   await new Promise<void>((resolve, reject) => {

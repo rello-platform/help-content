@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0 (R-49: the runner waits for the page; R-59 adds `HelpShot.height` to the package types)
+
+- Before it captures, the runner waits until the page's own requests have settled (none in flight for 500 ms) and
+  nothing on the page is `aria-busy="true"` or shows a "Loading…" status. It waits after the first load, after the
+  last step and after any scroll. Past the limit (20 s; `settleTimeoutMs` in tests) the shot fails as "the page never
+  settled …", naming up to three pending requests or the loading indicator. A loading state is never captured. From
+  the first PathfinderPro shoot (a1-89): 4 of 7 pictures had caught a loading state.
+- A marker target below the fold is scrolled into view before markers are measured (up to 80 px of headroom above
+  it, never more than the room left below it: at the page's end the scroll is clamped and the target lands lower). A target, or the targets together, taller than the view fails the shot by name ("… is taller than the
+  view (H px in a V px view)"). On the phone picture the scroll is best effort.
+- R-59: a shot may set its own viewport height per width, `height: { desktop?, phone? }` (whole CSS px, 1–4000;
+  `HelpShot.height` in `src/types.ts`), for a target taller than the list's view. The picture is that much taller;
+  the app never changes for a picture. `validateShotList` refuses a non-number, 0 or less, more than 4000, a fraction,
+  another width key, an empty or non-object height.
+- R-59: on the phone picture (markers are measured on desktop only) a target taller than the view has its top
+  scrolled to the top of the view, with no step-back, and the page settles again after that scroll.
+- Fixture pages `/late`, `/hang`, `/never`, `/below`, `/at-end`, `/taller`, `/tall-below`, `/tall-lazy` and
+  `test/shoot-wait.test.ts` (10 tests; 5 red on 1d0e9f01, `/at-end` red on 96de8496, the R-59 ones red on 07b871af).
+- HA-640: the runner guards' healthy control prints the run's lines when it fails (`test/shoot-guards.test.ts`).
+
 ## 0.6.0 (P-8: the article preview; repo tooling, not in the package)
 
 - **`npm run preview -- --app <app> [--port 4400] [--host 127.0.0.1]`** (`scripts/preview.ts`, `scripts/preview-core.ts`;

@@ -6,9 +6,10 @@
 # holds no worked example and an invented rate or fee would be a number neither the code nor R-43 holds.
 # Team member branch (R-44 / HA-260): rates/my-rates-simple/MyRatesSimple.tsx:56-59 (owner-only cards), TeamLendersCard.tsx
 # :315 (editable only when Unlocked), :441-444 "Set my own pay", :507-583 OwnPayForm ("How you're paid", "Save my pay").
-# HA-440 (R-55): the member step is wave 1 ★5's wording (turn-on-your-lenders-and-set-how-youre-paid.md on main 41a3c93d):
-# needsOwnPay TeamLendersCard.tsx:362; "Use this lender" opens the pay form with no Set my own pay :422-426; "Save pay and use
-# this lender" :470. Your lenders is owner-only (MyRatesSimple.tsx:56-59, 127-134), so members are never sent there.
+# HA-560 (R-58): one source of truth for the member pay path. This article keeps no member steps of its own; it links to wave 1
+# ★5's "Steps as a loan officer on a Check Your Rate Team" (turn-on-your-lenders-and-set-how-youre-paid.md on main), which
+# starts from Use this lender (needsOwnPay TeamLendersCard.tsx:362, :422-426, :470). Unlocked members change only their own
+# quotes (:315 editable). Your lenders is owner-only (MyRatesSimple.tsx:56-59, 127-134), so members are never sent there.
 title: "Lender-paid or borrower-paid: which to choose"
 type: explainer
 topic: rates
@@ -81,17 +82,9 @@ Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. P
 
 ## On a team: set your own pay (loan officers)
 
-On Check Your Rate Team, loan officers see **Your company's lenders** on **My Rates**. If your owner chose **Locked**, you use the company's pay and can't change it. If your owner chose **Unlocked**, you can set your own. See [[whose-rates-show-on-a-team]].
+On Check Your Rate Team, loan officers see **Your company's lenders** on **My Rates**. If your owner chose **Locked**, you use the company's pay and can't change it. If your owner chose **Unlocked**, you can pick lender-paid or borrower-paid and your own amount for each lender, and it changes only your own quotes. See [[whose-rates-show-on-a-team]].
 
-:::step{title="Open My Rates" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Open **My Rates** from the menu. Find **Your company's lenders**.
-:::
-
-:::step{title="Set your own pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Did **Use this lender** open a pay form? Then your company has no pay for that lender, and the form is ready to fill in. For any other lender, press **Set my own pay** next to it. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save pay and use this lender** if the form opened from **Use this lender**. Otherwise press **Save my pay**.
-:::
-
-Your pay changes only your own quotes. For all the steps for loan officers, see [[turn-on-your-lenders-and-set-how-youre-paid]].
+The steps are in [[turn-on-your-lenders-and-set-how-youre-paid]], under **Steps as a loan officer on a Check Your Rate Team**.
 
 :::callout{kind="good-to-know"}
 - There is no default pay. A lender can't turn on until you save its pay.
@@ -101,5 +94,5 @@ Your pay changes only your own quotes. For all the steps for loan officers, see 
 
 :::callout{kind="troubleshooting"}
 ### A loan says "Set comp for" a lender.
-That lender has no pay saved, so it can't price the loan. On your own plan, or as a team's owner, open it under **Your lenders** and save its pay. A loan officer on a team: if your team is unlocked, set your own pay as above. If it's locked, ask your account owner.
+That lender has no pay saved, so it can't price the loan. On your own plan, or as a team's owner, open it under **Your lenders** and save its pay. A loan officer on a team: if your team is unlocked, set your own pay with the loan officer steps linked above. If it's locked, ask your account owner.
 :::

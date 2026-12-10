@@ -17,6 +17,7 @@ import type { BuildRule } from "../src/build/markdown.js";
 import { SHOT_ID_PATTERN, validateAppConfig, validateMarkers } from "../src/schema.js";
 import type { HelpBundle, HelpImageVariant, HelpPointer } from "../src/types.js";
 import { lineFor, listApps, loadApp, todayUtc } from "./load-content.js";
+import { needsALookLines } from "./needs-a-look.js";
 
 export interface GitInfo {
   commit: string;
@@ -251,6 +252,8 @@ function main(argv: string[]): number {
       console.log(b.summary);
       failed = true;
     }
+    // The screenshot runner's last list (spec §4.6): a report for the auditor, never a refusal.
+    for (const line of needsALookLines(root, app)) console.log(line);
   }
   return failed ? 1 : 0;
 }

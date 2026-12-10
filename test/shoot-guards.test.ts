@@ -1,0 +1,359 @@
+/**
+ * The runner's guards from audit HA-10 (R-36), against two small local apps: the demo app the probe checks, and a
+ * second app on another 127.0.0.1 port that has no probe and records every request it receives. Needs Chromium
+ * (`npm run test:shoot`).
+ *
+ * - HA-161: nothing leaves the probed origin (a redirect, a click, a picture); a page that ends up elsewhere fails.
+ * - HA-230: the same through every hop of a redirect chain; a loop or more than 10 redirects is refused.
+ * - HA-162: no WebSocket reaches the app.
+ * - HA-163: a masked canvas cannot change the picture.
+ * - HA-164: a marker target that is not visible fails the shot.
+ *
+ * Servers and temp folders are made in before()/beforeEach(), never in a describe callback (a throw there drops tests).
+ */
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo, Socket } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, afterEach, beforeEach, describe, test } from "node:test";
+import { chromium } from "playwright";
+import { runShoot, type ShootRun } from "../scripts/shoot-core.js";
+import type { HelpShot, HelpShotList } from "../src/types.js";
+
+const BRANCH = "br-guard-demo-123456";
+const PERSONA = "guard-officer";
+const SHOT = "guard.page";
+
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas";
+interface State {
+  kind: Kind;
+  /** The canvas's fill colour. */
+  fill: string;
+  /** Extra CSS for the marker target (#target). */
+  targetCss: string;
+  /** Extra CSS for the target's parent (#holder). */
+  holderCss: string;
+}
+
+interface Apps {
+  state: State;
+  demo: { port: number; origin: string };
+  other: { port: number; origin: string; visits: string[] };
+  ws: { upgrades: number; messages: string[] };
+}
+
+let apps: Apps;
+let root: string;
+const servers: Server[] = [];
+const sockets = new Set<Socket>();
+const roots: string[] = [];
+
+function page(s: State, otherOrigin: string): string {
+  const content =
+    s.kind === "canvas"
+      ? `<canvas id="masked" data-help-mask="rate" width="250" height="100"></canvas><script>var g=document.getElementById("masked").getContext("2d");g.fillStyle=${JSON.stringify(s.fill)};g.fillRect(0,0,250,100);</script>`
+      : s.kind === "link"
+        ? `<a id="away" href="${otherOrigin}/away">Somewhere else</a>`
+        : s.kind === "picture"
+          ? `<img id="pic" alt="" width="20" height="20" src="${otherOrigin}/pixel.png">`
+          : s.kind === "chain-picture"
+            ? `<img id="pic" alt="" width="20" height="20" src="/img-out">`
+            : "";
+  const ws =
+    s.kind === "ws"
+      ? `var w=new WebSocket("ws://"+location.host+"/socket");w.onopen=function(){w.send("audit-save");};w.onerror=function(){};`
+      : "";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Guard fixture</title><style>
+body{margin:0;background:#fff;font:16px sans-serif}#holder{${s.holderCss}}#target{width:50px;height:40px;background:#16a34a;${s.targetCss}}#ready{display:none}
+</style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div><div id="at-final" style="display:none">final</div>
+<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
+}
+
+/** A WebSocket handshake and the first text frames, by hand: enough to count what a page delivers. */
+function acceptWebSocket(req: IncomingMessage, socket: Socket, record: Apps["ws"]): void {
+  record.upgrades += 1;
+  const key = String(req.headers["sec-websocket-key"] ?? "");
+  const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  socket.on("data", (buf: Buffer) => {
+    const opcode = (buf[0] ?? 0) & 0x0f;
+    const len = (buf[1] ?? 0) & 0x7f;
+    if (opcode !== 1 || len > 125) return;
+    const mask = buf.subarray(2, 6);
+    const payload = Buffer.from(buf.subarray(6, 6 + len).map((b, i) => b ^ (mask[i % 4] ?? 0)));
+    record.messages.push(payload.toString("utf8"));
+  });
+  socket.on("error", (err) => console.error(`[guard fixture] socket: ${err.message}`));
+}
+
+async function listen(handler: (req: IncomingMessage, res: ServerResponse) => void): Promise<{ server: Server; port: number }> {
+  const server = createServer(handler);
+  server.on("connection", (s) => {
+    sockets.add(s);
+    s.on("close", () => sockets.delete(s));
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+  servers.push(server);
+  return { server, port: (server.address() as AddressInfo).port };
+}
+
+async function startApps(): Promise<Apps> {
+  const state: State = { kind: "plain", fill: "red", targetCss: "", holderCss: "" };
+  const visits: string[] = [];
+  const ws = { upgrades: 0, messages: [] as string[] };
+  // The second app: no mode probe, not a demo branch. Anything it receives left the probed origin.
+  const other = await listen((req, res) => {
+    visits.push(`${req.method ?? "?"} ${req.url ?? ""}`);
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end("<!doctype html><h1>Not the demo app</h1>");
+  });
+  const otherOrigin = `http://127.0.0.1:${other.port}`;
+  const demo = await listen((req, res) => {
+    const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+    if (path === "/mode") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ helpShoot: { dbBranch: BRANCH, nodeEnv: "development", persona: PERSONA } }));
+      return;
+    }
+    if (path === "/hop") {
+      res.writeHead(302, { Location: "/" });
+      res.end();
+      return;
+    }
+    if (path === "/jump") {
+      res.writeHead(302, { Location: `${otherOrigin}/non-demo` });
+      res.end();
+      return;
+    }
+    // HA-230: redirect chains. Each hop is on the demo app until the last one says otherwise.
+    const hop = CHAINS[path] ?? (/^\/n\/([1-9][0-9]*)$/.exec(path) ? `/n/${Number(path.slice(3)) - 1}` : undefined);
+    if (hop !== undefined) {
+      res.writeHead(302, { Location: hop.replace("{other}", otherOrigin) });
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(page(state, otherOrigin));
+  });
+  demo.server.on("upgrade", (req: IncomingMessage, socket: Socket) => acceptWebSocket(req, socket, ws));
+  return { state, demo: { port: demo.port, origin: `http://127.0.0.1:${demo.port}` }, other: { port: other.port, origin: otherOrigin, visits }, ws };
+}
+
+/** HA-230 chains: path → Location (`{other}` is the second app). `/n/<k>` redirects k times, to `/n/0`. */
+const CHAINS: Record<string, string> = {
+  "/chain-out": "/chain-mid",
+  "/chain-mid": "{other}/chain-end",
+  "/img-out": "/img-mid",
+  "/img-mid": "{other}/pixel-chain.png",
+  "/two-hop": "/two-mid",
+  "/two-mid": "/final",
+  "/loop-a": "/loop-b",
+  "/loop-b": "/loop-a",
+};
+
+function shot(over: Partial<HelpShot> = {}): HelpShot {
+  return {
+    id: SHOT,
+    persona: "officer",
+    path: "/",
+    steps: [{ click: "#go" }, { waitFor: "#ready" }],
+    alt: "The guard fixture page.",
+    markers: [{ n: 1, kind: "box", target: "#target" }],
+    mask: [],
+    widths: ["desktop"],
+    ...over,
+  };
+}
+
+function list(s: HelpShot = shot()): HelpShotList {
+  return {
+    app: "fixture",
+    baseUrl: "http://127.0.0.1",
+    port: apps.demo.port,
+    modeProbePath: "/mode",
+    signInPath: null,
+    widths: { desktop: { width: 480, height: 300 }, phone: { width: 390, height: 300 } },
+    personas: { officer: PERSONA },
+    shots: [s],
+  };
+}
+
+/**
+ * Both apps are on 127.0.0.1. Chromium's local-network-access check blocks some redirect hops between them on its own
+ * (a picture's or a frame's last hop failed with ERR_FAILED / ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS), which a
+ * public second origin would not do. With it off, only the runner can stop a request reaching the second app, so the
+ * request counts below can fail.
+ */
+const launch = () => chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
+
+async function shoot(s: HelpShot = shot(), day = 10): Promise<ShootRun & { lines: string[] }> {
+  const lines: string[] = [];
+  const run = await runShoot({ root, list: list(s), articleUses: { [SHOT]: ["guard-article"] }, launch, now: () => new Date(`2026-12-${day}T06:00:00Z`), log: (l) => lines.push(l) });
+  return { ...run, lines };
+}
+
+const manifestFile = () => join(root, "images", "fixture", "manifest.json");
+const manifestText = () => readFileSync(manifestFile(), "utf8");
+
+beforeEach(async () => {
+  apps = await startApps();
+  root = mkdtempSync(join(tmpdir(), "help-guard-"));
+  roots.push(root);
+});
+afterEach(async () => {
+  for (const s of sockets) s.destroy();
+  await Promise.all(servers.splice(0).map((s) => new Promise<void>((resolve) => s.close(() => resolve()))));
+});
+after(() => {
+  for (const r of roots) rmSync(r, { recursive: true, force: true });
+});
+
+describe("HA-161: nothing leaves the probed origin", () => {
+  test("a shot path that redirects to another local app fails, the other app is never reached, the old files stay", async () => {
+    assert.equal((await shoot()).code, 0);
+    const before = manifestText();
+    const run = await shoot(shot({ path: "/jump", steps: [] }), 11);
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.equal(run.shot.length, 0);
+    assert.equal(run.failed[0]?.id, SHOT);
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    assert.equal(manifestText(), before);
+  });
+
+  test("control: a redirect that stays on the probed origin is followed and the shot passes", async () => {
+    const run = await shoot(shot({ path: "/hop" }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.aborted, []);
+  });
+
+  test("a click that navigates to another local app fails the shot; the other app is never reached", async () => {
+    assert.equal((await shoot()).code, 0);
+    const before = manifestText();
+    apps.state.kind = "link";
+    // No markers: only the origin check can fail this shot (an error page has no #target to miss).
+    const run = await shoot(shot({ steps: [{ click: "#away" }], markers: [] }), 11);
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.equal(run.failed[0]?.id, SHOT);
+    assert.match(run.failed[0]?.reason ?? "", /left the probed origin/);
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    assert.ok(run.aborted.includes(`GET ${apps.other.origin}/away`), JSON.stringify(run.aborted));
+    assert.equal(manifestText(), before);
+  });
+
+  test("a picture from another origin is aborted and printed; the shot itself still runs", async () => {
+    apps.state.kind = "picture";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(apps.other.visits, []);
+    assert.ok(run.aborted.includes(`GET ${apps.other.origin}/pixel.png`), JSON.stringify(run.aborted));
+    assert.ok(run.lines.some((l) => l.startsWith(`ABORTED GET ${apps.other.origin}/pixel.png `)), run.lines.join("\n"));
+  });
+});
+
+describe("HA-230: every hop of a redirect chain stays on the probed origin", () => {
+  const chainLine = (run: { lines: string[] }, target: string, why: RegExp): void => {
+    const line = run.lines.find((l) => l.startsWith(`ABORTED GET ${target} `));
+    assert.ok(line, `no ABORTED GET ${target} line in:\n${run.lines.join("\n")}`);
+    assert.match(line, /a redirect chain from /);
+    assert.match(line, why);
+  };
+
+  test("navigation A → A' → B: the shot fails, the second app gets 0 requests, one named line, the old files stay", async () => {
+    assert.equal((await shoot()).code, 0);
+    const before = manifestText();
+    const run = await shoot(shot({ path: "/chain-out", steps: [], markers: [] }), 11);
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.equal(run.failed[0]?.id, SHOT);
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    chainLine(run, `${apps.other.origin}/chain-end`, /another origin/);
+    assert.equal(manifestText(), before);
+  });
+
+  test("a picture A → A' → B: aborted and printed, the second app gets 0 requests, the shot itself still runs", async () => {
+    apps.state.kind = "chain-picture";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    assert.ok(run.aborted.includes(`GET ${apps.other.origin}/pixel-chain.png`), JSON.stringify(run.aborted));
+    chainLine(run, `${apps.other.origin}/pixel-chain.png`, /another origin/);
+  });
+
+  test("control: a same-origin two-hop navigation still shoots, and the page ends on the last hop's URL", async () => {
+    // #at-final shows only when location.pathname is /final, so waiting for it proves page.url() is the last hop.
+    const run = await shoot(shot({ path: "/two-hop", steps: [{ waitFor: "#at-final" }] }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.aborted, []);
+  });
+
+  test("a redirect loop is refused with one named line", async () => {
+    const run = await shoot(shot({ path: "/loop-a", steps: [], markers: [] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    chainLine(run, `${apps.demo.origin}/loop-a`, /loops/);
+    assert.deepEqual(apps.other.visits, []);
+  });
+
+  test("a chain of 11 redirects is refused with one named line", async () => {
+    const run = await shoot(shot({ path: "/n/11", steps: [], markers: [] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    chainLine(run, `${apps.demo.origin}/n/0`, /more than 10 redirects/);
+  });
+
+  test("control: a chain of exactly 10 redirects is followed and the shot passes", async () => {
+    const run = await shoot(shot({ path: "/n/10" }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.aborted, []);
+  });
+});
+
+describe("HA-162: no WebSocket reaches the app", () => {
+  test("a click that sends a socket message: 0 delivered, the socket is printed, the shot still passes", async () => {
+    apps.state.kind = "ws";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(apps.ws.messages, [], "a WebSocket message reached the app");
+    assert.equal(apps.ws.upgrades, 0, "a WebSocket connected to the app");
+    assert.ok(run.aborted.includes(`WEBSOCKET ws://127.0.0.1:${apps.demo.port}/socket`), JSON.stringify(run.aborted));
+  });
+});
+
+describe("HA-163: a masked canvas cannot change the picture", () => {
+  test("the canvas's painted colour changes: 0 % changed, not listed, the old files stay", async () => {
+    apps.state.kind = "canvas";
+    assert.equal((await shoot()).code, 0);
+    const before = manifestText();
+    apps.state.fill = "blue";
+    const run = await shoot(shot(), 11);
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.equal(run.diffs[`${SHOT}.desktop`], 0);
+    assert.deepEqual(run.needsALook, []);
+    assert.equal(manifestText(), before);
+  });
+});
+
+describe("HA-164: a marker target that is not visible fails the shot", () => {
+  const cases: [string, Partial<State>][] = [
+    ["visibility: hidden", { targetCss: "visibility:hidden;" }],
+    ["opacity 0", { targetCss: "opacity:0;" }],
+    ["opacity 0 on a parent", { holderCss: "opacity:0;" }],
+    ["display: none", { targetCss: "display:none;" }],
+    ["zero size", { targetCss: "width:0;height:0;" }],
+  ];
+  for (const [name, css] of cases) {
+    test(`${name}: failed, named, the manifest unchanged`, async () => {
+      assert.equal((await shoot()).code, 0);
+      const before = manifestText();
+      Object.assign(apps.state, css);
+      const run = await shoot(shot(), 11);
+      assert.equal(run.code, 1, `${name}: ${run.lines.join("\n")}`);
+      assert.match(run.failed[0]?.reason ?? "", /marker 1 target #target is not visible/, name);
+      assert.equal(manifestText(), before, name);
+      assert.ok(existsSync(manifestFile()));
+    });
+  }
+});

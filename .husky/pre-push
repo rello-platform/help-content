@@ -31,6 +31,9 @@ fi
 # Through strict-test: a describe() that throws at registration prints "not ok", drops its tests and still exits 0
 # on Node 22; any "not ok" line refuses the push (scripts/strict-test.test.ts is the control).
 node scripts/strict-test.mjs npm test
+# The screenshot runner against its fixture app (P-9): installs Playwright's Chromium headless shell on first use
+# (~/Library/Caches/ms-playwright, ~200 MB; a no-op after), then the browser tests, through strict-test too.
+node scripts/strict-test.mjs npm run test:shoot
 npm run test:consumer
 npm run lint
 # The content check: every article, topic, glossary and synonym file against the schema.

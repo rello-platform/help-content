@@ -1,6 +1,6 @@
 {
   "name": "@rello-platform/help-content",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "description": "Help Center content for every Rello Platform app, and the canonical help types, content schema, bundle build, loader and search helper.",
   "main": "dist/index.js",
@@ -40,9 +40,11 @@
     "hooks": "git config core.hooksPath .husky",
     "test": "tsx --test src/*.test.ts scripts/*.test.ts worker/*.test.ts",
     "test:consumer": "node scripts/consumer-test.mjs",
+    "test:shoot": "playwright install --only-shell chromium && tsx --test test/*.test.ts",
     "check:content": "tsx scripts/check-content.ts",
     "build": "tsx scripts/build.ts",
-    "publish:ci": "node scripts/publish-ci.mjs"
+    "publish:ci": "node scripts/publish-ci.mjs",
+    "shoot": "tsx scripts/shoot.ts"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -65,6 +67,8 @@
     "eslint": "^9.39.5",
     "mdast-util-directive": "3.2.1",
     "miniflare": "5.20261123.1-beta",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.65.1",
     "remark-directive": "4.0.0",
     "remark-parse": "11.0.0",
     "syllable": "5.0.1",

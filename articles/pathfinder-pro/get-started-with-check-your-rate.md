@@ -22,7 +22,6 @@ shots:
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.settings.compliance
   - id: pfp.cyr.page-on
   - id: pfp.pipeline.quotes

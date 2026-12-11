@@ -20,13 +20,9 @@ path: [Your name, Check Your Rate, Edit, Style]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.editor-words
-    standIn: true
   - id: pfp.cyr.style-logo
-    standIn: true
   - id: pfp.cyr.style-colors
-    standIn: true
   - id: pfp.cyr.style-header-links
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it

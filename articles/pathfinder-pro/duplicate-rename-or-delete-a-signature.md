@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Your name, Email Signature, ⋯]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.list-more
-    standIn: true
   - id: pfp.email-signature.top-card
     standIn: true
 video: coming-soon
@@ -57,7 +55,7 @@ At the top, click in **Signature name** and type the new name. It saves on its o
 Press **⋯** on the signature, then press **Delete**.
 :::
 
-:::step{title="Confirm it" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Confirm it" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Read the question. Press **Delete** to delete it, or **Keep it** to stop.
 :::
 

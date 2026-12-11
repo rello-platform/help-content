@@ -16,7 +16,6 @@ path: [Your name, Check Your Rate, + New page]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.page-more
-    standIn: true
   - id: pfp.cyr.page-address
     standIn: true
   - id: pfp.cyr.page-on

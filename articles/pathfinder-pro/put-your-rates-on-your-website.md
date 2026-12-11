@@ -24,7 +24,6 @@ path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
 # read-only capture from a production test account, so it can't be published as the real shot.
 shots:
   - id: pfp.account-menu.open
-    standIn: true
   - id: pfp.rate-widget.list
     standIn: true
   - id: pfp.rate-widget.loans
@@ -34,8 +33,6 @@ shots:
   - id: pfp.rate-widget.buttons
     standIn: true
   - id: pfp.rate-widget.add-to-website
-    standIn: true
-  - id: pfp.illustration.paste-code
     standIn: true
 video: coming-soon
 # M2's Related list.
@@ -81,8 +78,6 @@ On **Add it to your website**, press **Copy code**. The button changes to **Copy
 
 :::step{title="Paste it into your website"}
 Open your website builder. Add a block named HTML, Code or Embed where you want your rates. Paste the code, then publish the page. You only do this once.
-
-::figure{image="pfp.illustration.paste-code" caption="Illustration. Every website builder looks a little different."}
 :::
 
 ## More about this

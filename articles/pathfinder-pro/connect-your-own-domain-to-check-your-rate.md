@@ -17,8 +17,6 @@ shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.domain-add
     standIn: true
-  - id: pfp.illustration.cname-record
-    standIn: true
   - id: pfp.cyr.domain-status
     standIn: true
 video: coming-soon
@@ -49,7 +47,7 @@ Press the **Go Live** step. Under **Share it**, find **Use your own domain**.
 In **Your domain**, type your subdomain, like rates.yourcompany.com. Press **Add domain**.
 :::
 
-:::step{title="Add the CNAME record" shot="pfp.illustration.cname-record"}
+:::step{title="Add the CNAME record"}
 Sign in where your domain's DNS is managed. Add a record with Type **CNAME**, the **Name** shown on Go Live, and Target **domains.pathfinder-pro.app**. Save it.
 :::
 

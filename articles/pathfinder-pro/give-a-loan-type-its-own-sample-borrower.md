@@ -19,7 +19,6 @@ shots:
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.set-default
-    standIn: true
 video: coming-soon
 related:
   - set-the-sample-borrower-behind-your-rates
@@ -68,7 +67,7 @@ In **Custom Assumptions**, press **Set Default**. Once a default is saved, it re
 Press **Match all to Default**. A warning names any loan types your default doesn't fit. Those are skipped.
 :::
 
-:::step{title="Confirm" shot="pfp.my-rates.set-default" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Confirm" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 Press **Proceed**. Your default is copied to every loan type it fits.
 :::
 

@@ -21,12 +21,10 @@ shots:
   - id: pfp.my-rates.todays-rates
     standIn: true
   - id: pfp.my-rates.lenders
-    standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.custom-assumptions
     standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid

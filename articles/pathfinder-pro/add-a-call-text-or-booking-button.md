@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Edit, Buttons]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.buttons
     standIn: true
   - id: pfp.email-signature.add-to-email

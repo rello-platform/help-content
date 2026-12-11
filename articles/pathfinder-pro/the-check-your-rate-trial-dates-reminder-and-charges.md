@@ -24,9 +24,7 @@ quickAnswer: >-
   Renewals and unused time aren't refunded, except as the law requires.
 shots:
   - id: pfp.upgrade.cyr-confirm
-    standIn: true
   - id: pfp.settings.cyr-trial
-    standIn: true
 related:
   - what-each-plan-includes
   - get-started-with-check-your-rate

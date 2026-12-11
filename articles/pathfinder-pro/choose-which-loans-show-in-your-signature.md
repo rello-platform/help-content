@@ -17,7 +17,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Edit, Style, Loans in the rate line]
 shots:
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.email-signature.style-loans
     standIn: true
 video: coming-soon

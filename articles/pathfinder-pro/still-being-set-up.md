@@ -22,7 +22,6 @@ quickAnswer: >-
 path: [Your name, Get Started]
 shots:
   - id: pfp.setup.still-setting-up
-    standIn: true
   - id: pfp.get-started.rates
 related:
   - your-account-didnt-finish-setting-up

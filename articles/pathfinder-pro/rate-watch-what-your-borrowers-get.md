@@ -22,7 +22,6 @@ quickAnswer: >-
   borrowers are on it.
 shots:
   - id: pfp.settings.rate-watch
-    standIn: true
   - id: pfp.cyr.page-on
 related:
   - put-your-check-your-rate-page-live-and-share-it

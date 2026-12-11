@@ -24,11 +24,7 @@ quickAnswer: >-
   default, so a lender can't turn on until you save its pay.
 shots:
   - id: pfp.my-rates.lenders
-    standIn: true
-  - id: pfp.my-rates.pay-editor
-    standIn: true
   - id: pfp.my-rates.team-lenders
-    standIn: true
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made
@@ -76,7 +72,7 @@ These steps are for Signature, Rates, Check Your Rate, and the owner on Check Yo
 Open **My Rates** from the menu. Under **Your lenders**, press the lender's name. Its pay settings open.
 :::
 
-:::step{title="Choose and save" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
+:::step{title="Choose and save" goTo="/dashboard/rates" guide="section:comp"}
 Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. Press **Save compensation**. If the lender is off, the button reads **Save and turn on**.
 :::
 

@@ -19,7 +19,6 @@ shots:
   - id: pfp.email-signature.copy-panel
     standIn: true
   - id: pfp.email-signature.page
-    standIn: true
   - id: pfp.setup.identity
     standIn: true
 related:

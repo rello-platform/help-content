@@ -42,6 +42,8 @@ interface FramedState {
   badge: boolean;
   /** Draw a second element whose whole text is "Website rates" (a target matching two). */
   twice: boolean;
+  /** Draw look-alikes that only an inexact match would also find: "Website rates · 3 loans" and an "Edit colors" button. */
+  lookalikes: boolean;
 }
 
 interface Apps {
@@ -100,11 +102,12 @@ function framedPage(s: FramedState, thirdOrigin: string): string {
     `Promise.allSettled([send("PUT","/api/admin/widgets/w1"),send("POST","/api/admin/widgets"),send("PATCH","/api/admin/widgets/w1"),send("DELETE","/api/admin/widgets/w1"),send("HEAD","/api/admin/widgets"),fetch("/bounce").catch(function(){})]).then(function(){document.getElementById("step").style.display="block";});`;
   const badge = s.badge ? `<nextjs-portal style="position:fixed;left:0;bottom:0;width:80px;height:28px;background:#dc2626;display:block"></nextjs-portal>` : "";
   const twice = s.twice ? `<div>Website rates</div>` : "";
+  const lookalikes = s.lookalikes ? `<div>Website rates · 3 loans</div><button type="button">Edit colors</button>` : "";
   const reveal = s.loadingMs < 0 ? "" : `setTimeout(function(){document.getElementById("loading").remove();document.getElementById("list").style.display="block";},${s.loadingMs});`;
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Designer</title><style>body{margin:0;background:#f8fafc;font:15px sans-serif}#list,#step{display:none}</style></head><body>` +
     `<p id="loading">Loading your rate widgets…</p>` +
-    `<div id="list"><div>Website rates</div>${twice}<button type="button" id="edit">Edit</button>` +
+    `<div id="list"><div>Website rates</div>${twice}${lookalikes}<button type="button" id="edit">Edit</button>` +
     `<span data-help-mask="date">${s.dateText}</span> <span id="plain">${s.plainText}</span>` +
     `<img alt="" width="10" height="10" src="${thirdOrigin}/pixel.png"></div>` +
     `<div id="step">Step 1 of 6</div>${badge}<div style="height:1200px"></div><div style="height:200px;background:#2563eb;color:#fff">Far down</div>` +
@@ -113,7 +116,7 @@ function framedPage(s: FramedState, thirdOrigin: string): string {
 }
 
 async function startApps(): Promise<Apps> {
-  const framed: FramedState = { loadingMs: 200, dateText: "Saved Dec 1", plainText: "Plain", badge: false, twice: false };
+  const framed: FramedState = { loadingMs: 200, dateText: "Saved Dec 1", plainText: "Plain", badge: false, twice: false, lookalikes: false };
   const thirdVisits: string[] = [];
   const thirdPort = await listen(
     createHttpServer((req, res) => {
@@ -329,6 +332,13 @@ describe("R-95 A-2: frame-scoped steps find their target by the frame's title", 
     const run = await shoot();
     assert.equal(run.code, 1);
     assert.match(run.failed[0]?.reason ?? "", /step 1 .*strict mode violation/);
+  });
+
+  test("targets match exactly: look-alike text and a look-alike button name do not make the step ambiguous", async () => {
+    apps.framed.lookalikes = true;
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.shot, [SHOT]);
   });
 
   test("the frame's own loading line is waited out; one that never ends fails the shot as never settled", async () => {

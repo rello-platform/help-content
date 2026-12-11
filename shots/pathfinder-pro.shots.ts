@@ -611,7 +611,10 @@ export default {
       id: "pfp.email-signature.add-to-email",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email']" }],
+      // HA-1020 / R-110 point 1: a first copy, so the button must read Copy signature. The seed marks megan-signature's only
+      // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
+      // keeps the committed picture instead of writing a copied one.
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
       alt: "The email signature editor on Add to Email, with the Copy signature button.",
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -621,7 +624,10 @@ export default {
       id: "pfp.email-signature.copy-panel",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email']" }],
+      // HA-1020 / R-110 point 1: a first copy, so the button must read Copy signature. The seed marks megan-signature's only
+      // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
+      // keeps the committed picture instead of writing a copied one.
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
       alt: "The Add to Email step: the Copy signature button and the line under it.",
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],

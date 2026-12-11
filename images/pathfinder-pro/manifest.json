@@ -562,7 +562,7 @@
     },
     "pfp.email-signature.add-to-email": {
       "alt": "The email signature editor on Add to Email, with the Copy signature button.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-11T01:22:57.592Z",
       "markers": [
         {
           "n": 1,
@@ -574,12 +574,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.add-to-email.desktop.d12a2ce9.webp",
+        "file": "pfp.email-signature.add-to-email.desktop.ec84b7cf.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.add-to-email.phone.7cb93dbe.webp",
+        "file": "pfp.email-signature.add-to-email.phone.bc5344a6.webp",
         "w": 1170,
         "h": 2532
       }
@@ -658,7 +658,7 @@
     },
     "pfp.email-signature.copy-panel": {
       "alt": "The Add to Email step: the Copy signature button and the line under it.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-11T01:22:57.592Z",
       "markers": [
         {
           "n": 1,
@@ -670,12 +670,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.copy-panel.desktop.d12a2ce9.webp",
+        "file": "pfp.email-signature.copy-panel.desktop.ec84b7cf.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.copy-panel.phone.7cb93dbe.webp",
+        "file": "pfp.email-signature.copy-panel.phone.bc5344a6.webp",
         "w": 1170,
         "h": 2532
       }

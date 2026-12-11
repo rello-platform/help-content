@@ -25,7 +25,6 @@ shots:
   - id: pfp.cyr.rate-check-fee
   - id: pfp.cyr.rate-check-ready
   - id: pfp.cyr.rate-check-status
-    standIn: true
 video: coming-soon
 related:
   - get-started-with-check-your-rate

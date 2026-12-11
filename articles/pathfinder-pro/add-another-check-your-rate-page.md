@@ -16,8 +16,8 @@ path: [Your name, Check Your Rate, + New page]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.page-more
+  - id: pfp.cyr.editor-words
   - id: pfp.cyr.page-address
-    standIn: true
   - id: pfp.cyr.page-on
 video: coming-soon
 related:
@@ -41,7 +41,7 @@ Click your name in the top right corner and choose **Check Your Rate**. You see 
 Press **+ New page** for a blank page. Or, to copy a page, press **⋯** on its row, then **Duplicate**. The new page opens in the editor.
 :::
 
-:::step{title="Set it up" shot="pfp.cyr.page-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Set it up" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Work through **Titles & Paragraph**, **Style** and **Loans**, as on your main page. See [[change-how-your-check-your-rate-page-looks]].
 :::
 

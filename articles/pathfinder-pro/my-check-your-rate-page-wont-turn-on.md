@@ -19,7 +19,6 @@ path: [Your name, Check Your Rate, Page on]
 shots:
   - id: pfp.cyr.nmls-required
   - id: pfp.setup.identity
-    standIn: true
   - id: pfp.cyr.page-on
 related:
   - put-your-check-your-rate-page-live-and-share-it

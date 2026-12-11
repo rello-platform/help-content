@@ -20,7 +20,6 @@ quickAnswer: >-
 path: [Your name, Get Started, Confirm your licensed states]
 shots:
   - id: pfp.setup.identity
-    standIn: true
   - id: pfp.settings.compliance
 video: coming-soon
 related:

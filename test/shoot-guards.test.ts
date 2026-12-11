@@ -489,6 +489,40 @@ describe("DISCOVERED 261211 item 5: the shot list's hide selectors are not in th
   });
 });
 
+describe("R-103: a shot's own hide list is not in that shot's picture", () => {
+  const desktopFile = (): string => (JSON.parse(manifestText()) as { shots: Record<string, { desktop: { file: string } }> }).shots[SHOT]?.desktop.file ?? "";
+
+  test("a badge in the shot's hide: the picture is byte-identical to the page without the badge", async () => {
+    assert.equal((await shoot()).code, 0);
+    const plain = desktopFile();
+    root = mkdtempSync(join(tmpdir(), "help-guard-"));
+    roots.push(root);
+    apps.state.kind = "badge";
+    const run = await shoot(shot({ hide: ["#badge"] }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.equal(desktopFile(), plain);
+  });
+
+  test("the shot's hide adds to the list's: both selectors are hidden", async () => {
+    assert.equal((await shoot()).code, 0);
+    const plain = desktopFile();
+    root = mkdtempSync(join(tmpdir(), "help-guard-"));
+    roots.push(root);
+    apps.state.kind = "badge";
+    const run = await shoot(shot({ hide: ["#badge"] }), 10, { hide: ["#nothing-here"] });
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.equal(desktopFile(), plain);
+  });
+
+  test("a hide selector that can't be used fails the shot by name; no picture is written", async () => {
+    const run = await shoot(shot({ hide: ["::not-a-selector("] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.equal(run.failed[0]?.id, SHOT);
+    assert.match(run.lines.join("\n"), /hide selector ::not-a-selector\( can't be used/);
+    assert.equal(existsSync(manifestFile()), false);
+  });
+});
+
 describe("prompt 199 i: a select step picks an option the way a person does", () => {
   test("the option is picked and the page's change handler runs", async () => {
     apps.state.kind = "select";

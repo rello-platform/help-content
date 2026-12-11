@@ -25,15 +25,10 @@ path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
 shots:
   - id: pfp.account-menu.open
   - id: pfp.rate-widget.list
-    standIn: true
   - id: pfp.rate-widget.loans
-    standIn: true
   - id: pfp.rate-widget.look
-    standIn: true
   - id: pfp.rate-widget.buttons
-    standIn: true
   - id: pfp.rate-widget.add-to-website
-    standIn: true
 video: coming-soon
 # M2's Related list.
 related:

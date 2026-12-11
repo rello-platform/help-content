@@ -71,6 +71,30 @@
         "h": 2532
       }
     },
+    "pfp.checkout.retry": {
+      "alt": "Checkout for Rates after Continue to secure checkout: Checkout isn't available right now. Nothing was charged. With Try again.",
+      "shotAt": "2026-12-11T13:03:19.051Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.3326,
+          "y": 0.7539,
+          "w": 0.3347,
+          "h": 0.1044
+        }
+      ],
+      "desktop": {
+        "file": "pfp.checkout.retry.desktop.c7387d5f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.checkout.retry.phone.506fda25.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.cyr.apply-link": {
       "alt": "Ready to quote on Check Your Rate: the Apply-now link row says Missing, with an empty field and Save.",
       "shotAt": "2026-12-11T09:53:44.016Z",
@@ -211,6 +235,30 @@
       },
       "phone": {
         "file": "pfp.cyr.nmls-required.phone.d6a5bda7.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.page-address": {
+      "alt": "A second Check Your Rate page on its Go Live step, with no page address yet: the box to type its address in.",
+      "shotAt": "2026-12-11T12:52:31.765Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1368,
+          "y": 0.6656,
+          "w": 0.3961,
+          "h": 0.1956
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.page-address.desktop.8850d76b.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.page-address.phone.1d31743e.webp",
         "w": 1170,
         "h": 2532
       }
@@ -364,6 +412,30 @@
       },
       "phone": {
         "file": "pfp.cyr.rate-check-ready.phone.56d6c771.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.rate-check-status": {
+      "alt": "Rate Check by text after you send it: the status says it was sent to the carriers.",
+      "shotAt": "2026-12-11T12:53:06.268Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1368,
+          "y": 0.7906,
+          "w": 0.3961,
+          "h": 0.0311
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.rate-check-status.desktop.38022017.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.rate-check-status.phone.28fc8e90.webp",
         "w": 1170,
         "h": 2532
       }
@@ -676,6 +748,30 @@
       },
       "phone": {
         "file": "pfp.email-signature.list-more.phone.8caca474.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.email-signature.loan-officers": {
+      "alt": "Email Signature with Your loan officers: Jordan Ellery chosen, with New signature for their signatures and My signatures to go back to your own.",
+      "shotAt": "2026-12-11T13:04:38.063Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.0806,
+          "y": 0.2267,
+          "w": 0.8389,
+          "h": 0.1606
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.loan-officers.desktop.7e084609.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.loan-officers.phone.4843318b.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1070,36 +1166,60 @@
         "h": 2532
       }
     },
+    "pfp.my-rates.lender-requests": {
+      "alt": "My Rates with a lender you asked us to add, and where that request stands.",
+      "shotAt": "2026-12-11T12:54:04.006Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1785,
+          "y": 0.0889,
+          "w": 0.6431,
+          "h": 0.0956
+        }
+      ],
+      "desktop": {
+        "file": "pfp.my-rates.lender-requests.desktop.e9595388.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.my-rates.lender-requests.phone.81b6e468.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.my-rates.lenders": {
-      "alt": "My Rates. Lenders explains how your lenders compete, Your lenders lists each lender with its status, and Add a lender sits below.",
-      "shotAt": "2026-12-11T01:18:04.354Z",
+      "alt": "My Rates. Your lenders lists each lender with its status, one lender's pay is open with Lender-paid, Borrower-paid and Save and turn on, and Add a lender sits below.",
+      "shotAt": "2026-12-11T13:55:29.266Z",
       "markers": [
         {
           "n": 1,
           "kind": "box",
           "x": 0.1611,
-          "y": 0.0667,
+          "y": 0.05,
           "w": 0.6778,
-          "h": 0.8833
+          "h": 0.935
         },
         {
           "n": 2,
           "kind": "box",
           "x": 0.1611,
-          "y": 0.1633,
+          "y": 0.1225,
           "w": 0.6778,
-          "h": 0.2767
+          "h": 0.48
         }
       ],
       "desktop": {
-        "file": "pfp.my-rates.lenders.desktop.62c33a02.webp",
+        "file": "pfp.my-rates.lenders.desktop.66e5870a.webp",
         "w": 2880,
-        "h": 2400
+        "h": 3200
       },
       "phone": {
-        "file": "pfp.my-rates.lenders.phone.74e760f2.webp",
+        "file": "pfp.my-rates.lenders.phone.31bde328.webp",
         "w": 1170,
-        "h": 2532
+        "h": 5160
       }
     },
     "pfp.my-rates.match-all-confirm": {
@@ -1348,6 +1468,105 @@
         "h": 2532
       }
     },
+    "pfp.plan-ended": {
+      "alt": "Your plan has ended: the date you can download your data until, Download my data, and Billing to start a plan again.",
+      "shotAt": "2026-12-11T12:51:55.058Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2667,
+          "y": 0.0622,
+          "w": 0.4667,
+          "h": 0.6578
+        }
+      ],
+      "desktop": {
+        "file": "pfp.plan-ended.desktop.dcbba968.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.plan-ended.phone.175d2656.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.add-to-website": {
+      "alt": "The rate widget's Add to Website step, step 6 of 6: the code to paste into your website and Copy code.",
+      "shotAt": "2026-12-11T12:49:47.433Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.add-to-website.desktop.ab4f856f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.add-to-website.phone.22e435b1.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.buttons": {
+      "alt": "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address, and Next: Points.",
+      "shotAt": "2026-12-11T13:53:11.536Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.buttons.desktop.ac58af5e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.buttons.phone.b5f95ae4.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.list": {
+      "alt": "The Rate Widget page listing your widget, Website rates, with Copy code, Copy link, Edit and + New rate widget.",
+      "shotAt": "2026-12-11T13:52:38.800Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.list.desktop.64247143.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.list.phone.3e0bc4db.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.loans": {
+      "alt": "The rate widget's Loans step, step 1 of 6: the loans the widget shows, + Add a loan and Next: Look.",
+      "shotAt": "2026-12-11T13:52:50.048Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.loans.desktop.9a6b6151.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.loans.phone.78be8981.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.look": {
+      "alt": "The rate widget's Look step, step 2 of 6: layouts such as Stack, Strip and Ticker, and Next: Colors.",
+      "shotAt": "2026-12-11T13:53:01.718Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.look.desktop.07a12ea2.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.look.phone.12050742.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.settings.billing": {
       "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       "shotAt": "2026-12-11T01:45:03.152Z",
@@ -1522,6 +1741,30 @@
         "h": 2532
       }
     },
+    "pfp.settings.people-no-login-terms": {
+      "alt": "People in Settings after adding a loan officer without a login: the extra signature's terms, a box to tick, and Confirm and Cancel. Nothing is added yet.",
+      "shotAt": "2026-12-11T13:04:09.790Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1785,
+          "y": 0.0889,
+          "w": 0.6431,
+          "h": 0.7911
+        }
+      ],
+      "desktop": {
+        "file": "pfp.settings.people-no-login-terms.desktop.e3ba4b58.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.people-no-login-terms.phone.4d33506b.webp",
+        "w": 1170,
+        "h": 5100
+      }
+    },
     "pfp.settings.people-signature": {
       "alt": "Settings and Billing, People section: the account owner, and the form to add a person, with the Team login and Loan officer without a login tabs.",
       "shotAt": "2026-12-10T23:13:27.389Z",
@@ -1592,6 +1835,30 @@
         "file": "pfp.settings.rate-watch.phone.57418fa5.webp",
         "w": 1170,
         "h": 2532
+      }
+    },
+    "pfp.setup.identity": {
+      "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      "shotAt": "2026-12-11T13:52:28.194Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1444,
+          "y": 0.0809,
+          "w": 0.7111,
+          "h": 0.8073
+        }
+      ],
+      "desktop": {
+        "file": "pfp.setup.identity.desktop.3c8b7509.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "pfp.setup.identity.phone.5db72fca.webp",
+        "w": 1170,
+        "h": 3300
       }
     },
     "pfp.setup.not-finished": {
@@ -1686,6 +1953,54 @@
       },
       "phone": {
         "file": "pfp.upgrade.cyr-started.phone.6130de73.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.upgrade.plan-confirm": {
+      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change.",
+      "shotAt": "2026-12-11T12:58:43.318Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.3222,
+          "y": 0.3267,
+          "w": 0.3556,
+          "h": 0.3467
+        }
+      ],
+      "desktop": {
+        "file": "pfp.upgrade.plan-confirm.desktop.3070f7e1.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.upgrade.plan-confirm.phone.12460089.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.upgrade.plan-preview": {
+      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm.",
+      "shotAt": "2026-12-11T12:58:43.318Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1771,
+          "y": 0.4753,
+          "w": 0.3014,
+          "h": 0.2
+        }
+      ],
+      "desktop": {
+        "file": "pfp.upgrade.plan-preview.desktop.83479d8c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.upgrade.plan-preview.phone.baf4325a.webp",
         "w": 1170,
         "h": 2532
       }

@@ -22,9 +22,7 @@ path: [Upgrade, Switch to]
 shots:
   - id: pfp.upgrade.signature
   - id: pfp.upgrade.plan-preview
-    standIn: true
   - id: pfp.upgrade.plan-confirm
-    standIn: true
 video: coming-soon
 related:
   - cancel-or-manage-your-billing

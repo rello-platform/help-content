@@ -13,8 +13,9 @@
  *      Every request to any other origin is aborted, with one exception (R-95 A-2, R-101): the list's one extra origin
  *      (`https://localhost:<port>`, the local app the screen frames), and only GETs to it, only while capturing a shot
  *      that names it (`extraOrigin`), only in an `--https` run.
- *      Every selector in the list's `hide` is hidden (visibility only) before the capture. Markers are read from their targets' boxes as fractions of the desktop
- *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
+ *      Every selector in the list's `hide`, and in the shot's own `hide` (R-103), is hidden (visibility only) before the
+ *      capture. Markers are read from their targets' boxes as fractions of the desktop picture (nothing is drawn into
+ *      pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
  *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
  *      that opens over it.
  *   4. Pictures are WebP quality 80 (Chromium's own encoder), 2× for desktop and 3× for phone, named
@@ -160,6 +161,8 @@ export const SETTLE_QUIET_MS = 500;
 const SETTLE_POLL_MS = 100;
 /** Room left above a target scrolled into view, so a sticky header does not cover it (when the view has the room). */
 const SCROLL_HEADROOM_PX = 80;
+/** R-104: a frame scrollTo with align "end" leaves this much of the frame's view below its target. */
+const SCROLL_END_MARGIN_PX = 24;
 /** The mask box's colour: the page's --neutral-200 design token, or its documented value. */
 const MASK_TOKEN = "--neutral-200";
 const MASK_FALLBACK = "#E5E7EB";
@@ -328,8 +331,9 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
-    const frameShape = `${path}: a frame step must be { frame, click }, { frame, waitFor } or { frame, scrollTo }: frame an iframe title (letters, digits, spaces, & ' . , : ( ) -; at most 80), the target { text } or { role: ${FRAME_ROLES.join("|")}, name } (at most ${FRAME_TEXT_MAX} characters, matched exactly)`;
-    const verb = keys === "click,frame" ? step.click : keys === "frame,waitFor" ? step.waitFor : keys === "frame,scrollTo" ? step.scrollTo : undefined;
+    const frameShape = `${path}: a frame step must be { frame, click }, { frame, waitFor } or { frame, scrollTo } (align "end" allowed on scrollTo only): frame an iframe title (letters, digits, spaces, & ' . , : ( ) -; at most 80), the target { text } or { role: ${FRAME_ROLES.join("|")}, name } (at most ${FRAME_TEXT_MAX} characters, matched exactly)`;
+    const scroll = keys === "frame,scrollTo" || (keys === "align,frame,scrollTo" && step.align === "end");
+    const verb = keys === "click,frame" ? step.click : keys === "frame,waitFor" ? step.waitFor : scroll ? step.scrollTo : undefined;
     if (typeof step.frame !== "string" || !FRAME_TITLE.test(step.frame) || !frameTargetOk(verb)) errors.push(frameShape);
     return;
   }
@@ -392,7 +396,12 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
       if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest?, extraOrigin? }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin"], p, errors);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin", "hide"], p, errors);
+      // R-103: the shot's own hide list, checked as the list's is.
+      if (s.hide !== undefined) {
+        if (!Array.isArray(s.hide) || s.hide.length === 0) errors.push(`${p}.hide: must be a list of CSS selectors, or left out`);
+        else s.hide.forEach((sel: unknown, j: number) => void (nonEmpty(sel) ? null : errors.push(`${p}.hide[${j}]: must be a CSS selector`)));
+      }
       // R-97, R-99: one named PATCH or POST this shot alone may send. An object, not a list, so a shot can't name two.
       if (s.allowRequest !== undefined) {
         const r = s.allowRequest;
@@ -654,7 +663,7 @@ function markersMoved(a: HelpMarker[] | undefined, b: HelpMarker[]): boolean {
 
 /** Set on the elements a shot's own `mask` selectors match. */
 const SHOT_MASK_ATTR = "data-help-shot-masked";
-/** Set on the elements the list's `hide` selectors match. */
+/** Set on the elements the list's `hide` selectors (and, R-103, the shot's own) match. */
 const HIDE_ATTR = "data-help-shot-hidden";
 
 /**
@@ -1119,10 +1128,15 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
             // Inside the frame (it has its own height and scrolls itself, as PathfinderPro's Home Scout frame does): the
             // target to the top of the frame's view, with the markers' headroom above it. Then the page brings the whole
             // frame into view, the least scroll that does it.
-            await target.evaluate((el, h) => {
-              el.scrollIntoView({ block: "start", inline: "nearest" });
-              window.scrollBy(0, -h);
-            }, SCROLL_HEADROOM_PX);
+            // R-104: align "end" puts the target's foot at the foot of the frame's view, a margin left below it.
+            const end = "align" in step && step.align === "end";
+            await target.evaluate(
+              (el, [atEnd, h]) => {
+                el.scrollIntoView({ block: atEnd ? "end" : "start", inline: "nearest" });
+                window.scrollBy(0, atEnd ? h : -h);
+              },
+              [end, end ? SCROLL_END_MARGIN_PX : SCROLL_HEADROOM_PX] as const,
+            );
             await page.locator(frameSelector(step.frame)).evaluate((el) => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
           }
         } else if ("click" in step) await page.locator(step.click).click();
@@ -1159,7 +1173,8 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
           throw new ShotFailure(`mask selector ${selector} can't be used${where}: ${message(err)}`);
         }
       }
-      for (const selector of ctx.list.hide ?? []) {
+      // R-103: the list's hide selectors, then the shot's own.
+      for (const selector of [...(ctx.list.hide ?? []), ...(shot.hide ?? [])]) {
         try {
           await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
         } catch (err) {

@@ -17,7 +17,6 @@ path: [Your name, Settings & Billing, Billing, Your data]
 shots:
   - id: pfp.settings.data-export
   - id: pfp.plan-ended
-    standIn: true
 video: coming-soon
 related:
   - cancel-or-manage-your-billing

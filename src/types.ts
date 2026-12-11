@@ -365,6 +365,12 @@ export interface HelpShot {
    * view. Unset widths use `HelpShotList.widths`. The picture is that much taller; the app never changes for it.
    */
   height?: Partial<Record<HelpShotWidthName, number>>;
+  /**
+   * R-97: one PATCH the runner lets out while it captures this shot, and no other: for a box the app draws only on that
+   * answer, where the app answers it under a local help shoot without writing. A plain `/api/…` path, matched exactly
+   * (no query), on the probed origin, never redirected. Left out: none.
+   */
+  allowRequest?: { method: "PATCH"; path: string };
 }
 
 export interface HelpShotList {

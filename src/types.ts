@@ -364,11 +364,13 @@ export type HelpShotStep =
    * R-95 A-2 (R-101): a click, a wait or a scroll inside the one `<iframe>` whose `title` is `frame` (e.g. "Rate widget
    * designer"). A wait here is the framed page's own ready signal; the runner also waits for that frame to settle.
    * `scrollTo` waits for its target, then brings it to the top of the view (80 px left above it), for a step whose
-   * content sits below the fold; nothing is clicked.
+   * content sits below the fold; nothing is clicked. R-104: with `align: "end"` the target's foot goes to the foot of
+   * the frame's view instead (24 px left below it), so the control a step presses (Next, Save) is in the picture with
+   * as much as fits above it.
    */
   | { frame: string; click: HelpFrameTarget }
   | { frame: string; waitFor: HelpFrameTarget }
-  | { frame: string; scrollTo: HelpFrameTarget };
+  | { frame: string; scrollTo: HelpFrameTarget; align?: "end" };
 
 export interface HelpShot {
   id: string;

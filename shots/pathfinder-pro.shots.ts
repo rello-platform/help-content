@@ -177,7 +177,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [],
-      alt: "My Rates. Lenders explains how your lenders compete, Your lenders lists each lender with its status, and Add a lender sits below.",
+      alt: "My Rates. Your lenders lists each lender with its status, one lender's pay is open with Lender-paid, Borrower-paid and Save and turn on, and Add a lender sits below.",
       markers: [
         { n: 1, kind: "box", target: "[data-help='lenders']" },
         { n: 2, kind: "box", target: "[data-help='comp']" },
@@ -186,8 +186,9 @@ export default {
       widths: ["desktop", "phone"],
       // R-59: this target is 1040 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fitted it with the
       // runner's 80 px of headroom. Since R-91 b, Granite Arch's pay form opens under it and the target is 1516 px (a1-238),
-      // so 1600 (prompt 252 C). The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1600 },
+      // so 1600 (prompt 252 C). R-104 (HA-941): on phone the target is 329 to 1949 px (1620; measured on br-bold-surf-afk0xe66,
+      // lenders on), Save and turn on at 1262 and Add a lender at 1394, so the phone view is the target plus the 80 px headroom.
+      height: { desktop: 1600, phone: 1720 },
     },
     {
       id: "pfp.my-rates.sample-borrower",
@@ -787,8 +788,14 @@ export default {
       persona: "rates",
       path: "/dashboard/setup/identity",
       extraOrigin: "https://localhost:3004",
-      steps: [{ frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } }],
-      alt: "The identity page, where you add your licensing info and logo.",
+      // R-104: every step using this shot ends with Save. The frame's view is 718 px and Logo (728) to Save changes (2246)
+      // spans 1518 px of the framed page (desktop; 900 to 3078 on phone, measured on br-bold-surf-afk0xe66), so the logo and
+      // Save can't share one view. The picture shows Save changes, the control those steps press, at the foot of the view.
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+      ],
+      alt: "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
       markers: [{ n: 1, kind: "box", target: "[data-help='setup-identity']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -806,8 +813,12 @@ export default {
       // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
       // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
       hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
-      steps: [{ frame: "Rate widget designer", waitFor: { text: "Website rates" } }],
-      alt: "The Rate Widget page listing your widget, Website rates, with Edit and + New rate widget.",
+      // R-104 (HA-943): on phone the frame starts 671 px down the page, so the page scrolls the whole frame into view.
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Website rates" } },
+      ],
+      alt: "The Rate Widget page listing your widget, Website rates, with Copy code, Copy link, Edit and + New rate widget.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27). Fifth shoot: the
       // widget row's "Saved <date>" is a date with no data-help-mask in Home Scout, so the shot masks it (prompt 252 D).
@@ -825,9 +836,11 @@ export default {
       steps: [
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
-        { frame: "Rate widget designer", scrollTo: { text: "Step 1 of 6" } },
+        // R-104 (HA-943): Next: Look at the foot of the frame's view. On desktop the whole step fits above it; on phone the
+        // step is 1050 px, so the picture keeps the loans, + Add a loan and Next: Look.
+        { frame: "Rate widget designer", scrollTo: { role: "button", name: "Next: Look ›" }, align: "end" },
       ],
-      alt: "The rate widget's Loans step, step 1 of 6: presets such as Most Popular, and the loans the widget shows.",
+      alt: "The rate widget's Loans step, step 1 of 6: the loans the widget shows, + Add a loan and Next: Look.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
@@ -845,9 +858,11 @@ export default {
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Look" } },
-        { frame: "Rate widget designer", scrollTo: { text: "Step 2 of 6" } },
+        // R-104 (HA-943): Next: Colors at the foot of the frame's view. On desktop all six layouts fit above it; on phone
+        // they stack (Table 1039 to Next 2165), so the picture keeps Stack, Strip, Ticker and Next: Colors.
+        { frame: "Rate widget designer", scrollTo: { role: "button", name: "Next: Colors ›" }, align: "end" },
       ],
-      alt: "The rate widget's Look step, step 2 of 6: Table, Tiles, Rounded, Stack, Strip and Ticker, with the live preview.",
+      alt: "The rate widget's Look step, step 2 of 6: layouts such as Stack, Strip and Ticker, and Next: Colors.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
@@ -865,9 +880,10 @@ export default {
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Buttons" } },
-        { frame: "Rate widget designer", scrollTo: { text: "Step 4 of 6" } },
+        // R-104 (HA-943): Next: Points at the foot of the frame's view, with the button under your rates above it.
+        { frame: "Rate widget designer", scrollTo: { role: "button", name: "Next: Points ›" }, align: "end" },
       ],
-      alt: "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address.",
+      alt: "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address, and Next: Points.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],

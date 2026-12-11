@@ -161,6 +161,8 @@ export const SETTLE_QUIET_MS = 500;
 const SETTLE_POLL_MS = 100;
 /** Room left above a target scrolled into view, so a sticky header does not cover it (when the view has the room). */
 const SCROLL_HEADROOM_PX = 80;
+/** R-104: a frame scrollTo with align "end" leaves this much of the frame's view below its target. */
+const SCROLL_END_MARGIN_PX = 24;
 /** The mask box's colour: the page's --neutral-200 design token, or its documented value. */
 const MASK_TOKEN = "--neutral-200";
 const MASK_FALLBACK = "#E5E7EB";
@@ -329,8 +331,9 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
-    const frameShape = `${path}: a frame step must be { frame, click }, { frame, waitFor } or { frame, scrollTo }: frame an iframe title (letters, digits, spaces, & ' . , : ( ) -; at most 80), the target { text } or { role: ${FRAME_ROLES.join("|")}, name } (at most ${FRAME_TEXT_MAX} characters, matched exactly)`;
-    const verb = keys === "click,frame" ? step.click : keys === "frame,waitFor" ? step.waitFor : keys === "frame,scrollTo" ? step.scrollTo : undefined;
+    const frameShape = `${path}: a frame step must be { frame, click }, { frame, waitFor } or { frame, scrollTo } (align "end" allowed on scrollTo only): frame an iframe title (letters, digits, spaces, & ' . , : ( ) -; at most 80), the target { text } or { role: ${FRAME_ROLES.join("|")}, name } (at most ${FRAME_TEXT_MAX} characters, matched exactly)`;
+    const scroll = keys === "frame,scrollTo" || (keys === "align,frame,scrollTo" && step.align === "end");
+    const verb = keys === "click,frame" ? step.click : keys === "frame,waitFor" ? step.waitFor : scroll ? step.scrollTo : undefined;
     if (typeof step.frame !== "string" || !FRAME_TITLE.test(step.frame) || !frameTargetOk(verb)) errors.push(frameShape);
     return;
   }
@@ -1125,10 +1128,15 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
             // Inside the frame (it has its own height and scrolls itself, as PathfinderPro's Home Scout frame does): the
             // target to the top of the frame's view, with the markers' headroom above it. Then the page brings the whole
             // frame into view, the least scroll that does it.
-            await target.evaluate((el, h) => {
-              el.scrollIntoView({ block: "start", inline: "nearest" });
-              window.scrollBy(0, -h);
-            }, SCROLL_HEADROOM_PX);
+            // R-104: align "end" puts the target's foot at the foot of the frame's view, a margin left below it.
+            const end = "align" in step && step.align === "end";
+            await target.evaluate(
+              (el, [atEnd, h]) => {
+                el.scrollIntoView({ block: atEnd ? "end" : "start", inline: "nearest" });
+                window.scrollBy(0, atEnd ? h : -h);
+              },
+              [end, end ? SCROLL_END_MARGIN_PX : SCROLL_HEADROOM_PX] as const,
+            );
             await page.locator(frameSelector(step.frame)).evaluate((el) => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
           }
         } else if ("click" in step) await page.locator(step.click).click();

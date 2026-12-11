@@ -533,6 +533,43 @@ describe("validateShotList: frame-scoped steps (R-95 A-2)", () => {
   });
 });
 
+describe("validateShotList: a frame scrollTo may set align \"end\" (R-104)", () => {
+  const withSteps = (steps: unknown[]): Record<string, any> => {
+    const l = clone(pfp) as Record<string, any>;
+    l.shots[0].steps = steps;
+    return l;
+  };
+
+  test("accepts align \"end\" on a frame scrollTo, by text or by role and name", () => {
+    const steps = [
+      { frame: "Rate widget designer", scrollTo: { text: "Next: Colors ›" }, align: "end" },
+      { frame: "Licensing and logo editor", scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+    ];
+    const r = validateShotList(withSteps(steps), "pathfinder-pro");
+    assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+  });
+
+  test("refuses any other align, and align on a click, a wait or a step outside a frame", () => {
+    const cases: [string, unknown][] = [
+      ["align start", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: "start" }],
+      ["align END", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: "END" }],
+      ["align center", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: "center" }],
+      ["align empty", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: "" }],
+      ["align true", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: true }],
+      ["align null", { frame: "Rate widget designer", scrollTo: { text: "a" }, align: null }],
+      ["align on a click", { frame: "Rate widget designer", click: { text: "a" }, align: "end" }],
+      ["align on a wait", { frame: "Rate widget designer", waitFor: { text: "a" }, align: "end" }],
+      ["align on a page click", { click: "#a", align: "end" }],
+      ["align with a bad target", { frame: "Rate widget designer", scrollTo: "#a", align: "end" }],
+    ];
+    for (const [name, step] of cases) {
+      const r = validateShotList(withSteps([step]), "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), /steps\[0\]/, name);
+    }
+  });
+});
+
 describe("extraOriginVerdict: GET only, to the origin the shot being captured names (R-95 A-2)", () => {
   const list = { extraOrigins: [HS] };
   const naming = { extraOrigin: HS };

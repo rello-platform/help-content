@@ -1191,8 +1191,8 @@
       }
     },
     "pfp.my-rates.lenders": {
-      "alt": "My Rates. Lenders explains how your lenders compete, Your lenders lists each lender with its status, and Add a lender sits below.",
-      "shotAt": "2026-12-11T13:02:09.531Z",
+      "alt": "My Rates. Your lenders lists each lender with its status, one lender's pay is open with Lender-paid, Borrower-paid and Save and turn on, and Add a lender sits below.",
+      "shotAt": "2026-12-11T13:55:29.266Z",
       "markers": [
         {
           "n": 1,
@@ -1200,7 +1200,7 @@
           "x": 0.1611,
           "y": 0.05,
           "w": 0.6778,
-          "h": 0.9475
+          "h": 0.935
         },
         {
           "n": 2,
@@ -1208,18 +1208,18 @@
           "x": 0.1611,
           "y": 0.1225,
           "w": 0.6778,
-          "h": 0.4925
+          "h": 0.48
         }
       ],
       "desktop": {
-        "file": "pfp.my-rates.lenders.desktop.bbb85e75.webp",
+        "file": "pfp.my-rates.lenders.desktop.66e5870a.webp",
         "w": 2880,
         "h": 3200
       },
       "phone": {
-        "file": "pfp.my-rates.lenders.phone.a7ff966c.webp",
+        "file": "pfp.my-rates.lenders.phone.31bde328.webp",
         "w": 1170,
-        "h": 2532
+        "h": 5160
       }
     },
     "pfp.my-rates.match-all-confirm": {
@@ -1508,61 +1508,61 @@
       }
     },
     "pfp.rate-widget.buttons": {
-      "alt": "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address.",
-      "shotAt": "2026-12-11T12:49:37.012Z",
+      "alt": "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address, and Next: Points.",
+      "shotAt": "2026-12-11T13:53:11.536Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.buttons.desktop.afcf4286.webp",
+        "file": "pfp.rate-widget.buttons.desktop.ac58af5e.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.buttons.phone.6f685708.webp",
+        "file": "pfp.rate-widget.buttons.phone.b5f95ae4.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.rate-widget.list": {
-      "alt": "The Rate Widget page listing your widget, Website rates, with Edit and + New rate widget.",
-      "shotAt": "2026-12-11T12:51:14.536Z",
+      "alt": "The Rate Widget page listing your widget, Website rates, with Copy code, Copy link, Edit and + New rate widget.",
+      "shotAt": "2026-12-11T13:52:38.800Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.list.desktop.682d1fba.webp",
+        "file": "pfp.rate-widget.list.desktop.64247143.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.list.phone.fd497806.webp",
+        "file": "pfp.rate-widget.list.phone.3e0bc4db.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.rate-widget.loans": {
-      "alt": "The rate widget's Loans step, step 1 of 6: presets such as Most Popular, and the loans the widget shows.",
-      "shotAt": "2026-12-11T12:49:16.965Z",
+      "alt": "The rate widget's Loans step, step 1 of 6: the loans the widget shows, + Add a loan and Next: Look.",
+      "shotAt": "2026-12-11T13:52:50.048Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.loans.desktop.8d08e871.webp",
+        "file": "pfp.rate-widget.loans.desktop.9a6b6151.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.loans.phone.a3d06fd2.webp",
+        "file": "pfp.rate-widget.loans.phone.78be8981.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.rate-widget.look": {
-      "alt": "The rate widget's Look step, step 2 of 6: Table, Tiles, Rounded, Stack, Strip and Ticker, with the live preview.",
-      "shotAt": "2026-12-11T12:49:26.927Z",
+      "alt": "The rate widget's Look step, step 2 of 6: layouts such as Stack, Strip and Ticker, and Next: Colors.",
+      "shotAt": "2026-12-11T13:53:01.718Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.look.desktop.9e255a36.webp",
+        "file": "pfp.rate-widget.look.desktop.07a12ea2.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.look.phone.be9814a0.webp",
+        "file": "pfp.rate-widget.look.phone.12050742.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1838,8 +1838,8 @@
       }
     },
     "pfp.setup.identity": {
-      "alt": "The identity page, where you add your licensing info and logo.",
-      "shotAt": "2026-12-11T12:51:03.204Z",
+      "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      "shotAt": "2026-12-11T13:52:28.194Z",
       "markers": [
         {
           "n": 1,
@@ -1851,12 +1851,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.setup.identity.desktop.a42666e1.webp",
+        "file": "pfp.setup.identity.desktop.3c8b7509.webp",
         "w": 2880,
         "h": 2200
       },
       "phone": {
-        "file": "pfp.setup.identity.phone.6fcb3e87.webp",
+        "file": "pfp.setup.identity.phone.5db72fca.webp",
         "w": 1170,
         "h": 3300
       }

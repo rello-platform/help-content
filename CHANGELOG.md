@@ -8,7 +8,15 @@
   "Changes not saved." line and its Retry, which the five pfp.rate-widget.* shots draw only because the runner aborts the
   editor's autosave PUT (R-101); PathfinderPro's own editors use the same card, so a list-wide hide would also hide a
   save error those screens should show.
-- Types only for the package (`HelpShot.hide`): no consumer needs a new tag.
+- R-104 (HA-46): a frame `scrollTo` may say `align: "end"`. The target's foot then goes to the foot of the frame's view,
+  24 px left below it, instead of its top to the top. Made for a step whose control (Next, Save) sits below more than
+  the 718 px frame can show at once: the picture keeps the control the step presses, with as much as fits above it.
+  `validateShotList` refuses any other `align`, and `align` on a click, a wait or a page step.
+- R-104 pictures: pfp.setup.identity is scrolled to Save changes; the rate widget's loans, look and buttons shots put
+  Next at the foot of the frame's view; the widget list's phone picture scrolls the frame into view;
+  pfp.my-rates.lenders' phone picture is 1720 px tall, holding the whole lenders card. Their alts describe the new
+  pictures.
+- Types only for the package (`HelpShot.hide`, the scrollTo `align`): no consumer needs a new tag.
 
 ## Unreleased (R-95 A-2, R-101: the runner reaches PathfinderPro's local Home Scout inside its frame; repo tooling and shot list)
 

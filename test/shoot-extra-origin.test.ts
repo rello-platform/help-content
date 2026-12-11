@@ -95,6 +95,14 @@ function demoHandler(hsOrigin: string) {
   };
 }
 
+/**
+ * R-104: the framed page reports where it is scrolled, by a GET the runner lets out: its scrollY, its view height and
+ * the far block's top and bottom in the document. The last report is where the picture was taken.
+ */
+const SCROLL_REPORT =
+  `var reports=0;addEventListener("scroll",function(){var r=document.getElementById("far").getBoundingClientRect();reports+=1;` +
+  `fetch("/scrolled?y="+Math.round(scrollY)+"&vh="+innerHeight+"&top="+Math.round(r.top+scrollY)+"&bottom="+Math.round(r.bottom+scrollY)+"&n="+reports,{cache:"no-store"}).then(function(x){return x.text();}).catch(function(){});});`;
+
 /** The framed app's page: loading line, then the list; Edit opens step 1 and sends every request the runner must sort. */
 function framedPage(s: FramedState, thirdOrigin: string): string {
   const sends =
@@ -110,8 +118,8 @@ function framedPage(s: FramedState, thirdOrigin: string): string {
     `<div id="list"><div>Website rates</div>${twice}${lookalikes}<button type="button" id="edit">Edit</button>` +
     `<span data-help-mask="date">${s.dateText}</span> <span id="plain">${s.plainText}</span>` +
     `<img alt="" width="10" height="10" src="${thirdOrigin}/pixel.png"></div>` +
-    `<div id="step">Step 1 of 6</div>${badge}<div style="height:1200px"></div><div style="height:200px;background:#2563eb;color:#fff">Far down</div>` +
-    `<script>${reveal}document.getElementById("edit").onclick=function(){${sends}};</script></body></html>`
+    `<div id="step">Step 1 of 6</div>${badge}<div style="height:1200px"></div><div id="far" style="height:200px;background:#2563eb;color:#fff">Far down</div><div style="height:100px"></div>` +
+    `<script>${reveal}${SCROLL_REPORT}document.getElementById("edit").onclick=function(){${sends}};</script></body></html>`
   );
 }
 
@@ -133,6 +141,11 @@ async function startApps(): Promise<Apps> {
       const path = new URL(req.url ?? "/", "https://localhost").pathname;
       if (path === "/bounce") {
         res.writeHead(302, { Location: `${thirdOrigin}/after-bounce` });
+        res.end();
+        return;
+      }
+      if (path === "/scrolled") {
+        res.writeHead(204, { "Cache-Control": "no-store" });
         res.end();
         return;
       }
@@ -361,6 +374,30 @@ describe("R-95 A-2: a frame scrollTo step brings its target to the top of the fr
     const run = await shoot([shot({ steps: [{ frame: TITLE, scrollTo: { text: "Far down" } }], markers: [] })]);
     assert.equal(run.code, 0, run.lines.join("\n"));
     assert.notEqual(desktopFile(), still);
+  });
+
+  test("R-104: align end puts the target's foot 24 px above the foot of the frame's view; without it, its top 80 px below the top", async () => {
+    const last = (): { y: number; vh: number; top: number; bottom: number } => {
+      const hit = apps.hs.requests.filter((r) => r.startsWith("GET /scrolled?")).pop();
+      assert.ok(hit, "the framed page reported no scroll");
+      const q = new URLSearchParams(hit.slice("GET /scrolled?".length));
+      const n = (k: string): number => Number(q.get(k) ?? Number.NaN);
+      return { y: n("y"), vh: n("vh"), top: n("top"), bottom: n("bottom") };
+    };
+    apps.hs.requests.length = 0;
+    const end = await shoot([shot({ steps: [{ frame: TITLE, scrollTo: { text: "Far down" }, align: "end" }], markers: [] })]);
+    assert.equal(end.code, 0, end.lines.join("\n"));
+    const e = last();
+    assert.equal(e.y, e.bottom + 24 - e.vh, JSON.stringify(e));
+    const endPicture = desktopFile();
+    freshRoot();
+    apps.hs.requests.length = 0;
+    const start = await shoot([shot({ steps: [{ frame: TITLE, scrollTo: { text: "Far down" } }], markers: [] })]);
+    assert.equal(start.code, 0, start.lines.join("\n"));
+    const s = last();
+    assert.equal(s.y, s.top - 80, JSON.stringify(s));
+    assert.notEqual(s.y, e.y);
+    assert.notEqual(desktopFile(), endPicture);
   });
 
   test("control: a scrollTo target the frame does not have fails the step by name", async () => {

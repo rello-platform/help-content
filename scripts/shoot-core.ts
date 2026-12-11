@@ -208,7 +208,7 @@ function onlyKeys(o: Record<string, unknown>, keys: readonly string[], path: str
 }
 
 function checkStep(step: unknown, path: string, errors: string[]): void {
-  const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { press }, each a non-empty string`;
+  const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { select, value } | { press }, each a non-empty string`;
   if (!isObj(step)) return void errors.push(shape);
   const keys = Object.keys(step).sort().join(",");
   if (keys === "click" || keys === "waitFor" || keys === "press") {
@@ -216,6 +216,7 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
     return;
   }
   if (keys === "fill,value" && nonEmpty(step.fill) && typeof step.value === "string") return;
+  if (keys === "select,value" && nonEmpty(step.select) && nonEmpty(step.value)) return;
   errors.push(shape);
 }
 
@@ -891,6 +892,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         if ("click" in step) await page.locator(step.click).click();
         else if ("waitFor" in step) await page.locator(step.waitFor).waitFor({ state: "visible" });
         else if ("fill" in step) await page.locator(step.fill).fill(step.value);
+        else if ("select" in step) await page.locator(step.select).selectOption(step.value, { timeout: 5000 });
         else await page.keyboard.press(step.press);
       } catch (err) {
         throw new ShotFailure(`step ${j + 1} ${JSON.stringify(step)} failed at ${width}: ${message(err)}`);

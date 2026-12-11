@@ -11,6 +11,7 @@
  * - R-89 (a5-191 DISCOVERED 261211 item 2): the shot list's `allowPost` paths are the only non-GET requests that reach
  *   the app; any other POST, the same path with a query or another method, and anything off the origin stay aborted.
  * - DISCOVERED 261211 item 5: the shot list's `hide` selectors are not in the picture (a dev tool's own badge).
+ * - Prompt 199 i: a `select` step picks an option, and the page sees the change.
  *
  * Servers and temp folders are made in before()/beforeEach(), never in a describe callback (a throw there drops tests).
  */
@@ -30,7 +31,7 @@ const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
 const SHOT = "guard.page";
 
-type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge";
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select";
 interface State {
   kind: Kind;
   /** The canvas's fill colour. */
@@ -64,7 +65,9 @@ function page(s: State, otherOrigin: string): string {
           ? `<img id="pic" alt="" width="20" height="20" src="${otherOrigin}/pixel.png">`
           : s.kind === "chain-picture"
             ? `<img id="pic" alt="" width="20" height="20" src="/img-out">`
-            : s.kind === "badge"
+            : s.kind === "select"
+              ? `<select id="pick" onchange="document.getElementById('ready').style.display=this.value==='Sole proprietorship'?'block':'none'"><option value="">Choose…</option><option>Corporation</option><option>Sole proprietorship</option></select>`
+              : s.kind === "badge"
               ? `<div id="badge" style="position:fixed;left:0;bottom:0;width:90px;height:30px;background:#dc2626;color:#fff">3 Issues</div>`
               : "";
   // R-89: one click sends every kind of non-GET the runner must sort, then shows #ready once all have settled.
@@ -442,5 +445,22 @@ describe("DISCOVERED 261211 item 5: the shot list's hide selectors are not in th
     const run = await shoot();
     assert.equal(run.code, 0, run.lines.join("\n"));
     assert.notEqual(desktopFile(), plain);
+  });
+});
+
+describe("prompt 199 i: a select step picks an option the way a person does", () => {
+  test("the option is picked and the page's change handler runs", async () => {
+    apps.state.kind = "select";
+    const run = await shoot(shot({ steps: [{ select: "#pick", value: "Sole proprietorship" }, { waitFor: "#ready" }] }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.failed, []);
+  });
+
+  test("control: a value the select doesn't offer fails the shot by name, and no picture is written", async () => {
+    apps.state.kind = "select";
+    const run = await shoot(shot({ steps: [{ select: "#pick", value: "Trust" }, { waitFor: "#ready" }] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.match(run.failed[0]?.reason ?? "", /step 1 .*"select":"#pick".*failed/);
+    assert.ok(!existsSync(manifestFile()));
   });
 });

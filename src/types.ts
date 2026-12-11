@@ -343,6 +343,8 @@ export type HelpShotStep =
   | { click: string }
   | { waitFor: string }
   | { fill: string; value: string }
+  /** Prompt 199 i: picks the option of a native <select> whose value or label is `value` (Playwright selectOption). */
+  | { select: string; value: string }
   | { press: string };
 
 export interface HelpShot {

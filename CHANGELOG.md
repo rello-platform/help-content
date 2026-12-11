@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (R-103: a shot's own hide list; the fifth shoot)
+
+- A shot may carry its own `hide`: CSS selectors hidden (visibility only, nothing moves) in that shot alone, in the
+  page and the shot's frames, on top of the list's `hide`. `validateShotList` checks it as it checks the list's: a
+  non-empty list of non-blank selectors. A selector that can't be used fails the shot by name. Made for Home Scout's
+  "Changes not saved." line and its Retry, which the five pfp.rate-widget.* shots draw only because the runner aborts the
+  editor's autosave PUT (R-101); PathfinderPro's own editors use the same card, so a list-wide hide would also hide a
+  save error those screens should show.
+- Types only for the package (`HelpShot.hide`): no consumer needs a new tag.
+
 ## Unreleased (R-95 A-2, R-101: the runner reaches PathfinderPro's local Home Scout inside its frame; repo tooling and shot list)
 
 - A shot list may name `extraOrigins: ["https://localhost:<port>"]`: exactly one entry, https, the host `localhost`, an

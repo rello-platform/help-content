@@ -441,6 +441,12 @@ export interface HelpShot {
      * stays aborted. Shot only in an `--https` run. Left out: nothing leaves the probed origin.
      */
     extraOrigin?: string;
+    /**
+     * R-103: CSS selectors this shot alone hides (visibility only, nothing moves), in the page and the shot's frames, on
+     * top of the list's `hide`. For a shoot artefact on one screen that a real user never sees (Home Scout's "Changes not
+     * saved." line after the runner aborts its autosave PUT). Left out: only the list's `hide`.
+     */
+    hide?: string[];
 }
 export interface HelpShotList {
     app: string;

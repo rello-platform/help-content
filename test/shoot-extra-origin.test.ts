@@ -398,6 +398,15 @@ describe("R-95 A-2: masks and the hide list apply inside the frame", () => {
     assert.equal(desktopFile(), plain);
   });
 
+  test("R-103: a badge in the frame, in the shot's own hide: the picture is byte-identical to the frame without it", async () => {
+    assert.equal((await shoot([shot({ hide: ["nextjs-portal"] })])).code, 0);
+    const plain = desktopFile();
+    freshRoot();
+    apps.framed.badge = true;
+    assert.equal((await shoot([shot({ hide: ["nextjs-portal"] })])).code, 0);
+    assert.equal(desktopFile(), plain);
+  });
+
   test("control: the same badge not listed changes the picture", async () => {
     assert.equal((await shoot()).code, 0);
     const plain = desktopFile();

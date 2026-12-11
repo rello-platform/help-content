@@ -218,6 +218,36 @@ describe("validateShotList: allowPost and hide (R-89; DISCOVERED 261211 items 2 
   });
 });
 
+describe("validateShotList: a shot's own hide list (R-103: Home Scout's save line in the five rate-widget shots)", () => {
+  const withShotHide = (hide: unknown): Record<string, any> => {
+    const l = clone(pfp) as Record<string, any>;
+    l.shots[0].hide = hide;
+    return l;
+  };
+
+  test("accepts a shot's hide list of CSS selectors, and a shot without one", () => {
+    for (const hide of [undefined, ["[data-builder-save-status][data-kind='error']"], ["#x", ".y ~ button"]]) {
+      const r = validateShotList(hide === undefined ? clone(pfp) : withShotHide(hide), "pathfinder-pro");
+      assert.equal(r.ok, true, `${JSON.stringify(hide)}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses a shot hide that is not a list, an empty list, a blank or non-string selector", () => {
+    const cases: [string, unknown, RegExp][] = [
+      ["not a list", "#x", /shots\[0\]\.hide/],
+      ["empty list", [], /shots\[0\]\.hide/],
+      ["blank", [" "], /shots\[0\]\.hide\[0\]/],
+      ["non-string", [7], /shots\[0\]\.hide\[0\]/],
+      ["second blank", ["#x", ""], /shots\[0\]\.hide\[1\]/],
+    ];
+    for (const [name, hide, msg] of cases) {
+      const r = validateShotList(withShotHide(hide), "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), msg, name);
+    }
+  });
+});
+
 describe("allowedPost: the exact listed path on the probed origin, and nothing in the raw URL after it (R-89, HA-861)", () => {
   const ORIGIN = "http://localhost:3006";
   const list = { allowPost: ["/api/dev/stand-in", "/api/dev/help-shoot-signature-host/v1/install-html"] };

@@ -19,6 +19,12 @@
  *     and an array `body`, every `routes` value is a list, and `search.index` is there. Only then is the cache
  *     swapped (bundle, commit and ETag together).
  *
+ * Asset addresses (R-96): the bundle names its pictures as paths on the content host (`/<app>/img/<sha8>.webp`), which
+ * an app's page would ask its own host for. A loaded bundle carries them absolute (`<base><path>`): every
+ * `images[*].desktop.src` and `.phone.src`, and a video's `src`, `captions` and `poster`. Only a path starting with one
+ * `/` is changed. Routes, `goTo` paths and link hrefs are the app's own pages and are left alone. The sha256 is checked
+ * on the bytes as published, before this.
+ *
  * Outcomes (R-4, never an empty bundle for a failure):
  *   - `ok`: the current bundle; `checkedAt` is this check.
  *   - `stale`: a check failed and the last good bundle is served; `checkedAt` is when that bundle was last confirmed.
@@ -136,6 +142,32 @@ function bundleOf(raw, appSlug, pointer) {
         throw invalid("the bundle has no search index");
     return raw;
 }
+/** `holder[key]`, when it is a path on the content host (one leading `/`), joined to the base. Anything else stays. */
+function onContentHost(holder, key, base) {
+    if (!isObject(holder))
+        return;
+    const v = holder[key];
+    if (typeof v !== "string" || !/^\/(?![/\\])/.test(v))
+        return;
+    // The join the bundle itself is fetched with, so a base with a path keeps it (`new URL(v, base)` would drop it).
+    holder[key] = new URL(`${base}${v}`).href;
+}
+/** R-96, in place on the freshly parsed bundle: every asset address becomes absolute on the content host. */
+function resolveAssets(bundle, base) {
+    const images = bundle.images;
+    if (isObject(images)) {
+        for (const image of Object.values(images)) {
+            if (!isObject(image))
+                continue;
+            onContentHost(image.desktop, "src", base);
+            onContentHost(image.phone, "src", base);
+        }
+    }
+    for (const article of bundle.articles) {
+        for (const key of ["src", "captions", "poster"])
+            onContentHost(article.video, key, base);
+    }
+}
 /** One loader per app; all loaders for the same `baseUrl|appSlug` share one cache. */
 export function createHelpLoader(opts) {
     if (!isObject(opts))
@@ -230,6 +262,7 @@ export function createHelpLoader(opts) {
         if (sha !== pointer.bundleSha256)
             throw invalid(`bundle sha256 ${sha.slice(0, 12)}… does not match current.json's ${pointer.bundleSha256.slice(0, 12)}… (${pointer.commit})`);
         const bundle = bundleOf(parseJson(bytes, "the bundle"), appSlug, pointer);
+        resolveAssets(bundle, base);
         // The swap: bundle, commit and ETag move together, so a 304 can never vouch for a bundle the cache doesn't hold.
         e.bundle = bundle;
         e.commit = pointer.commit;

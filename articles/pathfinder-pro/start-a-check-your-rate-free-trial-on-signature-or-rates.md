@@ -21,7 +21,6 @@ shots:
   - id: pfp.upgrade.signature
   - id: pfp.upgrade.cyr-confirm
   - id: pfp.upgrade.cyr-started
-    standIn: true
   - id: pfp.cyr.pages-list
 video: coming-soon
 related:

@@ -18,7 +18,6 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Page on]
 shots:
   - id: pfp.cyr.nmls-required
-    standIn: true
   - id: pfp.setup.identity
     standIn: true
   - id: pfp.cyr.page-on

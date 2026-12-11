@@ -25,6 +25,7 @@ shots:
   - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.pay-editor
   - id: pfp.my-rates.team-lenders
+  - id: pfp.my-rates.team-lenders-member
 video: coming-soon
 related:
   - set-the-sample-borrower-behind-your-rates
@@ -82,7 +83,7 @@ Click your name in the top right corner. In the menu, choose **My Rates**. Find 
 Read the line at the top of the card. If it says your company owner has locked lenders and pricing, you use the company's settings. There is nothing for you to change. You can stop here.
 :::
 
-:::step{title="Choose which lenders you use" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Choose which lenders you use" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
 If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself. If your company has no pay for that lender, a pay form opens instead. Fill it in as in the next step.
 :::
 

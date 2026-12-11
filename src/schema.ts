@@ -541,15 +541,15 @@ function validateShots(v: unknown, out: Issues): HelpShotRef[] {
 }
 
 /** R-111: the video file names in front matter: lowercase words joined by hyphens, then the kind's extension. */
-export const VIDEO_FILE_PATTERN = {
+const VIDEO_FILE_PATTERN = {
   src: /^[a-z0-9]+(?:-[a-z0-9]+)*\.mp4$/,
   captions: /^[a-z0-9]+(?:-[a-z0-9]+)*\.vtt$/,
   poster: /^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/,
 } as const;
 /** R-111: the article types a video belongs to. */
-export const VIDEO_ARTICLE_TYPES: readonly HelpArticleType[] = ["how-to", "getting-started"];
+const VIDEO_ARTICLE_TYPES: readonly HelpArticleType[] = ["how-to", "getting-started"];
 /** R-111: a chapter id (the player's anchor is `video-<id>`). */
-export const CHAPTER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CHAPTER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Characters a plain-text chapter title may not hold (Markdown and markup). */
 const NOT_PLAIN = /[*_`[\]{}<>#|\\]/;
 

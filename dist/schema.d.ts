@@ -101,16 +101,6 @@ export declare const FRONT_MATTER_KEYS: readonly string[];
  * path there (e.g. `shots.pfp.rate-widget.list.markers`), so an issue names the marker as `<base>[<i>]`.
  */
 export declare function validateMarkers(raw: unknown, file: string, base: string): Checked<HelpMarker[]>;
-/** R-111: the video file names in front matter: lowercase words joined by hyphens, then the kind's extension. */
-export declare const VIDEO_FILE_PATTERN: {
-    readonly src: RegExp;
-    readonly captions: RegExp;
-    readonly poster: RegExp;
-};
-/** R-111: the article types a video belongs to. */
-export declare const VIDEO_ARTICLE_TYPES: readonly HelpArticleType[];
-/** R-111: a chapter id (the player's anchor is `video-<id>`). */
-export declare const CHAPTER_ID_PATTERN: RegExp;
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */
 export declare function validateFrontMatter(raw: unknown, file: string, ctx: FrontMatterContext): Checked<HelpArticleFrontMatter>;
 /** Checks one app's files together: slugs, links between articles, featured and seeAlso, and that every file is this app's. */

@@ -17,7 +17,7 @@ shots:
   - id: pfp.get-started.rates
   - id: pfp.setup.identity
   - id: pfp.my-rates.sample-borrower
-  - id: pfp.my-rates.custom-assumptions
+  - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.lenders
   - id: pfp.settings.compliance
   - id: pfp.rate-widget.list
@@ -54,7 +54,7 @@ Open **Add your Licensing Info and Logo**. Type your personal NMLS number and yo
 Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
-:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**, to use your sample borrower for every loan type it fits.
 :::
 

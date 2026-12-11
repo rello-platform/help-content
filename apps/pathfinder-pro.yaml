@@ -7,7 +7,7 @@ name: PathfinderPro
 helpTitle: PathfinderPro Help
 otherBrandsAllowed: []
 # Keys the front matter uses. PFP maps its plan state to these (SPEC-HELP-CENTER-PFP §5 pfpHelpPlanKeys).
-# Plans on sale: FACTS-PFP-HELP-261209.md §1.2 (live pricing page, 2026-12-09 18:19Z). Full is not on sale (R-11).
+# Plans on sale: FACTS-PFP-HELP-261209.md §1.2 (live pricing page, 2026-12-09 18:19Z). Full isn't sold here (R-11; R-109, PathfinderPro #1289).
 plans:
   signature:
     name: Signature

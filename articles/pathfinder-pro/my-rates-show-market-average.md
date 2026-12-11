@@ -21,7 +21,7 @@ shots:
   - id: pfp.my-rates.todays-rates
   - id: pfp.my-rates.lenders
   - id: pfp.my-rates.sample-borrower
-  - id: pfp.my-rates.custom-assumptions
+  - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.team-lenders
 related:
   - how-the-rates-your-clients-see-are-made
@@ -59,7 +59,7 @@ Add more lenders and turn them on, so more lenders compete for that loan type. S
 Under **Set Your Default Assumptions**, check the credit score and loan amount make sense for most of your loans. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
-:::step{title="Give the loan type its own borrower" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Give the loan type its own borrower" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Give that loan type its own borrower, like a jumbo loan amount, then press **Save**. See [[give-a-loan-type-its-own-sample-borrower]].
 :::
 

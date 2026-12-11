@@ -17,6 +17,7 @@ quickAnswer: >-
 path: [Your name, My Rates, Custom Assumptions]
 shots:
   - id: pfp.my-rates.custom-assumptions
+  - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.set-default
   - id: pfp.my-rates.match-all-confirm
 video: coming-soon
@@ -49,7 +50,7 @@ Scroll down to **Custom Assumptions**, below your sample borrower.
 Press the tab for the kind of loan, then find the loan type in the list.
 :::
 
-:::step{title="Open its assumptions" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Open its assumptions" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 Press **Assumptions for this rate** on that loan type. To start from your default borrower, press **Set to Default**.
 :::
 

@@ -218,6 +218,47 @@ describe("brand words: allowed", () => {
   });
 });
 
+describe("brand words: the Full PathfinderPro offer's two phrases, in PathfinderPro articles only (R-109)", () => {
+  // The words PathfinderPro shows (#1289, full-pfp-availability.ts:40, :43 @ 7f27f118), typed here so a change to them shows red.
+  const COMES = "Full PathfinderPro comes with every Rallyroo plan";
+  const SEE = "See Rallyroo plans";
+
+  it("allows both phrases in an article's body and quick answer, bold or plain, before a full stop", () => {
+    const body = `Where a button would be, it says **${COMES}**, with a **${SEE}** link.\n\n${COMES}. ${SEE}.`;
+    const md = article({ body, quickAnswer: `It says ${COMES}, with a ${SEE} link.` });
+    const bundle = accepted(build({ articles: { "save-your-widget": md } }));
+    const a = onlyArticle(bundle);
+    assert.match(blocksText(a.body), new RegExp(`it says ${COMES}, with a ${SEE} link\\.`));
+    assert.match(inlineText(a.quickAnswer), new RegExp(`It says ${COMES}, with a ${SEE} link\\.`));
+  });
+
+  it("refuses a lone Rallyroo plan in the same article: only the whole phrases are allowed", () => {
+    refusedBy(buildBody(`It says **${SEE}**.\n\nEvery Rallyroo plan includes it.`), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a phrase run into another word: See Rallyroo plansX", () => {
+    refusedBy(buildBody(`Press **${SEE}X** to open them.`), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses a phrase in another case: see rallyroo plans", () => {
+    refusedBy(buildBody("Press see rallyroo plans to open them."), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses hellorallyroo beside the phrase", () => {
+    refusedBy(buildBody(`Press **${SEE}**. It opens hellorallyroo.com/pricing.`), "brand", /hellorallyroo/);
+  });
+
+  it("refuses the phrases outside articles: a PathfinderPro glossary meaning", () => {
+    const glossary = `app: pathfinder-pro\nterms:\n  - term: Full plan\n    meaning: "${COMES}. ${SEE}."\n`;
+    refusedBy(buildBody("Open the page and press Save.", { glossary }), "brand", /"Rallyroo"/);
+  });
+
+  it("refuses the phrase in another app's article (HomeReady)", () => {
+    const md = article({ body: `Press **${SEE}** to compare.`, plans: "[basic]", routes: "[/dashboard/settings]" });
+    refusedBy(build({ app: "home-ready", articles: { "save-your-widget": md } }), "brand", /"Rallyroo"/);
+  });
+});
+
 // ─── Tokens, HTML, links ─────────────────────────────────────────────────────────────────────────────────────────
 
 describe("name tokens", () => {

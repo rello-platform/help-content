@@ -208,7 +208,7 @@ export default {
       persona: "rates",
       path: "/dashboard/settings/compliance",
       steps: [],
-      alt: "The licensing page, with Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
+      alt: "The licensing page. A note at the top says credit pull is part of Full PathfinderPro, which comes with every plan, with a link to see the plans. Below it, Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -305,7 +305,7 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [],
-      alt: "The plans page: your current package at the top, then a card for each plan and add-on you can move to.",
+      alt: "The plans page: your current package at the top, then a card for each plan and add-on you can move to. On a wide screen, the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -315,7 +315,11 @@ export default {
       // these heights stayed until that card's words were allowed.
       // R-106 point 1 (Rallyroo KA): an upgrade screen may name Rallyroo, so HA-864's refusal is withdrawn and the frame is
       // tall enough for the plan choices (sixth shoot, prompt 269).
-      height: { desktop: 2400, phone: 3900 },
+      // Prompt 272 (PathfinderPro #1289 @ 7f27f118, measured on br-solitary-moon-afsb0e2v): the Full PathfinderPro card now
+      // ends with "Full PathfinderPro comes with every Rallyroo plan" and its link (desktop 2572-2640 px, phone 4271-4359 px;
+      // the card's heading 2216 / 3688). Desktop is tall enough to hold that line. Phone can't (the runner's cap is 4000), so it
+      // stops above the card: a cut card would show the offer without its words. Switch to Rates (3566-3610) stays in view.
+      height: { desktop: 2720, phone: 3650 },
     },
     {
       id: "pfp.settings.billing",
@@ -364,6 +368,25 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+    },
+    {
+      // HA-1021 (R-110, prompt 272): "Continue without add-ons" shows only after a refused checkout that carried an add-on
+      // (PricingClient.tsx:494-512 @ 7f27f118). &cyr=1 starts Check Your Rate on. The buyer is on the made-up retry domain,
+      // so the route answers 503 "Checkout isn't available right now" before it reads any add-on, any database or Rello
+      // (api/public/checkout/route.ts:133, demo-answers.ts:897-903). The same one POST pfp.checkout.retry lets out.
+      id: "pfp.checkout.without-add-ons",
+      persona: "rates",
+      path: "/checkout?plan=pathfinder-rates&cycle=month&cyr=1",
+      steps: [
+        { fill: "input[type='email']", value: "buyer@retry.example" },
+        { click: "button:has-text('Continue to secure checkout')" },
+        { waitFor: "div[role='alert'] a:has-text('Continue without add-ons')" },
+      ],
+      alt: "Checkout for Rates with Check Your Rate added, after Continue to secure checkout: the answer under the button, with Try again and Continue without add-ons.",
+      markers: [{ n: 1, kind: "box", target: "article div[role='alert']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      allowRequest: { method: "POST", path: "/api/public/checkout" },
     },
     // R-69 A (PathfinderPro #1272 @ 6295404e, star-shots.ts SHOT_HOOKS): the Check Your Rate editor's steps and Go Live.
     {
@@ -668,6 +691,26 @@ export default {
       height: { desktop: 2000 },
     },
     {
+      // HA-1023 (R-110, prompt 272): the steps that say press Save need one loan type's assumptions open. The first
+      // "Assumptions for this rate" in Custom Assumptions (RateTypeCoverageSection.tsx:1014-1031 @ 7f27f118) opens
+      // AssumptionsForm, which only reads (GET /api/agent/assumptions/<type>, AssumptionsForm.tsx:160). The marker is the
+      // opened panel: the sibling after the expanded button's row. No new data-help name (orphan rule).
+      id: "pfp.my-rates.assumptions-open",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [
+        { click: "[data-help='my-rates-custom-assumptions'] button[aria-expanded='false']:has-text('Assumptions for this rate') >> nth=0" },
+        { waitFor: "[data-help='my-rates-custom-assumptions'] button[aria-expanded='true']:has-text('Assumptions for this rate')" },
+        { waitFor: "[data-help='my-rates-custom-assumptions'] div:has(> button[aria-expanded='true']) + div button:has-text('Save')" },
+      ],
+      alt: "One loan type's Assumptions for this rate opened under Custom Assumptions on My Rates: its sample borrower, with Save.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-custom-assumptions'] div:has(> button[aria-expanded='true']) + div" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // At 390 wide the opened panel runs past the 844 px view, so Save fell below it: the view holds the whole panel.
+      height: { phone: 1300 },
+    },
+    {
       id: "pfp.my-rates.set-default",
       persona: "rates",
       path: "/dashboard/rates",
@@ -912,9 +955,11 @@ export default {
         // R-106: the view starts at the step's subtitle (measured on br-cool-cloud-afqen4dy, framed page: subtitle 552, Copy
         // code 642, the Home Scout pages row and its locked "Comes with Rallyroo" button 1115 to 1159; view 718). Desktop holds
         // Copy code and the whole row. On phone they span 1119 to 1941, so Copy code, the step's control, wins (R-104 rule 3).
+        // HA-1024 (R-110, prompt 272): a taller phone view can't help: the designer frame stays ~714 px tall (1200 and 1700 px
+        // views tried on br-solitary-moon-afsb0e2v), and Copy code to the locked row's end is 822 px. The alt says where it shows.
         { frame: "Rate widget designer", scrollTo: { text: "Copy the code into your website, or share your rates another way." } },
       ],
-      alt: "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. Lower down, Add to one of your Home Scout pages has a locked button.",
+      alt: "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. On a wide screen, lower down, Add to one of your Home Scout pages has a locked button.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
@@ -1163,11 +1208,16 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }],
-      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm.",
+      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. Below, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
       markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-plan-preview']" }],
       // R-100: each amount carries data-help-mask="price" and each line's date data-help-mask="date" (PlanSwitchPanel.tsx).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
+      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 / 844 px view. The view
+      // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
+      // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
+      // still cut it), so the offer is never drawn without its words.
+      height: { desktop: 1700, phone: 2600 },
     },
     {
       id: "pfp.upgrade.plan-confirm",
@@ -1180,10 +1230,15 @@ export default {
         { click: "[data-help='upgrade-plan-review']" },
         { waitFor: "[data-help='upgrade-plan-confirm']" },
       ],
-      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change.",
+      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. Behind it, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
       markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-plan-confirm']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
+      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 / 844 px view. The view
+      // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
+      // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
+      // still cut it), so the offer is never drawn without its words.
+      height: { desktop: 1700, phone: 2600 },
     },
     {
       id: "pfp.cyr.page-address",

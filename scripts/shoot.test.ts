@@ -10,7 +10,7 @@ import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import type { HelpShotList } from "../src/types.js";
 import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
-import { allowedPost, checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
+import { allowedPost, allowedRequest, checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -253,5 +253,79 @@ describe("allowedPost: the exact listed path on the probed origin, and nothing i
       ["empty allowPost", { allowPost: [] }, `${ORIGIN}/api/dev/stand-in`],
     ];
     for (const [name, l, url] of cases) assert.equal(allowedPost(l, url, ORIGIN), false, name);
+  });
+});
+
+describe("validateShotList: a shot's allowRequest (R-97)", () => {
+  const withShot = (allowRequest: unknown): Record<string, any> => {
+    const l = clone(pfp) as Record<string, any>;
+    l.shots[0].allowRequest = allowRequest;
+    return l;
+  };
+
+  test("accepts one PATCH to a plain /api/ path", () => {
+    for (const path of ["/api/check-your-rate", "/api/dev/stand-in", "/api/a/b-c_d.e/1"]) {
+      const r = validateShotList(withShot({ method: "PATCH", path }), "pathfinder-pro");
+      assert.equal(r.ok, true, `${path}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses another method, a path that is not a plain /api/ path, an extra or missing key, and more than one", () => {
+    const patch = (path: unknown) => ({ method: "PATCH", path });
+    const cases: [string, unknown, RegExp][] = [
+      ["POST", { method: "POST", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["PUT", { method: "PUT", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["DELETE", { method: "DELETE", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["lowercase", { method: "patch", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["no method", { path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["no path", { method: "PATCH" }, /allowRequest\.path/],
+      ["not /api/", patch("/dashboard/settings"), /allowRequest\.path/],
+      ["a lookalike prefix", patch("/apix/save"), /allowRequest\.path/],
+      ["no leading slash", patch("api/save"), /allowRequest\.path/],
+      ["protocol-relative", patch("//api/save"), /allowRequest\.path/],
+      ["full URL", patch("http://localhost:3006/api/save"), /allowRequest\.path/],
+      ["query", patch("/api/save?x=1"), /allowRequest\.path/],
+      ["empty query", patch("/api/save?"), /allowRequest\.path/],
+      ["fragment", patch("/api/save#x"), /allowRequest\.path/],
+      ["trailing slash", patch("/api/save/"), /allowRequest\.path/],
+      ["bare prefix", patch("/api/"), /allowRequest\.path/],
+      ["dot segment", patch("/api/../save"), /allowRequest\.path/],
+      ["single dot segment", patch("/api/./save"), /allowRequest\.path/],
+      ["encoded", patch("/api/%2e%2e/save"), /allowRequest\.path/],
+      ["non-string path", patch(7), /allowRequest\.path/],
+      ["extra key", { method: "PATCH", path: "/api/save", body: "x" }, /allowRequest: unknown key "body"/],
+      ["two in a list", [patch("/api/a"), patch("/api/b")], /allowRequest: must be/],
+      ["a string", "PATCH /api/save", /allowRequest: must be/],
+      ["null", null, /allowRequest: must be/],
+    ];
+    for (const [name, value, message] of cases) {
+      const r = validateShotList(withShot(value), "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), message, name);
+    }
+  });
+
+  test("the list-level allowPost rule is unchanged: /api/dev/ only", () => {
+    const r = validateShotList({ ...(clone(pfp) as Record<string, any>), allowPost: ["/api/check-your-rate"] }, "pathfinder-pro");
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.errors.join("\n"), /allowPost\[0\]/);
+  });
+});
+
+describe("allowedRequest: the shot's one method and exact path on the probed origin (R-97, HA-861)", () => {
+  const ORIGIN = "http://localhost:3006";
+  const named = { allowRequest: { method: "PATCH" as const, path: "/api/check-your-rate" } };
+
+  test("admits exactly the named method and path", () => {
+    assert.equal(allowedRequest(named, "PATCH", `${ORIGIN}/api/check-your-rate`, ORIGIN), true);
+  });
+
+  test("refuses another method, a query or fragment (empty ones too), a trailing slash, another path or origin, no allowance", () => {
+    const url = `${ORIGIN}/api/check-your-rate`;
+    for (const method of ["POST", "PUT", "DELETE", "GET", "patch"]) assert.equal(allowedRequest(named, method, url, ORIGIN), false, method);
+    for (const other of [`${url}?`, `${url}#`, `${url}?x=1`, `${url}#x`, `${url}/`, `${url}/more`, `${ORIGIN}/api/check-your`, "http://localhost:3007/api/check-your-rate", "http://127.0.0.1:3006/api/check-your-rate", "/api/check-your-rate"]) {
+      assert.equal(allowedRequest(named, "PATCH", other, ORIGIN), false, other);
+    }
+    assert.equal(allowedRequest({}, "PATCH", url, ORIGIN), false);
   });
 });

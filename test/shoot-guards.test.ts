@@ -13,6 +13,8 @@
  *   the origin stay aborted. The page receives the listed POST's answer (HA-865).
  * - DISCOVERED 261211 item 5: the shot list's `hide` selectors are not in the picture (a dev tool's own badge).
  * - Prompt 199 i: a `select` step picks an option, and the page sees the change.
+ * - R-97: a shot's `allowRequest` lets out one named PATCH, during that shot only; the page receives its answer.
+ * - R-93: the `price` mask kind is a known one.
  *
  * Servers and temp folders are made in before()/beforeEach(), never in a describe callback (a throw there drops tests).
  */
@@ -32,7 +34,7 @@ const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
 const SHOT = "guard.page";
 
-type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select";
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select" | "patch" | "price";
 interface State {
   kind: Kind;
   /** The canvas's fill colour. */
@@ -70,20 +72,28 @@ function page(s: State, otherOrigin: string): string {
               ? `<select id="pick" onchange="document.getElementById('ready').style.display=this.value==='Sole proprietorship'?'block':'none'"><option value="">Choose…</option><option>Corporation</option><option>Sole proprietorship</option></select>`
               : s.kind === "badge"
               ? `<div id="badge" style="position:fixed;left:0;bottom:0;width:90px;height:30px;background:#dc2626;color:#fff">3 Issues</div>`
-              : "";
+              : s.kind === "price"
+                ? `<span data-help-mask="price">$99 a month</span>`
+                : "";
   // R-89: one click sends every kind of non-GET the runner must sort, then shows #ready once all have settled.
   const posts =
     s.kind === "posts"
       ? `Promise.allSettled([fetch("/api/dev/stand-in",{method:"POST",body:"a"}),fetch("/api/save",{method:"POST",body:"b"}),fetch("/api/dev/stand-in?x=1",{method:"POST",body:"c"}),fetch("/api/dev/stand-in",{method:"PUT",body:"d"}),fetch("/api/dev/stand-in-302",{method:"POST",body:"e"}),fetch("${otherOrigin}/api/dev/stand-in",{method:"POST",body:"f",mode:"no-cors"}),fetch("/api/dev/stand-in?",{method:"POST",body:"g"})]).then(function(r){document.getElementById("ready").setAttribute("data-ok",String(r[0].status==="fulfilled"&&r[0].value.ok));document.getElementById("ready").style.display="block";});return;`
       : "";
+  // R-97: one click sends the PATCH a shot may name, then everything that must not get through. #ready's data-seen is
+  // what the PAGE got for the first PATCH ("409:nmls_required", or "blocked"), so a test sees the answer arrive (HA-865).
+  const patches =
+    s.kind === "patch"
+      ? `var u="/api/check-your-rate",send=function(url,m,more){return fetch(url,Object.assign({method:m,body:"{}"},more||{}));},ready=document.getElementById("ready");send(u,"PATCH").then(function(r){return r.json().then(function(b){ready.setAttribute("data-seen",r.status+":"+b.error);});}).catch(function(){ready.setAttribute("data-seen","blocked");}).then(function(){return Promise.allSettled([send(u,"POST"),send(u,"PUT"),send(u,"DELETE"),send(u+"?x=1","PATCH"),send(u+"?","PATCH"),send(u+"/","PATCH"),send("/api/other","PATCH"),send("${otherOrigin}"+u,"PATCH",{mode:"cors"}),send("/api/patch-redirect","PATCH")]);}).then(function(){ready.style.display="block";});return;`
+      : "";
   const ws =
     s.kind === "ws"
       ? `var w=new WebSocket("ws://"+location.host+"/socket");w.onopen=function(){w.send("audit-save");};w.onerror=function(){};`
       : "";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Guard fixture</title><style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guard fixture</title><style>
 body{margin:0;background:#fff;font:16px sans-serif}#holder{${s.holderCss}}#target{width:50px;height:40px;background:#16a34a;${s.targetCss}}#ready{display:none}
 </style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div><div id="at-final" style="display:none">final</div>
-<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${posts}${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
+<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${posts}${patches}${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
 }
 
 /** A WebSocket handshake and the first text frames, by hand: enough to count what a page delivers. */
@@ -134,6 +144,18 @@ async function startApps(): Promise<Apps> {
     if ((req.method ?? "GET") !== "GET") nonGet.push(`${req.method ?? "?"} ${req.url ?? ""}`);
     if (path === "/api/dev/stand-in-302") {
       res.writeHead(302, { Location: `${otherOrigin}/after-post` });
+      res.end();
+      return;
+    }
+    // R-97: the named PATCH answers 409, as the app's stand-in does. A 307 keeps the method, so a followed redirect would
+    // reach /api/after-patch as a PATCH and be recorded.
+    if (path === "/api/check-your-rate" && req.method === "PATCH") {
+      res.writeHead(409, { "Content-Type": "application/json" });
+      res.end('{"error":"nmls_required"}');
+      return;
+    }
+    if (path === "/api/patch-redirect") {
+      res.writeHead(307, { Location: "/api/after-patch" });
       res.end();
       return;
     }
@@ -468,5 +490,90 @@ describe("prompt 199 i: a select step picks an option the way a person does", ()
     assert.equal(run.code, 1, run.lines.join("\n"));
     assert.match(run.failed[0]?.reason ?? "", /step 1 .*"select":"#pick".*failed/);
     assert.ok(!existsSync(manifestFile()));
+  });
+});
+
+describe("R-97: a shot's allowRequest lets out the one PATCH it names, during that shot only", () => {
+  const NAMED = { method: "PATCH" as const, path: "/api/check-your-rate" };
+  const OTHER = "guard.other";
+  const seen = (value: string) => shot({ steps: [{ click: "#go" }, { waitFor: `#ready[data-seen="${value}"]` }] });
+
+  async function shootShots(shots: HelpShot[]): Promise<ShootRun & { lines: string[] }> {
+    const lines: string[] = [];
+    const [first, ...more] = shots;
+    assert.ok(first);
+    const run = await runShoot({ root, list: { ...list(first), shots: [first, ...more] }, launch, now: () => new Date("2026-12-10T06:00:00Z"), log: (l) => lines.push(l) });
+    return { ...run, lines };
+  }
+
+  test("the named PATCH reaches the app once and the page receives its 409; every other non-GET is aborted", async () => {
+    apps.state.kind = "patch";
+    const run = await shoot({ ...seen("409:nmls_required"), allowRequest: NAMED });
+    assert.deepEqual(run.failed, [], `the page never saw the 409: ${run.lines.join("\n")}`);
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const d = apps.demo.origin;
+    const url = `${d}/api/check-your-rate`;
+    assert.deepEqual(apps.demo.nonGet, ["PATCH /api/check-your-rate"], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, [`PATCH ${url}`], JSON.stringify(run.allowed));
+    assert.ok(run.lines.includes(`ALLOWED PATCH ${url} (${SHOT} desktop): the shot's allowRequest names this path`), run.lines.join("\n"));
+    for (const r of [`POST ${url}`, `PUT ${url}`, `DELETE ${url}`, `PATCH ${url}?x=1`, `PATCH ${url}?`, `PATCH ${url}/`, `PATCH ${d}/api/other`, `PATCH ${apps.other.origin}/api/check-your-rate`, `PATCH ${d}/api/patch-redirect`]) {
+      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
+    }
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+  });
+
+  test("the same PATCH during another shot of the same run stays aborted, and that page never gets an answer", async () => {
+    apps.state.kind = "patch";
+    const run = await shootShots([
+      { ...seen("409:nmls_required"), allowRequest: NAMED },
+      { ...seen("blocked"), id: OTHER },
+    ]);
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, ["PATCH /api/check-your-rate"], JSON.stringify(apps.demo.nonGet));
+    assert.equal(run.allowed.length, 1);
+    assert.ok(run.lines.some((l) => l.startsWith(`ABORTED PATCH ${apps.demo.origin}/api/check-your-rate (${OTHER} desktop):`)), run.lines.join("\n"));
+  });
+
+  test("the naming shot may come second: the shot before it still can't send it", async () => {
+    apps.state.kind = "patch";
+    const run = await shootShots([
+      { ...seen("blocked"), id: OTHER },
+      { ...seen("409:nmls_required"), allowRequest: NAMED },
+    ]);
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, ["PATCH /api/check-your-rate"], JSON.stringify(apps.demo.nonGet));
+  });
+
+  test("both widths of the naming shot get it, and each is logged with its width", async () => {
+    apps.state.kind = "patch";
+    const run = await shoot({ ...seen("409:nmls_required"), allowRequest: NAMED, widths: ["desktop", "phone"] });
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, ["PATCH /api/check-your-rate", "PATCH /api/check-your-rate"]);
+    for (const width of ["desktop", "phone"]) assert.ok(run.lines.some((l) => l.startsWith("ALLOWED PATCH ") && l.includes(`(${SHOT} ${width})`)), width);
+  });
+
+  test("a named PATCH that answers a redirect is aborted and never followed", async () => {
+    apps.state.kind = "patch";
+    const run = await shoot({ ...seen("blocked"), allowRequest: { method: "PATCH", path: "/api/patch-redirect" } });
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, ["PATCH /api/patch-redirect"], "the redirect's target was requested, or the named PATCH was not sent");
+    assert.ok(run.lines.some((l) => l.startsWith(`ABORTED PATCH ${apps.demo.origin}/api/patch-redirect `) && /redirect \(307\)/.test(l)), run.lines.join("\n"));
+  });
+
+  test("control: with no allowRequest, no PATCH reaches the app", async () => {
+    apps.state.kind = "patch";
+    const run = await shoot(seen("blocked"));
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, [], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, []);
+  });
+});
+
+describe("R-93: the price mask kind is a known one", () => {
+  test("a data-help-mask=\"price\" element is masked with no unknown-kind note", async () => {
+    apps.state.kind = "price";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.lines.filter((l) => l.startsWith("NOTE ")), []);
   });
 });

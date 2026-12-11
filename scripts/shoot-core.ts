@@ -9,6 +9,7 @@
  *   3. Each shot runs in a fresh browser context per width. Every request that is not a GET is aborted in the
  *      browser, so a click can never write; the one exception is a POST to a path the shot list names in `allowPost`
  *      (R-89: a dev-only stand-in the app answers in a shoot), on the probed origin, matched exactly, never redirected.
+ *      A shot's `allowRequest` (R-97) lets out one named PATCH the same way, during that shot only.
  *      Every selector in the list's `hide` is hidden (visibility only) before the capture. Markers are read from their targets' boxes as fractions of the desktop
  *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
  *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
@@ -42,25 +43,40 @@ export const WEBP_QUALITY = 0.8;
 /** R-89: an `allowPost` path: a plain dev-only app path, no query, no fragment, no percent-encoding. */
 const ALLOW_POST_PATH = /^\/api\/dev\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
 
+/** R-97: a shot's `allowRequest` path: ALLOW_POST_PATH's character rule, for any app route under /api/. */
+const ALLOW_REQUEST_PATH = /^\/api\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
+const isPlainPath = (path: unknown, rule: RegExp): boolean => typeof path === "string" && rule.test(path) && !path.split("/").some((seg) => seg === "." || seg === "..");
+
 /**
- * R-89: true only for a URL on the probed origin whose path the list's `allowPost` names exactly, with no query and no
- * fragment. HA-861: the raw string is checked too, because `new URL()` turns an empty "?" or "#" into an empty
- * `search`/`hash`, and a request that keeps its "?" is not the listed path.
+ * The path of a URL on the probed origin with no query and no fragment, or null. HA-861: the raw string is checked, not
+ * `search`/`hash`: `new URL()` turns an empty "?" or "#" into an empty one, and a request that keeps its "?" is not the
+ * named path.
  */
-export function allowedPost(list: Pick<HelpShotList, "allowPost">, url: string, probedOrigin: string): boolean {
-  if (!list.allowPost || list.allowPost.length === 0) return false;
-  if (url.includes("?") || url.includes("#")) return false;
+function barePath(url: string, probedOrigin: string): string | null {
+  if (url.includes("?") || url.includes("#")) return null;
   let u: URL;
   try {
     u = new URL(url);
   } catch {
-    return false;
+    return null;
   }
-  return u.origin === probedOrigin && u.search === "" && u.hash === "" && list.allowPost.includes(u.pathname);
+  return u.origin === probedOrigin ? u.pathname : null;
+}
+
+/** R-89: true only for a URL on the probed origin whose bare path the list's `allowPost` names exactly. */
+export function allowedPost(list: Pick<HelpShotList, "allowPost">, url: string, probedOrigin: string): boolean {
+  const path = barePath(url, probedOrigin);
+  return path !== null && (list.allowPost?.includes(path) ?? false);
+}
+
+/** R-97: true only for the method and the exact bare path the shot being captured names, on the probed origin. */
+export function allowedRequest(shot: Pick<HelpShot, "allowRequest">, method: string, url: string, probedOrigin: string): boolean {
+  const named = shot.allowRequest;
+  return named !== undefined && method === named.method && barePath(url, probedOrigin) === named.path;
 }
 export const SHOT_SCALE: Record<HelpShotWidthName, number> = { desktop: 2, phone: 3 };
 /** The mask kinds apps declare with `data-help-mask` (R-27). The runner masks every `[data-help-mask]`, these and any other. */
-export const MASK_KINDS = ["rate", "date", "count", "time"] as const;
+export const MASK_KINDS = ["rate", "date", "count", "time", "price"] as const;
 export const MASK_EVERY_KIND = "[data-help-mask]";
 /** A marker that moved more than this (a fraction of the picture) means the old picture no longer matches its markers. */
 export const MARKER_MOVED = 0.005;
@@ -121,7 +137,7 @@ export interface ShootRun {
   skipped: { id: string; reason: string }[];
   /** Every request aborted because it was not a GET, as "<METHOD> <url>". */
   aborted: string[];
-  /** R-89: every POST let through because the shot list names its path in `allowPost`, as "POST <url>". */
+  /** Every non-GET let through, as "<METHOD> <url>": a POST in the list's `allowPost` (R-89) or a shot's `allowRequest` (R-97). */
   allowed: string[];
   needsALook: NeedsALookEntry[];
   /** Picture files deleted because the manifest no longer names them. */
@@ -236,7 +252,7 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     if (!Array.isArray(a) || a.length === 0 || a.length > 4) errors.push("allowPost: must be a list of 1 to 4 app paths, or left out");
     else {
       a.forEach((path: unknown, i: number) => {
-        if (typeof path !== "string" || !ALLOW_POST_PATH.test(path) || path.split("/").some((seg) => seg === "." || seg === "..")) {
+        if (!isPlainPath(path, ALLOW_POST_PATH)) {
           errors.push(`allowPost[${i}]: ${JSON.stringify(path)} must be a plain /api/dev/… path (letters, digits, - _ . /; no query, no dot segment)`);
         }
       });
@@ -272,8 +288,18 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     const ids = new Set<string>();
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
-      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height? }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height"], p, errors);
+      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest? }`);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest"], p, errors);
+      // R-97: one named PATCH this shot alone may send. An object, not a list, so a shot can't name two.
+      if (s.allowRequest !== undefined) {
+        const r = s.allowRequest;
+        if (!isObj(r)) errors.push(`${p}.allowRequest: must be { method: "PATCH", path }, or left out`);
+        else {
+          onlyKeys(r, ["method", "path"], `${p}.allowRequest`, errors);
+          if (r.method !== "PATCH") errors.push(`${p}.allowRequest.method: must be "PATCH", not ${JSON.stringify(r.method)}`);
+          if (!isPlainPath(r.path, ALLOW_REQUEST_PATH)) errors.push(`${p}.allowRequest.path: ${JSON.stringify(r.path)} must be a plain /api/… path (letters, digits, - _ . /; no query, no dot segment)`);
+        }
+      }
       // R-59: a shot's own viewport height, per width, for a target taller than the list's view (the app never changes
       // for a picture). Whole CSS px, 1 to 4000.
       if (s.height !== undefined) {
@@ -824,14 +850,21 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
           await route.abort("blockedbyclient");
           return;
         }
-        if (req.method() === "POST" && allowedPost(ctx.list, req.url(), probed)) {
-          // R-89: a dev-only stand-in the shot list names. Sent once, never redirected: a 3xx is aborted, not followed.
-          ctx.allowed.push(`POST ${req.url()}`);
-          ctx.log(`ALLOWED POST ${req.url()} (${shot.id} ${width}): the shot list's allowPost names this path`);
+        // The two non-GETs let out: the list's dev-only POSTs (R-89) and the one PATCH this shot names (R-97; `shot` is
+        // the shot being captured, so no other shot gets it). Sent once, never redirected: a 3xx is aborted, not followed.
+        const named =
+          req.method() === "POST" && allowedPost(ctx.list, req.url(), probed)
+            ? "the shot list's allowPost names this path"
+            : allowedRequest(shot, req.method(), req.url(), probed)
+              ? "the shot's allowRequest names this path"
+              : null;
+        if (named !== null) {
+          ctx.allowed.push(`${req.method()} ${req.url()}`);
+          ctx.log(`ALLOWED ${req.method()} ${req.url()} (${shot.id} ${width}): ${named}`);
           const answer = await route.fetch({ maxRedirects: 0 });
           if (answer.status() >= 300 && answer.status() < 400) {
-            ctx.aborted.push(`POST ${req.url()}`);
-            ctx.log(`ABORTED POST ${req.url()} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a POST`);
+            ctx.aborted.push(`${req.method()} ${req.url()}`);
+            ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${req.method()}`);
             await route.abort("blockedbyclient");
             return;
           }

@@ -46,6 +46,7 @@ async function worker(bindings: Record<string, string>): Promise<Miniflare> {
   return new Miniflare(
     convertV4MiniflareOptions({
       modules: true,
+      cf: false, // no fetch of workers.cloudflare.com/cf.json: tests open no connection off this machine
       script: workerScript(),
       compatibilityDate: compatibilityDate(),
       r2Buckets: ["HELP_CONTENT"],

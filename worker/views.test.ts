@@ -47,6 +47,7 @@ async function start(withOther = false): Promise<Miniflare> {
   const m = new Miniflare(
     convertV4MiniflareOptions({
       modules: true,
+      cf: false, // no fetch of workers.cloudflare.com/cf.json: tests open no connection off this machine
       script: script(),
       compatibilityDate: compatibilityDate(),
       r2Buckets: ["HELP_CONTENT"],

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (R-111: help videos, and the first one, Get started with Signature)
+
+- Videos live in the repo under `videos/<app>/`; a how-to or getting-started article's front matter names its `.mp4`,
+  `.vtt`, optional `.webp` poster and `chapters`. The build refuses a missing file, a wrong type, an MP4 that is not
+  H.264 or not fast-start or has sound, a file over its limit (MP4 10 MB), chapters out of order, a repeated chapter id,
+  a chapter at or past the end, and a video on an explainer or faq. `durationSeconds` is measured from the MP4, never
+  typed (a typed one is an unknown key).
+- The bundle's ready video is R-111 point 3's shape: `status`, `src`, `captions`, `poster?`, `transcript` (the steps),
+  `durationSeconds`, `chapters`; the files at `/<app>/video/<sha8>.<mp4|vtt|webp>`, made absolute by the loader (R-96).
+  `BUILD` prints `videos ready X of Y slots`.
+- Publish uploads the files to R2, content-addressed and append-only. The Worker serves `/<app>/video/<sha8>.<ext>` with
+  its content type and immutable caching; an MP4 answers a byte range with 206 and Content-Range, a range past the end
+  with 416, and an R2 failure with 503.
+- `npm run record` records an article's video from `shots/<app>.videos.ts` with the picture runner's fence and masks on
+  every frame, and `--assemble` writes the H.264 MP4 (yuv420p, fast-start, silent), WebVTT captions (the step words)
+  and WebP poster.
+- Types for the package: `HelpVideoChapter`; a ready `HelpVideo` gains `durationSeconds` and `chapters`;
+  `HelpVideoFrontMatter` names files, not URLs, and has no `transcript`.
+- get-started-with-signature has its video (2:36, 7 chapters).
+
 ## Unreleased (R-106: the Home Scout pages row in the Add to Website picture; shot list only, not in the package)
 
 - pfp.rate-widget.add-to-website starts its frame view at the step's subtitle: on desktop Copy code and the whole "Add to

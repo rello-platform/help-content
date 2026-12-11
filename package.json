@@ -45,6 +45,7 @@
     "build": "tsx scripts/build.ts",
     "publish:ci": "node scripts/publish-ci.mjs",
     "shoot": "tsx scripts/shoot.ts",
+    "record": "tsx scripts/record.ts",
     "reach": "tsx scripts/reach.ts",
     "preview": "tsx scripts/preview.ts"
   },

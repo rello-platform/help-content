@@ -21,7 +21,34 @@ shots:
   - id: pfp.my-rates.lenders
   - id: pfp.settings.compliance
   - id: pfp.email-signature.page
-video: coming-soon
+# R-111: recorded by `npm run record` from shots/pathfinder-pro.videos.ts (one chapter per step; the running time is
+# measured from the file by the build).
+video:
+  src: get-started-with-signature.mp4
+  captions: get-started-with-signature.vtt
+  poster: get-started-with-signature.webp
+  chapters:
+    - id: open-get-started
+      title: "Open Get started"
+      startSeconds: 0
+    - id: add-your-licensing-info-and-logo
+      title: "Add your licensing info and logo"
+      startSeconds: 22
+    - id: set-your-sample-borrower
+      title: "Set your sample borrower"
+      startSeconds: 43
+    - id: turn-on-your-lenders
+      title: "Turn on your lenders"
+      startSeconds: 67
+    - id: set-how-youre-paid
+      title: "Set how you're paid"
+      startSeconds: 81
+    - id: confirm-your-licensed-states
+      title: "Confirm your licensed states"
+      startSeconds: 103
+    - id: make-your-signature-and-add-it-to-your-email
+      title: "Make your signature and add it to your email"
+      startSeconds: 122
 related:
   - set-the-sample-borrower-behind-your-rates
   - turn-on-your-lenders-and-set-how-youre-paid

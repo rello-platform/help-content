@@ -99,6 +99,37 @@ browser (Workers Builds and publish.yml stay browser-free). `npm run test:shoot`
 (`npx playwright install --only-shell chromium`, about 200 MB under `~/Library/Caches/ms-playwright`). Then it runs
 the browser tests against `test/fixture-app/`.
 
+## Record a help video (R-111)
+
+A how-to or getting-started article may have a video. Its files live in the repo under `videos/<app>/` (lowercase,
+hyphenated names: an `.mp4`, a `.vtt` and an optional `.webp` poster), and the article's front matter names them:
+
+```yaml
+video:
+  src: get-started-with-signature.mp4
+  captions: get-started-with-signature.vtt
+  poster: get-started-with-signature.webp
+  chapters:
+    - id: open-get-started
+      title: "Open Get started"
+      startSeconds: 0
+```
+
+The build refuses a missing file, a wrong type (by name or by its bytes), an MP4 that is not H.264, not fast-start or
+has a sound track, a file over its limit (MP4 10 MB, VTT 100 KB, poster 1 MB), chapters out of order, a repeated
+chapter id, a chapter at or past the end, and a video on any other kind of article. It measures `durationSeconds` from
+the MP4 (it is never typed) and emits R-111's object: `src`, `captions` and `poster` at
+`/<app>/video/<sha8>.<ext>`, the transcript (the article's steps), `durationSeconds` and `chapters`. Publish uploads the
+files to R2 under those content-addressed keys; the Worker serves them with their content type, immutable caching and,
+for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't be read).
+
+`npm run record -- --app <app> --article <slug> --work <dir outside the repo> [--db-branch <br-…>] [--branch-expires
+<ISO>] [--https] [--step <n>]` records the article from `shots/<app>.videos.ts` (scripts/record-core.ts) on the app
+running locally on its demo branch, as for the pictures: the same mode probe, fenced browser and masks, painted before
+every frame. Run it once per persona the plan names, then with `--assemble` to write `videos/<app>/<slug>.*` and print
+the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
+the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at.
+
 ## Publishing (P-3): every push to main, no step to remember
 
 Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it

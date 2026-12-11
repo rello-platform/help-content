@@ -20,6 +20,7 @@ quickAnswer: >-
 path: [Pricing, Continue to secure checkout]
 shots:
   - id: pfp.checkout.page
+  - id: pfp.checkout.without-add-ons
   - id: pfp.checkout.retry
 related:
   - get-started-with-signature
@@ -51,7 +52,7 @@ Read the message under the button. It says what to change, and whether anything 
 If it asks for your email, type it in **Your email**, like name@example.com. If you already have an account, sign in instead.
 :::
 
-:::step{title="Continue without the add-on" shot="pfp.checkout.page"}
+:::step{title="Continue without the add-on" shot="pfp.checkout.without-add-ons"}
 If an add-on isn't offered, press **Continue without add-ons**.
 :::
 

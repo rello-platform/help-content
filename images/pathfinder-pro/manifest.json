@@ -95,6 +95,30 @@
         "h": 2532
       }
     },
+    "pfp.checkout.without-add-ons": {
+      "alt": "Checkout for Rates with Check Your Rate added, after Continue to secure checkout: the answer under the button, with Try again and Continue without add-ons.",
+      "shotAt": "2026-12-11T19:21:36.046Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.5507,
+          "y": 0.6578,
+          "w": 0.3069,
+          "h": 0.1622
+        }
+      ],
+      "desktop": {
+        "file": "pfp.checkout.without-add-ons.desktop.7326b9f6.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.checkout.without-add-ons.phone.6e376273.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.cyr.apply-link": {
       "alt": "Ready to quote on Check Your Rate: the Apply-now link row says Missing, with an empty field and Save.",
       "shotAt": "2026-12-11T16:53:16.966Z",
@@ -1118,6 +1142,30 @@
         "h": 2532
       }
     },
+    "pfp.my-rates.assumptions-open": {
+      "alt": "One loan type's Assumptions for this rate opened under Custom Assumptions on My Rates: its sample borrower, with Save.",
+      "shotAt": "2026-12-11T19:37:54.476Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1792,
+          "y": 0.0889,
+          "w": 0.6417,
+          "h": 0.5833
+        }
+      ],
+      "desktop": {
+        "file": "pfp.my-rates.assumptions-open.desktop.8729f724.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.my-rates.assumptions-open.phone.e71e4335.webp",
+        "w": 1170,
+        "h": 3900
+      }
+    },
     "pfp.my-rates.custom-assumptions": {
       "alt": "Custom Assumptions on My Rates: a tab for each kind of loan (a list on a phone), and Assumptions for this rate on each loan type.",
       "shotAt": "2026-12-11T16:59:36.239Z",
@@ -1517,8 +1565,8 @@
       }
     },
     "pfp.rate-widget.add-to-website": {
-      "alt": "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. Lower down, Add to one of your Home Scout pages has a locked button.",
-      "shotAt": "2026-12-11T17:09:00.661Z",
+      "alt": "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. On a wide screen, lower down, Add to one of your Home Scout pages has a locked button.",
+      "shotAt": "2026-12-11T19:38:25.303Z",
       "markers": [],
       "desktop": {
         "file": "pfp.rate-widget.add-to-website.desktop.dab3028c.webp",
@@ -1655,16 +1703,16 @@
       }
     },
     "pfp.settings.compliance": {
-      "alt": "The licensing page, with Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
-      "shotAt": "2026-12-11T16:59:36.239Z",
+      "alt": "The licensing page. A note at the top says credit pull is part of Full PathfinderPro, which comes with every plan, with a link to see the plans. Below it, Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
+      "shotAt": "2026-12-11T19:33:50.091Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.compliance.desktop.c90cff25.webp",
+        "file": "pfp.settings.compliance.desktop.b4c81f3f.webp",
         "w": 2880,
         "h": 2860
       },
       "phone": {
-        "file": "pfp.settings.compliance.phone.0c710a76.webp",
+        "file": "pfp.settings.compliance.phone.195fc1c4.webp",
         "w": 1170,
         "h": 6450
       }
@@ -1982,66 +2030,66 @@
       }
     },
     "pfp.upgrade.plan-confirm": {
-      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. Behind it, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
+      "shotAt": "2026-12-11T19:39:41.334Z",
       "markers": [
         {
           "n": 1,
           "kind": "box",
           "x": 0.3222,
-          "y": 0.3267,
+          "y": 0.4082,
           "w": 0.3556,
-          "h": 0.3467
+          "h": 0.1835
         }
       ],
       "desktop": {
-        "file": "pfp.upgrade.plan-confirm.desktop.046189c1.webp",
+        "file": "pfp.upgrade.plan-confirm.desktop.ca48861a.webp",
         "w": 2880,
-        "h": 1800
+        "h": 3400
       },
       "phone": {
-        "file": "pfp.upgrade.plan-confirm.phone.d505ad41.webp",
+        "file": "pfp.upgrade.plan-confirm.phone.b6809986.webp",
         "w": 1170,
-        "h": 2532
+        "h": 7800
       }
     },
     "pfp.upgrade.plan-preview": {
-      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. Below, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
+      "shotAt": "2026-12-11T19:36:52.366Z",
       "markers": [
         {
           "n": 1,
           "kind": "box",
           "x": 0.1771,
-          "y": 0.4759,
+          "y": 0.4872,
           "w": 0.3014,
-          "h": 0.2
+          "h": 0.1059
         }
       ],
       "desktop": {
-        "file": "pfp.upgrade.plan-preview.desktop.d0845edc.webp",
+        "file": "pfp.upgrade.plan-preview.desktop.1f3164a5.webp",
         "w": 2880,
-        "h": 1800
+        "h": 3400
       },
       "phone": {
-        "file": "pfp.upgrade.plan-preview.phone.194b9144.webp",
+        "file": "pfp.upgrade.plan-preview.phone.cf4eb279.webp",
         "w": 1170,
-        "h": 2532
+        "h": 7800
       }
     },
     "pfp.upgrade.signature": {
-      "alt": "The plans page: your current package at the top, then a card for each plan and add-on you can move to.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "alt": "The plans page: your current package at the top, then a card for each plan and add-on you can move to. On a wide screen, the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
+      "shotAt": "2026-12-11T19:32:49.801Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.upgrade.signature.desktop.ef40968f.webp",
+        "file": "pfp.upgrade.signature.desktop.100f17c6.webp",
         "w": 2880,
-        "h": 4800
+        "h": 5440
       },
       "phone": {
-        "file": "pfp.upgrade.signature.phone.32538c20.webp",
+        "file": "pfp.upgrade.signature.phone.075bc48d.webp",
         "w": 1170,
-        "h": 11700
+        "h": 10950
       }
     }
   }

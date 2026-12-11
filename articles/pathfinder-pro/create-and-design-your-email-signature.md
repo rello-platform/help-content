@@ -16,7 +16,6 @@ path: [Your name, Email Signature, New signature]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.design
-  - id: pfp.email-signature.style-images
   - id: pfp.email-signature.style-colors
   - id: pfp.email-signature.style-loans
   - id: pfp.email-signature.buttons
@@ -51,7 +50,7 @@ Press **New signature**. It starts with your profile, your loans and design 01. 
 On **Design**, press one of the ten tiles, 01 to 10. The one you chose says **Selected**. Each design lays out the same details its own way.
 :::
 
-:::step{title="Add your photo and logo" shot="pfp.email-signature.style-images" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Add your photo and logo" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Press **Next: Style**. Under **Headshot**, press **Choose an image** and pick a square photo. Your **Logo** starts from your settings. Press **Change image** to use a different one.
 :::
 

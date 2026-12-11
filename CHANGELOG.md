@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (R-106: the Home Scout pages row in the Add to Website picture; shot list only, not in the package)
+
+- pfp.rate-widget.add-to-website starts its frame view at the step's subtitle: on desktop Copy code and the whole "Add to
+  one of your Home Scout pages" row, with its locked button, are in the picture; on phone Copy code is (the row is below
+  it, R-104 rule 3). Its alt describes the new picture. pfp.upgrade.signature is unchanged (held for PathfinderPro #1280).
+
 ## Unreleased (R-103: a shot's own hide list; the fifth shoot)
 
 - A shot may carry its own `hide`: CSS selectors hidden (visibility only, nothing moves) in that shot alone, in the

@@ -901,9 +901,12 @@ export default {
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
-        { frame: "Rate widget designer", scrollTo: { text: "Step 6 of 6" } },
+        // R-106: the view starts at the step's subtitle (measured on br-cool-cloud-afqen4dy, framed page: subtitle 552, Copy
+        // code 642, the Home Scout pages row and its locked "Comes with Rallyroo" button 1115 to 1159; view 718). Desktop holds
+        // Copy code and the whole row. On phone they span 1119 to 1941, so Copy code, the step's control, wins (R-104 rule 3).
+        { frame: "Rate widget designer", scrollTo: { text: "Copy the code into your website, or share your rates another way." } },
       ],
-      alt: "The rate widget's Add to Website step, step 6 of 6: the code to paste into your website and Copy code.",
+      alt: "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. Lower down, Add to one of your Home Scout pages has a locked button.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],

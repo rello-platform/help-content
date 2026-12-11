@@ -1493,16 +1493,16 @@
       }
     },
     "pfp.rate-widget.add-to-website": {
-      "alt": "The rate widget's Add to Website step, step 6 of 6: the code to paste into your website and Copy code.",
-      "shotAt": "2026-12-11T12:49:47.433Z",
+      "alt": "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. Lower down, Add to one of your Home Scout pages has a locked button.",
+      "shotAt": "2026-12-11T14:42:59.080Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.add-to-website.desktop.ab4f856f.webp",
+        "file": "pfp.rate-widget.add-to-website.desktop.be76089d.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.add-to-website.phone.22e435b1.webp",
+        "file": "pfp.rate-widget.add-to-website.phone.cce1186e.webp",
         "w": 1170,
         "h": 2532
       }

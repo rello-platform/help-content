@@ -72,7 +72,7 @@
       }
     },
     "pfp.cyr.apply-link": {
-      "alt": "Ready to quote on the Go Live step: the apply-now link row says Missing, and its field is open to type your link.",
+      "alt": "Ready to quote on Check Your Rate: the Apply-now link row says Missing, with an empty field and Save.",
       "shotAt": "2026-12-11T09:53:44.016Z",
       "markers": [
         {
@@ -192,7 +192,7 @@
       }
     },
     "pfp.cyr.nmls-required": {
-      "alt": "Turning the page on is refused: a box says your personal NMLS number is needed first, with a link to Identity.",
+      "alt": "Check Your Rate stays off: a box says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
       "shotAt": "2026-12-11T10:06:56.934Z",
       "markers": [
         {
@@ -681,7 +681,7 @@
       }
     },
     "pfp.email-signature.match-my-design": {
-      "alt": "Match my design, below the design tiles on the Design step.",
+      "alt": "The Match my design card on the Design step, with its button and its price.",
       "shotAt": "2026-12-11T09:46:22.901Z",
       "markers": [
         {
@@ -1023,7 +1023,7 @@
       }
     },
     "pfp.my-rates.custom-assumptions": {
-      "alt": "Custom Assumptions on My Rates, below the sample borrower.",
+      "alt": "Custom Assumptions on My Rates: a tab for each kind of loan (a list on a phone), and Assumptions for this rate on each loan type.",
       "shotAt": "2026-12-11T09:39:40.016Z",
       "markers": [
         {
@@ -1271,7 +1271,7 @@
       }
     },
     "pfp.my-rates.team-lenders-member": {
-      "alt": "Your company's lenders as a loan officer on a team sees them when the owner has unlocked them: the company's lenders and pay are filled in, with Stop using and Set my own pay, and lenders the company doesn't use have Use this lender.",
+      "alt": "A team loan officer's lenders when the owner has unlocked the team: company lenders show their pay with Stop using and Set my own pay; lenders the company doesn't use have Use this lender.",
       "shotAt": "2026-12-11T10:02:16.647Z",
       "markers": [
         {
@@ -1595,7 +1595,7 @@
       }
     },
     "pfp.setup.not-finished": {
-      "alt": "The identity page saying Your account didn't finish setting up, with Try again and Contact us.",
+      "alt": "Your licensing and logo page saying Your account didn't finish setting up, with Try again and Contact us.",
       "shotAt": "2026-12-11T09:52:07.205Z",
       "markers": [
         {

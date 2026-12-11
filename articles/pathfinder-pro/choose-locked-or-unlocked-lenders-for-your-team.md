@@ -16,7 +16,7 @@ quickAnswer: >-
   lenders and pricing. Pick **Unlocked** so each officer can change their own. New teams start Locked.
 path: [Your name, My Rates, Lenders and pricing for your team]
 shots:
-  - id: pfp.my-rates.team-lenders
+  - id: pfp.my-rates.team-choice
   - id: pfp.my-rates.team-lenders-member
 video: coming-soon
 related:
@@ -33,15 +33,15 @@ shortLink: team-lenders
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Open My Rates" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner and choose **My Rates**.
 :::
 
-:::step{title="Find the team card" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Find the team card" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}
 Find **Lenders and pricing for your team**.
 :::
 
-:::step{title="Pick Locked or Unlocked" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Pick Locked or Unlocked" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}
 Pick **Locked** or **Unlocked**. It saves right away and says what changed.
 :::
 

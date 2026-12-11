@@ -51,7 +51,7 @@ These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and 
 Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under the lender's name.
 :::
 
-:::step{title="Save your pay" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Save your pay" goTo="/dashboard/rates" guide="section:lenders"}
 If it asks for your comp or pay, the pay form is already open below the lender's name. Choose lender-paid or borrower-paid, fill in your pay, then press **Save and turn on**. If the lender is already on, the button says **Save compensation**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
@@ -73,7 +73,7 @@ On **My Rates**, find **Your company's lenders**. The line at the top says wheth
 If it says your company owner has locked lenders and pricing, you use the company's settings. Ask your owner to turn the lender on, or to unlock lenders. See [[choose-locked-or-unlocked-lenders-for-your-team]].
 :::
 
-:::step{title="If you can change your own" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="If you can change your own" goTo="/dashboard/rates" guide="section:lenders"}
 Press **Use again**, or **Use this lender** for one your company doesn't use. If your company has no pay set for it, fill in your own pay, then press **Save pay and use this lender**.
 :::
 

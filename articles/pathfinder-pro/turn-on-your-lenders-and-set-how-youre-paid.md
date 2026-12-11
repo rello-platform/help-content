@@ -62,7 +62,7 @@ Under **Your lenders**, press the lender's name. Its pay settings open. A new le
 Paid by the lender? Choose **Lender-paid (LPC)** and type your markup in **Markup % (LPC YSP target)**. Paid by the borrower? Choose **Borrower-paid (BPC)** and type your fee in **Fee charged**. For a dollar fee, tick **Dollar amount (uncheck for % of loan)**.
 :::
 
-:::step{title="Turn the lender on" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
+:::step{title="Turn the lender on" goTo="/dashboard/rates" guide="section:comp"}
 Press **Save and turn on**. The button reads **Saved ✓**, and the lender now says **On**. Next to it you may see **Updated** with a time, **Rates in**, or **No rates yet** until its first rate sheet arrives. Sometimes there is no time line at all.
 :::
 
@@ -82,15 +82,15 @@ Click your name in the top right corner. In the menu, choose **My Rates**. Find 
 Read the line at the top of the card. If it says your company owner has locked lenders and pricing, you use the company's settings. There is nothing for you to change. You can stop here.
 :::
 
-:::step{title="Choose which lenders you use" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Choose which lenders you use" goTo="/dashboard/rates" guide="section:lenders"}
 If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself. If your company has no pay for that lender, a pay form opens instead. Fill it in as in the next step.
 :::
 
-:::step{title="Set your own pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Set your own pay" goTo="/dashboard/rates" guide="section:lenders"}
 Did **Use this lender** open a pay form? Then your company has no pay for that lender, and the form is ready to fill in. For any other lender, press **Set my own pay** next to it. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save pay and use this lender** if the form opened from **Use this lender**. Otherwise press **Save my pay**.
 :::
 
-:::step{title="Go back to the company's settings" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Go back to the company's settings" goTo="/dashboard/rates" guide="section:lenders"}
 Changed your mind? Press **Use company settings** next to that lender.
 :::
 

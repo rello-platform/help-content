@@ -49,7 +49,7 @@ These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and 
 Click your name in the top right corner and choose **My Rates**. In **Today's rates**, find the row and read its **From** column.
 :::
 
-:::step{title="Set the lender's pay" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Set the lender's pay" goTo="/dashboard/rates" guide="section:lenders"}
 If it says **Set comp for** a lender, find that lender under **Your lenders**. Its pay form is already open below its name. Fill in your pay and save it. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 

@@ -17,7 +17,7 @@ path: [Your name, Settings & Billing, People, Add a person]
 shots:
   - id: pfp.get-started.cyr-team-owner
   - id: pfp.settings.people
-  - id: pfp.my-rates.team-lenders
+  - id: pfp.my-rates.team-choice
 video: coming-soon
 related:
   - get-started-with-check-your-rate
@@ -47,7 +47,7 @@ Open **Invite your loan officers**. Or choose **Settings & Billing** from the me
 Press **Team login**. Type their **First name**, **Last name** and **Email**. Press **Add**. Do this for each loan officer.
 :::
 
-:::step{title="Choose who sets lenders and pay" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Choose who sets lenders and pay" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}
 Open **My Rates**. Under **Lenders and pricing for your team**, choose **Locked** or **Unlocked**.
 :::
 

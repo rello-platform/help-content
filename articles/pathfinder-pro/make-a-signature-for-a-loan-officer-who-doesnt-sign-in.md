@@ -42,15 +42,15 @@ shortLink: signature-for-officer
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 
-:::step{title="Choose the kind of person" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+:::step{title="Choose the kind of person" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Scroll to **People**. Press **Loan officer without a login**.
 :::
 
-:::step{title="Add the loan officer" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+:::step{title="Add the loan officer" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Type their **First name**, **Last name** and **Email**. Press **Add**. Adding them buys one more extra signature. Its price shows on the extra signatures row under **Extras**.
 :::
 
-:::step{title="Agree to the charge, if asked" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+:::step{title="Agree to the charge, if asked" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 If terms open under **People**, read them, tick the box and press **Confirm**. Nothing is bought, and nobody is added, until you do. When it's done, it says **Added** and their name.
 :::
 

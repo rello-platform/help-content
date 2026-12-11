@@ -10,7 +10,7 @@ import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import type { HelpShotList } from "../src/types.js";
 import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
-import { allowedPost, allowedRequest, checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
+import { allowedPost, allowedRequest, checkBase, extraOriginVerdict, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -360,5 +360,177 @@ describe("allowedRequest: the shot's one method and exact path on the probed ori
       assert.equal(allowedRequest(named, "PATCH", other, ORIGIN), false, other);
     }
     assert.equal(allowedRequest({}, "PATCH", url, ORIGIN), false);
+  });
+});
+
+// ─── R-95 A-2 (R-101): one extra local origin, GET only, during the shots that name it; frame-scoped targets ─────────
+
+const HS = "https://localhost:3004";
+
+describe("parseShootArgs: --https (R-95 A-2)", () => {
+  test("--https takes no value and sets https; left out, it is not set", () => {
+    const on = parseShootArgs(["--app", "pathfinder-pro", "--https", "--only", "pfp.rate-widget.list"]);
+    assert.equal(on.ok, true, on.ok ? "" : on.errors.join("; "));
+    if (on.ok) assert.deepEqual(on.value, { app: "pathfinder-pro", only: "pfp.rate-widget.list", https: true });
+    const off = parseShootArgs(["--app", "pathfinder-pro"]);
+    assert.equal(off.ok && off.value.https, undefined);
+  });
+
+  test("--https given twice is refused", () => {
+    const r = parseShootArgs(["--app", "pathfinder-pro", "--https", "--https"]);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.errors.join("\n"), /--https is given twice/);
+  });
+});
+
+describe("checkBase: --https (R-95 A-2)", () => {
+  test("turns the list's base into https on the same host and port; nothing else changes", () => {
+    assert.deepEqual(checkBase({ baseUrl: "http://localhost", port: 3006 }, { https: true }), { ok: true, value: "https://localhost:3006" });
+    assert.deepEqual(checkBase({ baseUrl: "http://localhost", port: 3006 }), { ok: true, value: "http://localhost:3006" });
+    assert.equal(checkBase({ baseUrl: "http://example.com", port: 3006 }, { https: true }).ok, false);
+  });
+});
+
+describe("validateShotList: the extra origin (R-95 A-2)", () => {
+  const withOrigins = (extraOrigins: unknown, shotOrigin?: unknown): Record<string, any> => {
+    const l = clone(pfp) as Record<string, any>;
+    l.extraOrigins = extraOrigins;
+    for (const s of l.shots) delete s.extraOrigin;
+    if (shotOrigin !== undefined) l.shots[0].extraOrigin = shotOrigin;
+    return l;
+  };
+
+  test("accepts exactly one https://localhost:<port> on another port, and a shot naming it", () => {
+    for (const o of ["https://localhost:3004", "https://localhost:1", "https://localhost:65535"]) {
+      const r = validateShotList(withOrigins([o], o), "pathfinder-pro");
+      assert.equal(r.ok, true, `${o}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses http, another host, a path, a query, a fragment, no port, a bad port, the app's own port, credentials, a second entry", () => {
+    const cases: [string, unknown][] = [
+      ["http", ["http://localhost:3004"]],
+      ["127.0.0.1", ["https://127.0.0.1:3004"]],
+      ["::1", ["https://[::1]:3004"]],
+      ["another host", ["https://example.com:3004"]],
+      ["a lookalike host", ["https://localhost.example.com:3004"]],
+      ["a trailing slash", ["https://localhost:3004/"]],
+      ["a path", ["https://localhost:3004/pfp-embed"]],
+      ["a query", ["https://localhost:3004?x=1"]],
+      ["an empty query", ["https://localhost:3004?"]],
+      ["a fragment", ["https://localhost:3004#x"]],
+      ["no port", ["https://localhost"]],
+      ["port 0", ["https://localhost:0"]],
+      ["port too high", ["https://localhost:65536"]],
+      ["a leading zero", ["https://localhost:03004"]],
+      ["the app's own port", ["https://localhost:3006"]],
+      ["credentials", ["https://user@localhost:3004"]],
+      ["uppercase", ["HTTPS://LOCALHOST:3004"]],
+      ["a space", [" https://localhost:3004"]],
+      ["a second entry", ["https://localhost:3004", "https://localhost:3005"]],
+      ["the same twice", ["https://localhost:3004", "https://localhost:3004"]],
+      ["empty list", []],
+      ["a string, not a list", "https://localhost:3004"],
+      ["a number", [3004]],
+      ["null", null],
+    ];
+    for (const [name, origins] of cases) {
+      const r = validateShotList(withOrigins(origins), "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), /extraOrigins/, name);
+    }
+  });
+
+  test("refuses a shot naming an origin the list does not name, or naming one with no list entry", () => {
+    for (const [name, l] of [
+      ["another port", withOrigins([HS], "https://localhost:3005")],
+      ["http", withOrigins([HS], "http://localhost:3004")],
+      ["a trailing slash", withOrigins([HS], `${HS}/`)],
+      ["a list", withOrigins([HS], [HS])],
+      ["no list entry", withOrigins(undefined, HS)],
+    ] as const) {
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), /\.extraOrigin:/, name);
+    }
+  });
+});
+
+describe("validateShotList: frame-scoped steps (R-95 A-2)", () => {
+  const withSteps = (steps: unknown[]): Record<string, any> => {
+    const l = clone(pfp) as Record<string, any>;
+    l.shots[0].steps = steps;
+    return l;
+  };
+
+  test("accepts a click, a wait and a scroll inside a frame named by its title, by text or by role and name", () => {
+    const steps = [
+      { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+      { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+      { frame: "Licensing and logo editor", waitFor: { text: "Step 1 of 6" } },
+      { frame: "Rate widget designer", click: { text: "Add to Website" } },
+      { frame: "Rate widget designer", scrollTo: { text: "Step 6 of 6" } },
+    ];
+    const r = validateShotList(withSteps(steps), "pathfinder-pro");
+    assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+  });
+
+  test("refuses a bad title, a bad target, a selector instead of a target, an unknown role, an extra key, fill or select in a frame", () => {
+    const cases: [string, unknown][] = [
+      ["empty title", { frame: "", waitFor: { text: "a" } }],
+      ["a quote in the title", { frame: 'Rate "widget"', waitFor: { text: "a" } }],
+      ["a backslash in the title", { frame: "Rate\\widget", waitFor: { text: "a" } }],
+      ["a title over 80", { frame: "x".repeat(81), waitFor: { text: "a" } }],
+      ["a selector target", { frame: "Rate widget designer", click: "button.edit" }],
+      ["an empty text", { frame: "Rate widget designer", waitFor: { text: " " } }],
+      ["a text over 120", { frame: "Rate widget designer", waitFor: { text: "x".repeat(121) } }],
+      ["an unknown role", { frame: "Rate widget designer", click: { role: "iframe", name: "x" } }],
+      ["a role with no name", { frame: "Rate widget designer", click: { role: "button" } }],
+      ["text and role", { frame: "Rate widget designer", click: { text: "Edit", role: "button", name: "Edit" } }],
+      ["an extra key", { frame: "Rate widget designer", click: { text: "Edit", nth: 2 } }],
+      ["click and waitFor", { frame: "Rate widget designer", click: { text: "Edit" }, waitFor: { text: "Edit" } }],
+      ["fill in a frame", { frame: "Rate widget designer", fill: { text: "Name" }, value: "x" }],
+      ["press in a frame", { frame: "Rate widget designer", press: "Enter" }],
+      ["a frame alone", { frame: "Rate widget designer" }],
+      ["a scrollTo selector", { frame: "Rate widget designer", scrollTo: "#step" }],
+      ["scrollTo and click", { frame: "Rate widget designer", scrollTo: { text: "a" }, click: { text: "a" } }],
+    ];
+    for (const [name, step] of cases) {
+      const r = validateShotList(withSteps([step]), "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), /steps\[0\]/, name);
+    }
+  });
+});
+
+describe("extraOriginVerdict: GET only, to the origin the shot being captured names (R-95 A-2)", () => {
+  const list = { extraOrigins: [HS] };
+  const naming = { extraOrigin: HS };
+
+  test("a GET to the named origin, during a shot naming it, is let out", () => {
+    for (const url of [`${HS}/pfp-embed/designer`, `${HS}/_next/static/chunk.js`, `${HS}/api/admin/widgets?x=1`, `${HS}/`]) {
+      assert.equal(extraOriginVerdict(list, naming, "GET", url), "get", url);
+    }
+  });
+
+  test("every other method to it is refused, Home Scout's autosave PUT included (R-101)", () => {
+    for (const method of ["PUT", "POST", "PATCH", "DELETE", "HEAD", "OPTIONS", "get"]) {
+      assert.equal(extraOriginVerdict(list, naming, method, `${HS}/api/admin/widgets/helpdemo_hs_widget_megan-rates`), "refused-method", method);
+    }
+  });
+
+  test("a shot that does not name it gets nothing: the origin is like any other", () => {
+    assert.equal(extraOriginVerdict(list, {}, "GET", `${HS}/pfp-embed/designer`), null);
+  });
+
+  test("another port, http, 127.0.0.1, another host and a bad URL are not the named origin", () => {
+    for (const url of ["https://localhost:3005/x", "http://localhost:3004/x", "https://127.0.0.1:3004/x", "https://example.com/x", "https://localhost:3004.example.com/x", "not a url", "/pfp-embed/designer"]) {
+      assert.equal(extraOriginVerdict(list, naming, "GET", url), null, url);
+    }
+  });
+
+  test("a shot naming an origin the list does not name gets nothing", () => {
+    assert.equal(extraOriginVerdict({}, naming, "GET", `${HS}/x`), null);
+    assert.equal(extraOriginVerdict({ extraOrigins: ["https://localhost:3005"] }, naming, "GET", `${HS}/x`), null);
   });
 });

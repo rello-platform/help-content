@@ -10,6 +10,9 @@
  *      browser, so a click can never write; the one exception is a POST to a path the shot list names in `allowPost`
  *      (R-89: a dev-only stand-in the app answers in a shoot), on the probed origin, matched exactly, never redirected.
  *      A shot's `allowRequest` (R-97, R-99) lets out one named PATCH or POST the same way, during that shot only.
+ *      Every request to any other origin is aborted, with one exception (R-95 A-2, R-101): the list's one extra origin
+ *      (`https://localhost:<port>`, the local app the screen frames), and only GETs to it, only while capturing a shot
+ *      that names it (`extraOrigin`), only in an `--https` run.
  *      Every selector in the list's `hide` is hidden (visibility only) before the capture. Markers are read from their targets' boxes as fractions of the desktop
  *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
  *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
@@ -28,9 +31,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type APIResponse, type Browser, type Page, type Request, type Route } from "playwright";
+import { chromium, type APIResponse, type Browser, type Frame, type Locator, type Page, type Request, type Route } from "playwright";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
-import type { HelpMarker, HelpShot, HelpShotList, HelpShotWidthName } from "../src/types.js";
+import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
@@ -76,6 +79,68 @@ export function allowedRequest(shot: Pick<HelpShot, "allowRequest">, method: str
   const named = shot.allowRequest;
   return named !== undefined && method === named.method && barePath(url, probedOrigin) === named.path;
 }
+/**
+ * R-95 A-2 (R-101): the one extra origin a list may name, exactly as written: https, the host localhost, an explicit
+ * port with no leading zero, and nothing after it (no path, not even "/", no query, no fragment, no credentials).
+ */
+const EXTRA_ORIGIN = /^https:\/\/localhost:([1-9][0-9]{0,4})$/;
+
+/** Why `origin` can't be the list's extra origin, or null when it can. `appPort` is the list's own port. */
+function extraOriginProblem(origin: unknown, appPort: unknown): string | null {
+  const m = typeof origin === "string" ? EXTRA_ORIGIN.exec(origin) : null;
+  if (m === null) return `${JSON.stringify(origin)} must be https://localhost:<port>, with nothing after the port`;
+  const port = Number(m[1]);
+  if (port > 65_535) return `${JSON.stringify(origin)} has no port ${port}`;
+  if (port === appPort) return `${JSON.stringify(origin)} is the app's own port; the extra origin is another app`;
+  return null;
+}
+
+/** R-95 A-2: the list's extra origin and every shot's `extraOrigin`, checked once for validateShotList and runShoot. */
+function extraOriginErrors(list: Record<string, unknown>, shots: unknown[]): string[] {
+  const errors: string[] = [];
+  const named = list.extraOrigins;
+  let origin: string | null = null;
+  if (named !== undefined) {
+    if (!Array.isArray(named) || named.length !== 1) errors.push("extraOrigins: must be a list of exactly one https://localhost:<port>, or left out");
+    else {
+      const why = extraOriginProblem(named[0], list.port);
+      if (why !== null) errors.push(`extraOrigins[0]: ${why}`);
+      else origin = named[0] as string;
+    }
+  }
+  shots.forEach((s, i) => {
+    if (!isObj(s) || s.extraOrigin === undefined) return;
+    if (origin === null || s.extraOrigin !== origin) {
+      errors.push(`shots[${i}].extraOrigin: ${JSON.stringify(s.extraOrigin)} must be the list's extraOrigins entry${origin === null ? " (the list names none)" : ` (${origin})`}`);
+    }
+  });
+  return errors;
+}
+
+/**
+ * R-95 A-2 (R-101): what the runner does with a request that is not on the probed origin. "get": a GET to the extra
+ * origin the shot being captured names (and the list names): let out. "refused-method": any other method to it,
+ * Home Scout's autosave PUT included: aborted. null: not that origin, or the shot names none: aborted as today.
+ */
+export function extraOriginVerdict(list: Pick<HelpShotList, "extraOrigins">, shot: Pick<HelpShot, "extraOrigin">, method: string, url: string): "get" | "refused-method" | null {
+  const named = shot.extraOrigin;
+  if (named === undefined || !(list.extraOrigins ?? []).includes(named)) return null;
+  let origin: string;
+  try {
+    origin = new URL(url).origin;
+  } catch {
+    return null;
+  }
+  if (origin !== named) return null;
+  return method === "GET" ? "get" : "refused-method";
+}
+
+/** R-95 A-2: a frame step's `frame`: an iframe's title, as plain words (no quote or backslash, so it can sit in a selector). */
+const FRAME_TITLE = /^[A-Za-z0-9][A-Za-z0-9 &'.,:()\-]{0,79}$/;
+/** R-95 A-2: the roles a frame target may name (src/types.ts HelpFrameRole). */
+const FRAME_ROLES: readonly HelpFrameRole[] = ["button", "link", "tab", "heading", "checkbox", "radio", "textbox", "status"];
+const FRAME_TEXT_MAX = 120;
+
 export const SHOT_SCALE: Record<HelpShotWidthName, number> = { desktop: 2, phone: 3 };
 /** The mask kinds apps declare with `data-help-mask` (R-27). The runner masks every `[data-help-mask]`, these and any other. */
 export const MASK_KINDS = ["rate", "date", "count", "time", "price"] as const;
@@ -114,6 +179,11 @@ export interface ShootOptions {
   dbBranch?: string;
   /** When that branch expires (ISO), printed in the mode line. */
   branchExpires?: string;
+  /**
+   * R-95 A-2: the app runs on local https (PathfinderPro's `run-local.sh --home-scout`): the base becomes
+   * https://<host>:<port>, and only then are the shots that name the extra origin shot.
+   */
+  https?: boolean;
   /** Shot id → slugs of the articles that use it, for needs-a-look.json. */
   articleUses?: Record<string, string[]>;
   fetch?: typeof fetch;
@@ -141,6 +211,8 @@ export interface ShootRun {
   aborted: string[];
   /** Every non-GET let through, as "<METHOD> <url>": a POST in the list's `allowPost` (R-89) or a shot's `allowRequest` (R-97). */
   allowed: string[];
+  /** R-95 A-2: every GET let out to the extra origin, as "GET <url> (<shotId> <width>)". */
+  extraGets: string[];
   needsALook: NeedsALookEntry[];
   /** Picture files deleted because the manifest no longer names them. */
   deleted: string[];
@@ -153,6 +225,8 @@ export interface ShootArgs {
   only?: string;
   dbBranch?: string;
   branchExpires?: string;
+  /** R-95 A-2: `--https` (no value). */
+  https?: boolean;
 }
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -185,8 +259,15 @@ const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only
 export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
   const errors: string[] = [];
   const seen: Partial<Record<keyof ShootArgs, string>> = {};
+  let https = false;
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i] ?? "";
+    // R-95 A-2: the one flag with no value.
+    if (flag === "--https") {
+      if (https) errors.push("--https is given twice");
+      https = true;
+      continue;
+    }
     const key = FLAGS[flag];
     if (!key) {
       errors.push(`unknown argument ${JSON.stringify(flag)}`);
@@ -219,6 +300,7 @@ export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
       ...(seen.only !== undefined ? { only: seen.only } : {}),
       ...(seen.dbBranch !== undefined ? { dbBranch: seen.dbBranch } : {}),
       ...(branchExpires !== undefined ? { branchExpires } : {}),
+      ...(https ? { https: true } : {}),
     },
   };
 }
@@ -230,10 +312,27 @@ function onlyKeys(o: Record<string, unknown>, keys: readonly string[], path: str
   for (const k of Object.keys(o)) if (!keys.includes(k)) errors.push(`${path}: unknown key ${JSON.stringify(k)}`);
 }
 
+/** R-95 A-2: a frame target, `{ text }` or `{ role, name }`, each matched exactly. */
+function frameTargetOk(t: unknown): t is HelpFrameTarget {
+  if (!isObj(t)) return false;
+  const keys = Object.keys(t).sort().join(",");
+  const words = (v: unknown): boolean => nonEmpty(v) && v.length <= FRAME_TEXT_MAX;
+  if (keys === "text") return words(t.text);
+  if (keys === "name,role") return FRAME_ROLES.includes(t.role as HelpFrameRole) && words(t.name);
+  return false;
+}
+
 function checkStep(step: unknown, path: string, errors: string[]): void {
   const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { select, value } | { press }, each a non-empty string`;
   if (!isObj(step)) return void errors.push(shape);
   const keys = Object.keys(step).sort().join(",");
+  // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
+  if ("frame" in step) {
+    const frameShape = `${path}: a frame step must be { frame, click }, { frame, waitFor } or { frame, scrollTo }: frame an iframe title (letters, digits, spaces, & ' . , : ( ) -; at most 80), the target { text } or { role: ${FRAME_ROLES.join("|")}, name } (at most ${FRAME_TEXT_MAX} characters, matched exactly)`;
+    const verb = keys === "click,frame" ? step.click : keys === "frame,waitFor" ? step.waitFor : keys === "frame,scrollTo" ? step.scrollTo : undefined;
+    if (typeof step.frame !== "string" || !FRAME_TITLE.test(step.frame) || !frameTargetOk(verb)) errors.push(frameShape);
+    return;
+  }
   if (keys === "click" || keys === "waitFor" || keys === "press") {
     if (!nonEmpty(Object.values(step)[0])) errors.push(shape);
     return;
@@ -247,7 +346,9 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
 export function validateShotList(raw: unknown, app: string): Checked<HelpShotList> {
   const errors: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ["the shot list must be an object (export default { … } satisfies HelpShotList)"] };
-  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots", "allowPost", "hide"], "(list)", errors);
+  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots", "allowPost", "hide", "extraOrigins"], "(list)", errors);
+  // R-95 A-2 (R-101): one extra local https origin, named by the shots that frame it.
+  errors.push(...extraOriginErrors(raw, Array.isArray(raw.shots) ? raw.shots : []));
   // R-89: the POST paths the runner lets through. Plain dev-only paths, exact, so a list can't open the app's writes.
   if (raw.allowPost !== undefined) {
     const a = raw.allowPost;
@@ -290,8 +391,8 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     const ids = new Set<string>();
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
-      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest? }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest"], p, errors);
+      if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest?, extraOrigin? }`);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin"], p, errors);
       // R-97, R-99: one named PATCH or POST this shot alone may send. An object, not a list, so a shot can't name two.
       if (s.allowRequest !== undefined) {
         const r = s.allowRequest;
@@ -344,7 +445,7 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
  * The base the runner may shoot: `http(s)://localhost` or `http(s)://127.0.0.1`, nothing else in the URL, joined with
  * the shot list's port. Every other host is refused (R-7: never production).
  */
-export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">): Checked<string> {
+export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">, opts: { https?: boolean } = {}): Checked<string> {
   let u: URL;
   try {
     u = new URL(list.baseUrl);
@@ -365,7 +466,8 @@ export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">): Checked
               : null;
   if (why) return { ok: false, errors: [`base ${list.baseUrl} ${why}; the runner shoots only an app on this machine`] };
   if (!Number.isInteger(list.port) || list.port < 1 || list.port > 65_535) return { ok: false, errors: [`base port ${list.port} is not a port`] };
-  return { ok: true, value: `${u.protocol}//${u.hostname}:${list.port}` };
+  // R-95 A-2: --https shoots the same host and port over local https.
+  return { ok: true, value: `${opts.https === true ? "https:" : u.protocol}//${u.hostname}:${list.port}` };
 }
 
 // ─── The mode probe ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -391,7 +493,9 @@ async function probeMode(origin: string, path: string, fetchFn: typeof fetch, db
       if (r === "late") return late;
       res = r;
     } catch (err) {
-      return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first` };
+      // R-95 A-2: Node trusts the app's own local certificate only when told to, for this process alone.
+      const tls = url.startsWith("https:") ? "; an --https run needs the app's local CA for this process: NODE_EXTRA_CA_CERTS=<app clone>/.help-shoot-tls/ca.pem" : "";
+      return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first${tls}` };
     }
     let body: unknown = null;
     if (res.status === 200) {
@@ -578,7 +682,7 @@ const REPLACED = ["canvas", "img", "video", "iframe", "svg", "picture", "object"
 const MASK_FILTER_ID = "help-shot-mask-fill";
 
 /** The fill filter: every pixel of the element's box (its background is the opaque token colour) becomes `color`. */
-async function addMaskFilter(page: Page, color: string): Promise<void> {
+async function addMaskFilter(page: Page | Frame, color: string): Promise<void> {
   await page.evaluate(
     ({ id, fill }) => {
       const ns = "http://www.w3.org/2000/svg";
@@ -630,6 +734,7 @@ interface ShotContext {
   previous: ManifestEntry | undefined;
   aborted: string[];
   allowed: string[];
+  extraGets: string[];
   log: (line: string) => void;
 }
 
@@ -641,7 +746,7 @@ type InFlight = Set<Request>;
  * text that reads as a loading status ("Loading…", "Loading your lenders...": starts with "Loading", ends with an
  * ellipsis, at most 80 characters). Only the page's own markup is read; nothing is clicked.
  */
-async function loadingIndicator(page: Page): Promise<string | null> {
+async function loadingIndicator(page: Page | Frame): Promise<string | null> {
   // No named function inside the page function: tsx's keepNames would wrap it in a __name() the page doesn't have.
   return page.evaluate(() => {
     const opts = { checkOpacity: true, checkVisibilityCSS: true };
@@ -663,11 +768,16 @@ async function loadingIndicator(page: Page): Promise<string | null> {
  * R-49: waits until no request has been in flight for SETTLE_QUIET_MS and nothing on the page says it is loading.
  * Past `limitMs` the shot fails as "never settled", naming what was still pending; it is never captured.
  */
-async function waitForSettled(page: Page, inFlight: InFlight, limitMs: number, after: string): Promise<void> {
+async function waitForSettled(page: Page, inFlight: InFlight, limitMs: number, after: string, frames: () => Promise<Frame[]> = async () => []): Promise<void> {
   const deadline = Date.now() + limitMs;
   let quietSince: number | null = null;
   for (;;) {
-    const loading = await loadingIndicator(page);
+    let loading = await loadingIndicator(page);
+    // R-95 A-2: the shot's frames (the extra origin's, and any it names by title) must have stopped loading too.
+    for (const f of loading === null ? await frames() : []) {
+      loading = await loadingIndicator(f).catch((err: unknown) => `the frame ${f.url()} is still changing (${message(err)})`);
+      if (loading !== null) break;
+    }
     const now = Date.now();
     if (inFlight.size > 0 || loading !== null) quietSince = null;
     else if (quietSince === null) quietSince = now;
@@ -795,7 +905,7 @@ async function walkRedirects(route: Route, start: string, offOrigin: (url: strin
     } catch {
       return { refused: `has a Location that is not a URL (${JSON.stringify(location)} at ${at})`, target: location };
     }
-    if (offOrigin(next)) return { refused: `reaches another origin than the probed ${new URL(start).origin} at hop ${hops}`, target: next };
+    if (offOrigin(next)) return { refused: `reaches another origin than ${new URL(start).origin} at hop ${hops}`, target: next };
     if (seen.has(next)) return { refused: `loops: hop ${hops} returns to ${next}`, target: next };
     if (hops > MAX_REDIRECTS) return { refused: `has more than ${MAX_REDIRECTS} redirects`, target: next };
     seen.add(next);
@@ -808,6 +918,47 @@ async function walkRedirects(route: Route, start: string, offOrigin: (url: strin
 export function shotSize(list: Pick<HelpShotList, "widths">, shot: Pick<HelpShot, "height">, width: HelpShotWidthName): { width: number; height: number } {
   const base = list.widths[width];
   return { width: base.width, height: shot.height?.[width] ?? base.height };
+}
+
+/** R-95 A-2: the one iframe whose title is `title` (FRAME_TITLE holds no quote or backslash, so it sits in the selector as is). */
+const frameSelector = (title: string): string => `iframe[title="${title}"]`;
+
+/** R-95 A-2: a frame step's target, matched exactly; Playwright's locators are strict, so 0 or 2+ matches fail the step. */
+function frameTarget(page: Page, step: Extract<HelpShotStep, { frame: string }>): Locator {
+  const frame = page.frameLocator(frameSelector(step.frame));
+  const t = "click" in step ? step.click : "waitFor" in step ? step.waitFor : step.scrollTo;
+  return "text" in t ? frame.getByText(t.text, { exact: true }) : frame.getByRole(t.role, { name: t.name, exact: true });
+}
+
+const isFrameStep = (step: HelpShotStep): step is Extract<HelpShotStep, { frame: string }> => "frame" in step;
+
+/**
+ * R-95 A-2: the frames a shot's masks, hide list and settle check reach besides the page: every frame on the extra
+ * origin the shot names, and every frame whose iframe title a step names. Other frames are left as they were.
+ */
+async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
+  const titles = new Set(shot.steps.filter(isFrameStep).map((s) => s.frame));
+  if (titles.size === 0 && shot.extraOrigin === undefined) return [];
+  const out: Frame[] = [];
+  for (const f of page.frames()) {
+    if (f === page.mainFrame() || f.isDetached()) continue;
+    let origin: string | null = null;
+    try {
+      origin = new URL(f.url()).origin;
+    } catch {
+      origin = null;
+    }
+    if (shot.extraOrigin !== undefined && origin === shot.extraOrigin) {
+      out.push(f);
+      continue;
+    }
+    if (titles.size === 0) continue;
+    const el = await f.frameElement().catch(() => null);
+    const title = el ? await el.getAttribute("title").catch(() => null) : null;
+    await el?.dispose().catch((err: unknown) => console.error(`[shoot] releasing the iframe handle for ${f.url()} in ${shot.id} failed: ${message(err)}`));
+    if (title !== null && titles.has(title)) out.push(f);
+  }
+  return out;
 }
 
 async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
@@ -829,6 +980,9 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     serviceWorkers: "block",
     // The mask is a style tag; an app's Content-Security-Policy must not refuse it.
     bypassCSP: true,
+    // R-95 A-2: a local https run's certificate is made per clone and trusted nowhere else (never a keychain or trust
+    // store). Only here: the base is localhost or 127.0.0.1 (checkBase) and the extra origin https://localhost:<port>.
+    ...(probed.startsWith("https:") || shot.extraOrigin !== undefined ? { ignoreHTTPSErrors: true } : {}),
     reducedMotion: "reduce",
     colorScheme: "light",
     locale: "en-US",
@@ -847,8 +1001,34 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
       const req = route.request();
       try {
         if (offOrigin(req.url())) {
+          // R-95 A-2 (R-101): the extra origin the shot being captured names: GET only, and every redirect hop stays on it.
+          const extra = extraOriginVerdict(ctx.list, shot, req.method(), req.url());
+          if (extra === "get" && shot.extraOrigin !== undefined) {
+            const named = shot.extraOrigin;
+            const offNamed = (url: string): boolean => {
+              try {
+                return new URL(url).origin !== named;
+              } catch {
+                return true;
+              }
+            };
+            const walked = await walkRedirects(route, req.url(), offNamed);
+            if ("refused" in walked) {
+              ctx.aborted.push(`GET ${walked.target}`);
+              ctx.log(`ABORTED GET ${walked.target} (${shot.id} ${width}): a redirect chain from ${req.url()} ${walked.refused}`);
+              await route.abort("blockedbyclient");
+              return;
+            }
+            ctx.extraGets.push(`GET ${req.url()} (${shot.id} ${width})`);
+            await route.fulfill({ response: req.isNavigationRequest() ? walked.first : walked.last });
+            return;
+          }
           ctx.aborted.push(`${req.method()} ${req.url()}`);
-          ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): not the probed origin ${probed}`);
+          ctx.log(
+            extra === "refused-method"
+              ? `ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET out to the extra origin ${shot.extraOrigin ?? ""}`
+              : `ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): not the probed origin ${probed}`,
+          );
           await route.abort("blockedbyclient");
           return;
         }
@@ -926,10 +1106,26 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     });
     if (!res || res.status() >= 400) throw new ShotFailure(`GET ${shot.path} answered ${res?.status() ?? "nothing"}`);
     stayOn(`GET ${shot.path}`);
-    await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`);
+    const frames = (): Promise<Frame[]> => shotFrames(page, shot);
+    await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`, frames);
     for (const [j, step] of shot.steps.entries()) {
       try {
-        if ("click" in step) await page.locator(step.click).click();
+        // R-95 A-2: a step inside a frame, at a target found by its text or its role and name.
+        if (isFrameStep(step)) {
+          const target = frameTarget(page, step);
+          if ("click" in step) await target.click();
+          else await target.waitFor({ state: "visible" });
+          if ("scrollTo" in step) {
+            // Inside the frame (it has its own height and scrolls itself, as PathfinderPro's Home Scout frame does): the
+            // target to the top of the frame's view, with the markers' headroom above it. Then the page brings the whole
+            // frame into view, the least scroll that does it.
+            await target.evaluate((el, h) => {
+              el.scrollIntoView({ block: "start", inline: "nearest" });
+              window.scrollBy(0, -h);
+            }, SCROLL_HEADROOM_PX);
+            await page.locator(frameSelector(step.frame)).evaluate((el) => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
+          }
+        } else if ("click" in step) await page.locator(step.click).click();
         else if ("waitFor" in step) await page.locator(step.waitFor).waitFor({ state: "visible" });
         else if ("fill" in step) await page.locator(step.fill).fill(step.value);
         else if ("select" in step) await page.locator(step.select).selectOption(step.value, { timeout: 5000 });
@@ -939,10 +1135,10 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
       }
       stayOn(`step ${j + 1} ${JSON.stringify(step)}`);
     }
-    if (shot.steps.length > 0) await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "the last step");
+    if (shot.steps.length > 0) await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "the last step", frames);
     // R-49: a marker target below the fold is scrolled into view (and the page settles again after the scroll).
     if (await bringMarkersIntoView(page, shot, size, width === "desktop")) {
-      await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view");
+      await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view", frames);
     }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
@@ -953,22 +1149,30 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
     const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
     // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].
-    for (const selector of shot.mask) {
+    // R-95 A-2: the same masks, hide list and mask style inside the shot's frames, in the page's mask colour.
+    for (const doc of [page.mainFrame(), ...(await frames())]) {
+      const where = doc === page.mainFrame() ? "" : ` in the frame ${doc.url()}`;
+      for (const selector of shot.mask) {
+        try {
+          await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
+        } catch (err) {
+          throw new ShotFailure(`mask selector ${selector} can't be used${where}: ${message(err)}`);
+        }
+      }
+      for (const selector of ctx.list.hide ?? []) {
+        try {
+          await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
+        } catch (err) {
+          throw new ShotFailure(`hide selector ${selector} can't be used${where}: ${message(err)}`);
+        }
+      }
       try {
-        await page.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
+        await addMaskFilter(doc, maskColor);
+        await doc.addStyleTag({ content: maskStyle(maskColor) });
       } catch (err) {
-        throw new ShotFailure(`mask selector ${selector} can't be used: ${message(err)}`);
+        throw new ShotFailure(`the mask style could not be added${where}: ${message(err)}`);
       }
     }
-    for (const selector of ctx.list.hide ?? []) {
-      try {
-        await page.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
-      } catch (err) {
-        throw new ShotFailure(`hide selector ${selector} can't be used: ${message(err)}`);
-      }
-    }
-    await addMaskFilter(page, maskColor);
-    await page.addStyleTag({ content: maskStyle(maskColor) });
     stayOn("the last step");
     const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
     return { png, markers };
@@ -1005,16 +1209,19 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   const log = opts.log ?? ((line: string) => console.log(line));
   const now = opts.now ?? (() => new Date());
   const settleTimeoutMs = opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS;
-  const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], allowed: [], needsALook: [], deleted: [], diffs: {} };
+  const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], allowed: [], extraGets: [], needsALook: [], deleted: [], diffs: {} };
   const refuse = (reason: string, base: string): ShootRun => {
     log(`SHOOT REFUSED app=${list.app} base=${base} reason=${reason}`);
     run.refused = reason;
     return run;
   };
 
-  const base = checkBase(list);
+  const base = checkBase(list, { https: opts.https === true });
   if (!base.ok) return refuse(base.errors.join("; "), list.baseUrl);
   const origin = base.value;
+  // R-95 A-2: checked here too, for a list that reaches the runner without validateShotList.
+  const extraErrors = extraOriginErrors(list as unknown as Record<string, unknown>, list.shots);
+  if (extraErrors.length > 0) return refuse(extraErrors.join("; "), origin);
   const shots = opts.only === undefined ? list.shots : list.shots.filter((s) => s.id === opts.only);
   if (shots.length === 0) return refuse(`--only ${opts.only ?? ""} is not in the shot list (${list.shots.map((s) => s.id).join(", ")})`, origin);
   const dir = join(root, "images", list.app);
@@ -1032,6 +1239,11 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     const value = list.personas[shot.persona];
     if (list.signInPath === null && value !== probe.persona) {
       const reason = `persona ${shot.persona} (${value ?? "?"}) is not this run's: the app is signed in as ${probe.persona ?? "no demo persona"}`;
+      run.skipped.push({ id: shot.id, reason });
+      log(`SKIPPED ${shot.id}: ${reason}`);
+    } else if (shot.extraOrigin !== undefined && opts.https !== true) {
+      // R-95 A-2: the framed app runs only beside an app on local https (PathfinderPro: run-local.sh --home-scout).
+      const reason = `it frames ${shot.extraOrigin}, which is shot only in an --https run (the app on local https beside it; PathfinderPro: run-local.sh --home-scout)`;
       run.skipped.push({ id: shot.id, reason });
       log(`SKIPPED ${shot.id}: ${reason}`);
     } else runnable.push(shot);
@@ -1052,7 +1264,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   try {
     const codec = await Codec.open(browser);
     for (const shot of runnable) {
-      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, log, settleTimeoutMs };
+      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, extraGets: run.extraGets, log, settleTimeoutMs };
       try {
         results.push(await shootOne(ctx, shot));
       } catch (err) {
@@ -1126,7 +1338,8 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   run.code = run.failed.length === 0 && results.length > 0 ? 0 : 1;
   log(
     `SHOOT DONE app=${list.app}: shot ${run.shot.length} of ${shots.length} (failed ${run.failed.length}, other personas ${run.skipped.length}) · ` +
-      `needs a look ${run.needsALook.length} · deleted ${run.deleted.length} · writes aborted ${run.aborted.length}`,
+      `needs a look ${run.needsALook.length} · deleted ${run.deleted.length} · writes aborted ${run.aborted.length}` +
+      (list.extraOrigins !== undefined ? ` · extra-origin GETs ${run.extraGets.length}` : ""),
   );
   return run;
 }

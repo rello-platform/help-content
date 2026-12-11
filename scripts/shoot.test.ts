@@ -175,3 +175,41 @@ describe("HA-160: the mode probe's 5 s deadline covers the whole answer, body in
     assert.match(lines[0] ?? "", /^SHOOT REFUSED app=pathfinder-pro /);
   });
 });
+
+describe("validateShotList: allowPost and hide (R-89; DISCOVERED 261211 items 2 and 5)", () => {
+  test("accepts a dev-route allowPost list and a hide list, and both left out", () => {
+    for (const extra of [{}, { allowPost: ["/api/dev/help-shoot-signature-host/v1/install-html"] }, { hide: ["nextjs-portal"] }, { allowPost: ["/api/dev/a", "/api/dev/b"], hide: ["#x", ".y"] }]) {
+      const l = { ...(clone(pfp) as Record<string, any>), ...extra };
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, true, `${JSON.stringify(extra)}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses an allowPost path that is not a plain /api/dev/ path, more than 4, a duplicate; a bad hide list", () => {
+    const cases: [string, Record<string, unknown>, RegExp][] = [
+      ["not a list", { allowPost: "/api/dev/a" }, /allowPost/],
+      ["empty list", { allowPost: [] }, /allowPost/],
+      ["not /api/dev/", { allowPost: ["/api/save"] }, /allowPost\[0\]/],
+      ["no leading slash", { allowPost: ["api/dev/a"] }, /allowPost\[0\]/],
+      ["protocol-relative", { allowPost: ["//api/dev/a"] }, /allowPost\[0\]/],
+      ["full URL", { allowPost: ["http://localhost:3006/api/dev/a"] }, /allowPost\[0\]/],
+      ["query", { allowPost: ["/api/dev/a?x=1"] }, /allowPost\[0\]/],
+      ["fragment", { allowPost: ["/api/dev/a#x"] }, /allowPost\[0\]/],
+      ["dot segment", { allowPost: ["/api/dev/../save"] }, /allowPost\[0\]/],
+      ["encoded", { allowPost: ["/api/dev/%2e%2e/save"] }, /allowPost\[0\]/],
+      ["bare prefix", { allowPost: ["/api/dev/"] }, /allowPost\[0\]/],
+      ["non-string", { allowPost: [7] }, /allowPost\[0\]/],
+      ["duplicate", { allowPost: ["/api/dev/a", "/api/dev/a"] }, /allowPost/],
+      ["five", { allowPost: ["/api/dev/a", "/api/dev/b", "/api/dev/c", "/api/dev/d", "/api/dev/e"] }, /allowPost/],
+      ["hide not a list", { hide: "nextjs-portal" }, /hide/],
+      ["hide empty list", { hide: [] }, /hide/],
+      ["hide blank", { hide: [" "] }, /hide\[0\]/],
+    ];
+    for (const [name, extra, message] of cases) {
+      const l = { ...(clone(pfp) as Record<string, any>), ...extra };
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), message, name);
+    }
+  });
+});

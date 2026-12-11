@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased (R-70: reach counts the pages a buyer on a plan on sale can land on; repo tooling and content, not in the package)
+
+- `npm run reach` leaves out of Y each page whose route-map row (`src/lib/gateway/route-map.ts`, read from the syntax
+  tree) sends every gateway mode elsewhere (`upgrade`, `home`, or `gateway-home` below the row's own page), and prints
+  each as `EXCLUDED (no plan on sale opens it)` with the row and its cells. No route map: no change. A route map with
+  no readable table: `UNKNOWN`.
+- R-74 (HA-740): a route-map shape reach can't read is one `REACH <app>: UNKNOWN (route map: <shape> at <row>)` line
+  and exit 1, never a count: a call or condition in a gateway cell, a whole `cells: f()`, a spread, computed key or name
+  that doesn't resolve, a row- or table-level spread that doesn't resolve. Literals, `const` strings and objects,
+  spreads of `const` objects and computed keys from a `const` string still resolve; a non-literal cell in a column that
+  isn't a gateway mode is ignored. The `KEPT` line is gone.
+- R-77 (HA-760, HA-761): the route table is the module's `export const ROUTE_MAP`, followed to the const object it
+  names, never the first table-shaped const. No such export, or one that isn't a const object: `UNKNOWN`. Rows are
+  read whole by the R-74 rules, so a const-string computed `path` / `cells` key makes a row.
+- R-78 (HA-762, HA-763): a table the module may change after its initializer is
+  `REACH <app>: UNKNOWN (route map: <shape> at line <n>)`: `ROUTE_MAP` declared twice, or an assignment, `++`/`--`,
+  `delete`, method call, non-reader call argument or `let`/`var` alias touching `ROUTE_MAP`, a const the table resolves
+  through, or a const alias of one. `ROUTE_MAP[key]` with a run-time key is a read, not an alias.
+- R-83 (HA-764, HA-765): the R-78 rule checks are replaced by an allow-list. Any second module-level value binding
+  named `ROUTE_MAP` (enum, namespace, import, re-export included) is UNKNOWN, and every reference to a watched name
+  outside the five read contexts is `UNKNOWN (route map: <chain> used as <kind> at line <n>)`.
+- R-86: a sixth read context, the iterable of a `for…of` whose loop variable is a `const` declaration (PathfinderPro
+  route-map.ts:702). A `let`/`var`/`using` loop variable, a `for…in`, an existing target and `for await` stay UNKNOWN.
+- R-87 (HA-766, HA-767): a re-export whose name is quoted (`export { x as "ROUTE_MAP" }`, `export * as "ROUTE_MAP"`) is a second `ROUTE_MAP`, UNKNOWN like the unquoted one.
+- A literal path in the bundle credits the page Next.js serves it from (`/dashboard/locked/check-your-rate` →
+  `/dashboard/locked/[slug]`).
+- Content: "What a preview page shows" (the 13 preview routes) and "Why does Refi Radar say Coming soon?". `/login`
+  and `/checkout` left the route tags (the bubble mounts only in the dashboard); "Checkout didn't go through" is a faq
+  now ("Why didn't my checkout go through?"), same slug and body.
+- PathfinderPro at 4841c1d: 27 of 27 (was 12 of 31).
+
 ## 0.7.0 (R-49: the runner waits for the page; R-59 adds `HelpShot.height` to the package types)
 
 - Before it captures, the runner waits until the page's own requests have settled (none in flight for 500 ms) and

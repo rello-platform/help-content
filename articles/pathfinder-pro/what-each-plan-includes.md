@@ -10,7 +10,7 @@ title: What each plan includes
 type: explainer
 topic: plan-billing
 plans: [all]
-routes: [/dashboard/upgrade, /checkout]
+routes: [/dashboard/upgrade]
 audience: everyone
 lastChecked: "2026-12-10"
 checkedAt: "1fc4004b"

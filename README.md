@@ -165,17 +165,41 @@ charset), at most 1024 bytes, body exactly `{app, slug, kind:"view"}`. `OPTIONS 
 REACH pathfinder-pro: X of Y pages have ≥ 1 tagged article (bundle <sha7>, PathfinderPro <sha7>, <UTC>)
 EXCLUDED (redirect-only): <route> (<file>)     every run, found from the syntax tree (R-14 D-1)
 EXCLUDED (help page): <route>
+EXCLUDED (no plan on sale opens it): <route> (route-map row "<key>"[, cells <NAME>]: <mode> <cell>, …)   (R-70)
 UNTAGGED: n of Y, then each route
 DEAD TAGS: n, then each article route that matches no page, with its slugs
 STAND-INS: n of m shots
 ```
 
-Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages and minus
-redirect-only pages (the default export calls `redirect()` and contains no JSX). X = those pages with ≥ 1 article from
-`articlesForPath`, for the page or any `?tab=` the bundle uses. The bundle is the Worker's (`--base`, else
+Y = `src/app/(dashboard)/**/page.tsx` at the app's `origin/main` (it fetches first), minus help pages, minus
+redirect-only pages (every path through the default export calls `redirect()`), and (R-70, D-1 amended) minus pages
+no plan on sale can open. That last rule reads the app's route map (`src/lib/gateway/route-map.ts`) from its syntax
+tree, never by running it. The table is what the module exports as `export const ROUTE_MAP` (R-77), followed to the
+const object it names, never a const that only looks like a table. A page belongs to the row with the longest path at
+or above it, and leaves Y when that
+row's cell for every gateway mode (the plans on sale) sends the mode elsewhere: `upgrade`, `home`, or `gateway-home`
+on a page below the row's own page. It resolves string literals, `const` strings, `const` objects, spreads of `const`
+objects (later keys win) and computed keys from a `const` string; a cell that isn't a string in a column that isn't a
+gateway mode is ignored. Any other shape (R-74) could open, close or move a page, so the answer is one line,
+`REACH <app>: UNKNOWN (route map: <shape> at <row>)`, exit 1: a gateway cell that is a call or a condition, a whole
+`cells: f()`, a spread, computed key or name that doesn't resolve (an import, a `let`), a spread at the row or table
+level that doesn't resolve, or a path that isn't a string. An app without that file excludes nothing this way; a file
+with no exported const `ROUTE_MAP`, or one that isn't a const object, is `UNKNOWN` too. So is a table the module might change after
+its initializer, read by an allow-list (R-83). A second module-level value binding named `ROUTE_MAP` (a variable,
+function, class, enum, namespace, import or re-export, its name quoted or not (R-87); types don't count) is `ROUTE_MAP declared more than once`. Every
+reference to `ROUTE_MAP`, a const the table resolves through, or a const alias of one must only read: its declaration, a
+type position, the sole argument of `Object.keys` / `Object.values` / `Object.entries` / `Object.freeze` /
+`Object.isFrozen` / `JSON.stringify`, a chain whose value is a const's initializer, a comparison operand, a condition, a
+return value, an untagged template's `${…}` or a value in such a literal, a spread reach follows into the table, or
+the iterable of a `for…of` whose loop variable is a `const` (R-86; not `let`/`var`, an existing target or `for await`).
+Anything else is `<chain> used as <kind> at line <n>`.
+
+X = those pages with ≥ 1 article from `articlesForPath`, for the page, any `?tab=` the bundle uses, or a literal path
+in the bundle that Next.js serves from the page: `/dashboard/locked/check-your-rate` credits `/dashboard/locked/[slug]`
+(a literal page of that name would take it first). The bundle is the Worker's (`--base`, else
 `$HELP_CONTENT_BASE_URL`, else `https://help-content.hellorallyroo.com`: 2 GETs, sha256 checked, no retry) or a local
-file with `--bundle`. A bundle or app repo that can't be read prints `REACH <app>: UNKNOWN (…)` and exits 1, never a
-count.
+file with `--bundle` (build it with `npm run build -- --app <app>` to measure a branch). A bundle or app repo that
+can't be read prints `REACH <app>: UNKNOWN (…)` and exits 1, never a count.
 
 ## Use the package
 

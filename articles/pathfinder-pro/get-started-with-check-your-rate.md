@@ -17,7 +17,6 @@ path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.cyr
   - id: pfp.setup.identity
-    standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.custom-assumptions
   - id: pfp.my-rates.lenders

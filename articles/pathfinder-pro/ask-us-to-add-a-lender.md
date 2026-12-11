@@ -23,7 +23,6 @@ shots:
   - id: pfp.my-rates.request-lender
     standIn: true
   - id: pfp.my-rates.lender-requests
-    standIn: true
   - id: pfp.my-rates.team-lenders
 video: coming-soon
 related:

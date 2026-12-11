@@ -20,6 +20,7 @@ quickAnswer: >-
 path: [Pricing, Continue to secure checkout]
 shots:
   - id: pfp.checkout.page
+  - id: pfp.checkout.retry
 related:
   - get-started-with-signature
   - get-started-with-rates
@@ -42,7 +43,7 @@ You press **Continue to secure checkout**, and a message shows instead of the pa
 
 ## Fix it
 
-:::step{title="Read the message" shot="pfp.checkout.page"}
+:::step{title="Read the message" shot="pfp.checkout.retry"}
 Read the message under the button. It says what to change, and whether anything was charged.
 :::
 
@@ -54,7 +55,7 @@ If it asks for your email, type it in **Your email**, like name@example.com. If 
 If an add-on isn't offered, press **Continue without add-ons**.
 :::
 
-:::step{title="Try again" shot="pfp.checkout.page"}
+:::step{title="Try again" shot="pfp.checkout.retry"}
 If checkout isn't available, wait a minute and press **Continue to secure checkout** again.
 :::
 

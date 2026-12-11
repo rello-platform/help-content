@@ -22,7 +22,6 @@ quickAnswer: >-
   Billing or Resubscribe.
 shots:
   - id: pfp.plan-ended
-    standIn: true
 related:
   - what-each-plan-includes
   - the-check-your-rate-trial-dates-reminder-and-charges

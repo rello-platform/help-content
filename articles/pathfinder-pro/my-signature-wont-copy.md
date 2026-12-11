@@ -19,7 +19,6 @@ shots:
   - id: pfp.email-signature.copy-panel
   - id: pfp.email-signature.page
   - id: pfp.setup.identity
-    standIn: true
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature

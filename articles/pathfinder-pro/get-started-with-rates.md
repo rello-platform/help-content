@@ -16,13 +16,11 @@ path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.rates
   - id: pfp.setup.identity
-    standIn: true
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.custom-assumptions
   - id: pfp.my-rates.lenders
   - id: pfp.settings.compliance
   - id: pfp.rate-widget.list
-    standIn: true
   - id: pfp.email-signature.page
 video: coming-soon
 related:

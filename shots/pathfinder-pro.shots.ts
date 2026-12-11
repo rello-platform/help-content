@@ -62,6 +62,12 @@
  * that origin (`extraOrigin`), so the runner lets GETs out to it during them alone, every other method to it stays
  * aborted (Home Scout's autosave PUT included), and they are shot only in an `--https` run; their steps wait inside the
  * frame by its title. They stay `standIn` in the articles until a real shoot (the fifth) replaces the pictures.
+ * Fifth shoot (prompt 252, PathfinderPro 579b79d0, Home Scout 110a46fd): #1283's states and seed rows. New entries
+ * pfp.plan-ended, pfp.upgrade.plan-preview, .plan-confirm (every amount and date masked), pfp.cyr.page-address,
+ * .rate-check-status, pfp.email-signature.loan-officers, pfp.my-rates.lender-requests, pfp.settings.people-no-login-terms
+ * (its named POST, R-100) and pfp.checkout.retry (its named POST on the made-up retry.example buyer, R-103: the route
+ * answers before it calls anything). The six Home Scout frame shots are real; their save line carries a shot-level hide
+ * (R-103) in case it shows. Still a stand-in: pfp.my-rates.request-lender (waits for PathfinderPro #1280).
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
@@ -97,6 +103,12 @@ export default {
     cyrCardBack: "megan-cyr-card-back",
     noApplyLink: "megan-no-apply-link",
     noNmls: "megan-no-nmls",
+    // Fifth shoot (PathfinderPro #1283, 579b79d0): each state on its own made-up company, so no earlier picture changes.
+    planEnded: "megan-plan-ended",
+    cyrTwoPages: "megan-cyr-two-pages",
+    cyrTexting: "megan-cyr-texting",
+    signatureOfficers: "megan-signature-officers",
+    ratesLenderRequest: "megan-rates-lender-request",
   },
   shots: [
     {
@@ -172,9 +184,10 @@ export default {
       ],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // R-59: this target is 1040 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fits it with the
-      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1200 },
+      // R-59: this target is 1040 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fitted it with the
+      // runner's 80 px of headroom. Since R-91 b, Granite Arch's pay form opens under it and the target is 1516 px (a1-238),
+      // so 1600 (prompt 252 C). The phone picture keeps 844 and scrolls to its top.
+      height: { desktop: 1600 },
     },
     {
       id: "pfp.my-rates.sample-borrower",
@@ -779,6 +792,9 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='setup-identity']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // Fifth shoot: the frame is a fixed 720 px (PathfinderPro HsEmbedFrame.tsx:134), so the page target (heading + frame)
+      // is about 900 px and was cut off in the 900 / 844 px views. The frame's own content still scrolls inside it.
+      height: { desktop: 1100, phone: 1100 },
     },
     // R-95 A-2: Home Scout's Rate Widget designer in PathfinderPro's frame. The list waits for the seeded widget ("Website
     // rates"; "Loading your rate widgets…" shows first and the runner waits it out); each step opens Edit, then its step.
@@ -787,11 +803,15 @@ export default {
       persona: "rates",
       path: "/dashboard/rate-widget",
       extraOrigin: "https://localhost:3004",
+      // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
+      // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
       steps: [{ frame: "Rate widget designer", waitFor: { text: "Website rates" } }],
       alt: "The Rate Widget page listing your widget, Website rates, with Edit and + New rate widget.",
       markers: [],
-      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27). Fifth shoot: the
+      // widget row's "Saved <date>" is a date with no data-help-mask in Home Scout, so the shot masks it (prompt 252 D).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
       widths: ["desktop", "phone"],
     },
     {
@@ -799,6 +819,9 @@ export default {
       persona: "rates",
       path: "/dashboard/rate-widget",
       extraOrigin: "https://localhost:3004",
+      // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
+      // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
       steps: [
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
@@ -815,6 +838,9 @@ export default {
       persona: "rates",
       path: "/dashboard/rate-widget",
       extraOrigin: "https://localhost:3004",
+      // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
+      // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
       steps: [
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
@@ -832,6 +858,9 @@ export default {
       persona: "rates",
       path: "/dashboard/rate-widget",
       extraOrigin: "https://localhost:3004",
+      // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
+      // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
       steps: [
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
@@ -849,6 +878,9 @@ export default {
       persona: "rates",
       path: "/dashboard/rate-widget",
       extraOrigin: "https://localhost:3004",
+      // R-103: Home Scout's save line says "Changes not saved." with Retry only because the runner aborts the editor's
+      // autosave PUT (R-101); no real user sees it. rello-ui BuilderTopCard marks that line (v2.57.0, Home Scout 110a46fd).
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
       steps: [
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
@@ -1085,6 +1117,135 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
+    },
+
+    // Fifth shoot (prompt 252): PathfinderPro #1283's states (579b79d0), each on its persona's seeded company.
+    {
+      id: "pfp.plan-ended",
+      persona: "planEnded",
+      path: "/plan-ended",
+      steps: [],
+      alt: "Your plan has ended: the date you can download your data until, Download my data, and Billing to start a plan again.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='plan-ended']" }],
+      // R-100: the date you can download until carries data-help-mask="date".
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.upgrade.plan-preview",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }],
+      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-plan-preview']" }],
+      // R-100: each amount carries data-help-mask="price" and each line's date data-help-mask="date" (PlanSwitchPanel.tsx).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.upgrade.plan-confirm",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      // The confirm is the page's own dialog: no request leaves the page (a5-243).
+      steps: [
+        { click: "[data-help='upgrade-plan-switch-rates']" },
+        { waitFor: "[data-help='upgrade-plan-preview']" },
+        { click: "[data-help='upgrade-plan-review']" },
+        { waitFor: "[data-help='upgrade-plan-confirm']" },
+      ],
+      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-plan-confirm']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.page-address",
+      persona: "cyrTwoPages",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-extra-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-page-address']" }],
+      alt: "A second Check Your Rate page on its Go Live step, with no page address yet: the box to type its address in.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-page-address']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.rate-check-status",
+      persona: "cyrTexting",
+      path: "/dashboard/check-your-rate?tab=text",
+      steps: [],
+      alt: "Rate Check by text after you send it: the status says it was sent to the carriers.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-rate-check-status']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.loan-officers",
+      persona: "signatureOfficers",
+      path: "/dashboard/email-signature",
+      // Fifth shoot: the loan officer's name pressed (EmailSignatureScreen.tsx LoanOfficers, aria-pressed), so the picture
+      // shows their signatures with New signature, and My signatures to go back (the article's three steps).
+      steps: [
+        { click: "[data-help='email-signature-loan-officers'] button:has-text('Jordan Ellery')" },
+        { waitFor: "[data-help='email-signature-loan-officers'] button[aria-pressed='true']:has-text('Jordan Ellery')" },
+      ],
+      alt: "Email Signature with Your loan officers: Jordan Ellery chosen, with New signature for their signatures and My signatures to go back to your own.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-loan-officers']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.lender-requests",
+      persona: "ratesLenderRequest",
+      path: "/dashboard/rates",
+      steps: [],
+      alt: "My Rates with a lender you asked us to add, and where that request stands.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-lender-requests']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.people-no-login-terms",
+      persona: "signature",
+      path: "/dashboard/settings?tab=billing",
+      // #1283: a loan officer without a login answers the Extra Signature terms (demo-answers.ts DEMO_EXTRA_MLO_TERMS,
+      // Rello's own words at a9f36c6b), so the terms match the choice above them.
+      steps: [
+        { click: "[data-help='team-people'] button:has-text('Loan officer without a login')" },
+        { waitFor: "[data-help='team-people'] button[aria-pressed='true']:has-text('Loan officer without a login')" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input[name='firstName']", value: "Jordan" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input[name='lastName']", value: "Ellery" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input[name='email']", value: "jordan.ellery@canyonridgehomeloans.example" },
+        { click: "[data-help='team-people'] form[aria-label='Add a person'] button[type='submit']" },
+        { waitFor: "[data-help='team-people'] [data-testid='people-acceptance-panel']" },
+      ],
+      alt: "People in Settings after adding a loan officer without a login: the extra signature's terms, a box to tick, and Confirm and Cancel. Nothing is added yet.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+      // R-100: the Add press. PathfinderPro answers 409 acceptance_needed with the terms in a local help shoot, before any
+      // read or write (people.ts addOrRestore). Path read at 579b79d0: PeopleSection.tsx:150-151.
+      allowRequest: { method: "POST", path: "/api/settings/extras/people" },
+      // The terms under People run past an 844 px phone view (first pass cut off the tick box and Confirm).
+      height: { phone: 1700 },
+    },
+    {
+      // R-103: a buyer on the made-up retry domain. PathfinderPro's route (src/app/api/public/checkout/route.ts @ 579b79d0)
+      // answers 503 "Checkout isn't available right now" for it before Rello is called; it reads and writes no database,
+      // and its only outbound call is to RELLO_API_URL (a refused local port in a shoot).
+      id: "pfp.checkout.retry",
+      persona: "rates",
+      path: "/checkout?plan=pathfinder-rates&cycle=month",
+      steps: [
+        { fill: "input[type='email']", value: "buyer@retry.example" },
+        { click: "button:has-text('Continue to secure checkout')" },
+        { waitFor: "div[role='alert']:has-text(\"Checkout isn't available right now\")" },
+      ],
+      alt: "Checkout for Rates after Continue to secure checkout: Checkout isn't available right now. Nothing was charged. With Try again.",
+      // Marker targets are plain CSS (the runner reads them with querySelectorAll): the one answer box under the card's button.
+      markers: [{ n: 1, kind: "box", target: "article div[role='alert']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      allowRequest: { method: "POST", path: "/api/public/checkout" },
     },
   ],
 } satisfies HelpShotList;

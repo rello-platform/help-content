@@ -1958,7 +1958,7 @@
       }
     },
     "pfp.upgrade.plan-confirm": {
-      "alt": "Confirm your plan change: the lines, Total and Due now again, the terms with a box to tick, and Confirm the change.",
+      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change.",
       "shotAt": "2026-12-11T12:58:43.318Z",
       "markers": [
         {

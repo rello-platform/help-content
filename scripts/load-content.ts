@@ -19,6 +19,7 @@ import {
   type SchemaIssue,
 } from "../src/schema.js";
 import type { HelpSynonymsFile } from "../src/types.js";
+import { checkVideoFiles, type MeasuredVideo } from "./video-files.js";
 
 export interface LocatedIssue extends SchemaIssue {
   line: number;
@@ -30,6 +31,8 @@ export interface AppContent {
   bodies: Record<string, string>;
   /** slug → the file line of the body's first line. */
   bodyLines: Record<string, number>;
+  /** R-111: slug → its ready video, measured from the files in videos/<app>/ (scripts/video-files.ts). */
+  videos: Record<string, MeasuredVideo>;
   issues: LocatedIssue[];
 }
 
@@ -106,6 +109,7 @@ export function loadApp(root: string, app: string, today: string): AppContent {
   const issues: LocatedIssue[] = [];
   const bodies: Record<string, string> = {};
   const bodyLines: Record<string, number> = {};
+  const videos: Record<string, MeasuredVideo> = {};
 
   const appRel = `apps/${app}.yaml`;
   const appParsed = readYamlFile(root, appRel);
@@ -165,6 +169,13 @@ export function loadApp(root: string, app: string, today: string): AppContent {
       issues.push(...fm.issues);
       if (fm.value) {
         const slug = name.slice(0, -".md".length);
+        // R-111: a ready video's files are read here, so check:content and the build refuse the same things.
+        const video = fm.value.video;
+        if (video !== null && video !== "coming-soon") {
+          const v = checkVideoFiles(root, app, video);
+          issues.push(...v.issues.map((i) => ({ file: rel, path: i.path, message: i.message, line: parsed.locate(i.path) })));
+          if (v.measured) videos[slug] = v.measured;
+        }
         articles.push({ file: rel, slug, frontMatter: fm.value });
         bodies[slug] = split.body;
         bodyLines[slug] = split.bodyLine;
@@ -177,7 +188,7 @@ export function loadApp(root: string, app: string, today: string): AppContent {
     library = { app: appValue, topics: topics.value, glossary: glossary.value, synonyms, articles };
     issues.push(...validateLibrary(library).map((i) => ({ ...i, line: lineFor(root, i) })));
   }
-  return { app, library, bodies, bodyLines, issues };
+  return { app, library, bodies, bodyLines, videos, issues };
 }
 
 /** An issue that names a file and a schema path (library and build issues): re-read that file to find the line. */

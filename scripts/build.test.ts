@@ -728,7 +728,14 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       { t: "figure", imageId: "pfp.a.b", caption: [text("cap")] },
       { t: "figure", imageId: "pfp.a.c" },
     ],
-    video: { status: "ready", src: "https://example.com/v.mp4", captions: "https://example.com/v.vtt", transcript: [{ t: "p", c: [text("Said.")] }] },
+    video: {
+      status: "ready",
+      src: "/pathfinder-pro/video/1a2b3c4d.mp4",
+      captions: "/pathfinder-pro/video/5e6f7a8b.vtt",
+      transcript: [{ t: "p", c: [text("Said.")] }],
+      durationSeconds: 30,
+      chapters: [{ id: "open-it", title: "Open it", startSeconds: 0 }, { id: "close-it", title: "Close it", startSeconds: 12 }],
+    },
   });
   const withArticle = (over: Partial<HelpArticle> | Record<string, unknown>): HelpBundle => {
     const b = clone(good);
@@ -796,7 +803,16 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       ["figure imageId", (a) => (a.body[8].imageId = 2), "body[8].imageId", /string/],
       ["figure caption", (a) => (a.body[8].caption = [null]), "body[8].caption[0]", /null/],
       ["transcript", (a) => (a.video.transcript[0] = { t: "p" }), "video.transcript[0].c", /list/],
-      ["video", (a) => (a.video = { status: "ready", src: "x", captions: "y" }), "video.transcript", /list/],
+      ["video", (a) => (a.video = { status: "ready", src: "x", captions: "y", durationSeconds: 3, chapters: [] }), "video.transcript", /list/],
+      // R-111 point 3: the running time is a whole number above 0; chapters start at 0, increase, end before the video.
+      ["video durationSeconds 0", (a) => (a.video.durationSeconds = 0), "video.durationSeconds", /whole number of seconds above 0/],
+      ["video durationSeconds 2.5", (a) => (a.video.durationSeconds = 2.5), "video.durationSeconds", /whole number/],
+      ["video durationSeconds missing", (a) => delete a.video.durationSeconds, "video.durationSeconds", /missing/],
+      ["video chapters missing", (a) => delete a.video.chapters, "video.chapters", /list/],
+      ["video chapters out of order", (a) => (a.video.chapters[1].startSeconds = 0), "video.chapters[1].startSeconds", /in order/],
+      ["video first chapter not 0", (a) => (a.video.chapters[0].startSeconds = 1), "video.chapters[0].startSeconds", /in order/],
+      ["video chapter at the end", (a) => (a.video.chapters[1].startSeconds = 30), "video.chapters[1].startSeconds", /before the end/],
+      ["video chapter id twice", (a) => (a.video.chapters[1].id = "open-it"), "video.chapters[1].id", /duplicate/],
       ["video status", (a) => (a.video = { status: "soon" }), "video", /coming-soon/],
       ["body not a list", (a) => (a.body = {}), "body", /list/],
       ["video poster (HA-180)", (a) => (a.video.poster = 42), "video.poster", /42 where a string belongs/],
@@ -817,7 +833,7 @@ describe("HA-180: a ready video's poster is a string when present", () => {
   it("a string poster passes; an omitted one passes (the every-kind control above); 42 is refused (the table above)", () => {
     const b = accepted(buildBody("A plain paragraph."));
     const a = b.articles[0] as unknown as Record<string, unknown>;
-    a.video = { status: "ready", src: "https://example.com/v.mp4", captions: "https://example.com/v.vtt", poster: "https://example.com/p.jpg", transcript: [] };
+    a.video = { status: "ready", src: "https://example.com/v.mp4", captions: "https://example.com/v.vtt", poster: "https://example.com/p.jpg", transcript: [], durationSeconds: 5, chapters: [] };
     const out = emitBundle(b);
     assert.deepEqual(out.issues, []);
     assert.match(out.bundleJson ?? "", /"poster":"https:\/\/example\.com\/p\.jpg"/);

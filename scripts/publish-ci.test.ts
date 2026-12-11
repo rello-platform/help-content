@@ -423,6 +423,43 @@ describe("publish-ci: a refused or broken build uploads nothing", () => {
   });
 });
 
+describe("publish-ci: video files (R-111)", () => {
+  /** A repo with videos/<app>/intro.{mp4,vtt,webp}; returns each file's `<sha8>.<ext>`. */
+  function videoRepo(files: Record<string, string> = { "intro.mp4": "movie bytes", "intro.vtt": "WEBVTT\n", "intro.webp": "RIFF....WEBP" }) {
+    const { root } = repo(T);
+    mkdirSync(join(root, "videos", APP), { recursive: true });
+    const names: Record<string, string> = {};
+    for (const [name, body] of Object.entries(files)) {
+      writeFileSync(join(root, "videos", APP, name), body);
+      const ext = name.split(".").pop() ?? "";
+      names[ext] = `${createHash("sha256").update(body).digest("hex").slice(0, 8)}.${ext}`;
+    }
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "videos"], T);
+    return { root, commit: git(root, ["rev-parse", "HEAD"]), names };
+  }
+
+  it("uploads each video file at <app>/video/<sha8>.<ext> with its content type and immutable caching, before the bundle", async () => {
+    const { root, commit, names } = videoRepo();
+    const r = await run(root, { apps: [{ app: APP, video: { src: names.mp4, captions: names.vtt, poster: names.webp } }] });
+    assert.equal(r.code, 0, r.out.join("\n"));
+    const types: Record<string, string> = { mp4: "video/mp4", vtt: "text/vtt; charset=utf-8", webp: "image/webp" };
+    for (const [ext, name] of Object.entries(names)) {
+      assert.deepEqual(r.meta(`${APP}/video/${name}`), { contentType: types[ext], cacheControl: "public, max-age=31536000, immutable" }, ext);
+      assert.ok(puts(r).indexOf(`${APP}/video/${name}`) < puts(r).indexOf(`${APP}/v/${commit}/bundle.json`), `${ext} before the bundle`);
+    }
+    assert.equal(r.object(`${APP}/video/${names.mp4}`), "movie bytes");
+  });
+
+  it("a bundle naming a video file that isn't in videos/<app>/ uploads nothing", async () => {
+    const { root, names } = videoRepo();
+    const r = await run(root, { apps: [{ app: APP, video: { src: "00000000.mp4", captions: names.vtt } }] });
+    assert.equal(r.code, 1);
+    assert.ok(r.out.some((l) => /names \/pathfinder-pro\/video\/00000000\.mp4, which no file under videos\/pathfinder-pro\/ hashes to/.test(l)), r.out.join("\n"));
+    assert.deepEqual(puts(r), []);
+  });
+});
+
 describe("publish-ci: shallow clones (Workers Builds)", () => {
   it("deepens a shallow clone before building, so per-file git dates are the files' own", async () => {
     const { root: origin } = repo(T);

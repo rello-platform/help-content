@@ -83,7 +83,7 @@ describe("npm run preview (P-8)", () => {
     const url = new URL(preview.url);
     assert.equal(url.hostname, "127.0.0.1");
     assert.ok(Number(url.port) > 0);
-    assert.match(preview.summary, /^BUILD pathfinder-pro: \d+ articles, \d+ terms, \d+ shots \(\d+ stand-in\), grade max \d+\.\d, 0 refusals$/);
+    assert.match(preview.summary, /^BUILD pathfinder-pro: \d+ articles, \d+ terms, \d+ shots \(\d+ stand-in\), videos ready \d+ of \d+ slots, grade max \d+\.\d, 0 refusals$/);
   });
 
   it("GET / is the Help Center home with its h1, from the published rello-ui HelpCenterHome", async () => {

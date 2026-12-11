@@ -15,6 +15,8 @@ export const CACHE = Object.freeze({
   bundle: "public, max-age=31536000, immutable",
   /** `/<app>/img/<sha8>.webp`: content-addressed. */
   image: "public, max-age=31536000, immutable",
+  /** `/<app>/video/<sha8>.<mp4|vtt|webp>` (R-111): content-addressed. */
+  video: "public, max-age=31536000, immutable",
   /** The served `/<app>/current.json` (built from the newest valid pointer record). */
   pointer: "public, max-age=30, must-revalidate",
   /** A pointer record object in R2: immutable. Not served directly. */
@@ -28,7 +30,12 @@ export const CACHE = Object.freeze({
 export const CONTENT_TYPE = Object.freeze({
   json: "application/json; charset=utf-8",
   webp: "image/webp",
+  mp4: "video/mp4",
+  vtt: "text/vtt; charset=utf-8",
 });
+
+/** R-111: the kinds of video file the Worker serves and publish uploads, by extension. */
+export const VIDEO_EXTS = Object.freeze(["mp4", "vtt", "webp"]);
 
 /** An app key as it appears in a path: lowercase words joined by single hyphens (APP_SLUGS shape). */
 export const APP_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -51,6 +58,8 @@ export const MAX_RECORD_WALK = 10;
 export const bundleKey = (app, commit) => `${app}/v/${commit}/bundle.json`;
 /** @param {string} app @param {string} sha8 */
 export const imageKey = (app, sha8) => `${app}/img/${sha8}.webp`;
+/** R-111. @param {string} app @param {string} sha8 @param {"mp4" | "vtt" | "webp"} ext */
+export const videoKey = (app, sha8, ext) => `${app}/video/${sha8}.${ext}`;
 /** The prefix every pointer record of `app` lives under. @param {string} app */
 export const recordPrefix = (app) => `${app}/pointers/`;
 

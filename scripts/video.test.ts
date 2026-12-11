@@ -1,0 +1,187 @@
+/**
+ * R-111: a help video in this repo. The front matter names its files in videos/<app>/; check:content and the build
+ * refuse a missing file, a wrong kind of file, a file over its size limit, chapters out of order or repeated or at the
+ * end, and a video on an article that isn't how-to or getting-started. The build measures the running time from the
+ * MP4 (never typed) and emits R-111 point 3's shape exactly.
+ */
+import assert from "node:assert/strict";
+import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, describe, it } from "node:test";
+import { mp4, sha8, VIDEO_LIMITS, VTT, WEBP } from "../test/mp4-fixture.js";
+import { buildApp, type AppBuild, type GitInfo } from "./build.js";
+import { loadApp } from "./load-content.js";
+
+const APP = "pathfinder-pro";
+const TODAY = "2026-12-09";
+const GIT: GitInfo = { commit: "0123456789abcdef0123456789abcdef01234567", commitTime: "2026-12-09T23:11:57.000Z", updatedAt: () => "2026-12-09T20:00:00.000Z" };
+
+// ─── A content repo ──────────────────────────────────────────────────────────────────────────────────────────────
+
+const dirs: string[] = [];
+after(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
+const BODY = [
+  "## Steps",
+  "",
+  ':::step{title="Open the page"}',
+  "Open **My Rates** from the menu.",
+  ":::",
+  "",
+  ':::step{title="Press Save"}',
+  "Press **Save borrower**.",
+  ":::",
+].join("\n");
+
+const CHAPTERS = "  chapters:\n    - { id: open-the-page, title: Open the page, startSeconds: 0 }\n    - { id: press-save, title: Press Save, startSeconds: 40 }";
+const READY = `video:\n  src: intro.mp4\n  captions: intro.vtt\n  poster: intro.webp\n${CHAPTERS}`;
+
+function article(video: string, type = "how-to"): string {
+  return [
+    "---",
+    "title: Save your sample borrower",
+    `type: ${type}`,
+    "topic: rates",
+    "plans: [rates]",
+    "routes: [/dashboard/rates]",
+    "audience: everyone",
+    'lastChecked: "2026-12-09"',
+    'checkedAt: "f2fc9ff5cb"',
+    "quickAnswer: Open My Rates and press Save borrower.",
+    video,
+    "---",
+    "",
+    BODY,
+    "",
+  ].join("\n");
+}
+
+function repo(video: string, files: Record<string, Buffer> = { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": WEBP }, type = "how-to"): string {
+  const dir = mkdtempSync(join(tmpdir(), "help-video-"));
+  dirs.push(dir);
+  for (const d of ["apps", "topics", "glossary", "synonyms", `articles/${APP}`, `videos/${APP}`]) mkdirSync(join(dir, d), { recursive: true });
+  writeFileSync(join(dir, `apps/${APP}.yaml`), `app: ${APP}\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n`);
+  writeFileSync(join(dir, `topics/${APP}.yaml`), `app: ${APP}\ntopics:\n  - key: rates\n    title: Rates\n    blurb: Your lenders\n    order: 1\n`);
+  writeFileSync(join(dir, `glossary/${APP}.yaml`), `app: ${APP}\nterms:\n  - term: Default Assumptions\n    meaning: "The sample borrower behind your rates."\n`);
+  writeFileSync(join(dir, "synonyms/_shared.yaml"), "synonyms:\n  sign in: [log in]\n");
+  writeFileSync(join(dir, `synonyms/${APP}.yaml`), `app: ${APP}\nsynonyms:\n  website rates: [rate widget]\n`);
+  writeFileSync(join(dir, `articles/${APP}/save-your-borrower.md`), article(video, type));
+  for (const [name, bytes] of Object.entries(files)) writeFileSync(join(dir, `videos/${APP}/${name}`), bytes);
+  return dir;
+}
+
+/** The check:content issues (loadApp is what check:content runs) as [path, message]. */
+const checked = (dir: string): [string, string][] => loadApp(dir, APP, TODAY).issues.map((i) => [i.path, i.message]);
+const build = (dir: string): AppBuild => buildApp(dir, APP, { today: TODAY, git: GIT });
+
+/** Refused by check:content AND by the build, at `path`, with a message matching `message`. */
+function refused(dir: string, path: string, message: RegExp): void {
+  const issues = checked(dir);
+  assert.ok(issues.some(([p, m]) => p === path && message.test(m)), `check:content: expected ${path} ~ ${message}; got ${JSON.stringify(issues)}`);
+  const b = build(dir);
+  assert.equal(b.bundle, null, "a refused build writes no bundle");
+  assert.ok(b.issues.some((i) => message.test(i.message)), `build: expected ~ ${message}; got ${JSON.stringify(b.issues)}`);
+}
+
+// ─── check:content and the build ─────────────────────────────────────────────────────────────────────────────────
+
+describe("R-111: check:content and the build refuse a video that can't be served as the contract says", () => {
+  it("a missing file", () => {
+    refused(repo(READY, { "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /videos\/pathfinder-pro\/intro\.mp4 does not exist/);
+    refused(repo(READY, { "intro.mp4": mp4(), "intro.webp": WEBP }), "video.captions", /intro\.vtt does not exist/);
+    refused(repo(READY, { "intro.mp4": mp4(), "intro.vtt": VTT }), "video.poster", /intro\.webp does not exist/);
+  });
+
+  it("a wrong type: by its name, and by its bytes", () => {
+    refused(repo(READY.replace("intro.mp4", "intro.mov")), "video.src", /ending \.mp4/);
+    refused(repo(READY.replace("captions: intro.vtt", "captions: intro.srt")), "video.captions", /ending \.vtt/);
+    refused(repo(READY, { "intro.mp4": VTT, "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /intro\.mp4 is not an MP4/);
+    refused(repo(READY, { "intro.mp4": mp4(), "intro.vtt": mp4(), "intro.webp": WEBP }), "video.captions", /is not WebVTT/);
+    refused(repo(READY, { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": VTT }), "video.poster", /is not a WebP/);
+    refused(repo(READY, { "intro.mp4": mp4({ mdatFirst: true }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /not fast-start/);
+    refused(repo(READY, { "intro.mp4": mp4({ audio: true }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /sound track/);
+  });
+
+  it(`a file over its size limit (MP4 ${VIDEO_LIMITS.mp4} bytes): one byte over is refused, the limit itself is not`, () => {
+    const base = mp4().length;
+    const over = repo(READY, { "intro.mp4": mp4({ pad: VIDEO_LIMITS.mp4 + 1 - base }), "intro.vtt": VTT, "intro.webp": WEBP });
+    refused(over, "video.src", /is 10000001 bytes; a help video's \.mp4 may be at most 10000000 bytes/);
+    const at = repo(READY, { "intro.mp4": mp4({ pad: VIDEO_LIMITS.mp4 - base }), "intro.vtt": VTT, "intro.webp": WEBP });
+    assert.deepEqual(checked(at), []);
+    const bigVtt = repo(READY, { "intro.mp4": mp4(), "intro.vtt": Buffer.concat([VTT, Buffer.alloc(VIDEO_LIMITS.vtt, 0x20)]), "intro.webp": WEBP });
+    refused(bigVtt, "video.captions", /may be at most 100000 bytes/);
+    // A sparse file: the size check reads the size, not the bytes.
+    const sparse = repo(READY, { "intro.vtt": VTT, "intro.webp": WEBP });
+    const fd = openSync(join(sparse, `videos/${APP}/intro.mp4`), "w");
+    writeSync(fd, mp4());
+    writeSync(fd, Buffer.from([0]), 0, 1, 50_000_000);
+    closeSync(fd);
+    refused(sparse, "video.src", /is 50000001 bytes/);
+  });
+
+  it("chapters out of order, a first chapter after 0, a duplicate id, a chapter at or past the end", () => {
+    refused(repo(READY.replace("startSeconds: 40", "startSeconds: 0")), "video.chapters[1].startSeconds", /after the chapter before it/);
+    refused(repo(READY.replace("title: Open the page, startSeconds: 0", "title: Open the page, startSeconds: 3")), "video.chapters[0].startSeconds", /first chapter starts at 0/);
+    refused(repo(READY.replace("id: press-save", "id: open-the-page")), "video.chapters[1].id", /duplicate chapter id "open-the-page"/);
+    refused(repo(READY.replace("startSeconds: 40", "startSeconds: 83")), "video.chapters[1].startSeconds", /83 is at or past the end of the video \(it runs 83 s\)/);
+    refused(repo(READY.replace("startSeconds: 40", "startSeconds: 120")), "video.chapters[1].startSeconds", /at or past the end/);
+    refused(repo(READY.replace("id: press-save", "id: Press_Save")), "video.chapters[1].id", /lowercase words/);
+    refused(repo(READY.replace("title: Press Save", "title: Press **Save**")), "video.chapters[1].title", /plain text/);
+  });
+
+  it("a video on an article that isn't how-to or getting-started", () => {
+    refused(repo(READY, undefined, "explainer"), "video", /only a how-to or getting-started article has a video \(R-111\); this one is explainer/);
+    refused(repo("video: coming-soon", undefined, "faq"), "video", /this one is faq/);
+  });
+
+  it("a typed running time: durationSeconds is not a front matter key (the build measures it)", () => {
+    refused(repo(`${READY}\n  durationSeconds: 83`), "video.durationSeconds", /unknown key "durationSeconds"/);
+  });
+});
+
+describe("R-111 point 3: the bundle's video", () => {
+  it("is exactly { status, src, captions, poster, transcript, durationSeconds, chapters }, the files content-addressed", () => {
+    const files = { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": WEBP };
+    const b = build(repo(READY, files));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(Object.keys(video ?? {}), ["status", "src", "captions", "poster", "transcript", "durationSeconds", "chapters"]);
+    assert.deepEqual(video, {
+      status: "ready",
+      src: `/${APP}/video/${sha8(files["intro.mp4"])}.mp4`,
+      captions: `/${APP}/video/${sha8(VTT)}.vtt`,
+      poster: `/${APP}/video/${sha8(WEBP)}.webp`,
+      transcript: [
+        { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "1. Open the page" }] }] },
+        { t: "p", c: [{ t: "text", v: "Open " }, { t: "ui", v: "My Rates" }, { t: "text", v: " from the menu." }] },
+        { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "2. Press Save" }] }] },
+        { t: "p", c: [{ t: "text", v: "Press " }, { t: "ui", v: "Save borrower" }, { t: "text", v: "." }] },
+      ],
+      durationSeconds: 83,
+      chapters: [
+        { id: "open-the-page", title: "Open the page", startSeconds: 0 },
+        { id: "press-save", title: "Press Save", startSeconds: 40 },
+      ],
+    });
+    assert.match(b.summary, /videos ready 1 of 1 slots/);
+  });
+
+  it("durationSeconds follows the file: the same front matter with a 61 s MP4 says 61", () => {
+    const b = build(repo(READY, { "intro.mp4": mp4({ duration: 61_000 }), "intro.vtt": VTT, "intro.webp": WEBP }));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.equal(video?.status === "ready" ? video.durationSeconds : null, 61);
+  });
+
+  it("no poster: the key is left out, and coming-soon stays { status }", () => {
+    const b = build(repo(READY.replace("  poster: intro.webp\n", ""), { "intro.mp4": mp4(), "intro.vtt": VTT }));
+    assert.deepEqual(b.issues, []);
+    assert.equal("poster" in (b.bundle?.articles[0]?.video ?? {}), false);
+    const soon = build(repo("video: coming-soon", {}));
+    assert.deepEqual(soon.bundle?.articles[0]?.video, { status: "coming-soon" });
+    assert.match(soon.summary, /videos ready 0 of 1 slots/);
+  });
+});

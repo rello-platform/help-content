@@ -105,9 +105,33 @@ export type HelpBlock =
   | { t: "qa"; q: HelpInline[]; a: HelpBlock[] }
   | { t: "figure"; imageId: string; caption?: HelpInline[] };
 
+/** R-111 point 3: a place in a video the player can seek to. */
+export interface HelpVideoChapter {
+  /** Lowercase words joined by hyphens, unique in the article (the player's anchor is `video-<id>`). */
+  id: string;
+  /** Plain text. */
+  title: string;
+  /** Whole seconds; the first chapter is 0, each later one is greater, every one is less than durationSeconds. */
+  startSeconds: number;
+}
+
+/**
+ * R-111 point 3, the bundle contract rello-ui reads. `src` (H.264 MP4), `captions` (WebVTT) and `poster` (WebP) are
+ * paths on the content host (`/<app>/video/<sha8>.<mp4|vtt|webp>`) in the published bundle and absolute URLs in a
+ * bundle from `createHelpLoader` (R-96). `durationSeconds` is measured from the MP4 by the build, never typed.
+ * `transcript` is the article's own steps (R-88: the steps are the truth).
+ */
 export type HelpVideo =
   | { status: "coming-soon" }
-  | { status: "ready"; src: string; captions: string; poster?: string; transcript: HelpBlock[] };
+  | {
+      status: "ready";
+      src: string;
+      captions: string;
+      poster?: string;
+      transcript: HelpBlock[];
+      durationSeconds: number;
+      chapters: HelpVideoChapter[];
+    };
 
 export interface HelpArticle {
   slug: string;
@@ -469,9 +493,14 @@ export interface HelpShotRef {
   markers?: HelpMarker[];
 }
 
+/**
+ * R-111: an article's video as its front matter names it. `src`, `captions` and `poster` are file names in
+ * `videos/<app>/` (`<name>.mp4`, `<name>.vtt`, `<name>.webp`); the build measures the running time from the MP4 and
+ * takes the transcript from the article's steps.
+ */
 export type HelpVideoFrontMatter =
   | "coming-soon"
-  | { src: string; captions: string; transcript: string; poster?: string };
+  | { src: string; captions: string; poster?: string; chapters: HelpVideoChapter[] };
 
 /** An article's front matter, as authored (platform spec §4.1). */
 export interface HelpArticleFrontMatter {

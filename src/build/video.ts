@@ -1,0 +1,128 @@
+/**
+ * R-111: what the build reads from a help video's files. Pure: it takes bytes and returns facts or the reason the bytes
+ * are refused, so scripts/video-files.ts (which reads the files) and the tests share one reading.
+ *
+ * The MP4 is read box by box (ISO/IEC 14496-12): the build never trusts a typed running time. It must be
+ *   - an MP4 (an `ftyp` box first),
+ *   - H.264 video (an `avc1` or `avc3` sample entry), so Safari, Chrome and Firefox play it,
+ *   - silent (no track whose handler is `soun`),
+ *   - fast-start (`moov` before `mdat`), so a player can start before the whole file arrives,
+ * and its running time is `mvhd` duration / timescale, rounded to whole seconds, at least 1.
+ */
+
+/** R-111: the largest file each kind may be. The Signature video is kept under 10 MB. */
+export const VIDEO_LIMITS = Object.freeze({ mp4: 10_000_000, vtt: 100_000, webp: 1_000_000 });
+
+export type VideoFileKind = keyof typeof VIDEO_LIMITS;
+
+export interface Mp4Facts {
+  /** mvhd duration / timescale, rounded to whole seconds. */
+  durationSeconds: number;
+}
+
+export type Read<T> = { ok: true; value: T } | { ok: false; reason: string };
+
+interface Box {
+  type: string;
+  /** Offset of the box's payload (after its header). */
+  start: number;
+  /** Offset just past the box. */
+  end: number;
+}
+
+/** The boxes directly inside [from, to). Throws on a box whose size runs past `to` or is too small. */
+function boxes(b: Uint8Array, from: number, to: number): Box[] {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const out: Box[] = [];
+  let at = from;
+  while (at < to) {
+    if (to - at < 8) throw new Error(`a box header at byte ${at} is cut off`);
+    let size = view.getUint32(at);
+    const type = String.fromCharCode(b[at + 4] ?? 0, b[at + 5] ?? 0, b[at + 6] ?? 0, b[at + 7] ?? 0);
+    let header = 8;
+    if (size === 1) {
+      if (to - at < 16) throw new Error(`the ${type} box's 64-bit size at byte ${at} is cut off`);
+      const big = view.getBigUint64(at + 8);
+      if (big > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error(`the ${type} box at byte ${at} is too large`);
+      size = Number(big);
+      header = 16;
+    } else if (size === 0) {
+      size = to - at; // to the end of the enclosing space
+    }
+    if (size < header || at + size > to) throw new Error(`the ${type} box at byte ${at} (size ${size}) runs past its container`);
+    out.push({ type, start: at + header, end: at + size });
+    at += size;
+  }
+  return out;
+}
+
+const child = (b: Uint8Array, box: Box, type: string): Box | undefined => boxes(b, box.start, box.end).find((x) => x.type === type);
+const children = (b: Uint8Array, box: Box, type: string): Box[] => boxes(b, box.start, box.end).filter((x) => x.type === type);
+
+/** Reads an MP4's running time and checks it is H.264, silent and fast-start. Never throws. */
+export function readMp4(b: Uint8Array): Read<Mp4Facts> {
+  if (b.byteLength < 8 || String.fromCharCode(...b.subarray(4, 8)) !== "ftyp") return { ok: false, reason: "is not an MP4 (it does not start with an ftyp box)" };
+  try {
+    const top = boxes(b, 0, b.byteLength);
+    if (top[0]?.type !== "ftyp") return { ok: false, reason: "is not an MP4 (it does not start with an ftyp box)" };
+    const moovAt = top.findIndex((x) => x.type === "moov");
+    const mdatAt = top.findIndex((x) => x.type === "mdat");
+    const moov = top[moovAt];
+    if (!moov) return { ok: false, reason: "has no moov box, so its running time can't be read" };
+    if (mdatAt === -1) return { ok: false, reason: "has no mdat box (no video data)" };
+    if (mdatAt < moovAt) return { ok: false, reason: "is not fast-start (its moov box comes after mdat); encode with -movflags +faststart" };
+    const mvhd = child(b, moov, "mvhd");
+    if (!mvhd) return { ok: false, reason: "has no mvhd box, so its running time can't be read" };
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const version = b[mvhd.start] ?? 0;
+    let timescale: number;
+    let duration: number;
+    if (version === 1) {
+      if (mvhd.end - mvhd.start < 32) return { ok: false, reason: "has a cut-off mvhd box" };
+      timescale = view.getUint32(mvhd.start + 20);
+      duration = Number(view.getBigUint64(mvhd.start + 24));
+    } else {
+      if (mvhd.end - mvhd.start < 20) return { ok: false, reason: "has a cut-off mvhd box" };
+      timescale = view.getUint32(mvhd.start + 12);
+      duration = view.getUint32(mvhd.start + 16);
+    }
+    if (timescale === 0) return { ok: false, reason: "has an mvhd timescale of 0" };
+    let h264 = false;
+    let video = false;
+    for (const trak of children(b, moov, "trak")) {
+      const mdia = child(b, trak, "mdia");
+      const hdlr = mdia ? child(b, mdia, "hdlr") : undefined;
+      // hdlr: version/flags (4), pre_defined (4), handler_type (4).
+      const handler = hdlr && hdlr.end - hdlr.start >= 12 ? String.fromCharCode(...b.subarray(hdlr.start + 8, hdlr.start + 12)) : "";
+      if (handler === "soun") return { ok: false, reason: "has a sound track; help videos are silent (R-111)" };
+      if (handler !== "vide" || !mdia) continue;
+      video = true;
+      const minf = child(b, mdia, "minf");
+      const stbl = minf ? child(b, minf, "stbl") : undefined;
+      const sd = stbl ? child(b, stbl, "stsd") : undefined;
+      // stsd: version/flags (4), entry_count (4), then sample entries (boxes).
+      if (sd && sd.end - sd.start >= 8) {
+        for (const entry of boxes(b, sd.start + 8, sd.end)) if (entry.type === "avc1" || entry.type === "avc3") h264 = true;
+      }
+    }
+    if (!video) return { ok: false, reason: "has no video track" };
+    if (!h264) return { ok: false, reason: "is not H.264 (no avc1 sample entry); encode with libx264" };
+    const durationSeconds = Math.round(duration / timescale);
+    if (!Number.isFinite(durationSeconds) || durationSeconds < 1) return { ok: false, reason: `runs ${duration / timescale} s; a help video runs at least 1 s` };
+    return { ok: true, value: { durationSeconds } };
+  } catch (err) {
+    return { ok: false, reason: `is not a readable MP4: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
+/** A WebVTT file starts with "WEBVTT" (after an optional byte-order mark), then a space, tab or line break, or ends. */
+export function isWebVtt(b: Uint8Array): boolean {
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(b.subarray(0, 16)).replace(/^﻿/, "");
+  return /^WEBVTT(?:[ \t\r\n]|$)/.test(text);
+}
+
+/** A WebP file is a RIFF container whose form type is WEBP. */
+export function isWebP(b: Uint8Array): boolean {
+  const ascii = (from: number, to: number): string => String.fromCharCode(...b.subarray(from, to));
+  return b.byteLength >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+}

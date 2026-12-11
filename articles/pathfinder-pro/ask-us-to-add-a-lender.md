@@ -21,7 +21,6 @@ path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
   - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.request-lender
-    standIn: true
   - id: pfp.my-rates.lender-requests
   - id: pfp.my-rates.team-lenders
 video: coming-soon

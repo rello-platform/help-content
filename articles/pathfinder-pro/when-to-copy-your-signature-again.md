@@ -20,7 +20,6 @@ quickAnswer: >-
   paste it into your mail app to use the new wording."
 shots:
   - id: pfp.email-signature.page
-  - id: pfp.email-signature.add-to-email
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature
@@ -63,7 +62,7 @@ Open **Email Signature** from the menu. Your signatures are listed.
 On the signature's row, press **Copy again**. Or press **Edit**, open the last step, **Add to Email**, and press **Copy again** there. You see "Copied. Paste it into your mail app's signature settings."
 :::
 
-:::step{title="Paste it into your mail app" shot="pfp.email-signature.add-to-email"}
+:::step{title="Paste it into your mail app"}
 Open your mail app's signature settings. Replace the old signature with the new one, and save. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 

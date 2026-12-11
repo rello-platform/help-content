@@ -44,6 +44,8 @@
  * match-all-confirm, delete-question, people-no-login and rate-check-ready. Not drawable here: the charge terms under People
  * (they answer a real POST) and Copy again (the headless browser refuses the clipboard write); both need a PathfinderPro
  * demo answer or seed row.
+ * R-92 (HA-860): pfp.my-rates.custom-assumptions is a stand-in again: its frames showed lender par/note rates with
+ * no mask. PathfinderPro adds data-help-mask="rate" to that span; the fourth shoot re-takes it.
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
@@ -391,7 +393,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-domain']" }],
-      alt: "The Go Live step's Use your own domain section, with Your domain and Add domain.",
+      alt: "The Go Live step's Use your own domain section with a domain already added: it waits for its DNS record, shows the record to add, and has Check now and Remove.",
       markers: [{ n: 1, kind: "box", target: "[data-help='cyr-domain']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],

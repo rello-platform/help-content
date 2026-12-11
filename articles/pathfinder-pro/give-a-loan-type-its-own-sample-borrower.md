@@ -17,6 +17,7 @@ quickAnswer: >-
 path: [Your name, My Rates, Custom Assumptions]
 shots:
   - id: pfp.my-rates.custom-assumptions
+    standIn: true
   - id: pfp.my-rates.set-default
   - id: pfp.my-rates.match-all-confirm
 video: coming-soon

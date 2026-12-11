@@ -9,7 +9,8 @@
  * - HA-163: a masked canvas cannot change the picture.
  * - HA-164: a marker target that is not visible fails the shot.
  * - R-89 (a5-191 DISCOVERED 261211 item 2): the shot list's `allowPost` paths are the only non-GET requests that reach
- *   the app; any other POST, the same path with a query or another method, and anything off the origin stay aborted.
+ *   the app; any other POST, the same path with a query (an empty "?" too, HA-861) or another method, and anything off
+ *   the origin stay aborted. The page receives the listed POST's answer (HA-865).
  * - DISCOVERED 261211 item 5: the shot list's `hide` selectors are not in the picture (a dev tool's own badge).
  * - Prompt 199 i: a `select` step picks an option, and the page sees the change.
  *
@@ -73,7 +74,7 @@ function page(s: State, otherOrigin: string): string {
   // R-89: one click sends every kind of non-GET the runner must sort, then shows #ready once all have settled.
   const posts =
     s.kind === "posts"
-      ? `Promise.allSettled([fetch("/api/dev/stand-in",{method:"POST",body:"a"}),fetch("/api/save",{method:"POST",body:"b"}),fetch("/api/dev/stand-in?x=1",{method:"POST",body:"c"}),fetch("/api/dev/stand-in",{method:"PUT",body:"d"}),fetch("/api/dev/stand-in-302",{method:"POST",body:"e"}),fetch("${otherOrigin}/api/dev/stand-in",{method:"POST",body:"f",mode:"no-cors"})]).then(function(r){document.getElementById("ready").setAttribute("data-ok",String(r[0].status==="fulfilled"&&r[0].value.ok));document.getElementById("ready").style.display="block";});return;`
+      ? `Promise.allSettled([fetch("/api/dev/stand-in",{method:"POST",body:"a"}),fetch("/api/save",{method:"POST",body:"b"}),fetch("/api/dev/stand-in?x=1",{method:"POST",body:"c"}),fetch("/api/dev/stand-in",{method:"PUT",body:"d"}),fetch("/api/dev/stand-in-302",{method:"POST",body:"e"}),fetch("${otherOrigin}/api/dev/stand-in",{method:"POST",body:"f",mode:"no-cors"}),fetch("/api/dev/stand-in?",{method:"POST",body:"g"})]).then(function(r){document.getElementById("ready").setAttribute("data-ok",String(r[0].status==="fulfilled"&&r[0].value.ok));document.getElementById("ready").style.display="block";});return;`
       : "";
   const ws =
     s.kind === "ws"
@@ -388,16 +389,21 @@ describe("HA-164: a marker target that is not visible fails the shot", () => {
 describe("R-89: the shot list's allowPost paths are the only non-GET requests that reach the app", () => {
   const ALLOW = ["/api/dev/stand-in", "/api/dev/stand-in-302"];
   const posted = () => shot({ steps: [{ click: "#go" }, { waitFor: "#ready" }] });
+  // HA-865: the fixture sets #ready's data-ok to "true" only when the listed POST's answer reached the page and was ok.
+  // Waiting for it is how this test sees the answer: an aborted (or failed) answer leaves data-ok "false" and fails the step.
+  const answered = () => shot({ steps: [{ click: "#go" }, { waitFor: '#ready[data-ok="true"]' }] });
 
   test("the listed POST reaches the app and is answered; every other non-GET is aborted and printed", async () => {
     apps.state.kind = "posts";
-    const run = await shoot(posted(), 10, { allowPost: ALLOW });
+    const run = await shoot(answered(), 10, { allowPost: ALLOW });
+    assert.deepEqual(run.failed, [], `the page never saw the listed POST's answer: ${run.lines.join("\n")}`);
     assert.equal(run.code, 0, run.lines.join("\n"));
     const d = apps.demo.origin;
     // Exactly one non-GET reached the demo app: the listed path, with no query, as a POST.
     assert.deepEqual(apps.demo.nonGet.filter((r) => r !== "POST /api/dev/stand-in-302"), ["POST /api/dev/stand-in"], JSON.stringify(apps.demo.nonGet));
     assert.deepEqual(run.allowed, [`POST ${d}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in-302`], JSON.stringify(run.allowed));
-    for (const r of [`POST ${d}/api/save`, `POST ${d}/api/dev/stand-in?x=1`, `PUT ${d}/api/dev/stand-in`, `POST ${apps.other.origin}/api/dev/stand-in`]) {
+    // HA-861: the same path with an empty query ("…/stand-in?") is not the listed path; it stays aborted.
+    for (const r of [`POST ${d}/api/save`, `POST ${d}/api/dev/stand-in?x=1`, `PUT ${d}/api/dev/stand-in`, `POST ${apps.other.origin}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in?`]) {
       assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
     }
     assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");

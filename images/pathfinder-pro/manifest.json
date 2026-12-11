@@ -72,7 +72,7 @@
       }
     },
     "pfp.cyr.domain-add": {
-      "alt": "The Go Live step's Use your own domain section, with Your domain and Add domain.",
+      "alt": "The Go Live step's Use your own domain section with a domain already added: it waits for its DNS record, shows the record to add, and has Check now and Remove.",
       "shotAt": "2026-12-11T01:27:04.401Z",
       "markers": [
         {
@@ -898,30 +898,6 @@
       },
       "phone": {
         "file": "pfp.my-rates.add-lender.phone.566df20b.webp",
-        "w": 1170,
-        "h": 2532
-      }
-    },
-    "pfp.my-rates.custom-assumptions": {
-      "alt": "Custom Assumptions on My Rates, below the sample borrower.",
-      "shotAt": "2026-12-11T01:18:04.354Z",
-      "markers": [
-        {
-          "n": 1,
-          "kind": "box",
-          "x": 0.1611,
-          "y": 0.04,
-          "w": 0.6778,
-          "h": 0.92
-        }
-      ],
-      "desktop": {
-        "file": "pfp.my-rates.custom-assumptions.desktop.ed82a3e5.webp",
-        "w": 2880,
-        "h": 4000
-      },
-      "phone": {
-        "file": "pfp.my-rates.custom-assumptions.phone.3fd7e2a8.webp",
         "w": 1170,
         "h": 2532
       }

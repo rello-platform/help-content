@@ -36,11 +36,11 @@ You set up your signature in the Gmail phone app. That app sends signatures as p
 On a computer, open **Email Signature**, press **Edit**, then the **Add to Email** step. Press **Copy signature**.
 :::
 
-:::step{title="Paste it in Gmail on a computer" shot="pfp.email-signature.copy-panel"}
+:::step{title="Paste it in Gmail on a computer"}
 Open Gmail on a computer, then Settings (the gear), then See all settings. Under General, then Signature, paste it into a new signature. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
-:::step{title="Pick it for new emails and replies" shot="pfp.email-signature.copy-panel"}
+:::step{title="Pick it for new emails and replies"}
 Under Signature defaults, pick it for new emails and replies. Press Save Changes at the bottom.
 :::
 

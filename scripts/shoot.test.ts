@@ -8,8 +8,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
+import type { HelpShotList } from "../src/types.js";
 import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
-import { checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
+import { allowedPost, checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -214,5 +215,43 @@ describe("validateShotList: allowPost and hide (R-89; DISCOVERED 261211 items 2 
       assert.equal(r.ok, false, name);
       if (!r.ok) assert.match(r.errors.join("\n"), message, name);
     }
+  });
+});
+
+describe("allowedPost: the exact listed path on the probed origin, and nothing in the raw URL after it (R-89, HA-861)", () => {
+  const ORIGIN = "http://localhost:3006";
+  const list = { allowPost: ["/api/dev/stand-in", "/api/dev/help-shoot-signature-host/v1/install-html"] };
+
+  test("admits each listed path, exactly, on the probed origin", () => {
+    for (const url of [`${ORIGIN}/api/dev/stand-in`, `${ORIGIN}/api/dev/help-shoot-signature-host/v1/install-html`]) {
+      assert.equal(allowedPost(list, url, ORIGIN), true, url);
+    }
+    assert.equal(allowedPost({ allowPost: ["/api/dev/stand-in"] }, "http://127.0.0.1:4500/api/dev/stand-in", "http://127.0.0.1:4500"), true);
+  });
+
+  test("HA-861: refuses a raw URL holding ? or #, even when the parsed search and hash are empty", () => {
+    // The auditor's inputs: new URL() drops an empty ? or #, so URL.search and URL.hash alone cannot see them.
+    for (const url of [`${ORIGIN}/api/dev/stand-in?`, `${ORIGIN}/api/dev/stand-in#`, `${ORIGIN}/api/dev/stand-in?#`]) {
+      assert.equal(new URL(url).search + new URL(url).hash, "", `${url}: the control must have an empty parsed search and hash`);
+      assert.equal(allowedPost(list, url, ORIGIN), false, url);
+    }
+  });
+
+  test("refuses a query, a fragment, another path, a longer path, another origin, a bad URL, and no list", () => {
+    const cases: [string, Pick<HelpShotList, "allowPost">, string][] = [
+      ["query", list, `${ORIGIN}/api/dev/stand-in?x=1`],
+      ["fragment", list, `${ORIGIN}/api/dev/stand-in#x`],
+      ["fragment holding ?", list, `${ORIGIN}/api/dev/stand-in#?`],
+      ["another path", list, `${ORIGIN}/api/save`],
+      ["longer path", list, `${ORIGIN}/api/dev/stand-in/more`],
+      ["prefix only", list, `${ORIGIN}/api/dev/stand`],
+      ["trailing slash", list, `${ORIGIN}/api/dev/stand-in/`],
+      ["another port", list, "http://localhost:3007/api/dev/stand-in"],
+      ["another host", list, "http://127.0.0.1:3006/api/dev/stand-in"],
+      ["not a URL", list, "/api/dev/stand-in"],
+      ["no allowPost", {}, `${ORIGIN}/api/dev/stand-in`],
+      ["empty allowPost", { allowPost: [] }, `${ORIGIN}/api/dev/stand-in`],
+    ];
+    for (const [name, l, url] of cases) assert.equal(allowedPost(l, url, ORIGIN), false, name);
   });
 });

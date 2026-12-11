@@ -42,9 +42,14 @@ export const WEBP_QUALITY = 0.8;
 /** R-89: an `allowPost` path: a plain dev-only app path, no query, no fragment, no percent-encoding. */
 const ALLOW_POST_PATH = /^\/api\/dev\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
 
-/** R-89: true only for a URL on the probed origin whose path the list's `allowPost` names exactly, with no query. */
+/**
+ * R-89: true only for a URL on the probed origin whose path the list's `allowPost` names exactly, with no query and no
+ * fragment. HA-861: the raw string is checked too, because `new URL()` turns an empty "?" or "#" into an empty
+ * `search`/`hash`, and a request that keeps its "?" is not the listed path.
+ */
 export function allowedPost(list: Pick<HelpShotList, "allowPost">, url: string, probedOrigin: string): boolean {
   if (!list.allowPost || list.allowPost.length === 0) return false;
+  if (url.includes("?") || url.includes("#")) return false;
   let u: URL;
   try {
     u = new URL(url);

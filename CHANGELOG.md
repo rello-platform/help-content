@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1 (R-96: pictures load in the app; the loader gives absolute asset addresses)
+
+- A bundle from `createHelpLoader` carries every asset address as an absolute URL, `<baseUrl><path>`:
+  `images[*].desktop.src` and `.phone.src`, and a video's `src`, `captions` and `poster`. Before, an app's page asked
+  its own host for `/<app>/img/<sha8>.webp` and got 404. Only a path starting with one `/` changes; routes, `goTo`
+  paths and link hrefs are the app's own pages and stay. The bundle file on the content host is unchanged.
+- A patch release: no type or export changes. A consumer must not add the content host to these addresses itself
+  (none did).
+
 ## Unreleased (R-70: reach counts the pages a buyer on a plan on sale can land on; repo tooling and content, not in the package)
 
 - `npm run reach` leaves out of Y each page whose route-map row (`src/lib/gateway/route-map.ts`, read from the syntax

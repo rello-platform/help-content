@@ -227,7 +227,7 @@ const forPage = articlesForPath(bundle, usePathname(), useSearchParams()); // []
 ```
 
 The loader caches per process (keyed `baseUrl|appSlug`): a check is reused for 60 s, concurrent calls share one,
-`current.json` is read with `If-None-Match`, and the bundle is fetched only when the commit changes and its sha256,
+a loaded bundle's picture and video addresses are absolute URLs on `baseUrl` (R-96), `current.json` is read with `If-None-Match`, and the bundle is fetched only when the commit changes and its sha256,
 app and schema version check out. Before the swap it checks the bundle is usable (R-29): `articles.length` equals
 the pointer's whole-number `articleCount`, every article has a string `slug` and `title` and an array `body`, every
 `routes` value is an array, and `search.index` is present. A zero-article bundle under `articleCount: 0` is valid

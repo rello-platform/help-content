@@ -528,3 +528,121 @@ describe("createHelpLoader", () => {
     }
   });
 });
+
+// ─── R-96: every asset address in a loaded bundle is absolute, on the content host ──────────────────────────────
+// The bundle names its pictures as paths on the content host; an app's page would ask its own host for them.
+// Asset addresses: images[*].desktop.src / .phone.src and a ready video's src / captions / poster. Routes, goTo paths
+// and link hrefs are the APP's own pages and must not move.
+
+const ASSET_KEYS: ReadonlySet<string> = new Set(["src", "poster", "captions"]);
+
+/** Every string under a `src`, `poster` or `captions` key, anywhere in the value. */
+function assetAddresses(v: unknown, path = ""): { path: string; value: unknown }[] {
+  if (Array.isArray(v)) return v.flatMap((x, i) => assetAddresses(x, `${path}[${i}]`));
+  if (typeof v !== "object" || v === null) return [];
+  return Object.entries(v).flatMap(([k, x]) => (ASSET_KEYS.has(k) ? [{ path: `${path}.${k}`, value: x }] : assetAddresses(x, `${path}.${k}`)));
+}
+
+/** A bundle with each asset kind; `at` turns a content-host path into the address written in the bundle. */
+function assetBundle(commit: string, at: (path: string) => string): HelpBundle {
+  const picture = (file: string) => ({ src: at(`/${APP}/img/${file}.webp`), w: 100, h: 50 });
+  const [article] = bundleFor(commit).articles;
+  assert.ok(article);
+  return bundleFor(commit, {
+    images: {
+      "pfp.a.one": { id: "pfp.a.one", alt: "a", desktop: picture("aaaaaaaa"), phone: picture("bbbbbbbb"), markers: [], standIn: false, shotAt: null },
+      "pfp.a.two": { id: "pfp.a.two", alt: "b", desktop: picture("cccccccc"), markers: [], standIn: false, shotAt: null },
+      "pfp.a.none": { id: "pfp.a.none", alt: null, desktop: null, markers: [], standIn: true, shotAt: null },
+    },
+    articles: [
+      {
+        ...article,
+        body: [
+          { t: "p", c: [{ t: "link", href: "/dashboard/rates", external: false, c: [{ t: "text", v: "Rates" }] }] },
+          { t: "steps", items: [{ title: "Open", body: [{ t: "figure", imageId: "pfp.a.one" }], shotId: "pfp.a.one", goTo: { path: "/dashboard/rate-widget", guide: "g" } }] },
+        ],
+        video: {
+          status: "ready", src: at(`/${APP}/video/intro.mp4`), captions: at(`/${APP}/video/intro.vtt`), poster: at(`/${APP}/img/dddddddd.webp`),
+          transcript: [{ t: "figure", imageId: "pfp.a.two" }],
+        },
+      },
+    ],
+  });
+}
+
+/** pictures: one desktop+phone, one desktop only; video: src, captions, poster. */
+const ASSET_COUNT = 6;
+
+describe("createHelpLoader: asset addresses (R-96)", () => {
+  let port = 4500;
+  const bases: [string, () => string][] = [
+    ["a host-root https base", () => freshBase()],
+    ["a base with a trailing slash", () => `${freshBase()}/`],
+    ["a base with a path", () => `${freshBase()}/help`],
+    ["an http://localhost base", () => `http://localhost:${(port += 1)}`],
+  ];
+
+  async function load(given: string, body: HelpBundle): Promise<{ loaded: HelpBundle; origin: Origin; clock: { t: number }; get: () => Promise<HelpLoadResult> }> {
+    const origin = new Origin(given.replace(/\/+$/, ""));
+    const clock = { t: 1_765_324_800_000 };
+    origin.publish(C1, { body: JSON.stringify(body) });
+    const loader = createHelpLoader({ appSlug: APP, baseUrl: given, fetch: origin.fetch as typeof fetch, now: () => clock.t, freshMs: FRESH });
+    return { loaded: bundleOf(await loader.get()), origin, clock, get: () => loader.get() };
+  }
+
+  for (const [name, make] of bases) {
+    it(`${name}: every asset address is the base + the bundle's path, and nothing else changes`, async () => {
+      const given = make();
+      const base = given.replace(/\/+$/, "");
+      const published = assetBundle(C1, (p) => p);
+      const { loaded } = await load(given, published);
+      const found = assetAddresses(loaded);
+      assert.equal(found.length, ASSET_COUNT, JSON.stringify(found));
+      const onHost = found.filter((a) => typeof a.value === "string" && a.value.startsWith(`${new URL(base).origin}/`));
+      assert.equal(onHost.length, found.length, `asset addresses on the content host: ${onHost.length} of ${found.length}: ${JSON.stringify(found)}`);
+      assert.deepEqual(loaded, JSON.parse(JSON.stringify(assetBundle(C1, (p) => `${base}${p}`))));
+    });
+  }
+
+  it("a 304 and the cached copy keep one prefix, never two; a new commit's addresses are absolute too", async () => {
+    const base = freshBase();
+    const { origin, clock, get } = await load(base, assetBundle(C1, (p) => p));
+    clock.t += FRESH;
+    assert.equal(bundleOf(await get()).images["pfp.a.one"]?.desktop?.src, `${base}/${APP}/img/aaaaaaaa.webp`);
+    origin.publish(C2, { body: JSON.stringify(assetBundle(C2, (p) => p)) });
+    clock.t += FRESH;
+    const next = bundleOf(await get());
+    assert.equal(next.commit, C2);
+    assert.equal(next.images["pfp.a.one"]?.phone?.src, `${base}/${APP}/img/bbbbbbbb.webp`);
+  });
+
+  it("an address that is not a path on the content host is left as it is", async () => {
+    const base = freshBase();
+    for (const other of [
+      `${base}/${APP}/img/aaaaaaaa.webp`, "https://video.example.test/v.mp4", "//other.example.test/x.webp", "/\\other.example.test/x.webp",
+      "img/relative.webp", "data:image/gif;base64,R0lGOD", "",
+    ]) {
+      const published = assetBundle(C1, () => other);
+      const { loaded } = await load(`${base}/${encodeURIComponent(other) || "empty"}`, published);
+      assert.deepEqual(loaded, JSON.parse(JSON.stringify(published)), other);
+    }
+  });
+
+  it("a bundle with no images, odd image entries or an odd video loads as before", async () => {
+    const [article] = bundleFor(C1).articles;
+    assert.ok(article);
+    for (const over of [
+      { images: undefined },
+      { images: null },
+      { images: [] },
+      { images: { a: null, b: "x", c: { desktop: null, phone: 7 }, d: { desktop: { src: 42 } }, e: { desktop: {} } } },
+      { articles: [{ ...article, video: { status: "coming-soon" } }] },
+      { articles: [{ ...article, video: "no" }] },
+      { articles: [{ ...article, video: undefined }] },
+    ] as Record<string, unknown>[]) {
+      const published = bundleFor(C1, over);
+      const { loaded } = await load(freshBase(), published);
+      assert.deepEqual(loaded, JSON.parse(JSON.stringify(published)), JSON.stringify(over));
+    }
+  });
+});

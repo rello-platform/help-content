@@ -81,7 +81,7 @@ assert.deepEqual(Object.keys(v).sort(), ${JSON.stringify(SERVER_EXPORTS)}, "./se
 const commit = "0123456789abcdef0123456789abcdef01234567";
 // A usable bundle (HA-82): one real article, its route, and the search index built above.
 const article = { slug: "upload-a-rate-sheet", title: "Upload a rate sheet", type: "how-to", topic: "rates", plans: ["rates"], routes: ["/dashboard/rates"], audience: "everyone", lastChecked: "2026-12-09", checkedAt: "f2fc9ff5cb", readMinutes: 1, updatedAt: "2026-12-09T00:00:00.000Z", quickAnswer: [], path: [], body: [{ t: "p", c: [{ t: "text", v: "Drop the file" }] }], video: null, related: [], shortLink: null };
-const body = JSON.stringify({ schemaVersion: 1, app: "pathfinder-pro", commit, articles: [article], routes: { "/dashboard/rates": [article.slug] }, search: { index: JSON.parse(JSON.stringify(ms)), options } });
+const body = JSON.stringify({ schemaVersion: 1, app: "pathfinder-pro", commit, articles: [article], routes: { "/dashboard/rates": [article.slug] }, search: { index: JSON.parse(JSON.stringify(ms)), options }, images: { "pfp.rates.list": { id: "pfp.rates.list", alt: "Rates", desktop: { src: "/pathfinder-pro/img/0a1b2c3d.webp", w: 1, h: 1 }, markers: [], standIn: false, shotAt: null } } });
 const pointer = { schemaVersion: 1, app: "pathfinder-pro", commit, bundlePath: "/pathfinder-pro/v/" + commit + "/bundle.json", bundleSha256: createHash("sha256").update(body).digest("hex"), articleCount: 1 };
 const calls = [];
 const fakeFetch = async (url) => {
@@ -93,6 +93,8 @@ const fakeFetch = async (url) => {
 const loaded = await v.createHelpLoader({ appSlug: "pathfinder-pro", baseUrl: "https://help.example.test/", fetch: fakeFetch }).get();
 assert.equal(loaded.status, "ok");
 assert.equal(loaded.bundle.commit, commit);
+// R-96: the shipped loader makes picture addresses absolute on the content host.
+assert.equal(loaded.bundle.images["pfp.rates.list"].desktop.src, "https://help.example.test/pathfinder-pro/img/0a1b2c3d.webp");
 assert.deepEqual(m.articlesForPath(loaded.bundle, "/dashboard/rates").map((x) => x.slug), ["upload-a-rate-sheet"]);
 assert.equal(s.createHelpSearch(loaded.bundle)("rate sheet")[0].slug, "upload-a-rate-sheet");
 assert.deepEqual(calls, ["https://help.example.test/pathfinder-pro/current.json", "https://help.example.test" + pointer.bundlePath]);

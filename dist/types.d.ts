@@ -69,6 +69,7 @@ export interface HelpMarker {
     h?: number;
 }
 export interface HelpImageVariant {
+    /** In the published bundle a path on the content host; in a bundle from `createHelpLoader`, an absolute URL (R-96). */
     src: string;
     w: number;
     h: number;
@@ -249,7 +250,7 @@ export type HelpLoadResult = {
  */
 export interface HelpLoaderOptions {
     appSlug: string;
-    /** `https:`, or `http://localhost` in development. A trailing slash is stripped. */
+    /** `https:`, or `http://localhost` in development. A trailing slash is stripped. Asset addresses are joined to it (R-96). */
     baseUrl: string;
     fetch?: typeof fetch;
     /** Milliseconds since the epoch; defaults to `Date.now`. */

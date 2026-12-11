@@ -312,8 +312,10 @@ export default {
       // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Start your free 14-day trial ends at 1369 px (desktop) and 1649 px (phone); Change your plan stays lower on the page, as the steps say; the runner adds 80 px of headroom.
       // HA-864 (prompt 238): a frame tall enough for the plan choices (Switch to Rates at 1982 px desktop, 3431 px phone;
       // 2400 / 3900 tried) draws the Full PathfinderPro card's "smart nurture with Rallyroo and Milo", so it was refused and
-      // these heights stay until that card's words change.
-      height: { desktop: 1450, phone: 1730 },
+      // these heights stayed until that card's words were allowed.
+      // R-106 point 1 (Rallyroo KA): an upgrade screen may name Rallyroo, so HA-864's refusal is withdrawn and the frame is
+      // tall enough for the plan choices (sixth shoot, prompt 269).
+      height: { desktop: 2400, phone: 3900 },
     },
     {
       id: "pfp.settings.billing",

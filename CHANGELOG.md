@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased (R-95 A-2, R-101: the runner reaches PathfinderPro's local Home Scout inside its frame; repo tooling and shot list)
+
+- A shot list may name `extraOrigins: ["https://localhost:<port>"]`: exactly one entry, https, the host `localhost`, an
+  explicit port that is not the app's own, nothing after the port. `validateShotList` (and `runShoot`, for a list that
+  skipped it) refuses http, any other host (127.0.0.1 and ::1 too), a path or a bare `/`, a query, a fragment,
+  credentials and a second entry.
+- A shot names it with `extraOrigin`. Only while that shot is captured, only GET requests to that origin are let out,
+  and every redirect hop must stay on it. Every other method to it is aborted (Home Scout's autosave
+  `PUT /api/admin/widgets/<id>` included) and printed as `ABORTED … the runner lets only GET out to the extra origin`.
+  In any other shot it is aborted like every other origin. `allowPost` and `allowRequest` are unchanged (probed origin
+  only). The run reports the GETs let out (`extraGets`, and `extra-origin GETs N` in the last line).
+- `--https` (no value): the base becomes `https://<host>:<port>` for an app on local https (PathfinderPro's
+  `run-local.sh --home-scout`). A shot naming the extra origin is shot only in such a run; otherwise it is skipped by
+  name. The browser context ignores certificate errors only when the base is https or the shot names the extra origin,
+  both localhost by the rules above; nothing is installed in a keychain or trust store. The mode probe needs the app's
+  CA for that one process (`NODE_EXTRA_CA_CERTS=<app clone>/.help-shoot-tls/ca.pem`); its refusal says so.
+- Frame steps: `{ frame, click | waitFor | scrollTo }`, where `frame` is an iframe's `title` and the target is
+  `{ text }` or `{ role, name }`, matched exactly and strictly (0 or 2+ matches fail the step). `scrollTo` scrolls the
+  framed page to the target (80 px headroom), then the page to the frame. The shot's frames (those on its extra origin
+  and those its steps name) get the same settle wait (a "Loading…" line inside them holds the capture), masks
+  (`[data-help-mask]` and the shot's `mask`) and `hide` list (Next's dev badge) as the page.
+- Shot list: pfp.setup.identity and the five pfp.rate-widget.* entries name https://localhost:3004 and wait inside the
+  frame; the rate-widget shots mask the live preview's "Updated: <today>". The articles keep `standIn` until the fifth
+  shoot replaces the pictures.
+- Types only for the package (`HelpShot.extraOrigin`, `HelpShotList.extraOrigins`, the frame step and target types),
+  used by this repo's shot lists: no consumer needs a new tag.
+
 ## Unreleased (R-97, R-99: one named PATCH or POST for one shot; R-93: the `price` mask kind)
 
 - A shot may name `allowRequest: { method: "PATCH", path }` (`HelpShot` in `src/types.ts`): the runner lets exactly

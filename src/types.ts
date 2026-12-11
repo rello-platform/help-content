@@ -340,13 +340,35 @@ export interface HelpShotMarkerSpec {
   target: string;
 }
 
+/**
+ * R-95 A-2 (R-101): the roles a frame target may name: what a reader sees and presses, never a selector into the other
+ * app's markup.
+ */
+export type HelpFrameRole = "button" | "link" | "tab" | "heading" | "checkbox" | "radio" | "textbox" | "status";
+
+/**
+ * R-95 A-2 (R-101): a target inside a framed page (another app's screen the app shows in a frame), found by what the
+ * reader sees: an element whose whole text is `text`, or an element with `role` whose accessible name is `name`. Both
+ * match exactly and must find exactly one element.
+ */
+export type HelpFrameTarget = { text: string } | { role: HelpFrameRole; name: string };
+
 export type HelpShotStep =
   | { click: string }
   | { waitFor: string }
   | { fill: string; value: string }
   /** Prompt 199 i: picks the option of a native <select> whose value or label is `value` (Playwright selectOption). */
   | { select: string; value: string }
-  | { press: string };
+  | { press: string }
+  /**
+   * R-95 A-2 (R-101): a click, a wait or a scroll inside the one `<iframe>` whose `title` is `frame` (e.g. "Rate widget
+   * designer"). A wait here is the framed page's own ready signal; the runner also waits for that frame to settle.
+   * `scrollTo` waits for its target, then brings it to the top of the view (80 px left above it), for a step whose
+   * content sits below the fold; nothing is clicked.
+   */
+  | { frame: string; click: HelpFrameTarget }
+  | { frame: string; waitFor: HelpFrameTarget }
+  | { frame: string; scrollTo: HelpFrameTarget };
 
 export interface HelpShot {
   id: string;
@@ -371,6 +393,12 @@ export interface HelpShot {
    * matched exactly (no query), on the probed origin, never redirected. Left out: none.
    */
   allowRequest?: { method: "PATCH" | "POST"; path: string };
+  /**
+   * R-95 A-2 (R-101): the list's extra origin (`HelpShotList.extraOrigins`), named by a shot whose screen frames that
+   * local app. Only while this shot is captured does the runner let GET requests out to it; every other method to it
+   * stays aborted. Shot only in an `--https` run. Left out: nothing leaves the probed origin.
+   */
+  extraOrigin?: string;
 }
 
 export interface HelpShotList {
@@ -402,6 +430,12 @@ export interface HelpShotList {
    * own badge the app can't turn off (PFP: Next's dev "Issues" badge, `nextjs-portal`). Left out: none.
    */
   hide?: string[];
+  /**
+   * R-95 A-2 (R-101): exactly one other local app a shot may name with `extraOrigin`, written `https://localhost:<port>`
+   * (no other host, no http, no path or query), on another port than the app's own. PathfinderPro: its local Home
+   * Scout, https://localhost:3004. Left out: none.
+   */
+  extraOrigins?: string[];
 }
 
 // ─── 3. The authored files in this repo ──────────────────────────────────────────────────────────────────────────

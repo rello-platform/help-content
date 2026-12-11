@@ -20,7 +20,8 @@
  *
  * Stand-ins only (15 of 79), each with its reason:
  *   pfp.rate-widget.list, .loans, .look, .buttons and .add-to-website: the target is inside Home Scout's Rate Widget
- *   designer frame, which PathfinderPro cannot mark (star-shots.ts UNHOOKABLE_SHOTS).
+ *   designer frame, which PathfinderPro cannot mark (star-shots.ts UNHOOKABLE_SHOTS). Since R-95 A-2 they have entries
+ *   (below, with pfp.setup.identity): see "R-95 A-2" at the end of this note.
  *   Not reachable on a shoot server (a2-147's walk, 43 of 53; DISCOVERED-PFP-HELP-SHOOT-NEON-RUN-SIDE-FINDINGS-261210
  *   items 7-9, R-80), as of the second shoot: pfp.cyr.nmls-required and .apply-link (R-97: since PathfinderPro #1277,
  *   4c839213, both draw from demo answers on the megan-no-nmls and megan-no-apply-link personas; the fourth shoot takes them);
@@ -32,7 +33,7 @@
  * stand-ins in the articles until PathfinderPro gives the shoot a demo answer or a seed row. The 12
  * pfp.email-signature editor shots (the preview's render call leaves the origin, so it reads "We couldn't build your
  * signature right now"); pfp.cyr.go-live-address, .ready-to-quote, .share-it and .domain-add (Ready to quote's Home
- * Scout reads); pfp.setup.identity (Home Scout identity read); pfp.settings.billing-manage (the usage read has no
+ * Scout reads); pfp.setup.identity (the identity frame is Home Scout's own screen; R-95 A-2 below); pfp.settings.billing-manage (the usage read has no
  * billing portal); pfp.my-rates.todays-rates and .custom-assumptions (no rate sheet for the demo lenders);
  * pfp.cyr.domain-status (no domain row); pfp.upgrade.cyr-started (the trial is still starting); pfp.my-rates.request-lender
  * (its placeholder names a real lender); pfp.setup.not-finished (it shows the Rallyroo support address).
@@ -40,7 +41,7 @@
  * Third shoot (prompt 199, PathfinderPro c7fb63ae): `allowPost` lets the signature host's same-origin stand-in through
  * (R-89), so the 12 editor shots draw their preview; Ready to quote, Today's rates, Custom Assumptions, Manage billing and
  * the custom domain draw from demo answers and seed. Still refused at review: pfp.email-signature.match-my-design ("Coming
- * soon": the offer read), pfp.setup.identity (the identity frame draws empty), pfp.my-rates.request-lender,
+ * soon": the offer read), pfp.setup.identity (the identity frame drew empty then; R-95 A-2 below), pfp.my-rates.request-lender,
  * pfp.setup.not-finished and pfp.upgrade.cyr-started, for the reasons above. Click states added: pay-editor-changed,
  * match-all-confirm, delete-question, people-no-login and rate-check-ready. Not drawable here: the charge terms under People
  * (they answer a real POST) and Copy again (the headless browser refuses the clipboard write); both need a PathfinderPro
@@ -54,6 +55,13 @@
  * (the team is seeded unlocked now; its steps describe the locked team) and pfp.upgrade.signature (a taller frame draws
  * Rallyroo wording on the Full PathfinderPro card). Still stand-ins: pfp.setup.identity, the five pfp.rate-widget.*, and
  * pfp.my-rates.request-lender.
+ * R-95 A-2 (R-101, help-content prompt 248): pfp.setup.identity and the five pfp.rate-widget.* shots are Home Scout's own
+ * screens that PathfinderPro shows in a frame. They need no demo answer: since PathfinderPro #1282 (46130a4e) a shoot can
+ * run a real, unedited local Home Scout (`run-local.sh --persona megan-rates --home-scout <clone>`, PathfinderPro then on
+ * https://localhost:3006, Home Scout on https://localhost:3004; seeded for megan-rates only). These six entries name
+ * that origin (`extraOrigin`), so the runner lets GETs out to it during them alone, every other method to it stays
+ * aborted (Home Scout's autosave PUT included), and they are shot only in an `--https` run; their steps wait inside the
+ * frame by its title. They stay `standIn` in the articles until a real shoot (the fifth) replaces the pictures.
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
@@ -66,6 +74,9 @@ export default {
   allowPost: ["/api/dev/help-shoot-signature-host/v1/install-html"],
   // DISCOVERED 261211 item 5: Next's dev overlay (its "Issues" badge) is not part of PathfinderPro's screen.
   hide: ["nextjs-portal"],
+  // R-95 A-2 (R-101): PathfinderPro's local Home Scout (run-local.sh --home-scout, #1282). Only the shots that frame it name
+  // it; only GETs reach it, only during those shots, only in an --https run.
+  extraOrigins: ["https://localhost:3004"],
   baseUrl: "http://localhost",
   port: 3006,
   modeProbePath: "/api/dev/help-shoot-mode",
@@ -758,13 +769,96 @@ export default {
     },
     // R-69 A/B: the identity page, and the two accounts whose setup isn't done.
     {
+      // R-95 A-2: Home Scout's licensing editor in PathfinderPro's frame (a real local Home Scout; see the note above).
       id: "pfp.setup.identity",
       persona: "rates",
       path: "/dashboard/setup/identity",
-      steps: [],
+      extraOrigin: "https://localhost:3004",
+      steps: [{ frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } }],
       alt: "The identity page, where you add your licensing info and logo.",
       markers: [{ n: 1, kind: "box", target: "[data-help='setup-identity']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // R-95 A-2: Home Scout's Rate Widget designer in PathfinderPro's frame. The list waits for the seeded widget ("Website
+    // rates"; "Loading your rate widgets…" shows first and the runner waits it out); each step opens Edit, then its step.
+    {
+      id: "pfp.rate-widget.list",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      steps: [{ frame: "Rate widget designer", waitFor: { text: "Website rates" } }],
+      alt: "The Rate Widget page listing your widget, Website rates, with Edit and + New rate widget.",
+      markers: [],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.rate-widget.loans",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Step 1 of 6" } },
+      ],
+      alt: "The rate widget's Loans step, step 1 of 6: presets such as Most Popular, and the loans the widget shows.",
+      markers: [],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.rate-widget.look",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Look" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Step 2 of 6" } },
+      ],
+      alt: "The rate widget's Look step, step 2 of 6: Table, Tiles, Rounded, Stack, Strip and Ticker, with the live preview.",
+      markers: [],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.rate-widget.buttons",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Buttons" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Step 4 of 6" } },
+      ],
+      alt: "The rate widget's Buttons step, step 4 of 6: the button under your rates, its words and its web address.",
+      markers: [],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.rate-widget.add-to-website",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Step 6 of 6" } },
+      ],
+      alt: "The rate widget's Add to Website step, step 6 of 6: the code to paste into your website and Copy code.",
+      markers: [],
+      // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
       widths: ["desktop", "phone"],
     },
     {

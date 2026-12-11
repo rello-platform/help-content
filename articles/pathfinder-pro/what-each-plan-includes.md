@@ -2,7 +2,10 @@
 # FACTS-PFP-HELP-261209 E-1 (§1.2, §1.3). Checked at PathfinderPro origin/main 1fc4004b.
 # No plan price is written: PathfinderPro reads every price from the live catalog and types none (checkout/pricing-rules.ts:3-5),
 # and R-43 lists only the add-on amounts stated here ($29 texting setup, $39 extra officer, $5 extra signature).
-# Starter, Pro and Team say "Coming soon" while FULL_PFP_AVAILABLE is false (gateway/full-pfp-availability.ts:23).
+# Full offers (PathfinderPro #1289, these lines checked at 7f27f118): while FULL_PFP_AVAILABLE is false
+# (gateway/full-pfp-availability.ts:26), Starter, Pro and Team say the sentence at :40 with the link at :43
+# (FullComesWithRallyroo.tsx:44, :53): the Full card (upgrade/UpgradeSalesPage.tsx:475), the plan switch rows
+# (gateway/PlanSwitchPanel.tsx:744) and the pricing and checkout cards (pricing/PricingClient.tsx:472). No button.
 # Menus per plan: gateway/route-map.ts:593-626 (buildAccountMenu). Source table: pastebacks/evidence/a2-93/source-tables.md.
 # Team member (R-47): non-owners see "Only your account's owner or an admin can change your plan." (gateway/billing-owner-lines.ts:19,
 # used by upgrade/UpgradeSalesPage.tsx).
@@ -16,7 +19,8 @@ lastChecked: "2026-12-10"
 checkedAt: "1fc4004b"
 quickAnswer: >-
   Four plans are on sale: Signature, Rates, Check Your Rate and Check Your Rate Team. Each plan opens its own screens.
-  A screen that isn't on your plan shows a lock in the menu. Starter, Pro and Team say "Coming soon". Each price shows
+  A screen that isn't on your plan shows a lock in the menu. Starter, Pro and Team say
+  "Full PathfinderPro comes with every Rallyroo plan". Each price shows
   on the plans page and at checkout.
 shots:
   - id: pfp.account-menu.open
@@ -74,7 +78,7 @@ Check Your Rate for a team of loan officers.
 
 - Under **In Full PathfinderPro**, the menu lists Pre-Approval Letter, Events, Loan Programs and Exports, each with a lock.
 - Refi Radar shows a lock and says "Coming soon".
-- {{term:Full PathfinderPro}}, which is the Starter, Pro and Team plans, is not on sale yet. Those plans say "Coming soon", with no button.
+- {{term:Full PathfinderPro}}, which is the Starter, Pro and Team plans, isn't sold here. Those plans say **Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link and no button.
 
 ::figure{image="pfp.account-menu.open" caption="Your menu. A screen that isn't on your plan shows a lock."}
 

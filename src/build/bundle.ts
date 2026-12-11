@@ -23,7 +23,7 @@ import {
   type HelpTopic,
   type HelpVideo,
 } from "../types.js";
-import { bannedHits, brandHits, brandRules } from "./brand.js";
+import { bannedHits, brandHits, brandRules, type BrandPlace } from "./brand.js";
 import { stableStringify } from "./json.js";
 import { compileBody, compileInlineText, fold, substPlain, type BuildRule, type CompileContext } from "./markdown.js";
 import { READING, readingScore, wordsIn, type ProseUnit } from "./reading.js";
@@ -272,8 +272,14 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
   for (const a of ordered) for (const r of a.routes) (routes[r] ??= []).push(a.slug);
 
   // Brand words and banned words over every visible string, after substitution.
-  const rules = brandRules(app, library.app.name, input.otherApps, library.app.otherBrandsAllowed);
+  // An article's own text takes the article rules (R-109: the Full-offer phrases); the alt text, glossary, topics and
+  // app file are scanned under the other rules even when a string came from an article's file.
+  const rulesFor = (place: BrandPlace) => brandRules(app, library.app.name, input.otherApps, library.app.otherBrandsAllowed, place);
+  const articleRules = rulesFor("article");
+  const otherRules = rulesFor("other");
+  const articleFiles = new Set(library.articles.map((la) => la.file));
   for (const s of seen) {
+    const rules = articleFiles.has(s.file) ? articleRules : otherRules;
     for (const hit of brandHits(s.text, rules)) {
       issues.push({ file: s.file, line: s.line, path: s.path, rule: "brand", message: `"${hit.word}" is ${hit.why}` });
     }

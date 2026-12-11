@@ -8,8 +8,9 @@
 # pre-approval/page.tsx:158, ServerPagePreview.tsx:29.
 # Words: banner title upgrade-content pfp.ts:160 ("{feature} is part of Full PathfinderPro."), the note pfp.ts:169
 # ("Below is a preview.", locked-copy.ts:75), the hint pfp.ts:205 (PreviewHint.tsx:68). Names: pfp.ts:82-127.
-# Coming soon: full-pfp-availability.ts:23 (FULL_PFP_AVAILABLE false), :26; full-trial.ts:26; locked-copy.ts:86;
-# LockedBanner.tsx:78-81 → ComingSoonLockBanner.tsx:118 (plain text, aria-disabled, nothing to press).
+# Full offer (PathfinderPro #1289, these lines checked at 7f27f118): full-pfp-availability.ts:26 (FULL_PFP_AVAILABLE false),
+# :40 and :43 (the sentence and the link's words); full-trial.ts:26; locked-copy.ts:87; LockedBanner.tsx:60, :84-98 →
+# ComingSoonLockBanner.tsx:125-126 → FullComesWithRallyroo.tsx:44, :53 (a sentence and a link; no button).
 # Nothing saved or sent: PreviewProvider.tsx:9-11 (unlisted calls are a 409 with no network, preview-fetch.ts:150);
 # route-map.ts:744 (a preview row opens no API: 403).
 # Detail pages (events/[eventId], loan-programs/[slug], exports/[id]) send a preview back to the list before any read
@@ -38,7 +39,8 @@ lastChecked: "2026-12-10"
 checkedAt: "4841c1d5"
 quickAnswer: >-
   Some tools open as a preview: the real screen, filled with sample data. The banner at the top says the tool is part
-  of Full PathfinderPro, which isn't in your plan. Full PathfinderPro isn't on sale, so the banner says **Coming soon**.
+  of Full PathfinderPro, which isn't in your plan. Where a button would be, it says
+  **Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link.
 related:
   - what-each-plan-includes
   - change-your-plan
@@ -64,6 +66,6 @@ them. See [[what-each-plan-includes]].
 
 ## How to get it
 
-Full PathfinderPro isn't on sale. Where the banner would have a button, it says **Coming soon**, and there is nothing to
-press. To move to another plan that is on sale, see [[change-your-plan]]. Only your account's owner or an admin can
-change the plan.
+Full PathfinderPro isn't sold here. Where the banner would have a button, it says
+**Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link. The link opens in a new tab.
+To move to another plan, see [[change-your-plan]]. Only your account's owner or an admin can change the plan.

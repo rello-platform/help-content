@@ -17,9 +17,7 @@ path: [Your name, Email Signature, Edit, Design, Match my design]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.match-my-design
-    standIn: true
   - id: pfp.email-signature.match-my-design-form
-    standIn: true
 video: coming-soon
 related:
   - create-and-design-your-email-signature

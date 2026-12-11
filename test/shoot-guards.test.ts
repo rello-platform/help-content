@@ -14,6 +14,7 @@
  * - DISCOVERED 261211 item 5: the shot list's `hide` selectors are not in the picture (a dev tool's own badge).
  * - Prompt 199 i: a `select` step picks an option, and the page sees the change.
  * - R-97: a shot's `allowRequest` lets out one named PATCH, during that shot only; the page receives its answer.
+ * - R-99: the same for one named POST (PathfinderPro's people POST); PUT, DELETE and other POSTs stay aborted.
  * - R-93: the `price` mask kind is a known one.
  *
  * Servers and temp folders are made in before()/beforeEach(), never in a describe callback (a throw there drops tests).
@@ -34,7 +35,7 @@ const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
 const SHOT = "guard.page";
 
-type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select" | "patch" | "price";
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select" | "patch" | "price" | "post-named";
 interface State {
   kind: Kind;
   /** The canvas's fill colour. */
@@ -86,6 +87,12 @@ function page(s: State, otherOrigin: string): string {
     s.kind === "patch"
       ? `var u="/api/check-your-rate",send=function(url,m,more){return fetch(url,Object.assign({method:m,body:"{}"},more||{}));},ready=document.getElementById("ready");send(u,"PATCH").then(function(r){return r.json().then(function(b){ready.setAttribute("data-seen",r.status+":"+b.error);});}).catch(function(){ready.setAttribute("data-seen","blocked");}).then(function(){return Promise.allSettled([send(u,"POST"),send(u,"PUT"),send(u,"DELETE"),send(u+"?x=1","PATCH"),send(u+"?","PATCH"),send(u+"/","PATCH"),send("/api/other","PATCH"),send("${otherOrigin}"+u,"PATCH",{mode:"cors"}),send("/api/patch-redirect","PATCH")]);}).then(function(){ready.style.display="block";});return;`
       : "";
+  // R-99: the same shape for a POST a shot may name (PathfinderPro's people POST, which answers 409 with charge terms in a
+  // local help shoot). data-seen is what the PAGE got for the first POST.
+  const namedPosts =
+    s.kind === "post-named"
+      ? `var u="/api/settings/extras/people",send=function(url,m,more){return fetch(url,Object.assign({method:m,body:"{}"},more||{}));},ready=document.getElementById("ready");send(u,"POST").then(function(r){return r.json().then(function(b){ready.setAttribute("data-seen",r.status+":"+b.error);});}).catch(function(){ready.setAttribute("data-seen","blocked");}).then(function(){return Promise.allSettled([send(u,"PUT"),send(u,"DELETE"),send(u,"PATCH"),send(u+"?","POST"),send(u+"?x=1","POST"),send(u+"/","POST"),send("/api/other","POST"),send("${otherOrigin}"+u,"POST",{mode:"cors"})]);}).then(function(){ready.style.display="block";});return;`
+      : "";
   const ws =
     s.kind === "ws"
       ? `var w=new WebSocket("ws://"+location.host+"/socket");w.onopen=function(){w.send("audit-save");};w.onerror=function(){};`
@@ -93,7 +100,7 @@ function page(s: State, otherOrigin: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guard fixture</title><style>
 body{margin:0;background:#fff;font:16px sans-serif}#holder{${s.holderCss}}#target{width:50px;height:40px;background:#16a34a;${s.targetCss}}#ready{display:none}
 </style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div><div id="at-final" style="display:none">final</div>
-<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${posts}${patches}${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
+<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${posts}${patches}${namedPosts}${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
 }
 
 /** A WebSocket handshake and the first text frames, by hand: enough to count what a page delivers. */
@@ -152,6 +159,12 @@ async function startApps(): Promise<Apps> {
     if (path === "/api/check-your-rate" && req.method === "PATCH") {
       res.writeHead(409, { "Content-Type": "application/json" });
       res.end('{"error":"nmls_required"}');
+      return;
+    }
+    // R-99: the named POST answers 409 with terms, as PathfinderPro's people POST does in a local help shoot.
+    if (path === "/api/settings/extras/people" && req.method === "POST") {
+      res.writeHead(409, { "Content-Type": "application/json" });
+      res.end('{"error":"acceptance_needed"}');
       return;
     }
     if (path === "/api/patch-redirect") {
@@ -562,6 +575,48 @@ describe("R-97: a shot's allowRequest lets out the one PATCH it names, during th
 
   test("control: with no allowRequest, no PATCH reaches the app", async () => {
     apps.state.kind = "patch";
+    const run = await shoot(seen("blocked"));
+    assert.deepEqual(run.failed, [], run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, [], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, []);
+  });
+});
+
+describe("R-99: a shot's allowRequest may name one POST, during that shot only", () => {
+  const NAMED = { method: "POST" as const, path: "/api/settings/extras/people" };
+  const OTHER = "guard.other";
+  const seen = (value: string) => shot({ steps: [{ click: "#go" }, { waitFor: `#ready[data-seen="${value}"]` }] });
+
+  test("the named POST reaches the app once and the page receives its 409; PUT, DELETE, PATCH and every other POST are aborted", async () => {
+    apps.state.kind = "post-named";
+    const run = await shoot({ ...seen("409:acceptance_needed"), allowRequest: NAMED });
+    assert.deepEqual(run.failed, [], `the page never saw the 409: ${run.lines.join("\n")}`);
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const d = apps.demo.origin;
+    const url = `${d}/api/settings/extras/people`;
+    assert.deepEqual(apps.demo.nonGet, ["POST /api/settings/extras/people"], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, [`POST ${url}`], JSON.stringify(run.allowed));
+    assert.ok(run.lines.includes(`ALLOWED POST ${url} (${SHOT} desktop): the shot's allowRequest names this path`), run.lines.join("\n"));
+    for (const r of [`PUT ${url}`, `DELETE ${url}`, `PATCH ${url}`, `POST ${url}?`, `POST ${url}?x=1`, `POST ${url}/`, `POST ${d}/api/other`, `POST ${apps.other.origin}/api/settings/extras/people`]) {
+      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
+    }
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+  });
+
+  test("the same POST during another shot of the same run stays aborted, and that page never gets an answer", async () => {
+    apps.state.kind = "post-named";
+    const lines: string[] = [];
+    const first: HelpShot = { ...seen("409:acceptance_needed"), allowRequest: NAMED };
+    const second: HelpShot = { ...seen("blocked"), id: OTHER };
+    const run = await runShoot({ root, list: { ...list(first), shots: [first, second] }, launch, now: () => new Date("2026-12-10T06:00:00Z"), log: (l) => lines.push(l) });
+    assert.deepEqual(run.failed, [], lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, ["POST /api/settings/extras/people"], JSON.stringify(apps.demo.nonGet));
+    assert.equal(run.allowed.length, 1);
+    assert.ok(lines.some((l) => l.startsWith(`ABORTED POST ${apps.demo.origin}/api/settings/extras/people (${OTHER} desktop):`)), lines.join("\n"));
+  });
+
+  test("control: with no allowRequest, the POST never reaches the app", async () => {
+    apps.state.kind = "post-named";
     const run = await shoot(seen("blocked"));
     assert.deepEqual(run.failed, [], run.lines.join("\n"));
     assert.deepEqual(apps.demo.nonGet, [], JSON.stringify(apps.demo.nonGet));

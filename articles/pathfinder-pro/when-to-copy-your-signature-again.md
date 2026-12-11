@@ -20,6 +20,7 @@ quickAnswer: >-
   paste it into your mail app to use the new wording."
 shots:
   - id: pfp.email-signature.page
+  - id: pfp.email-signature.copy-again
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature
@@ -58,7 +59,7 @@ After one of these, the editor says: "Saved. Copy your signature again and paste
 Open **Email Signature** from the menu. Your signatures are listed.
 :::
 
-:::step{title="Copy the signature" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Copy the signature" shot="pfp.email-signature.copy-again" goTo="/dashboard/email-signature" guide="section:email-signature"}
 On the signature's row, press **Copy again**. Or press **Edit**, open the last step, **Add to Email**, and press **Copy again** there. You see "Copied. Paste it into your mail app's signature settings."
 :::
 

@@ -17,7 +17,6 @@ shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.ready-to-quote
   - id: pfp.cyr.apply-link
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it
@@ -43,7 +42,7 @@ Press the **Go Live** step. Find the **Ready to quote** card.
 On the **Apply-now link** row, type your link. You can leave out https://, we add it for you. Press **Save**.
 :::
 
-:::step{title="Wait for Done" shot="pfp.cyr.apply-link" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Wait for Done" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 It says **Saved. Checking that it reached your page…**. When your page has it, the row shows **Done**.
 :::
 

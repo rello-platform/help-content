@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased (R-97: one named PATCH for one shot; R-93: the `price` mask kind)
+## Unreleased (R-97, R-99: one named PATCH or POST for one shot; R-93: the `price` mask kind)
 
 - A shot may name `allowRequest: { method: "PATCH", path }` (`HelpShot` in `src/types.ts`): the runner lets exactly
   that method and path out, on the probed origin, while it captures that shot only. No query or fragment (an empty `?`
   too), never redirected, answered once through the route; any status, 409 included, reaches the page. Every other
   non-GET stays aborted. `validateShotList` refuses any other method, a path that isn't a plain `/api/…` path, and an
   extra key. The list-level `allowPost` rule is unchanged.
+- R-99: `allowRequest.method` may also be `"POST"` (PathfinderPro's people POST, which answers 409 with the charge
+  terms in a local help shoot). Everything else stays as above; PUT, DELETE, GET and lowercase methods are refused.
 - The runner knows the `price` mask kind (it already covered every `[data-help-mask]`; it no longer prints a NOTE).
 - Types only for the package, used by this repo's shot lists: no consumer needs a new tag.
 

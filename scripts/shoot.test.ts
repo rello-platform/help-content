@@ -270,13 +270,29 @@ describe("validateShotList: a shot's allowRequest (R-97)", () => {
     }
   });
 
+  test("R-99: accepts one POST to a plain /api/ path, as PATCH", () => {
+    for (const path of ["/api/settings/extras/people", "/api/check-your-rate", "/api/dev/stand-in"]) {
+      const r = validateShotList(withShot({ method: "POST", path }), "pathfinder-pro");
+      assert.equal(r.ok, true, `${path}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("R-99: a POST's path follows the same rule as a PATCH's", () => {
+    for (const path of ["/dashboard/settings", "/api/save?", "/api/save?x=1", "/api/save#x", "/api/save/", "/api/../save", "/api/%2e%2e/save"]) {
+      const r = validateShotList(withShot({ method: "POST", path }), "pathfinder-pro");
+      assert.equal(r.ok, false, path);
+      if (!r.ok) assert.match(r.errors.join("\n"), /allowRequest\.path/, path);
+    }
+  });
+
   test("refuses another method, a path that is not a plain /api/ path, an extra or missing key, and more than one", () => {
     const patch = (path: unknown) => ({ method: "PATCH", path });
     const cases: [string, unknown, RegExp][] = [
-      ["POST", { method: "POST", path: "/api/check-your-rate" }, /allowRequest\.method/],
       ["PUT", { method: "PUT", path: "/api/check-your-rate" }, /allowRequest\.method/],
       ["DELETE", { method: "DELETE", path: "/api/check-your-rate" }, /allowRequest\.method/],
       ["lowercase", { method: "patch", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["lowercase post", { method: "post", path: "/api/check-your-rate" }, /allowRequest\.method/],
+      ["GET", { method: "GET", path: "/api/check-your-rate" }, /allowRequest\.method/],
       ["no method", { path: "/api/check-your-rate" }, /allowRequest\.method/],
       ["no path", { method: "PATCH" }, /allowRequest\.path/],
       ["not /api/", patch("/dashboard/settings"), /allowRequest\.path/],
@@ -309,6 +325,23 @@ describe("validateShotList: a shot's allowRequest (R-97)", () => {
     const r = validateShotList({ ...(clone(pfp) as Record<string, any>), allowPost: ["/api/check-your-rate"] }, "pathfinder-pro");
     assert.equal(r.ok, false);
     if (!r.ok) assert.match(r.errors.join("\n"), /allowPost\[0\]/);
+  });
+});
+
+describe("allowedRequest: a named POST (R-99)", () => {
+  const ORIGIN = "http://localhost:3006";
+  const named = { allowRequest: { method: "POST" as const, path: "/api/settings/extras/people" } };
+  const url = `${ORIGIN}/api/settings/extras/people`;
+
+  test("admits exactly the named POST", () => {
+    assert.equal(allowedRequest(named, "POST", url, ORIGIN), true);
+  });
+
+  test("refuses PATCH, PUT, DELETE, GET and lowercase for it, and a query, fragment, slash or other origin", () => {
+    for (const method of ["PATCH", "PUT", "DELETE", "GET", "post"]) assert.equal(allowedRequest(named, method, url, ORIGIN), false, method);
+    for (const other of [`${url}?`, `${url}#`, `${url}?x=1`, `${url}/`, "http://localhost:3007/api/settings/extras/people"]) {
+      assert.equal(allowedRequest(named, "POST", other, ORIGIN), false, other);
+    }
   });
 });
 

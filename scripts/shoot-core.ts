@@ -9,7 +9,7 @@
  *   3. Each shot runs in a fresh browser context per width. Every request that is not a GET is aborted in the
  *      browser, so a click can never write; the one exception is a POST to a path the shot list names in `allowPost`
  *      (R-89: a dev-only stand-in the app answers in a shoot), on the probed origin, matched exactly, never redirected.
- *      A shot's `allowRequest` (R-97) lets out one named PATCH the same way, during that shot only.
+ *      A shot's `allowRequest` (R-97, R-99) lets out one named PATCH or POST the same way, during that shot only.
  *      Every selector in the list's `hide` is hidden (visibility only) before the capture. Markers are read from their targets' boxes as fractions of the desktop
  *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
  *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
@@ -45,6 +45,8 @@ const ALLOW_POST_PATH = /^\/api\/dev\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
 
 /** R-97: a shot's `allowRequest` path: ALLOW_POST_PATH's character rule, for any app route under /api/. */
 const ALLOW_REQUEST_PATH = /^\/api\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
+/** R-97, R-99: the methods a shot's `allowRequest` may name, exactly as written (PUT, DELETE and lowercase are refused). */
+const ALLOW_REQUEST_METHODS: readonly string[] = ["PATCH", "POST"];
 const isPlainPath = (path: unknown, rule: RegExp): boolean => typeof path === "string" && rule.test(path) && !path.split("/").some((seg) => seg === "." || seg === "..");
 
 /**
@@ -290,13 +292,13 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
       const p = `shots[${i}]`;
       if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest? }`);
       onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest"], p, errors);
-      // R-97: one named PATCH this shot alone may send. An object, not a list, so a shot can't name two.
+      // R-97, R-99: one named PATCH or POST this shot alone may send. An object, not a list, so a shot can't name two.
       if (s.allowRequest !== undefined) {
         const r = s.allowRequest;
-        if (!isObj(r)) errors.push(`${p}.allowRequest: must be { method: "PATCH", path }, or left out`);
+        if (!isObj(r)) errors.push(`${p}.allowRequest: must be { method: "PATCH" | "POST", path }, or left out`);
         else {
           onlyKeys(r, ["method", "path"], `${p}.allowRequest`, errors);
-          if (r.method !== "PATCH") errors.push(`${p}.allowRequest.method: must be "PATCH", not ${JSON.stringify(r.method)}`);
+          if (!ALLOW_REQUEST_METHODS.includes(r.method as never)) errors.push(`${p}.allowRequest.method: must be "PATCH" or "POST", not ${JSON.stringify(r.method)}`);
           if (!isPlainPath(r.path, ALLOW_REQUEST_PATH)) errors.push(`${p}.allowRequest.path: ${JSON.stringify(r.path)} must be a plain /api/… path (letters, digits, - _ . /; no query, no dot segment)`);
         }
       }
@@ -850,7 +852,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
           await route.abort("blockedbyclient");
           return;
         }
-        // The two non-GETs let out: the list's dev-only POSTs (R-89) and the one PATCH this shot names (R-97; `shot` is
+        // The two non-GETs let out: the list's dev-only POSTs (R-89) and the one PATCH or POST this shot names (R-97, R-99; `shot` is
         // the shot being captured, so no other shot gets it). Sent once, never redirected: a 3xx is aborted, not followed.
         const named =
           req.method() === "POST" && allowedPost(ctx.list, req.url(), probed)

@@ -22,8 +22,9 @@
  *   pfp.rate-widget.list, .loans, .look, .buttons and .add-to-website: the target is inside Home Scout's Rate Widget
  *   designer frame, which PathfinderPro cannot mark (star-shots.ts UNHOOKABLE_SHOTS).
  *   Not reachable on a shoot server (a2-147's walk, 43 of 53; DISCOVERED-PFP-HELP-SHOOT-NEON-RUN-SIDE-FINDINGS-261210
- *   items 7-9, R-80): pfp.cyr.nmls-required and .apply-link (Home Scout reads with no demo answer);
- *   pfp.email-signature.match-my-design-form (a Rello offer read); pfp.upgrade.plan-preview and .plan-confirm (Rello's
+ *   items 7-9, R-80), as of the second shoot: pfp.cyr.nmls-required and .apply-link (R-97: since PathfinderPro #1277,
+ *   4c839213, both draw from demo answers on the megan-no-nmls and megan-no-apply-link personas; the fourth shoot takes them);
+ *   pfp.email-signature.match-my-design-form (a Rello offer read; now a demo answer); pfp.upgrade.plan-preview and .plan-confirm (Rello's
  *   plan-change preview); pfp.my-rates.lender-requests, pfp.email-signature.loan-officers, pfp.cyr.page-address and
  *   .rate-check-status (each needs a seed row: a lender request, an officer with no login, a second page, a texting
  *   registration); pfp.plan-ended (the dev sign-in always answers plan "full", so /plan-ended redirects).
@@ -46,6 +47,13 @@
  * demo answer or seed row.
  * R-92 (HA-860): pfp.my-rates.custom-assumptions is a stand-in again: its frames showed lender par/note rates with
  * no mask. PathfinderPro adds data-help-mask="rate" to that span; the fourth shoot re-takes it.
+ * Fourth shoot (prompt 238, PathfinderPro 4c839213): new entries pfp.cyr.apply-link, .nmls-required,
+ * pfp.email-signature.match-my-design-form, .copy-again, pfp.my-rates.lender-not-on and pfp.settings.people-terms (the one
+ * named POST, R-99); real now: those six, match-my-design, custom-assumptions (its par/note figures are masked),
+ * upgrade.cyr-started and setup.not-finished (its support address is allowed). Kept as before at review: pfp.my-rates.team-lenders
+ * (the team is seeded unlocked now; its steps describe the locked team) and pfp.upgrade.signature (a taller frame draws
+ * Rallyroo wording on the Full PathfinderPro card). Still stand-ins: pfp.setup.identity, the five pfp.rate-widget.*, and
+ * pfp.my-rates.request-lender.
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
@@ -74,6 +82,10 @@ export default {
     cyrTrial: "megan-cyr-trial",
     setupUnfinished: "megan-setup-unfinished",
     stillSettingUp: "megan-still-setting-up",
+    // Fourth shoot (PathfinderPro 4c839213): #1274's card-back state, #1277's no-apply-link and no-NMLS officers.
+    cyrCardBack: "megan-cyr-card-back",
+    noApplyLink: "megan-no-apply-link",
+    noNmls: "megan-no-nmls",
   },
   shots: [
     {
@@ -162,6 +174,9 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='sample-borrower']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
+      // Target 869 px at 390 wide, Save borrower at its foot.
+      height: { phone: 980 },
     },
     {
       id: "pfp.settings.compliance",
@@ -270,6 +285,9 @@ export default {
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Start your free 14-day trial ends at 1369 px (desktop) and 1649 px (phone); Change your plan stays lower on the page, as the steps say; the runner adds 80 px of headroom.
+      // HA-864 (prompt 238): a frame tall enough for the plan choices (Switch to Rates at 1982 px desktop, 3431 px phone;
+      // 2400 / 3900 tried) draws the Full PathfinderPro card's "smart nurture with Rallyroo and Milo", so it was refused and
+      // these heights stay until that card's words change.
       height: { desktop: 1450, phone: 1730 },
     },
     {
@@ -470,13 +488,16 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-designs']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
+      // All ten tiles: the target is 1691 px at 390 wide.
+      height: { phone: 1800 },
     },
     {
       id: "pfp.email-signature.match-my-design",
       persona: "signature",
       path: "/dashboard/email-signature",
       steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-match-my-design']" }],
-      alt: "Match my design, below the design tiles on the Design step.",
+      alt: "The Match my design card on the Design step, with its button and its price.",
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-match-my-design']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -530,6 +551,9 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-buttons']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
+      // Both buttons with their lines: the target is 1011 px at 390 wide.
+      height: { phone: 1120 },
     },
     {
       id: "pfp.email-signature.wording",
@@ -542,7 +566,9 @@ export default {
       widths: ["desktop", "phone"],
       // R-59: this target is 1692 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1800 fits it with the
       // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1800 },
+      // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
+      // Down to Social links and below: the target is 2548 px at 390 wide.
+      height: { desktop: 1800, phone: 2660 },
     },
     {
       id: "pfp.email-signature.banner",
@@ -600,7 +626,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [],
-      alt: "Custom Assumptions on My Rates, below the sample borrower.",
+      alt: "Custom Assumptions on My Rates: a tab for each kind of loan (a list on a phone), and Assumptions for this rate on each loan type.",
       markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-custom-assumptions']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -666,10 +692,12 @@ export default {
       persona: "teamMember",
       path: "/dashboard/rates",
       steps: [],
-      alt: "Your company's lenders as a loan officer on a team sees them: locked by the company owner, so the company's settings apply.",
+      alt: "A team loan officer's lenders when the owner has unlocked the team: company lenders show their pay with Stop using and Set my own pay; lenders the company doesn't use have Use this lender.",
       markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-team-lenders']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // R-91 a (prompt 238): the team is seeded UNLOCKED. The card is 1300 px at 390 wide; Use this lender sits at its foot.
+      height: { phone: 1400 },
     },
     // R-69 A: Settings & Billing below the first screen.
     {
@@ -744,7 +772,7 @@ export default {
       persona: "setupUnfinished",
       path: "/dashboard/setup/identity",
       steps: [],
-      alt: "The identity page saying Your account didn't finish setting up, with Try again and Contact us.",
+      alt: "Your licensing and logo page saying Your account didn't finish setting up, with Try again and Contact us.",
       markers: [{ n: 1, kind: "box", target: "[data-help='setup-embed-state']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -772,7 +800,7 @@ export default {
     },
     {
       id: "pfp.upgrade.cyr-started",
-      persona: "signature",
+      persona: "cyrCardBack",
       path: "/dashboard/upgrade?cyr_card=done",
       steps: [],
       alt: "The plans page after a card is saved: your free trial has started.",
@@ -868,6 +896,101 @@ export default {
       widths: ["desktop", "phone"],
       // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): more of the filled form above Submit; the runner adds 80 px of headroom.
       height: { desktop: 1200 },
+    },
+    // Fourth shoot (prompt 238, PathfinderPro 4c839213, star-shots.ts SHOT_HOOKS): states #1275, #1276 and #1277 draw.
+    {
+      id: "pfp.cyr.apply-link",
+      persona: "noApplyLink",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-apply-link']" }],
+      alt: "Ready to quote on Check Your Rate: the Apply-now link row says Missing, with an empty field and Save.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-apply-link']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.cyr.nmls-required",
+      persona: "noNmls",
+      path: "/dashboard/check-your-rate",
+      // The box carries its hook on the Go Live step (CheckYourRateEditor.tsx:1087); elsewhere it is a test id only.
+      steps: [
+        { click: "[data-help='cyr-main-page-edit']" },
+        { click: "[data-help='cyr-step-go-live']" },
+        { click: "[data-help='cyr-page-on-switch']" },
+        { waitFor: "[data-help='cyr-nmls-required']" },
+      ],
+      alt: "Check Your Rate stays off: a box says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='cyr-nmls-required']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+      // R-97, R-99: the page-on save. PathfinderPro answers 409 nmls_required for this persona in a local help shoot, before
+      // any read or write (#1277); the page-off resend after it is answered from the stored row. Nothing is written.
+      allowRequest: { method: "PATCH", path: "/api/check-your-rate" },
+    },
+    {
+      id: "pfp.email-signature.match-my-design-form",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [
+        { click: "[data-help='email-signature-row-edit']" },
+        { click: "[data-help='email-signature-tab-design']" },
+        { click: "[data-help='email-signature-match-my-design-open']" },
+        { waitFor: "[data-help='email-signature-match-my-design-form']" },
+      ],
+      alt: "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-match-my-design-form']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+      // The dialog grows with the view and scrolls inside below it: at 900 / 844 px it stops in the terms, before the tick
+      // box and Send request (first pass, prompt 238). Tall views let it show whole.
+      height: { desktop: 1700, phone: 2200 },
+    },
+    {
+      id: "pfp.my-rates.lender-not-on",
+      persona: "rates",
+      path: "/dashboard/rates",
+      // R-91 b: turn-on-lenders adds Granite Arch Lending with no pay saved. Its pay form opens by itself under its name
+      // (the chip's button is disabled and expanded), so no click; the marker is the one chip in that state.
+      steps: [],
+      alt: "A lender that is not on yet: its pay form open below its name, to choose how you're paid and press Save and turn on.",
+      markers: [{ n: 1, kind: "box", target: "li[data-lender-chip]:has(button[disabled][aria-expanded='true'])" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.people-terms",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/settings?tab=billing",
+      // Team login, the form's own first choice: the demo terms name "one team login" (demo-answers.ts DEMO_PEOPLE_TERMS),
+      // so a "Loan officer without a login" add would draw terms that contradict the choice above them (first pass).
+      steps: [
+        { click: "[data-help='team-people'] button:has-text('Team login')" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input >> nth=0", value: "Jordan" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input >> nth=1", value: "Reyes" },
+        { fill: "[data-help='team-people'] form[aria-label='Add a person'] input >> nth=2", value: "jordan.reyes@wasatchteam.example" },
+        { click: "[data-help='team-people'] form[aria-label='Add a person'] button[type='submit']" },
+        { waitFor: "[data-help='team-people'] input[type='checkbox']" },
+      ],
+      alt: "People in Settings after adding a team login: the terms to read, a box to tick, and Confirm and Cancel. Nothing is added yet.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='team-people']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+      // R-91 g, R-99: the Add press. PathfinderPro answers 409 acceptance_needed with made-up terms in a local help shoot,
+      // before any read or write (#1275, people.ts addOrRestore). Nothing is added or bought.
+      allowRequest: { method: "POST", path: "/api/settings/extras/people" },
+      // The People card is 1028 px at 390 wide; the terms sit at its foot.
+      height: { phone: 1140 },
+    },
+    {
+      id: "pfp.email-signature.copy-again",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      // R-91 h: the seed sets copiedAt on megan-signature's signature, so Add to Email says Copy again.
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy again')" }],
+      alt: "The email signature editor on Add to Email for a signature you copied before: the button says Copy again.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-add-to-email']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
+      widths: ["desktop", "phone"],
     },
   ],
 } satisfies HelpShotList;

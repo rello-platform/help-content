@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Today's rates, Copy as email table]
 shots:
   - id: pfp.my-rates.todays-rates
-    standIn: true
 video: coming-soon
 related:
   - how-the-rates-your-clients-see-are-made

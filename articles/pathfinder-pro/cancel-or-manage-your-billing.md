@@ -21,7 +21,6 @@ path: [Your name, Settings & Billing, Billing, Manage billing]
 shots:
   - id: pfp.settings.billing
   - id: pfp.settings.billing-manage
-    standIn: true
 video: coming-soon
 related:
   - change-your-plan

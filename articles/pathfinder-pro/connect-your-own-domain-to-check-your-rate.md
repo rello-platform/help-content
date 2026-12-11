@@ -16,9 +16,7 @@ path: [Your name, Check Your Rate, Go Live, Use your own domain]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.domain-add
-    standIn: true
   - id: pfp.cyr.domain-status
-    standIn: true
 video: coming-soon
 related:
   - put-your-check-your-rate-page-live-and-share-it
@@ -43,7 +41,7 @@ Click your name in the top right corner and choose **Check Your Rate**. If you s
 Press the **Go Live** step. Under **Share it**, find **Use your own domain**.
 :::
 
-:::step{title="Add your domain" shot="pfp.cyr.domain-add" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Add your domain" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 In **Your domain**, type your subdomain, like rates.yourcompany.com. Press **Add domain**.
 :::
 

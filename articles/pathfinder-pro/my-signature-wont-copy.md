@@ -17,7 +17,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
-    standIn: true
   - id: pfp.email-signature.page
   - id: pfp.setup.identity
     standIn: true
@@ -46,7 +45,7 @@ You press **Copy signature** or **Copy again** on **Add to Email**, and your sig
 Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line under the button.
 :::
 
-:::step{title="Fix a refused change" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Fix a refused change" goTo="/dashboard/email-signature" guide="section:email-signature"}
 If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**. For what each box does, see [[create-and-design-your-email-signature]].
 :::
 
@@ -54,7 +53,7 @@ If a change was refused, press the **Go to** button in that message. It opens th
 If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**. Save the number there, then come back.
 :::
 
-:::step{title="Copy by hand" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}
 If your browser blocked the copy, the signature below the button is already selected. Press Ctrl+C, or Cmd+C on a Mac.
 :::
 

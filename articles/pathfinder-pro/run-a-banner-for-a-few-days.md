@@ -16,7 +16,6 @@ path: [Your name, Email Signature, Edit, Banner]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.banner
-    standIn: true
 video: coming-soon
 related:
   - create-and-design-your-email-signature

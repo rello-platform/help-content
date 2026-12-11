@@ -18,7 +18,6 @@ path: [Your name, Email Signature, Edit, Add to Email, Copy signature]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.add-to-email
-    standIn: true
 video: coming-soon
 related:
   - get-started-with-signature

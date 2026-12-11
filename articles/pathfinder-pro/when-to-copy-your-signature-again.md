@@ -21,7 +21,6 @@ quickAnswer: >-
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.add-to-email
-    standIn: true
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature

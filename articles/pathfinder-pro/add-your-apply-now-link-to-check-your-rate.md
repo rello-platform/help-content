@@ -16,7 +16,6 @@ path: [Your name, Check Your Rate, Go Live, Ready to quote]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.ready-to-quote
-    standIn: true
   - id: pfp.cyr.apply-link
     standIn: true
 video: coming-soon

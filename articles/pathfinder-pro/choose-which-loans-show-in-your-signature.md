@@ -18,7 +18,6 @@ path: [Your name, Email Signature, Edit, Style, Loans in the rate line]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.style-loans
-    standIn: true
 video: coming-soon
 related:
   - create-and-design-your-email-signature

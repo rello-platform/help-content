@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
-    standIn: true
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - my-signature-wont-copy

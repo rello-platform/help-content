@@ -19,7 +19,7 @@ shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.list-more
   - id: pfp.email-signature.top-card
-    standIn: true
+  - id: pfp.email-signature.delete-question
 video: coming-soon
 related:
   - create-and-design-your-email-signature
@@ -55,7 +55,7 @@ At the top, click in **Signature name** and type the new name. It saves on its o
 Press **⋯** on the signature, then press **Delete**.
 :::
 
-:::step{title="Confirm it" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Confirm it" shot="pfp.email-signature.delete-question" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Read the question. Press **Delete** to delete it, or **Keep it** to stop.
 :::
 

@@ -16,21 +16,13 @@ path: [Your name, Email Signature, New signature]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.design
-    standIn: true
   - id: pfp.email-signature.style-images
-    standIn: true
   - id: pfp.email-signature.style-colors
-    standIn: true
   - id: pfp.email-signature.style-loans
-    standIn: true
   - id: pfp.email-signature.buttons
-    standIn: true
   - id: pfp.email-signature.wording
-    standIn: true
   - id: pfp.email-signature.banner
-    standIn: true
   - id: pfp.email-signature.add-to-email
-    standIn: true
 video: coming-soon
 related:
   - choose-which-loans-show-in-your-signature

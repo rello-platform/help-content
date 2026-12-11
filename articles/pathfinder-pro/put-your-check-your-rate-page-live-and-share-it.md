@@ -18,10 +18,8 @@ path: [Your name, Check Your Rate, Go Live, Page on]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.go-live-address
-    standIn: true
   - id: pfp.cyr.page-on
   - id: pfp.cyr.share-it
-    standIn: true
 video: coming-soon
 related:
   - get-started-with-check-your-rate

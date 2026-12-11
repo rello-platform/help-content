@@ -17,7 +17,6 @@ path: [Your name, Email Signature, Style, How the rate line shows]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.rate-view
-    standIn: true
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - the-rate-line-disappeared-from-my-signature

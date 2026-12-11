@@ -24,7 +24,6 @@ quickAnswer: >-
 shots:
   - id: pfp.my-rates.lenders
   - id: pfp.my-rates.todays-rates
-    standIn: true
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid

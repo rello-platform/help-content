@@ -21,6 +21,7 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
   - id: pfp.settings.people-signature
+  - id: pfp.settings.people-no-login
   - id: pfp.email-signature.loan-officers
     standIn: true
 video: coming-soon
@@ -42,11 +43,11 @@ shortLink: signature-for-officer
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 
-:::step{title="Choose the kind of person" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+:::step{title="Choose the kind of person" shot="pfp.settings.people-no-login" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Scroll to **People**. Press **Loan officer without a login**.
 :::
 
-:::step{title="Add the loan officer" goTo="/dashboard/settings?tab=billing" guide="section:team"}
+:::step{title="Add the loan officer" shot="pfp.settings.people-no-login" goTo="/dashboard/settings?tab=billing" guide="section:team"}
 Type their **First name**, **Last name** and **Email**. Press **Add**. Adding them buys one more extra signature. Its price shows on the extra signatures row under **Extras**.
 :::
 

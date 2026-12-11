@@ -343,6 +343,8 @@ export type HelpShotStep =
   | { click: string }
   | { waitFor: string }
   | { fill: string; value: string }
+  /** Prompt 199 i: picks the option of a native <select> whose value or label is `value` (Playwright selectOption). */
+  | { select: string; value: string }
   | { press: string };
 
 export interface HelpShot {
@@ -381,6 +383,18 @@ export interface HelpShotList {
   /** Persona key → the value the sign-in takes (PFP: megan-signature, megan-rates, megan-cyr, megan-cyr-team-owner). */
   personas: Record<string, string>;
   shots: HelpShot[];
+  /**
+   * R-89 (a5-191 DISCOVERED 261211 item 2): app paths on the probed origin where the runner lets a POST through, for a
+   * dev-only stand-in the app answers in a shoot (PFP: its signature host's same-origin stand-in). Each is a plain
+   * `/api/dev/…` path, matched exactly (no query); at most 4. Every other non-GET stays aborted, and nothing leaves
+   * the origin. Left out: none.
+   */
+  allowPost?: string[];
+  /**
+   * DISCOVERED 261211 item 5: selectors hidden (visibility only, so nothing moves) in every picture, for a dev tool's
+   * own badge the app can't turn off (PFP: Next's dev "Issues" badge, `nextjs-portal`). Left out: none.
+   */
+  hide?: string[];
 }
 
 // ─── 3. The authored files in this repo ──────────────────────────────────────────────────────────────────────────

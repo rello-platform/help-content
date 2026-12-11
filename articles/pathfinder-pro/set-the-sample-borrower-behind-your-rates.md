@@ -58,7 +58,7 @@ In **Credit score**, type a score. The screen suggests 780.
 Under **Other details**, check **Occupancy**, **Purpose**, **Property type** and **Rate lock**. They start as a main home, a purchase, a single-family home and a 30-day lock.
 :::
 
-:::step{title="Save it" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
+:::step{title="Save it" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Press **Save borrower**. If a line says **Still needed:**, fill in what it names and press **Save borrower** again.
 :::
 

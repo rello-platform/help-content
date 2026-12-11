@@ -23,6 +23,7 @@ shots:
   - id: pfp.cyr.rate-check
   - id: pfp.cyr.rate-check-form
   - id: pfp.cyr.rate-check-fee
+  - id: pfp.cyr.rate-check-ready
   - id: pfp.cyr.rate-check-status
     standIn: true
 video: coming-soon
@@ -62,7 +63,7 @@ If you see "Texting setup fee: paid by your company. Nothing is charged to you."
 Otherwise, read the **Texting setup fee** box and tick it. **Submit** stays off until you do.
 :::
 
-:::step{title="Send it" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
+:::step{title="Send it" shot="pfp.cyr.rate-check-ready" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
 Press **Submit**. Your details go to the mobile carriers for review.
 :::
 

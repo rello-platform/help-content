@@ -7,7 +7,9 @@
  *   2. The mode line is the first line of every run that shoots:
  *      `SHOOT app=<app> base=<base> db=<branch> branch-expires=<ISO|not-given> mode=demo-branch`.
  *   3. Each shot runs in a fresh browser context per width. Every request that is not a GET is aborted in the
- *      browser, so a click can never write. Markers are read from their targets' boxes as fractions of the desktop
+ *      browser, so a click can never write; the one exception is a POST to a path the shot list names in `allowPost`
+ *      (R-89: a dev-only stand-in the app answers in a shoot), on the probed origin, matched exactly, never redirected.
+ *      Every selector in the list's `hide` is hidden (visibility only) before the capture. Markers are read from their targets' boxes as fractions of the desktop
  *      picture (nothing is drawn into pixels). Every `[data-help-mask]` element (rate, date, count, time) and every
  *      selector in the shot's `mask` is painted as a flat token-coloured box before the capture, under anything
  *      that opens over it.
@@ -37,6 +39,25 @@ export const DIFF_THRESHOLD = 0.1;
 /** Above this share of changed pixels a shot is written and listed in needs-a-look.json; at or below, the old file stays. */
 export const CHANGED_A_LOT = 0.02;
 export const WEBP_QUALITY = 0.8;
+/** R-89: an `allowPost` path: a plain dev-only app path, no query, no fragment, no percent-encoding. */
+const ALLOW_POST_PATH = /^\/api\/dev\/[A-Za-z0-9_\-.\/]*[A-Za-z0-9_\-]$/;
+
+/**
+ * R-89: true only for a URL on the probed origin whose path the list's `allowPost` names exactly, with no query and no
+ * fragment. HA-861: the raw string is checked too, because `new URL()` turns an empty "?" or "#" into an empty
+ * `search`/`hash`, and a request that keeps its "?" is not the listed path.
+ */
+export function allowedPost(list: Pick<HelpShotList, "allowPost">, url: string, probedOrigin: string): boolean {
+  if (!list.allowPost || list.allowPost.length === 0) return false;
+  if (url.includes("?") || url.includes("#")) return false;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  return u.origin === probedOrigin && u.search === "" && u.hash === "" && list.allowPost.includes(u.pathname);
+}
 export const SHOT_SCALE: Record<HelpShotWidthName, number> = { desktop: 2, phone: 3 };
 /** The mask kinds apps declare with `data-help-mask` (R-27). The runner masks every `[data-help-mask]`, these and any other. */
 export const MASK_KINDS = ["rate", "date", "count", "time"] as const;
@@ -100,6 +121,8 @@ export interface ShootRun {
   skipped: { id: string; reason: string }[];
   /** Every request aborted because it was not a GET, as "<METHOD> <url>". */
   aborted: string[];
+  /** R-89: every POST let through because the shot list names its path in `allowPost`, as "POST <url>". */
+  allowed: string[];
   needsALook: NeedsALookEntry[];
   /** Picture files deleted because the manifest no longer names them. */
   deleted: string[];
@@ -190,7 +213,7 @@ function onlyKeys(o: Record<string, unknown>, keys: readonly string[], path: str
 }
 
 function checkStep(step: unknown, path: string, errors: string[]): void {
-  const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { press }, each a non-empty string`;
+  const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { select, value } | { press }, each a non-empty string`;
   if (!isObj(step)) return void errors.push(shape);
   const keys = Object.keys(step).sort().join(",");
   if (keys === "click" || keys === "waitFor" || keys === "press") {
@@ -198,6 +221,7 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
     return;
   }
   if (keys === "fill,value" && nonEmpty(step.fill) && typeof step.value === "string") return;
+  if (keys === "select,value" && nonEmpty(step.select) && nonEmpty(step.value)) return;
   errors.push(shape);
 }
 
@@ -205,7 +229,24 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
 export function validateShotList(raw: unknown, app: string): Checked<HelpShotList> {
   const errors: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ["the shot list must be an object (export default { … } satisfies HelpShotList)"] };
-  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots"], "(list)", errors);
+  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots", "allowPost", "hide"], "(list)", errors);
+  // R-89: the POST paths the runner lets through. Plain dev-only paths, exact, so a list can't open the app's writes.
+  if (raw.allowPost !== undefined) {
+    const a = raw.allowPost;
+    if (!Array.isArray(a) || a.length === 0 || a.length > 4) errors.push("allowPost: must be a list of 1 to 4 app paths, or left out");
+    else {
+      a.forEach((path: unknown, i: number) => {
+        if (typeof path !== "string" || !ALLOW_POST_PATH.test(path) || path.split("/").some((seg) => seg === "." || seg === "..")) {
+          errors.push(`allowPost[${i}]: ${JSON.stringify(path)} must be a plain /api/dev/… path (letters, digits, - _ . /; no query, no dot segment)`);
+        }
+      });
+      if (new Set(a).size !== a.length) errors.push("allowPost: names a path twice");
+    }
+  }
+  if (raw.hide !== undefined) {
+    if (!Array.isArray(raw.hide) || raw.hide.length === 0) errors.push("hide: must be a list of CSS selectors, or left out");
+    else raw.hide.forEach((sel: unknown, i: number) => void (nonEmpty(sel) ? null : errors.push(`hide[${i}]: must be a CSS selector`)));
+  }
   if (raw.app !== app) errors.push(`app: is ${JSON.stringify(raw.app)}, the run is for ${app}`);
   if (!nonEmpty(raw.baseUrl)) errors.push("baseUrl: must be a URL such as http://localhost");
   if (typeof raw.port !== "number" || !Number.isInteger(raw.port) || raw.port < 1 || raw.port > 65_535) errors.push("port: must be a whole number from 1 to 65535");
@@ -481,6 +522,8 @@ function markersMoved(a: HelpMarker[] | undefined, b: HelpMarker[]): boolean {
 
 /** Set on the elements a shot's own `mask` selectors match. */
 const SHOT_MASK_ATTR = "data-help-shot-masked";
+/** Set on the elements the list's `hide` selectors match. */
+const HIDE_ATTR = "data-help-shot-hidden";
 
 /**
  * The mask, painted by the page itself: each masked element becomes a flat box of the token colour with nothing
@@ -497,6 +540,8 @@ function maskStyle(color: string): string {
     // its background, so CSS colour can't cover it. The fill filter repaints the element's whole box in the token
     // colour; it stays in the element's own place, so a menu open over it still shows (R-32).
     `:is(${masked}):is(${REPLACED.join(", ")}) { filter: url(#${MASK_FILTER_ID}) !important; }`,
+    // DISCOVERED 261211 item 5: the list's `hide` selectors (a dev tool's badge). Visibility only: nothing moves.
+    `[${HIDE_ATTR}], [${HIDE_ATTR}] * { visibility: hidden !important; }`,
   ].join("\n");
 }
 
@@ -556,6 +601,7 @@ interface ShotContext {
   dir: string;
   previous: ManifestEntry | undefined;
   aborted: string[];
+  allowed: string[];
   log: (line: string) => void;
 }
 
@@ -778,6 +824,20 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
           await route.abort("blockedbyclient");
           return;
         }
+        if (req.method() === "POST" && allowedPost(ctx.list, req.url(), probed)) {
+          // R-89: a dev-only stand-in the shot list names. Sent once, never redirected: a 3xx is aborted, not followed.
+          ctx.allowed.push(`POST ${req.url()}`);
+          ctx.log(`ALLOWED POST ${req.url()} (${shot.id} ${width}): the shot list's allowPost names this path`);
+          const answer = await route.fetch({ maxRedirects: 0 });
+          if (answer.status() >= 300 && answer.status() < 400) {
+            ctx.aborted.push(`POST ${req.url()}`);
+            ctx.log(`ABORTED POST ${req.url()} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a POST`);
+            await route.abort("blockedbyclient");
+            return;
+          }
+          await route.fulfill({ response: answer });
+          return;
+        }
         if (req.method() !== "GET") {
           ctx.aborted.push(`${req.method()} ${req.url()}`);
           ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET requests out`);
@@ -837,6 +897,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         if ("click" in step) await page.locator(step.click).click();
         else if ("waitFor" in step) await page.locator(step.waitFor).waitFor({ state: "visible" });
         else if ("fill" in step) await page.locator(step.fill).fill(step.value);
+        else if ("select" in step) await page.locator(step.select).selectOption(step.value, { timeout: 5000 });
         else await page.keyboard.press(step.press);
       } catch (err) {
         throw new ShotFailure(`step ${j + 1} ${JSON.stringify(step)} failed at ${width}: ${message(err)}`);
@@ -862,6 +923,13 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
         await page.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
       } catch (err) {
         throw new ShotFailure(`mask selector ${selector} can't be used: ${message(err)}`);
+      }
+    }
+    for (const selector of ctx.list.hide ?? []) {
+      try {
+        await page.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
+      } catch (err) {
+        throw new ShotFailure(`hide selector ${selector} can't be used: ${message(err)}`);
       }
     }
     await addMaskFilter(page, maskColor);
@@ -902,7 +970,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   const log = opts.log ?? ((line: string) => console.log(line));
   const now = opts.now ?? (() => new Date());
   const settleTimeoutMs = opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS;
-  const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], needsALook: [], deleted: [], diffs: {} };
+  const run: ShootRun = { code: 1, refused: null, modeLine: null, shot: [], failed: [], skipped: [], aborted: [], allowed: [], needsALook: [], deleted: [], diffs: {} };
   const refuse = (reason: string, base: string): ShootRun => {
     log(`SHOOT REFUSED app=${list.app} base=${base} reason=${reason}`);
     run.refused = reason;
@@ -949,7 +1017,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   try {
     const codec = await Codec.open(browser);
     for (const shot of runnable) {
-      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, log, settleTimeoutMs };
+      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, log, settleTimeoutMs };
       try {
         results.push(await shootOne(ctx, shot));
       } catch (err) {

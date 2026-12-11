@@ -21,7 +21,6 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Go Live, Use your own domain]
 shots:
   - id: pfp.cyr.domain-status
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - my-page-says-live-but-borrowers-see-its-off

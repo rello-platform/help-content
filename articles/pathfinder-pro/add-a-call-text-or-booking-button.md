@@ -17,9 +17,7 @@ path: [Your name, Email Signature, Edit, Buttons]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.buttons
-    standIn: true
   - id: pfp.email-signature.add-to-email
-    standIn: true
 video: coming-soon
 related:
   - create-and-design-your-email-signature
@@ -52,7 +50,7 @@ In **Link**, type where the button goes:
 Look for **This button shows in your signature.** If it says the button will not show, fill in both the words and the link.
 :::
 
-:::step{title="Copy your signature again" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Copy your signature again" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Already added this signature to your mail app? Press **Add to Email**, then **Copy again**, and paste it into your mail app again.
 :::
 

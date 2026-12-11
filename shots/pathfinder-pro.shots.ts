@@ -10,7 +10,8 @@
  *
  * R-69 C: the six drawings of other companies' screens (pfp.illustration.paste-code, .gmail-signature,
  * .outlook-signature, .apple-mail-signature, .cname-record and .billing-portal) left their articles: no truthful
- * screenshot is possible, so the step text carries them. The shots below are 64 of the 79.
+ * screenshot is possible, so the step text carries them. The shots below are 69 of the 84 (the 79, plus the five third-shoot
+ * click states).
  * R-76: pfp.checkout.page (the public checkout) is shot inside a persona run, because /checkout reads no session.
  * R-69 A, B and E (second shoot, part 2): every target PathfinderPro's SHOT_HOOKS names (src/lib/help-shoot/star-shots.ts,
  * #1272 squash-merged as 6295404e) that a shoot server reaches has its entry here, with the same persona, path, clicks and
@@ -35,6 +36,16 @@
  * pfp.cyr.domain-status (no domain row); pfp.upgrade.cyr-started (the trial is still starting); pfp.my-rates.request-lender
  * (its placeholder names a real lender); pfp.setup.not-finished (it shows the Rallyroo support address).
  *
+ * Third shoot (prompt 199, PathfinderPro c7fb63ae): `allowPost` lets the signature host's same-origin stand-in through
+ * (R-89), so the 12 editor shots draw their preview; Ready to quote, Today's rates, Custom Assumptions, Manage billing and
+ * the custom domain draw from demo answers and seed. Still refused at review: pfp.email-signature.match-my-design ("Coming
+ * soon": the offer read), pfp.setup.identity (the identity frame draws empty), pfp.my-rates.request-lender,
+ * pfp.setup.not-finished and pfp.upgrade.cyr-started, for the reasons above. Click states added: pay-editor-changed,
+ * match-all-confirm, delete-question, people-no-login and rate-check-ready. Not drawable here: the charge terms under People
+ * (they answer a real POST) and Copy again (the headless browser refuses the clipboard write); both need a PathfinderPro
+ * demo answer or seed row.
+ * R-92 (HA-860): pfp.my-rates.custom-assumptions is a stand-in again: its frames showed lender par/note rates with
+ * no mask. PathfinderPro adds data-help-mask="rate" to that span; the fourth shoot re-takes it.
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
@@ -42,6 +53,11 @@ import type { HelpShotList } from "../src/types.js";
 
 export default {
   app: "pathfinder-pro",
+  // R-89 (a5-191 DISCOVERED 261211 item 2): PathfinderPro's signature host stand-in, answered by the shoot server itself
+  // (src/lib/help-shoot/demo-answers.ts @ c7fb63ae). The only non-GET the runner lets through for this app.
+  allowPost: ["/api/dev/help-shoot-signature-host/v1/install-html"],
+  // DISCOVERED 261211 item 5: Next's dev overlay (its "Issues" badge) is not part of PathfinderPro's screen.
+  hide: ["nextjs-portal"],
   baseUrl: "http://localhost",
   port: 3006,
   modeProbePath: "/api/dev/help-shoot-mode",
@@ -82,6 +98,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1064 px tall at 390 wide; the runner adds 80 px of headroom.
+      height: { phone: 1150 },
     },
     {
       id: "pfp.get-started.rates",
@@ -92,6 +110,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1430 px tall at 390 wide; the runner adds 80 px of headroom.
+      height: { phone: 1510 },
     },
     {
       id: "pfp.get-started.cyr",
@@ -102,6 +122,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1486 px tall at 390 wide; the runner adds 80 px of headroom.
+      height: { phone: 1570 },
     },
     {
       id: "pfp.get-started.cyr-team-owner",
@@ -112,9 +134,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // R-59: this list is 1043 px at 1440 wide (a1-104), taller than the list's 900 px view; 1200 fits it with the
-      // runner's 80 px of headroom (1123) and 77 px to spare. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1200 },
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1631 px tall at 390 wide; the runner adds 80 px of headroom.
+      height: { desktop: 1200, phone: 1720 },
     },
     {
       id: "pfp.my-rates.lenders",
@@ -151,6 +172,8 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Save your licensing ends at 1346 px (desktop) and 2066 px (phone) on a page with no marker; the runner adds 80 px of headroom.
+      height: { desktop: 1430, phone: 2150 },
     },
     {
       id: "pfp.email-signature.page",
@@ -224,6 +247,8 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Turn on Rate Check by text ends at 1100 px at 390 wide, on a page with no marker; the runner adds 80 px of headroom.
+      height: { phone: 1180 },
     },
     {
       id: "pfp.locked.check-your-rate",
@@ -244,6 +269,8 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Start your free 14-day trial ends at 1369 px (desktop) and 1649 px (phone); Change your plan stays lower on the page, as the steps say; the runner adds 80 px of headroom.
+      height: { desktop: 1450, phone: 1730 },
     },
     {
       id: "pfp.settings.billing",
@@ -303,6 +330,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='cyr-editor-words']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): at 390 wide the Live preview sits under the words card (764-1724 px) and runs to the page's end (2666 px); the runner adds 80 px of headroom.
+      height: { phone: 2680 },
     },
     {
       id: "pfp.cyr.style-logo",
@@ -323,6 +352,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='cyr-style-colors']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): Heading font and Body font end near 1200 px at 1440 wide and 1870 px at 390 wide, below the view; the runner adds 80 px of headroom.
+      height: { desktop: 1290, phone: 1950 },
     },
     {
       id: "pfp.cyr.style-header-links",
@@ -362,7 +393,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-go-live']" }, { waitFor: "[data-help='cyr-domain']" }],
-      alt: "The Go Live step's Use your own domain section, with Your domain and Add domain.",
+      alt: "The Go Live step's Use your own domain section with a domain already added: it waits for its DNS record, shows the record to add, and has Check now and Remove.",
       markers: [{ n: 1, kind: "box", target: "[data-help='cyr-domain']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -406,9 +437,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='cyr-rate-check-form']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // R-59: this target is 1088 px at 1440 wide (a1-185, lenders on), taller than the 900 px view; 1200 fits it with the
-      // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1200 },
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the form is 1830 px tall at 390 wide; the runner adds 80 px of headroom.
+      height: { desktop: 1200, phone: 1910 },
     },
     {
       id: "pfp.cyr.rate-check-fee",
@@ -587,6 +617,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-set-default']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the box is 1398 px tall at 390 wide, so Match all to Default and Save Default fall below 844; the runner adds 80 px of headroom.
+      height: { phone: 1480 },
     },
     {
       id: "pfp.my-rates.add-lender",
@@ -672,6 +704,8 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='settings-company-look']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
       widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the card is 916 px tall at 390 wide, so Save company look falls below 844; the runner adds 80 px of headroom.
+      height: { phone: 1000 },
     },
     {
       id: "pfp.settings.data-export",
@@ -745,6 +779,95 @@ export default {
       markers: [{ n: 1, kind: "box", target: "[data-help='upgrade-cyr-started']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+    },
+    // Third shoot (prompt 199 C): click states on the existing seed. Each is the screen at the moment its step begins.
+    {
+      id: "pfp.my-rates.pay-editor-changed",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [
+        { click: "[data-help='my-rates-first-lender']" },
+        { waitFor: "[data-help='my-rates-pay-editor']" },
+        { fill: "[data-help='my-rates-pay-editor'] input[type='number'] >> nth=0", value: "1.375" },
+        { waitFor: "[data-help='my-rates-pay-editor'] button:has-text('Save'):enabled" },
+      ],
+      alt: "A lender's pay settings on My Rates with the amount changed: Lender-paid (LPC) chosen, a new Markup %, and Save compensation ready to press.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='my-rates-pay-editor']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.my-rates.match-all-confirm",
+      persona: "rates",
+      path: "/dashboard/rates",
+      steps: [
+        { click: "[data-help='my-rates-set-default-open']" },
+        { waitFor: "[data-help='my-rates-set-default']" },
+        { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
+        { waitFor: "[data-match-all-warning]" },
+      ],
+      alt: "Set Default Assumptions after Match all to Default: the warning names what it copies and skips, with Proceed and Cancel.",
+      markers: [{ n: 1, kind: "box", target: "[role='alert']:has([data-match-all-warning])" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.delete-question",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [
+        { click: "[data-help='email-signature-row-more']" },
+        { waitFor: "[data-help='email-signature-row-more-menu']" },
+        { click: "[data-help='email-signature-row-more-menu'] button:has-text('Delete')" },
+        { waitFor: "[data-help='email-signature-row-more-menu'] button:has-text('Keep it')" },
+      ],
+      alt: "A signature's ⋯ row asking whether to delete it, with Delete and Keep it.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='email-signature-row-more-menu']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.settings.people-no-login",
+      persona: "signature",
+      path: "/dashboard/settings?tab=billing",
+      steps: [
+        { click: "[data-help='team-people'] button:has-text('Loan officer without a login')" },
+        { waitFor: "[data-help='team-people'] button[aria-pressed='true']:has-text('Loan officer without a login')" },
+      ],
+      alt: "Settings and Billing, People: Loan officer without a login chosen, with First name, Last name, Email and Add.",
+      markers: [{ n: 1, kind: "box", target: "[data-help='team-people'] form[aria-label='Add a person']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      widths: ["desktop", "phone"],
+    },
+
+    {
+      id: "pfp.cyr.rate-check-ready",
+      persona: "cyr",
+      path: "/dashboard/check-your-rate?tab=text",
+      steps: [
+        { click: "[data-help='cyr-rate-check-turn-on']" },
+        { waitFor: "[data-help='cyr-rate-check-form']" },
+        { select: "#rct-business-businessType", value: "Sole proprietorship" },
+        { waitFor: "[data-help='cyr-rate-check-form'] #first-name" },
+        { fill: "[data-help='cyr-rate-check-form'] #first-name", value: "Megan" },
+        { fill: "[data-help='cyr-rate-check-form'] #last-name", value: "Sample" },
+        { fill: "[data-help='cyr-rate-check-form'] #brand-name-or-dba", value: "Red Rock Mortgage" },
+        { fill: "[data-help='cyr-rate-check-form'] #email", value: "megan@redrockmortgage.example" },
+        { fill: "[data-help='cyr-rate-check-form'] #phone", value: "8015550100" },
+        { fill: "[data-help='cyr-rate-check-form'] #us-mobile-number", value: "8015550101" },
+        { fill: "[data-help='cyr-rate-check-form'] #street-address", value: "100 Sample Street" },
+        { fill: "[data-help='cyr-rate-check-form'] #city", value: "Salt Lake City" },
+        { fill: "[data-help='cyr-rate-check-form'] #state", value: "UT" },
+        { fill: "[data-help='cyr-rate-check-form'] #zip", value: "84101" },
+        { click: "[data-help='cyr-rate-check-fee'] input[type='checkbox']" },
+        { waitFor: "[data-help='cyr-rate-check-form'] button[type='submit']:enabled" },
+      ],
+      alt: "Rate Check by Text with the form filled in and the setup fee ticked, so Submit can be pressed.",
+      markers: [{ n: 1, kind: "circle", target: "[data-help='cyr-rate-check-form'] button[type='submit']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): more of the filled form above Submit; the runner adds 80 px of headroom.
+      height: { desktop: 1200 },
     },
   ],
 } satisfies HelpShotList;

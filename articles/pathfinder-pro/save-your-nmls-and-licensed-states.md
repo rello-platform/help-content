@@ -52,7 +52,7 @@ Under **Your licensing**, type your number in **Individual NMLS ID**.
 Under **Licensed states**, tick every state you're licensed in.
 :::
 
-:::step{title="Save" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+:::step{title="Save" goTo="/dashboard/settings/compliance" guide="section:compliance"}
 Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 :::
 

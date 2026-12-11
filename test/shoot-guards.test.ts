@@ -8,6 +8,11 @@
  * - HA-162: no WebSocket reaches the app.
  * - HA-163: a masked canvas cannot change the picture.
  * - HA-164: a marker target that is not visible fails the shot.
+ * - R-89 (a5-191 DISCOVERED 261211 item 2): the shot list's `allowPost` paths are the only non-GET requests that reach
+ *   the app; any other POST, the same path with a query (an empty "?" too, HA-861) or another method, and anything off
+ *   the origin stay aborted. The page receives the listed POST's answer (HA-865).
+ * - DISCOVERED 261211 item 5: the shot list's `hide` selectors are not in the picture (a dev tool's own badge).
+ * - Prompt 199 i: a `select` step picks an option, and the page sees the change.
  *
  * Servers and temp folders are made in before()/beforeEach(), never in a describe callback (a throw there drops tests).
  */
@@ -27,7 +32,7 @@ const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
 const SHOT = "guard.page";
 
-type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas";
+type Kind = "plain" | "link" | "picture" | "chain-picture" | "ws" | "canvas" | "posts" | "badge" | "select";
 interface State {
   kind: Kind;
   /** The canvas's fill colour. */
@@ -40,7 +45,7 @@ interface State {
 
 interface Apps {
   state: State;
-  demo: { port: number; origin: string };
+  demo: { port: number; origin: string; nonGet: string[] };
   other: { port: number; origin: string; visits: string[] };
   ws: { upgrades: number; messages: string[] };
 }
@@ -61,7 +66,16 @@ function page(s: State, otherOrigin: string): string {
           ? `<img id="pic" alt="" width="20" height="20" src="${otherOrigin}/pixel.png">`
           : s.kind === "chain-picture"
             ? `<img id="pic" alt="" width="20" height="20" src="/img-out">`
-            : "";
+            : s.kind === "select"
+              ? `<select id="pick" onchange="document.getElementById('ready').style.display=this.value==='Sole proprietorship'?'block':'none'"><option value="">Choose…</option><option>Corporation</option><option>Sole proprietorship</option></select>`
+              : s.kind === "badge"
+              ? `<div id="badge" style="position:fixed;left:0;bottom:0;width:90px;height:30px;background:#dc2626;color:#fff">3 Issues</div>`
+              : "";
+  // R-89: one click sends every kind of non-GET the runner must sort, then shows #ready once all have settled.
+  const posts =
+    s.kind === "posts"
+      ? `Promise.allSettled([fetch("/api/dev/stand-in",{method:"POST",body:"a"}),fetch("/api/save",{method:"POST",body:"b"}),fetch("/api/dev/stand-in?x=1",{method:"POST",body:"c"}),fetch("/api/dev/stand-in",{method:"PUT",body:"d"}),fetch("/api/dev/stand-in-302",{method:"POST",body:"e"}),fetch("${otherOrigin}/api/dev/stand-in",{method:"POST",body:"f",mode:"no-cors"}),fetch("/api/dev/stand-in?",{method:"POST",body:"g"})]).then(function(r){document.getElementById("ready").setAttribute("data-ok",String(r[0].status==="fulfilled"&&r[0].value.ok));document.getElementById("ready").style.display="block";});return;`
+      : "";
   const ws =
     s.kind === "ws"
       ? `var w=new WebSocket("ws://"+location.host+"/socket");w.onopen=function(){w.send("audit-save");};w.onerror=function(){};`
@@ -69,7 +83,7 @@ function page(s: State, otherOrigin: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Guard fixture</title><style>
 body{margin:0;background:#fff;font:16px sans-serif}#holder{${s.holderCss}}#target{width:50px;height:40px;background:#16a34a;${s.targetCss}}#ready{display:none}
 </style></head><body>${content}<div id="holder"><div id="target"></div></div><button id="go" type="button">go</button><div id="ready">ready</div><div id="at-final" style="display:none">final</div>
-<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
+<script>if(location.pathname==="/final")document.getElementById("at-final").style.display="block";document.getElementById("go").onclick=function(){${posts}${ws}setTimeout(function(){document.getElementById("ready").style.display="block";},500);};</script></body></html>`;
 }
 
 /** A WebSocket handshake and the first text frames, by hand: enough to count what a page delivers. */
@@ -114,8 +128,20 @@ async function startApps(): Promise<Apps> {
     res.end("<!doctype html><h1>Not the demo app</h1>");
   });
   const otherOrigin = `http://127.0.0.1:${other.port}`;
+  const nonGet: string[] = [];
   const demo = await listen((req, res) => {
     const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+    if ((req.method ?? "GET") !== "GET") nonGet.push(`${req.method ?? "?"} ${req.url ?? ""}`);
+    if (path === "/api/dev/stand-in-302") {
+      res.writeHead(302, { Location: `${otherOrigin}/after-post` });
+      res.end();
+      return;
+    }
+    if (path.startsWith("/api/")) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end('{"ok":true}');
+      return;
+    }
     if (path === "/mode") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ helpShoot: { dbBranch: BRANCH, nodeEnv: "development", persona: PERSONA } }));
@@ -142,7 +168,7 @@ async function startApps(): Promise<Apps> {
     res.end(page(state, otherOrigin));
   });
   demo.server.on("upgrade", (req: IncomingMessage, socket: Socket) => acceptWebSocket(req, socket, ws));
-  return { state, demo: { port: demo.port, origin: `http://127.0.0.1:${demo.port}` }, other: { port: other.port, origin: otherOrigin, visits }, ws };
+  return { state, demo: { port: demo.port, origin: `http://127.0.0.1:${demo.port}`, nonGet }, other: { port: other.port, origin: otherOrigin, visits }, ws };
 }
 
 /** HA-230 chains: path → Location (`{other}` is the second app). `/n/<k>` redirects k times, to `/n/0`. */
@@ -171,8 +197,9 @@ function shot(over: Partial<HelpShot> = {}): HelpShot {
   };
 }
 
-function list(s: HelpShot = shot()): HelpShotList {
+function list(s: HelpShot = shot(), extra: Pick<HelpShotList, "allowPost" | "hide"> = {}): HelpShotList {
   return {
+    ...extra,
     app: "fixture",
     baseUrl: "http://127.0.0.1",
     port: apps.demo.port,
@@ -192,9 +219,9 @@ function list(s: HelpShot = shot()): HelpShotList {
  */
 const launch = () => chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
 
-async function shoot(s: HelpShot = shot(), day = 10): Promise<ShootRun & { lines: string[] }> {
+async function shoot(s: HelpShot = shot(), day = 10, extra: Pick<HelpShotList, "allowPost" | "hide"> = {}): Promise<ShootRun & { lines: string[] }> {
   const lines: string[] = [];
-  const run = await runShoot({ root, list: list(s), articleUses: { [SHOT]: ["guard-article"] }, launch, now: () => new Date(`2026-12-${day}T06:00:00Z`), log: (l) => lines.push(l) });
+  const run = await runShoot({ root, list: list(s, extra), articleUses: { [SHOT]: ["guard-article"] }, launch, now: () => new Date(`2026-12-${day}T06:00:00Z`), log: (l) => lines.push(l) });
   return { ...run, lines };
 }
 
@@ -357,4 +384,89 @@ describe("HA-164: a marker target that is not visible fails the shot", () => {
       assert.ok(existsSync(manifestFile()));
     });
   }
+});
+
+describe("R-89: the shot list's allowPost paths are the only non-GET requests that reach the app", () => {
+  const ALLOW = ["/api/dev/stand-in", "/api/dev/stand-in-302"];
+  const posted = () => shot({ steps: [{ click: "#go" }, { waitFor: "#ready" }] });
+  // HA-865: the fixture sets #ready's data-ok to "true" only when the listed POST's answer reached the page and was ok.
+  // Waiting for it is how this test sees the answer: an aborted (or failed) answer leaves data-ok "false" and fails the step.
+  const answered = () => shot({ steps: [{ click: "#go" }, { waitFor: '#ready[data-ok="true"]' }] });
+
+  test("the listed POST reaches the app and is answered; every other non-GET is aborted and printed", async () => {
+    apps.state.kind = "posts";
+    const run = await shoot(answered(), 10, { allowPost: ALLOW });
+    assert.deepEqual(run.failed, [], `the page never saw the listed POST's answer: ${run.lines.join("\n")}`);
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const d = apps.demo.origin;
+    // Exactly one non-GET reached the demo app: the listed path, with no query, as a POST.
+    assert.deepEqual(apps.demo.nonGet.filter((r) => r !== "POST /api/dev/stand-in-302"), ["POST /api/dev/stand-in"], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, [`POST ${d}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in-302`], JSON.stringify(run.allowed));
+    // HA-861: the same path with an empty query ("…/stand-in?") is not the listed path; it stays aborted.
+    for (const r of [`POST ${d}/api/save`, `POST ${d}/api/dev/stand-in?x=1`, `PUT ${d}/api/dev/stand-in`, `POST ${apps.other.origin}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in?`]) {
+      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
+    }
+    assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
+    assert.ok(run.lines.some((l) => l.startsWith(`ALLOWED POST ${d}/api/dev/stand-in `)), run.lines.join("\n"));
+  });
+
+  test("a listed POST that answers a redirect is aborted, and the redirect's target is never reached", async () => {
+    apps.state.kind = "posts";
+    const run = await shoot(posted(), 10, { allowPost: ALLOW });
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.ok(run.lines.some((l) => l.startsWith(`ABORTED POST ${apps.demo.origin}/api/dev/stand-in-302 `) && /redirect/.test(l)), run.lines.join("\n"));
+    assert.deepEqual(apps.other.visits, [], "the redirect target was reached");
+  });
+
+  test("control: with no allowPost, no non-GET reaches the app", async () => {
+    apps.state.kind = "posts";
+    const run = await shoot(posted());
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(apps.demo.nonGet, [], JSON.stringify(apps.demo.nonGet));
+    assert.deepEqual(run.allowed, []);
+    assert.ok(run.aborted.includes(`POST ${apps.demo.origin}/api/dev/stand-in`), JSON.stringify(run.aborted));
+  });
+});
+
+describe("DISCOVERED 261211 item 5: the shot list's hide selectors are not in the picture", () => {
+  const desktopFile = (): string => (JSON.parse(manifestText()) as { shots: Record<string, { desktop: { file: string } }> }).shots[SHOT]?.desktop.file ?? "";
+
+  test("a badge listed in hide: the picture is byte-identical to the page without the badge", async () => {
+    assert.equal((await shoot()).code, 0);
+    const plain = desktopFile();
+    root = mkdtempSync(join(tmpdir(), "help-guard-"));
+    roots.push(root);
+    apps.state.kind = "badge";
+    const run = await shoot(shot(), 10, { hide: ["#badge"] });
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.equal(desktopFile(), plain);
+  });
+
+  test("control: the same badge not listed changes the picture", async () => {
+    assert.equal((await shoot()).code, 0);
+    const plain = desktopFile();
+    root = mkdtempSync(join(tmpdir(), "help-guard-"));
+    roots.push(root);
+    apps.state.kind = "badge";
+    const run = await shoot();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.notEqual(desktopFile(), plain);
+  });
+});
+
+describe("prompt 199 i: a select step picks an option the way a person does", () => {
+  test("the option is picked and the page's change handler runs", async () => {
+    apps.state.kind = "select";
+    const run = await shoot(shot({ steps: [{ select: "#pick", value: "Sole proprietorship" }, { waitFor: "#ready" }] }));
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    assert.deepEqual(run.failed, []);
+  });
+
+  test("control: a value the select doesn't offer fails the shot by name, and no picture is written", async () => {
+    apps.state.kind = "select";
+    const run = await shoot(shot({ steps: [{ select: "#pick", value: "Trust" }, { waitFor: "#ready" }] }));
+    assert.equal(run.code, 1, run.lines.join("\n"));
+    assert.match(run.failed[0]?.reason ?? "", /step 1 .*"select":"#pick".*failed/);
+    assert.ok(!existsSync(manifestFile()));
+  });
 });

@@ -8,8 +8,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
+import type { HelpShotList } from "../src/types.js";
 import { needsALookLines, needsALookPath, writeNeedsALook } from "./needs-a-look.js";
-import { checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
+import { allowedPost, checkBase, parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -46,6 +47,9 @@ describe("validateShotList", () => {
       ["duplicate", (l) => l.shots.push(clone(l.shots[0])), /duplicate/],
       ["alt", (l) => (l.shots[0].alt = " "), /alt/],
       ["step", (l) => (l.shots[0].steps = [{ hover: "x" }]), /steps\[0\]/],
+      ["select without a value", (l) => (l.shots[0].steps = [{ select: "#x" }]), /steps\[0\]/],
+      ["select with a number", (l) => (l.shots[0].steps = [{ select: "#x", value: 3 }]), /steps\[0\]/],
+      ["select with an empty selector", (l) => (l.shots[0].steps = [{ select: " ", value: "a" }]), /steps\[0\]/],
       ["marker target", (l) => (l.shots[0].markers = [{ kind: "circle", target: "" }]), /target/],
       ["marker kind", (l) => (l.shots[0].markers = [{ kind: "arrow", target: "a" }]), /kind/],
       ["shot id", (l) => (l.shots[0].id = "Menu Open"), /id/],
@@ -173,5 +177,81 @@ describe("HA-160: the mode probe's 5 s deadline covers the whole answer, body in
     assert.match(outcome.refused ?? "", /mode probe .* did not finish within 5 s/);
     assert.equal(lines.length, 1);
     assert.match(lines[0] ?? "", /^SHOOT REFUSED app=pathfinder-pro /);
+  });
+});
+
+describe("validateShotList: allowPost and hide (R-89; DISCOVERED 261211 items 2 and 5)", () => {
+  test("accepts a dev-route allowPost list and a hide list, and both left out", () => {
+    for (const extra of [{}, { allowPost: ["/api/dev/help-shoot-signature-host/v1/install-html"] }, { hide: ["nextjs-portal"] }, { allowPost: ["/api/dev/a", "/api/dev/b"], hide: ["#x", ".y"] }]) {
+      const l = { ...(clone(pfp) as Record<string, any>), ...extra };
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, true, `${JSON.stringify(extra)}: ${r.ok ? "" : r.errors.join("; ")}`);
+    }
+  });
+
+  test("refuses an allowPost path that is not a plain /api/dev/ path, more than 4, a duplicate; a bad hide list", () => {
+    const cases: [string, Record<string, unknown>, RegExp][] = [
+      ["not a list", { allowPost: "/api/dev/a" }, /allowPost/],
+      ["empty list", { allowPost: [] }, /allowPost/],
+      ["not /api/dev/", { allowPost: ["/api/save"] }, /allowPost\[0\]/],
+      ["no leading slash", { allowPost: ["api/dev/a"] }, /allowPost\[0\]/],
+      ["protocol-relative", { allowPost: ["//api/dev/a"] }, /allowPost\[0\]/],
+      ["full URL", { allowPost: ["http://localhost:3006/api/dev/a"] }, /allowPost\[0\]/],
+      ["query", { allowPost: ["/api/dev/a?x=1"] }, /allowPost\[0\]/],
+      ["fragment", { allowPost: ["/api/dev/a#x"] }, /allowPost\[0\]/],
+      ["dot segment", { allowPost: ["/api/dev/../save"] }, /allowPost\[0\]/],
+      ["encoded", { allowPost: ["/api/dev/%2e%2e/save"] }, /allowPost\[0\]/],
+      ["bare prefix", { allowPost: ["/api/dev/"] }, /allowPost\[0\]/],
+      ["non-string", { allowPost: [7] }, /allowPost\[0\]/],
+      ["duplicate", { allowPost: ["/api/dev/a", "/api/dev/a"] }, /allowPost/],
+      ["five", { allowPost: ["/api/dev/a", "/api/dev/b", "/api/dev/c", "/api/dev/d", "/api/dev/e"] }, /allowPost/],
+      ["hide not a list", { hide: "nextjs-portal" }, /hide/],
+      ["hide empty list", { hide: [] }, /hide/],
+      ["hide blank", { hide: [" "] }, /hide\[0\]/],
+    ];
+    for (const [name, extra, message] of cases) {
+      const l = { ...(clone(pfp) as Record<string, any>), ...extra };
+      const r = validateShotList(l, "pathfinder-pro");
+      assert.equal(r.ok, false, name);
+      if (!r.ok) assert.match(r.errors.join("\n"), message, name);
+    }
+  });
+});
+
+describe("allowedPost: the exact listed path on the probed origin, and nothing in the raw URL after it (R-89, HA-861)", () => {
+  const ORIGIN = "http://localhost:3006";
+  const list = { allowPost: ["/api/dev/stand-in", "/api/dev/help-shoot-signature-host/v1/install-html"] };
+
+  test("admits each listed path, exactly, on the probed origin", () => {
+    for (const url of [`${ORIGIN}/api/dev/stand-in`, `${ORIGIN}/api/dev/help-shoot-signature-host/v1/install-html`]) {
+      assert.equal(allowedPost(list, url, ORIGIN), true, url);
+    }
+    assert.equal(allowedPost({ allowPost: ["/api/dev/stand-in"] }, "http://127.0.0.1:4500/api/dev/stand-in", "http://127.0.0.1:4500"), true);
+  });
+
+  test("HA-861: refuses a raw URL holding ? or #, even when the parsed search and hash are empty", () => {
+    // The auditor's inputs: new URL() drops an empty ? or #, so URL.search and URL.hash alone cannot see them.
+    for (const url of [`${ORIGIN}/api/dev/stand-in?`, `${ORIGIN}/api/dev/stand-in#`, `${ORIGIN}/api/dev/stand-in?#`]) {
+      assert.equal(new URL(url).search + new URL(url).hash, "", `${url}: the control must have an empty parsed search and hash`);
+      assert.equal(allowedPost(list, url, ORIGIN), false, url);
+    }
+  });
+
+  test("refuses a query, a fragment, another path, a longer path, another origin, a bad URL, and no list", () => {
+    const cases: [string, Pick<HelpShotList, "allowPost">, string][] = [
+      ["query", list, `${ORIGIN}/api/dev/stand-in?x=1`],
+      ["fragment", list, `${ORIGIN}/api/dev/stand-in#x`],
+      ["fragment holding ?", list, `${ORIGIN}/api/dev/stand-in#?`],
+      ["another path", list, `${ORIGIN}/api/save`],
+      ["longer path", list, `${ORIGIN}/api/dev/stand-in/more`],
+      ["prefix only", list, `${ORIGIN}/api/dev/stand`],
+      ["trailing slash", list, `${ORIGIN}/api/dev/stand-in/`],
+      ["another port", list, "http://localhost:3007/api/dev/stand-in"],
+      ["another host", list, "http://127.0.0.1:3006/api/dev/stand-in"],
+      ["not a URL", list, "/api/dev/stand-in"],
+      ["no allowPost", {}, `${ORIGIN}/api/dev/stand-in`],
+      ["empty allowPost", { allowPost: [] }, `${ORIGIN}/api/dev/stand-in`],
+    ];
+    for (const [name, l, url] of cases) assert.equal(allowedPost(l, url, ORIGIN), false, name);
   });
 });

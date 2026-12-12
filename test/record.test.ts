@@ -126,6 +126,16 @@ describe("record: the plan (R-111)", () => {
     const control = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "a\u0007b", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
     assert.ok(!control.ok, "a control character is refused");
   });
+  test("continues: never on the first scene, and only with the previous scene's persona, extra origin and writes", () => {
+    const ok = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "760", into: "#n", poster: true }] }), scene(2, { writes: "local", continues: true })]), shots(), steps);
+    assert.ok(ok.ok, JSON.stringify(ok));
+    const first = validateVideoList(plan([scene(1, { continues: true, actions: [{ hold: 1, poster: true }] }), scene(2)]), shots(), steps);
+    assert.match(first.ok ? "" : first.errors.join("\n"), /the first scene has no page to continue/);
+    const writes = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }] }), scene(2, { writes: "local", continues: true })]), shots(), steps);
+    assert.match(writes.ok ? "" : writes.errors.join("\n"), /keeps the previous scene's persona, extraOrigin and writes/);
+    const notTrue = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }] }), scene(2, { continues: false } as unknown as Partial<HelpVideoScene>)]), shots(), steps);
+    assert.match(notTrue.ok ? "" : notTrue.errors.join("\n"), /continues must be true or left out/);
+  });
   test("exactly one poster; a bad action is refused", () => {
     const none = validateVideoList(plan([scene(1), scene(2)]), shots(), steps);
     assert.match(none.ok ? "" : none.errors.join("\n"), /exactly one action is the poster \(has 0\)/);
@@ -212,6 +222,33 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.equal(run.code, 0, JSON.stringify(run.failed));
     const s2 = JSON.parse(readFileSync(join(work, SLUG, "scene-2", "scene.json"), "utf8")) as { frames: { ms: number }[] };
     assert.ok(s2.frames.filter((f) => f.ms === 110).length >= 5, "one frame per typed character");
+  });
+  test("continues: the next step starts on the page as the last one left it, so a typed value not saved yet is still there", async () => {
+    const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", continues: true, actions: [{ hold: 0.2, say: true }, { click: "#save" }] })]);
+    const run = await record({ videos: typed });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.ok(run.lines.some((l) => /^RECORDED step 2 \(officer\) continuing step 1:/.test(l)), run.lines.join("\n"));
+    // The continued step's own write is listed under it, on the page step 1 opened.
+    assert.ok(run.lines.some((l) => /^ALLOWED POST http:\/\/127\.0\.0\.1:\d+\/api\/save \(video\.open-the-menu\.step-2 desktop\)/.test(l)), run.lines.join("\n"));
+    assert.deepEqual(run.allowed.length, 1);
+    assert.deepEqual(fixture.writes, ["POST /api/save"]);
+    const h = frameHashes();
+    const lastOf1 = h.filter((x) => x.startsWith("scene-1/")).pop()?.split(" ")[1];
+    const firstOf2 = h.find((x) => x.startsWith("scene-2/"))?.split(" ")[1];
+    assert.equal(firstOf2, lastOf1, "step 2 opens on step 1's last picture: the typed name, the pointer where it was");
+  });
+  test("continues control: without it, the next step loads its path again and the typed value is gone", async () => {
+    const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", actions: [{ hold: 0.2, say: true }] })]);
+    const run = await record({ videos: typed });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    const h = frameHashes();
+    assert.notEqual(h.find((x) => x.startsWith("scene-2/"))?.split(" ")[1], h.filter((x) => x.startsWith("scene-1/")).pop()?.split(" ")[1]);
+  });
+  test("continues: a continued step recorded alone (--step) fails, naming the step it continues", async () => {
+    const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", poster: true }] }), scene(2, { writes: "local", continues: true })]);
+    const run = await record({ videos: typed, step: 2 });
+    assert.equal(run.code, 1);
+    assert.deepEqual(run.failed, [{ step: 2, reason: "it continues step 1, which was not recorded just before it in this run (record the steps together, without --step)" }]);
   });
   test("HA-1062: Check Your Rate step 8's masks hide the domain check's time: two runs whose time differs write the same frames", async () => {
     const cyr = (videoPlans as HelpVideoList).videos.find((v) => v.article === "get-started-with-check-your-rate");

@@ -140,6 +140,10 @@ local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core
 path, a name ending in .png, .jpg, .jpeg or .gif, with no dot segment as written) is answered from the same path on the
 local extra origin, never from the production host; any other path on that host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
 
+Every scene loads its `path` afresh, unless it says `continues: true`: then it picks up the page the scene just before it
+left (same persona, extra origin and writes; recorded in the same run, so not with `--step`), and a value typed in one
+step is still there when a later step saves it.
+
 ## Publishing (P-3): every push to main, no step to remember
 
 Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it

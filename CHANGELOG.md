@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (prompt 292: Growth's next help videos, batch 1)
+
+- A video scene may say `continues: true`: it picks up the previous scene's page where it left off, with no reload, so a
+  value typed in one step and saved in a later one is still in the field. Only after the scene just before it in the
+  plan, recorded in the same run, with the same persona, extra origin and writes; never on the first scene; a continued
+  step recorded alone (`--step`) fails and names the step it continues.
+- save-your-nmls-and-licensed-states and set-the-sample-borrower-behind-your-rates have their videos, each a brand-new
+  account doing every step (R-112).
+
 ## Unreleased (R-112: help videos as a brand-new account; Rates and Check Your Rate videos)
 
 - A video scene with `writes: "local"` lets the page's own writes reach the local app (the probed localhost origin and

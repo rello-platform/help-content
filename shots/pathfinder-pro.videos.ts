@@ -490,5 +490,205 @@ export default {
         },
       ],
     },
+    {
+      // Prompt 292, Growth's first (the "Identity fix"): megan-cyr reset on the throwaway branch (no personal NMLS at Home
+      // Scout or in PathfinderPro, no licensed state, its Check Your Rate page off and unable to turn on). The video ends on
+      // the article's last step, "Saved. Your licensing is up to date." Steps 3 to 5 type, tick and save on one form, so
+      // each continues the page the last left (`continues`): the typed NMLS is saved by step 5, as for the person doing it.
+      article: "save-your-nmls-and-licensed-states",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { waitFor: "iframe[title='Licensing and logo editor']" },
+            { frame: IDENTITY, point: { role: "textbox", name: "Your NMLS number" }, say: true },
+            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            // The company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" } },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, click: { role: "button", name: "Save" } },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+            { frame: IDENTITY, click: { role: "button", name: "Save changes" } },
+            { hold: 1.2 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']" },
+            { waitFor: "#ind-nmls" },
+            { point: "h2:has-text('Your licensing')", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/settings/compliance",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "1987452", into: "#ind-nmls", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/settings/compliance",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "legend:has-text('Licensed states')" },
+            { click: "input[aria-label='License Utah']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyr",
+          path: "/dashboard/settings/compliance",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "button:has-text('Save your licensing')" },
+            { click: "button:has-text('Save your licensing')", say: true },
+            { waitFor: "text=Saved. Your licensing is up to date." },
+            // Pointed at the button beside it, so the pointer doesn't cover the words.
+            { point: "button:has-text('Save your licensing')", say: true, poster: true },
+            { hold: 1.5 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 292, Growth's third: megan-signature reset on the throwaway branch (no sample borrower saved). One page for
+      // the whole video: steps 2 to 7 continue step 1's, so the three typed values are saved together in step 7.
+      article: "set-the-sample-borrower-behind-your-rates",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "signature",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/rates']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='sample-borrower']" },
+            { point: "#my-rates-borrower", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='sample-borrower'] input >> nth=0", say: true },
+            { type: "400000", into: "[data-help='sample-borrower'] input >> nth=0" },
+            // "The screen suggests …": the card's own line names the suggestion.
+            { point: "[data-help='sample-borrower'] [data-default-assumptions-line]", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='sample-borrower'] input >> nth=1", say: true },
+            { type: "25", into: "[data-help='sample-borrower'] input >> nth=1" },
+            // "The screen suggests …": the card's own line names the suggestion.
+            { point: "[data-help='sample-borrower'] [data-default-assumptions-line]", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='sample-borrower'] input >> nth=2", say: true },
+            { type: "780", into: "[data-help='sample-borrower'] input >> nth=2" },
+            // "The screen suggests …": the card's own line names the suggestion.
+            { point: "[data-help='sample-borrower'] [data-default-assumptions-line]", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='sample-borrower'] [data-detail='occupancy']", say: true },
+            { point: "[data-help='sample-borrower'] [data-detail='purpose']" },
+            { point: "[data-help='sample-borrower'] [data-detail='propertyType']" },
+            { point: "[data-help='sample-borrower'] [data-detail='lockPeriodDays']", say: true },
+          ],
+        },
+        {
+          step: 7,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='sample-borrower'] button:has-text('Save borrower')", say: true },
+            { waitFor: "[data-help='sample-borrower'] [role='status']:text-is('Saved')" },
+            // Pointed at the button beside it, so the pointer doesn't cover "Saved".
+            { point: "[data-help='sample-borrower'] button:has-text('Save borrower')", say: true, poster: true },
+            { hold: 1.5 },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies HelpVideoList;

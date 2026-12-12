@@ -18,7 +18,23 @@ quickAnswer: >-
 path: [Your name, Pipeline (Quotes), Quotes]
 shots:
   - id: pfp.pipeline.quotes
-video: coming-soon
+video:
+  src: find-the-borrowers-who-priced-a-loan-on-your-page.mp4
+  captions: find-the-borrowers-who-priced-a-loan-on-your-page.vtt
+  poster: find-the-borrowers-who-priced-a-loan-on-your-page.webp
+  chapters:
+    - id: open-pipeline
+      title: "Open Pipeline"
+      startSeconds: 0
+    - id: open-the-quotes-tab
+      title: "Open the Quotes tab"
+      startSeconds: 19
+    - id: read-the-quote
+      title: "Read the quote"
+      startSeconds: 31
+    - id: reach-out
+      title: "Reach out"
+      startSeconds: 56
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

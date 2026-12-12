@@ -16,7 +16,23 @@ quickAnswer: >-
 path: [Your name, My Rates, Today's rates, Copy as email table]
 shots:
   - id: pfp.my-rates.todays-rates
-video: coming-soon
+video:
+  src: copy-todays-rates-into-an-email.mp4
+  captions: copy-todays-rates-into-an-email.vtt
+  poster: copy-todays-rates-into-an-email.webp
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+    - id: find-todays-rates
+      title: "Find Today's rates"
+      startSeconds: 13
+    - id: copy-the-table
+      title: "Copy the table"
+      startSeconds: 28
+    - id: paste-it-into-your-email
+      title: "Paste it into your email"
+      startSeconds: 41
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid

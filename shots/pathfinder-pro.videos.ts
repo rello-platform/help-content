@@ -29,6 +29,18 @@ const WIDGET_MASKS = [...MASKS, "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2}
  * doesn't mark it (CustomDomainPanel.tsx:266, a plain <p>), so the plan masks the line, as the widget's "Updated:" pair.
  * test/record.test.ts holds the CYR step-8 list to it.
  */
+/**
+ * Prompt 297 (find-the-borrowers…): on the way to Quotes the video passes Home's Check Your Rate card ("Newest: … ·
+ * Received <date, time>", GatewayHome.tsx:230) and Pipeline's In-Flight table (Loan amount, Current rate, and "Last
+ * touched" as "1m ago", PipelineClient.tsx:1170-1201). Neither carries a data-help-mask, so the plan masks every <time>
+ * (ClientTime renders one) and the table's right-aligned figure cells.
+ */
+const QUOTES_MASKS = [...MASKS, "time", "table td.text-right"];
+/**
+ * Prompt 297 (copy-todays-rates…): once a lender has rates, Home's "Your rates" card shows the 30yr and 15yr rates
+ * (GatewayHome.tsx:141-145, `[data-home-rate] dd`) with no data-help-mask; the plan masks them (DISCOVERED for PathfinderPro).
+ */
+const HOME_RATES_MASKS = [...MASKS, "[data-home-rate] dd"];
 export const DOMAIN_CHECK_MASK = "text=/^Can.t check right now/";
 const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
 
@@ -804,6 +816,139 @@ export default {
             // heading, so both "On" lines and the second lender's saved pay are clear.
             { point: "[data-help='comp'] h2", poster: true },
             { hold: 2 },
+          ],
+        },
+      ],
+    },
+    {
+      // Growth #6 (prompt 297): megan-cyr (Check Your Rate) as seeded, with its two made-up quote requests (Jordan Ellis,
+      // Priya Nakamura; rows.ts). Step 3 names each card's phone, and the seed writes none, so the two quotes were given
+      // made-up phones in the 555-0100..0199 fiction range on the throwaway branch only (documented in the a1-297 report).
+      // Nothing is saved: the steps read. Every figure on a card (purpose, amount, down payment, product, each rate) and
+      // the received time are masked, as pfp.pipeline.quotes. End shot and poster: the list of borrowers.
+      article: "find-the-borrowers-who-priced-a-loan-on-your-page",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: QUOTES_MASKS,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { point: "[role='menu'] a[href='/dashboard/pipeline']", say: true },
+            { hold: 1.2, say: true },
+            { click: "[role='menu'] a[href='/dashboard/pipeline']" },
+            { waitFor: "[data-help='pipeline-quotes-tab']" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/pipeline",
+          mask: QUOTES_MASKS,
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='pipeline-quotes-tab']", say: true },
+            { waitFor: "[data-testid='pipeline-quote'] >> nth=0" },
+            { point: "[data-testid='pipeline-quote'] h3 >> nth=0", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/pipeline?tab=quotes",
+          mask: QUOTES_MASKS,
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='pipeline-quote'] header p.break-all >> nth=0", say: true },
+            { point: "[data-testid='pipeline-quote'] dl[aria-label='Quoted scenario'] >> nth=0", say: true },
+            { point: "[data-testid='pipeline-quote'] ul[aria-label='Rates the borrower saw'] >> nth=0", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/pipeline?tab=quotes",
+          mask: QUOTES_MASKS,
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='pipeline-quote'] header p.break-all >> nth=0", say: true },
+            // End shot and poster (Growth: the list of borrowers, made-up names): the pointer rests on the Quotes heading.
+            { point: "[data-help='pipeline-quotes-panel'] h1", poster: true },
+            { hold: 2 },
+          ],
+        },
+      ],
+    },
+    {
+      // Growth #5 (prompt 297): megan-rates with today's rates to copy, made as pfp.my-rates.todays-rates is: three made-up
+      // lenders turned on through the app's own routes (turn-on-lenders.ts; plus Granite Arch added with no pay), then the
+      // committed made-up sheet (rate-sheets.ts, fixtures/rate-sheet-261210.json). Every rate, APR and points cell is
+      // masked (data-help-mask="rate"), as is the rate strip. Copy as email table writes to the clipboard only (step 3
+      // is a writes scene so the browser may; nothing is saved). Step 4 is done in the reader's own email, outside the app:
+      // the video holds on the table just copied and never opens a mail client. Poster: step 3's "Copied" beside the
+      // button (Growth: the copied block), not step 4's frame, for that reason.
+      article: "copy-todays-rates-into-an-email",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: HOME_RATES_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/rates']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: HOME_RATES_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-todays-rates']", say: true },
+            { point: "[data-help='my-rates-todays-rates'] thead", say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 3,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: HOME_RATES_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='my-rates-todays-rates'] button:has-text('Copy as email table')" },
+            { click: "[data-help='my-rates-todays-rates'] button:has-text('Copy as email table')", say: true },
+            { waitFor: "[data-help='my-rates-todays-rates'] [role='status']:has-text('Copied')" },
+            { point: "[data-help='my-rates-todays-rates'] [role='status']", say: true, poster: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: HOME_RATES_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // End shot: the table just copied.
+            { point: "[data-help='my-rates-todays-rates'] tbody", say: true },
+            { hold: 1.5 },
           ],
         },
       ],

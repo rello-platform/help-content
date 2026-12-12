@@ -65,6 +65,8 @@ export interface BuildInput {
   otherApps: { app: string; name: string }[];
   manifest: Record<string, ManifestShot>;
   manifestFile: string;
+  /** R-111: slug → its ready video as measured from its files (scripts/video-files.ts); absent for coming-soon. */
+  videos?: Record<string, { durationSeconds: number; src: string; captions: string; poster?: string }>;
   commit: string;
   /** ISO, UTC. Also `builtAt`, so the same commit always gives the same bytes. */
   commitTime: string;
@@ -76,7 +78,7 @@ export interface BuildResult {
   bundleJson: string | null;
   pointer: HelpPointer | null;
   pointerJson: string | null;
-  stats: { articles: number; terms: number; shots: number; standIns: number; gradeMax: number };
+  stats: { articles: number; terms: number; shots: number; standIns: number; gradeMax: number; videoSlots: number; videosReady: number };
   /** Facts worth printing that are not refusals (an uncommitted article's updatedAt). */
   notes: string[];
 }
@@ -103,6 +105,22 @@ export interface Compiler {
   inlineText: typeof compileInlineText;
 }
 export const COMPILER: Compiler = { body: compileBody, inlineText: compileInlineText };
+
+/**
+ * R-111: a ready video's transcript is the article's own steps (R-88: the steps are the truth), never typed apart from
+ * them: each step's title in bold, then its body. Pictures and "Take me there" stay with the article.
+ */
+export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
+  const out: HelpBlock[] = [];
+  for (const block of body) {
+    if (block.t !== "steps") continue;
+    block.items.forEach((s, i) => {
+      out.push({ t: "p", c: [{ t: "strong", c: [{ t: "text", v: `${i + 1}. ${s.title}` }] }] });
+      out.push(...s.body.filter((b) => b.t !== "figure"));
+    });
+  }
+  return out;
+}
 
 export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): BuildResult {
   const { library } = input;
@@ -198,8 +216,22 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
     let video: HelpVideo | null = null;
     if (fm.video === "coming-soon") video = { status: "coming-soon" };
     else if (fm.video !== null) {
-      const transcript: HelpBlock[] = compile.body(fm.video.transcript, context(la.file, "video.transcript", 0, declared, null, titles));
-      video = { status: "ready", src: fm.video.src, captions: fm.video.captions, transcript, ...(fm.video.poster ? { poster: fm.video.poster } : {}) };
+      // R-111: the files were read and measured by scripts/video-files.ts; the running time is never typed.
+      const measured = input.videos?.[la.slug];
+      if (!measured) {
+        issues.push({ file: la.file, line: null, path: "video.src", rule: "schema", message: "the video's files were not measured, so its running time is unknown; nothing is written" });
+      } else {
+        const chapters = fm.video.chapters.map((c, i) => ({ id: c.id, title: emit(c.title, la.file, `video.chapters[${i}].title`), startSeconds: c.startSeconds }));
+        video = {
+          status: "ready",
+          src: measured.src,
+          captions: measured.captions,
+          ...(measured.poster ? { poster: measured.poster } : {}),
+          transcript: transcriptOf(body),
+          durationSeconds: measured.durationSeconds,
+          chapters,
+        };
+      }
     }
 
     // Shots: every declared shot is in the image manifest, or is a stand-in (platform spec §4.1).
@@ -294,6 +326,8 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
     shots: Object.keys(images).length,
     standIns: Object.values(images).filter((i) => i.standIn).length,
     gradeMax,
+    videoSlots: articles.filter((a) => a.video !== null).length,
+    videosReady: articles.filter((a) => a.video?.status === "ready").length,
   };
   issues.sort((a, b) => byString(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0) || byString(a.path, b.path) || byString(a.rule, b.rule) || byString(a.message, b.message));
   if (issues.length > 0) return { issues, bundle: null, bundleJson: null, pointer: null, pointerJson: null, stats, notes };
@@ -435,6 +469,30 @@ export function checkEmittedArticle(article: unknown): Problem[] {
       str(video, "captions", "video", out);
       str(video, "poster", "video", out, true); // HA-180: optional, a string when present
       blocks(video.transcript, "video.transcript", out);
+      // R-111 point 3: a whole number of seconds > 0, and chapters in order, each before the end.
+      const d = video.durationSeconds;
+      const okDuration = typeof d === "number" && Number.isInteger(d) && d > 0;
+      if (!okDuration) out.push({ path: "video.durationSeconds", problem: `${JSON.stringify(d) ?? "missing"} where a whole number of seconds above 0 belongs` });
+      if (!Array.isArray(video.chapters)) out.push({ path: "video.chapters", problem: `${JSON.stringify(video.chapters) ?? "missing"} where a list belongs` });
+      else {
+        let prev = -1;
+        const ids = new Set<string>();
+        video.chapters.forEach((c: unknown, i: number) => {
+          const at = `video.chapters[${i}]`;
+          if (!isNode(c)) return void out.push({ path: at, problem: `${JSON.stringify(c)} where { id, title, startSeconds } belongs` });
+          str(c, "id", at, out);
+          str(c, "title", at, out);
+          const s = c.startSeconds;
+          if (typeof c.id === "string") {
+            if (ids.has(c.id)) out.push({ path: `${at}.id`, problem: `duplicate chapter id ${JSON.stringify(c.id)}` });
+            ids.add(c.id);
+          }
+          if (typeof s !== "number" || !Number.isInteger(s) || (i === 0 ? s !== 0 : s <= prev) || (okDuration && s >= (d as number))) {
+            out.push({ path: `${at}.startSeconds`, problem: `${JSON.stringify(s) ?? "missing"} is not a start in order (first 0, then increasing, each before the end)` });
+          }
+          if (typeof s === "number") prev = s;
+        });
+      }
     }
   }
   return out;

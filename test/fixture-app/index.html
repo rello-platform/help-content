@@ -51,6 +51,12 @@
         <button id="save" type="button">Save changes</button>
         <span id="status" aria-live="polite">{{PERSONA}}</span>
       </p>
+      <!-- R-112: a field a video scene types into, and a button whose write goes to another origin (192.0.2.1 is
+           TEST-NET-1, never routed): even a scene whose writes reach the app must have that one refused. -->
+      <p>
+        <input id="nickname" type="text" aria-label="Nickname" value="" />
+        <button id="off" type="button">Send elsewhere</button>
+      </p>
     </main>
     <script>
       document.getElementById("menu-button").addEventListener("click", function () {
@@ -63,6 +69,9 @@
           function (res) { status.textContent = "saved " + res.status; },
           function () { status.textContent = "not saved"; }
         );
+      });
+      document.getElementById("off").addEventListener("click", function () {
+        fetch("http://192.0.2.1/api/save", { method: "POST", body: "rate=1" }).catch(function () {});
       });
     </script>
   </body>

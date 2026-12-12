@@ -41,7 +41,7 @@ export interface AppBuild {
   bundleJson: string | null;
   pointer: HelpPointer | null;
   pointerJson: string | null;
-  /** `BUILD <app>: <n> articles, <n> terms, <n> shots (<n> stand-in), grade max <x>, <n> refusals` (spec §4.2). */
+  /** `BUILD <app>: <n> articles, <n> terms, <n> shots (<n> stand-in), videos ready <n> of <n> slots, grade max <x>, <n> refusals` (spec §4.2, R-111). */
   summary: string;
   notes: string[];
 }
@@ -184,6 +184,7 @@ export function buildApp(root: string, app: string, opts: { today: string; git: 
       otherApps: others,
       manifest: manifest.shots,
       manifestFile: manifest.file,
+      videos: content.videos,
       commit: opts.git.commit,
       commitTime: opts.git.commitTime,
     }, opts.compiler ?? COMPILER);
@@ -197,7 +198,7 @@ export function buildApp(root: string, app: string, opts: { today: string; git: 
     rule: i.rule,
     message: i.message,
   }));
-  const s = result?.stats ?? { articles: 0, terms: 0, shots: 0, standIns: 0, gradeMax: 0 };
+  const s = result?.stats ?? { articles: 0, terms: 0, shots: 0, standIns: 0, gradeMax: 0, videoSlots: 0, videosReady: 0 };
   const ok = issues.length === 0 && result?.bundleJson != null;
   return {
     app,
@@ -206,7 +207,7 @@ export function buildApp(root: string, app: string, opts: { today: string; git: 
     bundleJson: ok ? (result?.bundleJson ?? null) : null,
     pointer: ok ? (result?.pointer ?? null) : null,
     pointerJson: ok ? (result?.pointerJson ?? null) : null,
-    summary: `BUILD ${app}: ${s.articles} articles, ${s.terms} terms, ${s.shots} shots (${s.standIns} stand-in), grade max ${s.gradeMax.toFixed(1)}, ${issues.length} refusals`,
+    summary: `BUILD ${app}: ${s.articles} articles, ${s.terms} terms, ${s.shots} shots (${s.standIns} stand-in), videos ready ${s.videosReady} of ${s.videoSlots} slots, grade max ${s.gradeMax.toFixed(1)}, ${issues.length} refusals`,
     notes: result?.notes ?? [],
   };
 }

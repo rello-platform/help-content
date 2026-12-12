@@ -98,7 +98,7 @@ describe("front matter: the P-1 refusals", () => {
   it("refuses a how-to with no routes", () => {
     refused(frontIssues({ routes: [] }), "routes", /at least one route/);
     // An explainer may have none.
-    assert.deepEqual(frontIssues({ type: "explainer", routes: [] }), []);
+    assert.deepEqual(frontIssues({ type: "explainer", routes: [], video: null }), []);
   });
 
   it("refuses an article whose plans are all off sale", () => {
@@ -160,9 +160,11 @@ describe("front matter: field rules", () => {
     refused(frontIssues({ shots: [{ id: "Bad Id" }] }), "shots[0].id", /shot id/);
   });
 
-  it("refuses a how-to without a video slot, and a video link that is not https", () => {
+  it("refuses a how-to without a video slot, and (R-111) a video named by a link instead of a file in videos/<app>/", () => {
     refused(frontIssues({ video: undefined }), "video", /how-to/);
-    refused(frontIssues({ video: { src: "http://x.test/v.mp4", captions: "https://x.test/c.vtt", transcript: "Words." } }), "video.src", /https/);
+    refused(frontIssues({ video: { src: "https://x.test/v.mp4", captions: "c.vtt", chapters: [] } }), "video.src", /must be a file name in videos\/<app>\/ ending \.mp4/);
+    refused(frontIssues({ video: { src: "v.mp4", captions: "c.vtt", transcript: "Words.", chapters: [] } }), "video.transcript", /unknown key "transcript"/);
+    assert.deepEqual(frontIssues({ video: { src: "v.mp4", captions: "c.vtt", poster: "p.webp", chapters: [{ id: "a", title: "A", startSeconds: 0 }] } }), []);
   });
 
   it("refuses more than 6 related articles and a bad shortLink", () => {

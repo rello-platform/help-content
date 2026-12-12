@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased (R-112: help videos as a brand-new account; Rates and Check Your Rate videos)
+
+- A video scene with `writes: "local"` lets the page's own writes reach the local app (the probed localhost origin and
+  the shot's local extra origin), sent once, never redirected, listed in `allowed`; every other origin is still refused
+  and the plan's quiet paths stay aborted. New actions for such a scene: `type` (made-up text, typed a character at a
+  time), `upload` (a picture from `shots/`) and a frame `click`. A fulfilled local write counts as settled.
+- In video scenes, Home Scout's uploaded-logo read on its production host is answered from the same path on the local
+  Home Scout (`LOCAL_COPIES`); every other production path stays refused.
+- get-started-with-signature is re-recorded from a brand-new account (2:47, 7 chapters; poster: Copy signature).
+- get-started-with-rates (3:46, 9 chapters) and get-started-with-check-your-rate (3:33, 9 chapters) have their videos.
+- Audit 27 HA-55 fixes: Check Your Rate step 8 masks the domain panel's "Can't check right now (checked …)" line (a test
+  records it twice with different times and needs the same frames; its control shows the time without the mask), and
+  step 8 is re-recorded. LOCAL_COPIES needs a .png, .jpg, .jpeg or .gif name and refuses any dot segment as written,
+  raw or percent-encoded.
+
+## Unreleased (R-111: help videos, and the first one, Get started with Signature)
+
+- Videos live in the repo under `videos/<app>/`; a how-to or getting-started article's front matter names its `.mp4`,
+  `.vtt`, optional `.webp` poster and `chapters`. The build refuses a missing file, a wrong type, an MP4 that is not
+  H.264 or not fast-start or has sound, a file over its limit (MP4 10 MB), chapters out of order, a repeated chapter id,
+  a chapter at or past the end, and a video on an explainer or faq. `durationSeconds` is measured from the MP4, never
+  typed (a typed one is an unknown key).
+- The bundle's ready video is R-111 point 3's shape: `status`, `src`, `captions`, `poster?`, `transcript` (the steps),
+  `durationSeconds`, `chapters`; the files at `/<app>/video/<sha8>.<mp4|vtt|webp>`, made absolute by the loader (R-96).
+  `BUILD` prints `videos ready X of Y slots`.
+- Publish uploads the files to R2, content-addressed and append-only. The Worker serves `/<app>/video/<sha8>.<ext>` with
+  its content type and immutable caching; an MP4 answers a byte range with 206 and Content-Range, a range past the end
+  with 416, and an R2 failure with 503.
+- `npm run record` records an article's video from `shots/<app>.videos.ts` with the picture runner's fence and masks on
+  every frame, and `--assemble` writes the H.264 MP4 (yuv420p, fast-start, silent), WebVTT captions (the step words)
+  and WebP poster.
+- Types for the package: `HelpVideoChapter`; a ready `HelpVideo` gains `durationSeconds` and `chapters`;
+  `HelpVideoFrontMatter` names files, not URLs, and has no `transcript`.
+- get-started-with-signature has its video (2:36, 7 chapters).
+
 ## Unreleased (R-106: the Home Scout pages row in the Add to Website picture; shot list only, not in the package)
 
 - pfp.rate-widget.add-to-website starts its frame view at the step's subtitle: on desktop Copy code and the whole "Add to

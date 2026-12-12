@@ -4,7 +4,8 @@
 // naming the cwd's git HEAD, so publish-ci's checks run against realistic output without compiling content.
 //   $FAKE_BUILD = {"refuse": true}                   prints a refusal and exits 1, writing nothing
 //   $FAKE_BUILD = {"refuse": true, "apps": [...]}    writes those apps, THEN prints a refusal and exits 1
-//   $FAKE_BUILD = {"apps": [{"app", "articles", "images": [<sha8>...], "corruptSha"?: true, "pointerPatch"?: {...}}]}
+//   $FAKE_BUILD = {"apps": [{"app", "articles", "images": [<sha8>...], "corruptSha"?: true, "pointerPatch"?: {...},
+//                   "video"?: {"src": "<sha8>.mp4", "captions": "<sha8>.vtt", "poster"?: "<sha8>.webp"}}]}   (R-111: on article-0)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -37,7 +38,20 @@ for (const a of spec.apps ?? []) {
     commit,
     commitTime,
     builtAt: commitTime,
-    articles: Array.from({ length: a.articles ?? 1 }, (_, i) => ({ slug: `article-${i}` })),
+    articles: Array.from({ length: a.articles ?? 1 }, (_, i) => ({
+      slug: `article-${i}`,
+      ...(i === 0 && a.video
+        ? {
+            video: {
+              status: "ready",
+              ...Object.fromEntries(Object.entries(a.video).map(([k, v]) => [k, `/${a.app}/video/${v}`])),
+              transcript: [],
+              durationSeconds: 60,
+              chapters: [],
+            },
+          }
+        : {}),
+    })),
     images,
   };
   const bundleJson = JSON.stringify(bundle);

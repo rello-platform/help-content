@@ -1,0 +1,719 @@
+/**
+ * R-111: the help-video recorder. It is the screenshot runner (scripts/shoot-core.ts) taking many pictures in a row:
+ * the same mode probe and refusals, the same fenced browser (openFencedPage: every non-GET aborted, no other origin, no
+ * WebSocket), the same masks painted the same way (paintMasks) before EVERY frame, in the list's landscape desktop
+ * frame. The frames are stitched into the video afterwards, rather than recorded with Playwright's recordVideo, for
+ * two reasons: a frame is only ever a capture taken after the masks were painted (a live recording would carry every
+ * frame between, including a rate drawn before its mask), and the time each frame shows is set by the plan (time to
+ * read each caption), not by how fast the laptop happened to run.
+ *
+ * A plan (shots/<app>.videos.ts) gives each of the article's steps one scene: a persona, a page and the actions a
+ * person takes there. The pointer moves to each control; `click` presses it (a click whose window aborts a write fails
+ * the scene, so no frame shows a save the fence refused); `point` shows a control without pressing it (a save the
+ * runner may not make). Every request the fence aborts is listed in the scene's record. Captions are the article's own step words, from the build (R-88: the steps are
+ * the truth): the step's title, then each sentence of its body, one cue each, timed to the frames. Silent.
+ *
+ * Two commands: `record` captures the scenes this run's persona can (one persona per server start, as for the
+ * pictures) into a work folder; `assemble` stitches every scene of the article, in step order, into
+ * videos/<app>/<slug>.mp4 (H.264, yuv420p, fast-start, no sound, by ffmpeg), .vtt (WebVTT) and .webp (the poster frame,
+ * WebP by Chromium's encoder, as the pictures), and prints the front matter (chapters at each step's start).
+ */
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
+import { readMp4 } from "../src/build/video.js";
+import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList } from "../src/types.js";
+import { checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+
+// ─── The plan ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Marks the frame a scene ends an action on as the video's poster (exactly one per plan). */
+interface Marks {
+  /** Show the next caption of the step after this action, and hold for the time it takes to read. */
+  say?: true;
+  poster?: true;
+}
+export type HelpVideoAction =
+  | ({ click: string } & Marks)
+  | ({ point: string } & Marks)
+  | ({ frame: string; point: HelpFrameTarget } & Marks)
+  | ({ scrollTo: string } & Marks)
+  | ({ frame: string; scrollTo: HelpFrameTarget; align?: "start" | "end" } & Marks)
+  | { waitFor: string }
+  | ({ hold: number } & Marks)
+  // R-112, only in a scene with `writes: "local"`: what a new customer does. `type` types made-up demo words into a
+  // field at a readable pace (one frame per character); `frame` + `click` presses a control inside the shot's frame;
+  // `upload` presses the control that opens the file picker and picks a file from this repo's shots/ folder.
+  | ({ type: string; into: string } & Marks)
+  | ({ frame: string; type: string; into: HelpFrameTarget } & Marks)
+  | ({ frame: string; click: HelpFrameTarget } & Marks)
+  | ({ upload: string; into: string } & Marks)
+  | ({ frame: string; upload: string; into: HelpFrameTarget } & Marks);
+
+/** R-112: the actions that make the account's own writes, allowed only in a scene with `writes: "local"`. */
+const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload"]);
+/** R-112: a picked file: a PNG or JPEG under the repo's shots/ folder (made-up demo art only). */
+const UPLOAD_PATH = /^shots\/[a-z0-9][a-z0-9\-/]*\.(png|jpe?g)$/;
+/** R-112: typed words are short made-up demo values (an NMLS, a phone, a company, an amount). */
+const TYPE_MAX = 80;
+
+export interface HelpVideoScene {
+  /** The article step this scene shows (1 = the first step). */
+  step: number;
+  /** A persona key of the shot list. */
+  persona: string;
+  path: string;
+  /** The shot list's extra origin, when the scene frames it (R-95 A-2: GETs only, in an --https run). */
+  extraOrigin?: string;
+  /** As a shot's `mask`; every [data-help-mask] is masked whatever this says. */
+  mask: string[];
+  hide?: string[];
+  /**
+   * R-112: the scene does the step, so its own writes reach the LOCAL app only: every non-GET to the probed origin
+   * (localhost) and to the scene's extraOrigin (the local Home Scout) is let out once, never redirected, and listed.
+   * Every other origin stays refused (R-102). Without it the scene lets no write out and a click that writes fails.
+   */
+  writes?: "local";
+  actions: HelpVideoAction[];
+}
+
+export interface HelpVideoPlan {
+  /** The article slug. */
+  article: string;
+  /**
+   * Paths on the app the app requests by itself (an event beacon, a dev tool), which the fence aborts and which draw
+   * nothing. A click whose window aborts any other non-GET fails its scene. They stay aborted either way.
+   */
+  quiet?: string[];
+  scenes: HelpVideoScene[];
+}
+
+export interface HelpVideoList {
+  app: string;
+  videos: HelpVideoPlan[];
+}
+
+export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+const typeOk = (t: unknown): boolean => typeof t === "string" && t.length > 0 && t.length <= TYPE_MAX && !/[\u0000-\u001f]/.test(t);
+const frameTargetOk = (t: unknown): boolean =>
+  isObj(t) && ((Object.keys(t).join() === "text" && nonEmpty(t.text)) || (Object.keys(t).sort().join() === "name,role" && nonEmpty(t.role) && nonEmpty(t.name)));
+
+/** Checks a plan against the shot list (personas, extra origin) and the article's step count. Unknown keys are errors. */
+export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: (slug: string) => number | null): Checked<HelpVideoList> {
+  const errors: string[] = [];
+  if (!isObj(raw)) return { ok: false, errors: ["the video list must be { app, videos }"] };
+  for (const k of Object.keys(raw)) if (!["app", "videos"].includes(k)) errors.push(`unknown key "${k}"`);
+  if (raw.app !== shots.app) errors.push(`app must be the shot list's app (${shots.app})`);
+  if (!Array.isArray(raw.videos) || raw.videos.length === 0) return { ok: false, errors: [...errors, "videos must be a non-empty list"] };
+  raw.videos.forEach((v, i) => {
+    const at = `videos[${i}]`;
+    if (!isObj(v)) return void errors.push(`${at} must be { article, scenes }`);
+    for (const k of Object.keys(v)) if (!["article", "quiet", "scenes"].includes(k)) errors.push(`${at}: unknown key "${k}"`);
+    if (v.quiet !== undefined && (!Array.isArray(v.quiet) || !v.quiet.every((q) => typeof q === "string" && /^\/[^?#\s]*$/.test(q)))) errors.push(`${at}.quiet must be a list of app paths (no query)`);
+    const steps = typeof v.article === "string" ? stepCount(v.article) : null;
+    if (steps === null) return void errors.push(`${at}.article: ${JSON.stringify(v.article)} is not an article with steps in this app`);
+    if (!Array.isArray(v.scenes)) return void errors.push(`${at}.scenes must be a list`);
+    let posters = 0;
+    const seen: number[] = [];
+    v.scenes.forEach((sc, j) => {
+      const sat = `${at}.scenes[${j}]`;
+      if (!isObj(sc)) return void errors.push(`${sat} must be a scene`);
+      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "writes", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
+      if (sc.writes !== undefined && sc.writes !== "local") errors.push(`${sat}.writes must be "local" or left out`);
+      if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${String(v.article)} (1 to ${steps})`);
+      else seen.push(sc.step);
+      if (typeof sc.persona !== "string" || shots.personas[sc.persona] === undefined) errors.push(`${sat}.persona must be a persona key of the shot list`);
+      if (typeof sc.path !== "string" || !sc.path.startsWith("/")) errors.push(`${sat}.path must start with /`);
+      if (sc.extraOrigin !== undefined && sc.extraOrigin !== shots.extraOrigins?.[0]) errors.push(`${sat}.extraOrigin must be the shot list's extraOrigins entry`);
+      if (!Array.isArray(sc.mask) || !sc.mask.every(nonEmpty)) errors.push(`${sat}.mask must be a list of selectors`);
+      if (sc.hide !== undefined && (!Array.isArray(sc.hide) || sc.hide.length === 0 || !sc.hide.every(nonEmpty))) errors.push(`${sat}.hide must be a non-empty list of selectors`);
+      if (!Array.isArray(sc.actions) || sc.actions.length === 0) return void errors.push(`${sat}.actions must be a non-empty list`);
+      sc.actions.forEach((a, k) => {
+        const aat = `${sat}.actions[${k}]`;
+        if (!isObj(a)) return void errors.push(`${aat} must be an action`);
+        const keys = Object.keys(a).filter((x) => x !== "say" && x !== "poster");
+        if (a.say !== undefined && a.say !== true) errors.push(`${aat}.say must be true or left out`);
+        if (a.poster !== undefined && a.poster !== true) errors.push(`${aat}.poster must be true or left out`);
+        if (a.poster === true) posters += 1;
+        const shape = keys.sort().join(",");
+        const ok =
+          (shape === "click" && nonEmpty(a.click)) ||
+          (shape === "point" && nonEmpty(a.point)) ||
+          (shape === "scrollTo" && nonEmpty(a.scrollTo)) ||
+          (shape === "waitFor" && nonEmpty(a.waitFor) && a.say === undefined && a.poster === undefined) ||
+          (shape === "hold" && typeof a.hold === "number" && a.hold > 0 && a.hold <= 10) ||
+          (shape === "frame,point" && nonEmpty(a.frame) && frameTargetOk(a.point)) ||
+          ((shape === "frame,scrollTo" || shape === "align,frame,scrollTo") && nonEmpty(a.frame) && frameTargetOk(a.scrollTo) && (a.align === undefined || a.align === "start" || a.align === "end")) ||
+          (shape === "into,type" && nonEmpty(a.into) && typeOk(a.type)) ||
+          (shape === "frame,into,type" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeOk(a.type)) ||
+          (shape === "click,frame" && nonEmpty(a.frame) && frameTargetOk(a.click)) ||
+          (shape === "into,upload" && nonEmpty(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes("..")) ||
+          (shape === "frame,into,upload" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes(".."));
+        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
+        else if (WRITE_SHAPES.has(shape) && sc.writes !== "local") errors.push(`${aat}: ${shape.replace(/,/g, " + ")} writes, so its scene needs writes: "local" (R-112)`);
+      });
+    });
+    for (let s = 1; s <= steps; s++) {
+      const n = seen.filter((x) => x === s).length;
+      if (n !== 1) errors.push(`${at}: step ${s} has ${n} scenes; every step of the article has exactly one (R-111: the video shows every step and no other)`);
+    }
+    if (seen.some((x, k) => k > 0 && x < (seen[k - 1] ?? 0))) errors.push(`${at}: scenes must follow the article's step order`);
+    if (posters !== 1) errors.push(`${at}: exactly one action is the poster (has ${posters})`);
+  });
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, value: raw as unknown as HelpVideoList };
+}
+
+// ─── Captions: the article's own step words ──────────────────────────────────────────────────────────────────────
+
+function inlineText(c: HelpInline[]): string {
+  return c.map((i) => ("v" in i ? i.v : "c" in i ? inlineText(i.c) : "")).join("");
+}
+
+/** Each step of the article: its title, and its body as sentences (pictures left out). */
+export function stepWords(article: { body: HelpBlock[] }): { title: string; sentences: string[] }[] {
+  const out: { title: string; sentences: string[] }[] = [];
+  for (const block of article.body) {
+    if (block.t !== "steps") continue;
+    for (const s of block.items) {
+      const text = s.body
+        .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const sentences = text === "" ? [] : text.split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).map((x) => x.trim()).filter(Boolean);
+      out.push({ title: s.title, sentences });
+    }
+  }
+  return out;
+}
+
+/** How long a caption stays up: long enough to read at a steady pace, never under 2.2 s. */
+export const readingMs = (text: string): number => Math.max(2200, 700 + text.split(/\s+/).filter(Boolean).length * 330);
+
+// ─── Recording one scene ─────────────────────────────────────────────────────────────────────────────────────────
+
+/** The pointer drawn over the page: the person's mouse, which a capture doesn't show. Never takes a click. */
+const POINTER_ID = "help-video-pointer";
+const POINTER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M4 2 L4 22 L9.5 17 L13.5 26 L17 24.5 L13 15.8 L20.5 15.8 Z" fill="#111827" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const MOVE_FRAMES = 9;
+const MOVE_MS = 540;
+const SCROLL_FRAMES = 8;
+const SCROLL_MS = 640;
+const AFTER_CLICK_MS = 700;
+/** R-112: one frame per typed character, about nine characters a second: readable, not instant. */
+const TYPE_MS = 110;
+
+export interface SceneFrame {
+  file: string;
+  ms: number;
+}
+export interface SceneCue {
+  startMs: number;
+  endMs: number;
+  text: string;
+}
+export interface SceneRecord {
+  article: string;
+  step: number;
+  persona: string;
+  frames: SceneFrame[];
+  cues: SceneCue[];
+  poster: string | null;
+  /** Every request the fence aborted during the scene (the app's own event POSTs, other origins). */
+  aborted: string[];
+  /** R-112: every write let out to the local app (or the local extra origin) during the scene. */
+  allowed?: string[];
+  recordedAt: string;
+}
+
+interface SceneRun {
+  page: Page;
+  dir: string;
+  frames: SceneFrame[];
+  cues: SceneCue[];
+  pending: string[];
+  at: { x: number; y: number };
+  poster: string | null;
+  t: number;
+  capture: () => Promise<string>;
+}
+
+/** Writes one captured frame shown for `ms`. */
+async function frame(run: SceneRun, ms: number): Promise<string> {
+  const file = await run.capture();
+  run.frames.push({ file, ms });
+  run.t += ms;
+  return file;
+}
+
+/** Holds the last frame `ms` longer. */
+function hold(run: SceneRun, ms: number): void {
+  const last = run.frames[run.frames.length - 1];
+  if (!last) throw new ShotFailure("a hold before any frame");
+  last.ms += ms;
+  run.t += ms;
+}
+
+function say(run: SceneRun): void {
+  const text = run.pending.shift();
+  if (text === undefined) return;
+  run.cues.push({ startMs: run.t, endMs: run.t, text });
+  hold(run, readingMs(text));
+}
+
+async function centre(target: Locator): Promise<{ x: number; y: number }> {
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (!box) throw new ShotFailure("the target has no box on the page (hidden?)");
+  return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+}
+
+async function placePointer(page: Page, at: { x: number; y: number }): Promise<void> {
+  await page.evaluate(
+    ([id, svg, x, y]) => {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement("div");
+        el.id = id;
+        el.setAttribute("aria-hidden", "true");
+        el.innerHTML = svg;
+        el.style.cssText = "position:fixed;left:0;top:0;width:28px;height:28px;z-index:2147483647;pointer-events:none;margin:-3px 0 0 -5px";
+        document.documentElement.append(el);
+      }
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    },
+    [POINTER_ID, POINTER_SVG, at.x, at.y] as const,
+  );
+}
+
+async function moveTo(run: SceneRun, to: { x: number; y: number }): Promise<void> {
+  const from = run.at;
+  for (let i = 1; i <= MOVE_FRAMES; i++) {
+    const f = i / MOVE_FRAMES;
+    const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2; // ease in and out
+    run.at = { x: Math.round(from.x + (to.x - from.x) * e), y: Math.round(from.y + (to.y - from.y) * e) };
+    await run.page.mouse.move(run.at.x, run.at.y);
+    await frame(run, MOVE_MS / MOVE_FRAMES);
+  }
+}
+
+function frameLocator(page: Page, title: string, t: HelpFrameTarget): Locator {
+  const f = page.frameLocator(frameSelector(title));
+  return "text" in t ? f.getByText(t.text, { exact: true }) : f.getByRole(t.role, { name: t.name, exact: true });
+}
+
+/**
+ * A click may start a navigation: the page's own scripts are then torn down mid-read. Waits for the load, then for the
+ * page to settle, reading again (up to 3 times) when the old document goes away under the read.
+ */
+async function settleAfterNav(page: Page, settle: () => Promise<void>): Promise<void> {
+  for (let i = 0; ; i++) {
+    await page.waitForTimeout(300);
+    await page.waitForLoadState("load");
+    try {
+      await settle();
+      return;
+    } catch (err) {
+      const gone = /Execution context was destroyed|navigat/i.test(err instanceof Error ? err.message : String(err));
+      if (!gone || i >= 2) throw err;
+    }
+  }
+}
+
+export interface RecordOptions {
+  root: string;
+  list: HelpShotList;
+  videos: HelpVideoList;
+  article: string;
+  /** The built bundle of the app (scripts/build.ts), for the article's step words. */
+  bundle: HelpBundle;
+  /** Record only this step (a persona whose steps need two server starts, e.g. one --https). */
+  step?: number;
+  /** Where scene frames go: <work>/<article>/scene-<step>/. */
+  work: string;
+  dbBranch?: string;
+  branchExpires?: string;
+  https?: boolean;
+  fetch?: typeof fetch;
+  launch?: () => Promise<Browser>;
+  log?: (line: string) => void;
+  now?: () => Date;
+  settleTimeoutMs?: number;
+}
+
+export interface RecordRun {
+  code: 0 | 1;
+  refused: string | null;
+  modeLine: string | null;
+  recorded: number[];
+  skipped: { step: number; reason: string }[];
+  failed: { step: number; reason: string }[];
+  aborted: string[];
+  /** R-112: every write let out to the local app during the run. */
+  allowed: string[];
+}
+
+/** Records every scene of the article this run's persona (and https) can, into the work folder. */
+export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
+  const log = opts.log ?? ((l: string) => console.log(l));
+  const now = opts.now ?? (() => new Date());
+  const run: RecordRun = { code: 1, refused: null, modeLine: null, recorded: [], skipped: [], failed: [], aborted: [], allowed: [] };
+  const refuse = (why: string): RecordRun => {
+    log(`RECORD REFUSED app=${opts.list.app} reason=${why}`);
+    run.refused = why;
+    return run;
+  };
+  const plan = opts.videos.videos.find((v) => v.article === opts.article);
+  if (!plan) return refuse(`no video plan for ${opts.article} in shots/${opts.list.app}.videos.ts`);
+  const article = opts.bundle.articles.find((a) => a.slug === opts.article);
+  if (!article) return refuse(`${opts.article} is not in the built bundle`);
+  const words = stepWords(article);
+  const base = checkBase(opts.list, { https: opts.https === true });
+  if (!base.ok) return refuse(base.errors.join("; "));
+  const origin = base.value;
+  const probe = await probeMode(origin, opts.list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
+  if (!probe.ok) return refuse(probe.reason);
+  run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=demo-branch`;
+  log(run.modeLine);
+
+  const todo = plan.scenes.filter((sc) => {
+    if (opts.step !== undefined && sc.step !== opts.step) {
+      run.skipped.push({ step: sc.step, reason: `--step ${opts.step}` });
+      return false;
+    }
+    const persona = opts.list.personas[sc.persona];
+    if (opts.list.signInPath === null && persona !== probe.persona) {
+      run.skipped.push({ step: sc.step, reason: `persona ${sc.persona} (${persona ?? "?"}) is not this run's (${probe.persona ?? "none"})` });
+      return false;
+    }
+    if (sc.extraOrigin !== undefined && opts.https !== true) {
+      run.skipped.push({ step: sc.step, reason: `it frames ${sc.extraOrigin}, recorded only in an --https run` });
+      return false;
+    }
+    return true;
+  });
+  for (const s of run.skipped) log(`SKIPPED step ${s.step}: ${s.reason}`);
+  if (todo.length === 0) {
+    log(`RECORD DONE ${opts.article}: nothing recorded (0 of ${plan.scenes.length})`);
+    return run;
+  }
+  let browser: Browser;
+  try {
+    browser = await (opts.launch ?? (() => chromium.launch()))();
+  } catch (err) {
+    log(`RECORD FAILED: Chromium did not start (${err instanceof Error ? err.message : String(err)})`);
+    return run;
+  }
+  try {
+    for (const sc of todo) {
+      const sceneAborted: string[] = [];
+      const allowed: string[] = [];
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] } } : {}) };
+      const shot: HelpShot = {
+        id: `video.${opts.article}.step-${sc.step}`,
+        persona: sc.persona,
+        path: sc.path,
+        steps: [],
+        alt: "",
+        markers: [],
+        mask: sc.mask,
+        widths: ["desktop"],
+        ...(sc.hide ? { hide: sc.hide } : {}),
+        ...(sc.extraOrigin ? { extraOrigin: sc.extraOrigin } : {}),
+      };
+      const dir = join(opts.work, opts.article, `scene-${sc.step}`);
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
+      const size = opts.list.widths.desktop;
+      const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, "desktop", size, 1);
+      // R-112: a Copy button writes to the clipboard; the page may, as in a person's browser. Only in a writes scene.
+      if (sc.writes === "local") {
+        for (const o of [origin, ...(sc.extraOrigin ? [sc.extraOrigin] : [])]) {
+          await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: o }).catch((err: unknown) => console.error(`[record] clipboard permission for ${o} failed: ${err instanceof Error ? err.message : String(err)}`));
+        }
+      }
+      const settle = (after: string): Promise<void> => waitForSettled(page, inFlight, opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS, after, () => shotFrames(page, shot));
+      let n = 0;
+      const step = words[sc.step - 1];
+      const r: SceneRun = {
+        page,
+        dir,
+        frames: [],
+        cues: [],
+        pending: step ? [`${sc.step}. ${step.title}`, ...step.sentences] : [],
+        // The pointer starts in the right-hand gutter, over nothing: started over the page, it hovered whatever link was
+        // there (on the Get started card, another step's) while the next caption named this one.
+        at: { x: size.width - 70, y: Math.round(size.height * 0.5) },
+        poster: null,
+        t: 0,
+        capture: async () => {
+          // Before every frame: the picture runner's masks and hide list, in the page and the shot's frames.
+          await paintMasks(opts.list, page, shot, await shotFrames(page, shot));
+          await placePointer(page, r.at);
+          const file = `f-${String(++n).padStart(4, "0")}.png`;
+          writeFileSync(join(dir, file), await page.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
+          return file;
+        },
+      };
+      try {
+        const res = await page.goto(`${origin}${sc.path}`, { waitUntil: "load" }).catch((err: unknown) => {
+          throw new ShotFailure(`GET ${sc.path} failed: ${err instanceof Error ? err.message : String(err)}`);
+        });
+        if (!res || res.status() >= 400) throw new ShotFailure(`GET ${sc.path} answered ${res?.status() ?? "nothing"}`);
+        stayOn(`GET ${sc.path}`);
+        await settle(`GET ${sc.path}`);
+        await page.mouse.move(r.at.x, r.at.y);
+        await frame(r, 900);
+        for (const [k, a] of sc.actions.entries()) {
+          try {
+            if ("waitFor" in a) await page.locator(a.waitFor).waitFor({ state: "visible" });
+            else if ("hold" in a) hold(r, a.hold * 1000);
+            else if ("type" in a) {
+              // R-112: click into the field, clear what is there, then type the made-up words a character at a time.
+              const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
+              await moveTo(r, await centre(field));
+              await page.mouse.click(r.at.x, r.at.y);
+              await frame(r, 250);
+              if ((await field.inputValue().catch(() => "")) !== "") {
+                await field.selectText();
+                await page.keyboard.press("Backspace");
+                await frame(r, 250);
+              }
+              for (const ch of a.type) {
+                await page.keyboard.type(ch);
+                await frame(r, TYPE_MS);
+              }
+              const typed = await field.inputValue().catch(() => null);
+              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones.
+              const digits = (x: string): string => x.replace(/\D/g, "");
+              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
+              await settle(`typing into ${"frame" in a ? JSON.stringify(a.into) : a.into}`);
+              await frame(r, 300);
+            } else if ("upload" in a) {
+              // R-112: press the control that opens the file picker, and pick the repo's made-up demo file.
+              const file = join(opts.root, a.upload);
+              if (!existsSync(file)) throw new ShotFailure(`${a.upload} is not in the repo`);
+              const control = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
+              await moveTo(r, await centre(control));
+              // A frame that has drawn its button but not yet wired it (Next dev still hydrating) drops the first
+              // press; press once more, at the same spot, before calling the step failed.
+              const press = async (waitMs: number) => {
+                const chooser = page.waitForEvent("filechooser", { timeout: waitMs });
+                await page.mouse.click(r.at.x, r.at.y);
+                return chooser;
+              };
+              let picker;
+              try {
+                picker = await press(6_000);
+              } catch (err) {
+                log(`RECORD step ${sc.step}: no file picker 6 s after pressing ${JSON.stringify(a.into)} (${err instanceof Error ? err.message.split("\n")[0] : String(err)}); pressing once more`);
+                await frame(r, 300);
+                picker = await press(10_000);
+              }
+              await picker.setFiles(file);
+              await settleAfterNav(page, () => settle(`uploading ${a.upload}`));
+              stayOn(`uploading ${a.upload}`);
+              await frame(r, AFTER_CLICK_MS);
+            } else if ("frame" in a && "click" in a) {
+              await moveTo(r, await centre(frameLocator(page, a.frame, a.click)));
+              await page.mouse.click(r.at.x, r.at.y);
+              await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
+              stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
+              await frame(r, AFTER_CLICK_MS);
+            }
+            else if ("click" in a || ("point" in a && !("frame" in a))) {
+              const sel = "click" in a ? a.click : (a as { point: string }).point;
+              await moveTo(r, await centre(page.locator(sel)));
+              if ("click" in a) {
+                const before = sceneAborted.length;
+                await page.mouse.click(r.at.x, r.at.y);
+                await settleAfterNav(page, () => settle(`clicking ${sel}`));
+                stayOn(`clicking ${sel}`);
+                // A click that tried to write fails the scene: the fence aborted it, so the next frame could show a save
+                // that never happened. Point at a control that saves; never click it. The plan's `quiet` paths (requests
+                // the app sends by itself on every page, which draw nothing) are only listed.
+                const writes = sceneAborted.slice(before).filter((x) => {
+                  const [method, url] = x.split(" ");
+                  if (method === "GET" || method === "WEBSOCKET" || !url) return false;
+                  try {
+                    const u = new URL(url);
+                    return u.origin === new URL(origin).origin && !(plan.quiet ?? []).includes(u.pathname);
+                  } catch {
+                    return true;
+                  }
+                });
+                if (writes.length > 0 && sc.writes !== "local") throw new ShotFailure(`clicking ${sel} tried to write (${writes.join(", ")}), which the fence aborted; point at a control that saves, never click it`);
+                await frame(r, AFTER_CLICK_MS);
+              } else await frame(r, 300);
+            } else if ("frame" in a && "point" in a) {
+              await moveTo(r, await centre(frameLocator(page, a.frame, a.point)));
+              await frame(r, 300);
+            } else if ("scrollTo" in a) {
+              const target = "frame" in a ? frameLocator(page, a.frame, a.scrollTo) : page.locator(a.scrollTo);
+              const end = "align" in a && a.align === "end";
+              // Smooth: the scroll in steps, a frame at each.
+              // No named function inside a page function: tsx's keepNames would wrap it in a __name() the page lacks.
+              const start = await target.evaluate((el, atEnd) => {
+                let box: Element | null = null;
+                for (let p = el.parentElement; p; p = p.parentElement) {
+                  const st = getComputedStyle(p);
+                  if (/(auto|scroll)/.test(st.overflowY) && p.scrollHeight > p.clientHeight) {
+                    box = p;
+                    break;
+                  }
+                }
+                if (!box) box = document.scrollingElement;
+                const from = box ? box.scrollTop : 0;
+                el.scrollIntoView({ block: atEnd ? "end" : "start", inline: "nearest" });
+                const to = box ? Math.max(0, box.scrollTop + (atEnd ? 24 : -80)) : 0;
+                if (box) box.scrollTop = from;
+                return { from, to };
+              }, end);
+              for (let i = 1; i <= SCROLL_FRAMES; i++) {
+                const f = i / SCROLL_FRAMES;
+                const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+                await target.evaluate(
+                  (el, y) => {
+                    for (let p = el.parentElement; p; p = p.parentElement) {
+                      const s2 = getComputedStyle(p);
+                      if (/(auto|scroll)/.test(s2.overflowY) && p.scrollHeight > p.clientHeight) {
+                        p.scrollTop = y;
+                        return;
+                      }
+                    }
+                    if (document.scrollingElement) document.scrollingElement.scrollTop = y;
+                  },
+                  Math.round(start.from + (start.to - start.from) * e),
+                );
+                await frame(r, SCROLL_MS / SCROLL_FRAMES);
+              }
+              if ("frame" in a) await page.locator(frameSelector(a.frame)).evaluate((el) => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
+              await settle("scrolling");
+              await frame(r, 200);
+            }
+          } catch (err) {
+            throw new ShotFailure(`action ${k + 1} ${JSON.stringify(a)} failed: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
+          }
+          if ("poster" in a && a.poster) r.poster = r.frames[r.frames.length - 1]?.file ?? null;
+          if ("say" in a && a.say) say(r);
+        }
+        while (r.pending.length > 0) say(r);
+        hold(r, 600);
+        // Each cue lasts until the next starts; the last until the scene ends.
+        r.cues.forEach((c, i) => (c.endMs = r.cues[i + 1]?.startMs ?? r.t));
+        const rec: SceneRecord = { article: opts.article, step: sc.step, persona: sc.persona, frames: r.frames, cues: r.cues, poster: r.poster, aborted: sceneAborted, allowed, recordedAt: now().toISOString() };
+        writeFileSync(join(dir, "scene.json"), `${JSON.stringify(rec, null, 2)}\n`);
+        run.recorded.push(sc.step);
+        run.aborted.push(...sceneAborted);
+        run.allowed.push(...allowed);
+        log(`RECORDED step ${sc.step} (${sc.persona}): ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}`);
+      } catch (err) {
+        const reason = err instanceof ShotFailure ? err.message : `unexpected: ${err instanceof Error ? err.message : String(err)}`;
+        run.failed.push({ step: sc.step, reason });
+        rmSync(dir, { recursive: true, force: true });
+        log(`FAILED step ${sc.step}: ${reason}`);
+      } finally {
+        await context.close().catch((err: unknown) => console.error(`[record] closing the context for step ${sc.step} failed: ${err instanceof Error ? err.message : String(err)}`));
+      }
+    }
+  } finally {
+    await browser.close().catch((err: unknown) => console.error(`[record] closing Chromium failed: ${err instanceof Error ? err.message : String(err)}`));
+  }
+  run.code = run.failed.length === 0 && run.recorded.length > 0 ? 0 : 1;
+  log(`RECORD DONE ${opts.article}: recorded ${run.recorded.length} of ${plan.scenes.length} scenes (failed ${run.failed.length}, other runs ${run.skipped.length}) · aborted ${run.aborted.length} · local writes ${run.allowed.length}`);
+  return run;
+}
+
+// ─── Assembling the video ────────────────────────────────────────────────────────────────────────────────────────
+
+const vttTime = (ms: number): string => {
+  const t = Math.round(ms);
+  const h = Math.floor(t / 3_600_000);
+  const m = Math.floor((t % 3_600_000) / 60_000);
+  const s = Math.floor((t % 60_000) / 1000);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(t % 1000).padStart(3, "0")}`;
+};
+const vttText = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-->/g, "→");
+const chapterId = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** The x264 settings (R-111: H.264 that Safari, Chrome and Firefox play; fast-start; silent). */
+export const ENCODER_ARGS = ["-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "24", "-profile:v", "high", "-level:v", "4.0", "-movflags", "+faststart", "-an"];
+
+export interface AssembleResult {
+  code: 0 | 1;
+  lines: string[];
+  durationSeconds: number | null;
+  chapters: { id: string; title: string; startSeconds: number }[];
+}
+
+/** Stitches every scene of the article (all must be recorded) into videos/<app>/<slug>.{mp4,vtt,webp}. */
+export async function assembleVideo(opts: { root: string; app: string; article: string; plan: HelpVideoPlan; titles: string[]; work: string; ffmpeg?: string; launch?: () => Promise<Browser> }): Promise<AssembleResult> {
+  const lines: string[] = [];
+  const fail = (why: string): AssembleResult => ({ code: 1, lines: [...lines, `ASSEMBLE FAILED ${opts.article}: ${why}`], durationSeconds: null, chapters: [] });
+  const scenes: { rec: SceneRecord; dir: string }[] = [];
+  for (const sc of opts.plan.scenes) {
+    const dir = join(opts.work, opts.article, `scene-${sc.step}`);
+    const file = join(dir, "scene.json");
+    if (!existsSync(file)) return fail(`step ${sc.step} (persona ${sc.persona}${sc.extraOrigin ? ", --https" : ""}) is not recorded yet`);
+    scenes.push({ rec: JSON.parse(readFileSync(file, "utf8")) as SceneRecord, dir });
+  }
+  const list: string[] = [];
+  const cues: SceneCue[] = [];
+  const chapters: { id: string; title: string; startSeconds: number }[] = [];
+  let poster: string | null = null;
+  let t = 0;
+  for (const { rec, dir } of scenes) {
+    // Each step starts on a whole second, so its chapter time is exact: the scene's last frame is held to it.
+    const total = rec.frames.reduce((a, f) => a + f.ms, 0);
+    const padded = Math.ceil(total / 1000) * 1000;
+    const last = rec.frames[rec.frames.length - 1];
+    if (!last) return fail(`step ${rec.step} has no frames`);
+    last.ms += padded - total;
+    chapters.push({ id: chapterId(opts.titles[rec.step - 1] ?? `step-${rec.step}`), title: opts.titles[rec.step - 1] ?? `Step ${rec.step}`, startSeconds: Math.round(t / 1000) });
+    for (const f of rec.frames) list.push(`file '${join(dir, f.file).replace(/'/g, "'\\''")}'`, `duration ${(f.ms / 1000).toFixed(3)}`);
+    for (const c of rec.cues) cues.push({ startMs: t + c.startMs, endMs: t + (c === rec.cues[rec.cues.length - 1] ? padded : c.endMs), text: c.text });
+    if (rec.poster) poster = join(dir, rec.poster);
+    t += padded;
+  }
+  // The concat demuxer drops the last entry's duration, so the last frame is listed once more for one frame, and the
+  // output is cut at the planned running time (-t): the MP4 runs exactly as long as the frames say.
+  const lastFile = list[list.length - 2];
+  if (lastFile) list.push(lastFile, "duration 0.040");
+  if (!poster) return fail("no scene marked a poster frame");
+  const out = join(opts.root, "videos", opts.app);
+  mkdirSync(out, { recursive: true });
+  const listFile = join(opts.work, opts.article, "frames.txt");
+  writeFileSync(listFile, `${list.join("\n")}\n`);
+  const mp4 = join(out, `${opts.article}.mp4`);
+  const ff = spawnSync(opts.ffmpeg ?? "ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", listFile, ...ENCODER_ARGS, "-t", (t / 1000).toFixed(3), mp4], { encoding: "utf8", timeout: 600_000 });
+  if (ff.error || ff.status !== 0) return fail(`ffmpeg ${ff.error ? ff.error.message : `exited ${ff.status}: ${(ff.stderr ?? "").trim().split("\n").pop() ?? ""}`}`);
+  const read = readMp4(new Uint8Array(readFileSync(mp4)));
+  if (!read.ok) return fail(`the encoded MP4 ${read.reason}`);
+  const planned = Math.round(t / 1000);
+  if (read.value.durationSeconds !== planned) return fail(`the MP4 runs ${read.value.durationSeconds} s, the frames ${planned} s`);
+  const vtt = ["WEBVTT", "", ...cues.flatMap((c, i) => [String(i + 1), `${vttTime(c.startMs)} --> ${vttTime(c.endMs)}`, vttText(c.text), ""])].join("\n");
+  writeFileSync(join(out, `${opts.article}.vtt`), vtt);
+  const browser = await (opts.launch ?? (() => chromium.launch()))();
+  try {
+    const codec = await Codec.open(browser);
+    const webp = await codec.encode(readFileSync(poster));
+    writeFileSync(join(out, `${opts.article}.webp`), webp.webp);
+  } finally {
+    await browser.close().catch((err: unknown) => console.error(`[record] closing Chromium failed: ${err instanceof Error ? err.message : String(err)}`));
+  }
+  lines.push(`ASSEMBLED videos/${opts.app}/${opts.article}.{mp4,vtt,webp}: ${planned} s, ${cues.length} captions, ${chapters.length} chapters, poster ${poster}`);
+  lines.push("FRONT MATTER:", "video:", `  src: ${opts.article}.mp4`, `  captions: ${opts.article}.vtt`, `  poster: ${opts.article}.webp`, "  chapters:");
+  for (const c of chapters) lines.push(`    - { id: ${c.id}, title: ${JSON.stringify(c.title)}, startSeconds: ${c.startSeconds} }`);
+  return { code: 0, lines, durationSeconds: planned, chapters };
+}
+

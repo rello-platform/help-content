@@ -164,14 +164,6 @@ function isCalendarDate(s) {
     const d = new Date(`${s}T00:00:00Z`);
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
-function isHttpsUrl(s) {
-    try {
-        return new URL(s).protocol === "https:";
-    }
-    catch {
-        return false;
-    }
-}
 function fraction(v, p, out) {
     if (typeof v !== "number" || !Number.isFinite(v)) {
         out.add(p, "must be a number from 0 to 1");
@@ -498,30 +490,111 @@ function validateShots(v, out) {
     });
     return shots;
 }
+/** R-111: the video file names in front matter: lowercase words joined by hyphens, then the kind's extension. */
+const VIDEO_FILE_PATTERN = {
+    src: /^[a-z0-9]+(?:-[a-z0-9]+)*\.mp4$/,
+    captions: /^[a-z0-9]+(?:-[a-z0-9]+)*\.vtt$/,
+    poster: /^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/,
+};
+/** R-111: the article types a video belongs to. */
+const VIDEO_ARTICLE_TYPES = ["how-to", "getting-started"];
+/** R-111: a chapter id (the player's anchor is `video-<id>`). */
+const CHAPTER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Characters a plain-text chapter title may not hold (Markdown and markup). */
+const NOT_PLAIN = /[*_`[\]{}<>#|\\]/;
+/** R-111 point 3: each chapter's id, title and start, in order. The "before the end" rule needs the file (scripts/video-files.ts). */
+function chapterList(v, out) {
+    const p = "video.chapters";
+    if (v === undefined || v === null) {
+        out.add(p, "is required: a list of { id, title, startSeconds } (empty when the video has no chapters)");
+        return undefined;
+    }
+    if (!Array.isArray(v)) {
+        out.add(p, `must be a list, got ${typeof v}`);
+        return undefined;
+    }
+    const chapters = [];
+    const ids = new Set();
+    let prev = null;
+    let ok = true;
+    v.forEach((c, i) => {
+        const at = join(p, i);
+        if (!isObj(c)) {
+            out.add(at, "must be { id, title, startSeconds }");
+            ok = false;
+            return;
+        }
+        onlyKeys(c, ["id", "title", "startSeconds"], at, out);
+        const id = str(c, "id", at, out);
+        if (id !== undefined && !CHAPTER_ID_PATTERN.test(id)) {
+            out.add(join(at, "id"), "must be lowercase words joined by hyphens");
+            ok = false;
+        }
+        else if (id !== undefined && ids.has(id)) {
+            out.add(join(at, "id"), `duplicate chapter id "${id}"`);
+            ok = false;
+        }
+        if (id !== undefined)
+            ids.add(id);
+        const title = str(c, "title", at, out, { max: 80 });
+        if (title !== undefined && NOT_PLAIN.test(title)) {
+            out.add(join(at, "title"), "must be plain text (no Markdown or markup characters)");
+            ok = false;
+        }
+        const start = c.startSeconds;
+        if (typeof start !== "number" || !Number.isInteger(start) || start < 0) {
+            out.add(join(at, "startSeconds"), "must be a whole number of seconds, 0 or more");
+            ok = false;
+        }
+        else if (i === 0 && start !== 0) {
+            out.add(join(at, "startSeconds"), "the first chapter starts at 0");
+            ok = false;
+        }
+        else if (prev !== null && start <= prev) {
+            out.add(join(at, "startSeconds"), `must be after the chapter before it (${prev}): chapters are in order`);
+            ok = false;
+        }
+        if (typeof start === "number" && Number.isInteger(start))
+            prev = start;
+        if (id === undefined || title === undefined || typeof start !== "number")
+            ok = false;
+        else
+            chapters.push({ id, title, startSeconds: start });
+    });
+    return ok ? chapters : undefined;
+}
 function validateVideo(v, type, out) {
     if (v === undefined || v === null) {
         if (type === "how-to")
             out.add("video", "every how-to has a video slot: set video: coming-soon (PLAN line 33)");
         return null;
     }
+    if (type !== undefined && !VIDEO_ARTICLE_TYPES.includes(type)) {
+        out.add("video", `only a ${VIDEO_ARTICLE_TYPES.join(" or ")} article has a video (R-111); this one is ${type}`);
+        return null;
+    }
     if (v === "coming-soon")
         return "coming-soon";
     if (!isObj(v)) {
-        out.add("video", "must be coming-soon or { src, captions, transcript, poster? }");
+        out.add("video", "must be coming-soon or { src, captions, poster?, chapters }");
         return null;
     }
-    onlyKeys(v, ["src", "captions", "transcript", "poster"], "video", out);
+    onlyKeys(v, ["src", "captions", "poster", "chapters"], "video", out);
     const src = str(v, "src", "video", out);
     const captions = str(v, "captions", "video", out);
-    const transcript = str(v, "transcript", "video", out);
     const poster = v.poster === undefined ? undefined : str(v, "poster", "video", out);
+    const kinds = { src: ".mp4 (H.264)", captions: ".vtt (WebVTT)", poster: ".webp" };
+    let named = true;
     for (const [k, val] of [["src", src], ["captions", captions], ["poster", poster]]) {
-        if (val !== undefined && !isHttpsUrl(val))
-            out.add(join("video", k), "must be an https: link");
+        if (val !== undefined && !VIDEO_FILE_PATTERN[k].test(val)) {
+            out.add(join("video", k), `must be a file name in videos/<app>/ ending ${kinds[k]}: lowercase words joined by hyphens (got ${JSON.stringify(val)})`);
+            named = false;
+        }
     }
-    if (src === undefined || captions === undefined || transcript === undefined)
+    const chapters = chapterList(v.chapters, out);
+    if (src === undefined || captions === undefined || chapters === undefined || !named)
         return null;
-    return { src, captions, transcript, ...(poster !== undefined ? { poster } : {}) };
+    return { src, captions, ...(poster !== undefined ? { poster } : {}), chapters };
 }
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */
 export function validateFrontMatter(raw, file, ctx) {

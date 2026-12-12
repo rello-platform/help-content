@@ -22,7 +22,38 @@ shots:
   - id: pfp.settings.compliance
   - id: pfp.rate-widget.list
   - id: pfp.email-signature.page
-video: coming-soon
+video:
+  src: get-started-with-rates.mp4
+  captions: get-started-with-rates.vtt
+  poster: get-started-with-rates.webp
+  chapters:
+    - id: open-get-started
+      title: "Open Get started"
+      startSeconds: 0
+    - id: add-your-licensing-info-and-logo
+      title: "Add your licensing info and logo"
+      startSeconds: 22
+    - id: set-your-sample-borrower
+      title: "Set your sample borrower"
+      startSeconds: 46
+    - id: set-a-borrower-for-each-kind-of-loan
+      title: "Set a borrower for each kind of loan"
+      startSeconds: 72
+    - id: turn-on-your-lenders
+      title: "Turn on your lenders"
+      startSeconds: 108
+    - id: set-how-youre-paid
+      title: "Set how you're paid"
+      startSeconds: 123
+    - id: confirm-your-licensed-states
+      title: "Confirm your licensed states"
+      startSeconds: 145
+    - id: put-your-rates-on-your-website
+      title: "Put your rates on your website"
+      startSeconds: 166
+    - id: add-rates-to-your-email-signature
+      title: "Add rates to your email signature"
+      startSeconds: 194
 related:
   - set-the-sample-borrower-behind-your-rates
   - turn-on-your-lenders-and-set-how-youre-paid

@@ -30,6 +30,8 @@ export interface FixtureState {
   menuLabel: string;
   /** The "Turn on" button's left offset in CSS pixels. */
   left: number;
+  /** HA-1062: the time on /domain's "Can't check right now (checked …)" line. */
+  checked: string;
 }
 
 export interface Fixture {
@@ -89,7 +91,7 @@ new IntersectionObserver(function (es, io) {
 };
 
 export function defaultState(): FixtureState {
-  return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12 };
+  return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12, checked: "05:38 PM" };
 }
 
 function escapeHtml(s: string): string {
@@ -151,6 +153,9 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
       return;
     }
     if (url.pathname === "/api/hang") return; // never answered: a request that does not settle
+    // HA-1062: Check Your Rate's domain panel after a check it couldn't complete; the line carries the check's time.
+    if (url.pathname === "/domain")
+      return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<main><h2>Use your own domain</h2><p>rates.example.test</p><p>Waiting for your DNS record</p><p id="note">Can't check right now (checked ${escapeHtml(state.checked)})</p><button type="button" id="done" style="min-height:44px">Done</button></main></body></html>`);
     const waitPage = WAIT_PAGES[url.pathname];
     if (waitPage !== undefined) return send(200, "text/html; charset=utf-8", waitPage);
     send(404, "text/plain", "not found");

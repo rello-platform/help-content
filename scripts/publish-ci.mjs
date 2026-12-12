@@ -10,7 +10,7 @@
  *   1. `npm run build -- --all --out <temp>`. A refusal exits 1 and nothing is uploaded. The output is checked before
  *      any upload: each pointer passes worker/pointer.mjs (the Worker's own validator) and names HEAD, its sha256
  *      matches the bundle, and every picture the bundle names is on disk.
- *   2. Per app, each written only if absent: the pictures, then `<app>/v/<commit>/bundle.json`, then ONE immutable
+ *   2. Per app, each written only if absent: the pictures and video files (R-111), then `<app>/v/<commit>/bundle.json`, then ONE immutable
  *      pointer record at `<app>/pointers/<newest-first key>.json` (R-30). Nothing is ever overwritten and nothing is
  *      read, compared and rewritten: which commit is current is decided by the Worker at read time (newest valid
  *      record), so two runs in any interleaving end serving the newer commit. A key that already holds different
@@ -33,7 +33,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { APP_KEY, BUCKET, CACHE, CONTENT_TYPE, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, parseRecordKey, recordKey } from "../worker/paths.mjs";
+import { APP_KEY, BUCKET, CACHE, CONTENT_TYPE, POINTER_CACHE_MS, SHA8, VIDEO_EXTS, bundleKey, imageKey, parseRecordKey, recordKey, videoKey } from "../worker/paths.mjs";
 import { validatePointer } from "../worker/pointer.mjs";
 
 /** What wrangler 4.168.0 prints when R2 answers 404 (wrangler-dist/cli.js, r2 object get). Any other failure is UNKNOWN. */
@@ -237,7 +237,7 @@ function readBuild(root, out, head) {
     if (pointer.commit !== head) throw bad(`current.json names ${pointer.commit}, HEAD is ${head}`);
     const sha = createHash("sha256").update(bundleBytes).digest("hex");
     if (sha !== pointer.bundleSha256) throw bad(`bundle.json sha256 ${sha} ≠ the pointer's ${pointer.bundleSha256}`);
-    /** @type {{ images?: Record<string, { desktop?: { src?: unknown } | null, phone?: { src?: unknown } | null }> }} */
+    /** @type {{ images?: Record<string, { desktop?: { src?: unknown } | null, phone?: { src?: unknown } | null }>, articles?: unknown }} */
     const bundle = JSON.parse(bundleBytes.toString("utf8"));
     const onDisk = picturesOnDisk(root, app);
     /** @type {Map<string, string>} */
@@ -252,8 +252,27 @@ function readBuild(root, out, head) {
         pictures.set(m[1], file);
       }
     }
+    // R-111: every video file a ready video names (src, captions, poster) is on disk under videos/<app>/.
+    const videoFiles = filesOnDisk(root, `videos/${app}`, VIDEO_EXTS);
+    /** @type {Map<string, { file: string, ext: "mp4" | "vtt" | "webp" }>} sha8.ext → file */
+    const videos = new Map();
+    /** @type {{ slug?: unknown, video?: { status?: unknown, src?: unknown, captions?: unknown, poster?: unknown } | null }[]} */
+    const articles = Array.isArray(bundle.articles) ? bundle.articles : [];
+    for (const article of articles) {
+      const v = article?.video;
+      if (!v || v.status !== "ready") continue;
+      for (const field of ["src", "captions", "poster"]) {
+        const value = v[field];
+        if (value === undefined && field === "poster") continue;
+        const m = typeof value === "string" ? new RegExp(`^/${app}/video/([0-9a-f]{8})\\.(mp4|vtt|webp)$`).exec(value) : null;
+        if (!m?.[1] || !m[2]) throw bad(`article ${String(article.slug)} has video ${field} ${String(value)}`);
+        const file = videoFiles.get(`${m[1]}.${m[2]}`);
+        if (!file) throw bad(`article ${String(article.slug)} names ${String(value)}, which no file under videos/${app}/ hashes to`);
+        videos.set(`${m[1]}.${m[2]}`, { file, ext: /** @type {"mp4" | "vtt" | "webp"} */ (m[2]) });
+      }
+    }
     // The record's own bytes are the build's current.json, byte for byte (what the Worker serves).
-    return { app, commit: head, pointer, pointerFile, bundleFile, pictures, key: recordKey(app, pointer.commitTime, head) };
+    return { app, commit: head, pointer, pointerFile, bundleFile, pictures, videos, key: recordKey(app, pointer.commitTime, head) };
   });
 }
 
@@ -270,14 +289,32 @@ function picturesOnDisk(/** @type {string} */ root, /** @type {string} */ app) {
   return map;
 }
 
+/** R-111: `<sha8>.<ext>` → file, for every file with one of `exts` under `dir` (the same hash scripts/video-files.ts uses). */
+function filesOnDisk(/** @type {string} */ root, /** @type {string} */ dir, /** @type {readonly string[]} */ exts) {
+  const abs = join(root, dir);
+  /** @type {Map<string, string>} */
+  const map = new Map();
+  if (!existsSync(abs)) return map;
+  for (const f of readdirSync(abs)) {
+    const ext = f.split(".").pop() ?? "";
+    if (!exts.includes(ext)) continue;
+    map.set(`${createHash("sha256").update(readFileSync(join(abs, f))).digest("hex").slice(0, 8)}.${ext}`, join(abs, f));
+  }
+  return map;
+}
+
 /**
- * Writes one app: each picture, the bundle, then the pointer record, each only when absent. Throws on a failed read
+ * Writes one app: each picture and video file, the bundle, then the pointer record, each only when absent. Throws on a failed read
  * or write, or a key that already holds different bytes. Never overwrites.
  * @param {Ctx} ctx
- * @param {{ app: string, commit: string, key: string, pointerFile: string, bundleFile: string, pictures: Map<string, string> }} a
+ * @param {{ app: string, commit: string, key: string, pointerFile: string, bundleFile: string, pictures: Map<string, string>,
+ *   videos: Map<string, { file: string, ext: "mp4" | "vtt" | "webp" }> }} a
  */
 function writeApp(ctx, a) {
   for (const [sha8, file] of [...a.pictures.entries()].sort()) putIfAbsent(ctx, imageKey(a.app, sha8), file, CONTENT_TYPE.webp, CACHE.image);
+  for (const [name, v] of [...a.videos.entries()].sort()) {
+    putIfAbsent(ctx, videoKey(a.app, name.split(".")[0] ?? "", v.ext), v.file, CONTENT_TYPE[v.ext], CACHE.video);
+  }
   putIfAbsent(ctx, bundleKey(a.app, a.commit), a.bundleFile, CONTENT_TYPE.json, CACHE.bundle);
   // Last: the record that makes this commit servable. Its key sorts newest first (worker/paths.mjs recordKey).
   if (parseRecordKey(a.key)?.commit !== a.commit) throw new Error(`record key ${a.key} does not name ${a.commit}`);

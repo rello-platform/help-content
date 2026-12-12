@@ -1,0 +1,494 @@
+/**
+ * R-111, R-112: PathfinderPro's help videos, read by `npm run record -- --app pathfinder-pro --article <slug>` (the recorder
+ * is scripts/record-core.ts). Growth's three (R-111): Signature, Rates, Check Your Rate, in that order.
+ *
+ * R-112 (Kelly "yes"): each video is a brand-new account on that plan doing every step of its guide. One persona for the
+ * whole video (the company and name never change): megan-signature, megan-rates, megan-cyr, each reset on the throwaway
+ * Neon branch before recording so none of its guide's steps is done (Get started at 0; empty licensing; no lender, pay,
+ * state, signature or widget; Check Your Rate page off). Every scene is `writes: "local"`: it types the made-up demo
+ * values (the NMLS numbers, phone and company the pictures use) and presses the controls its step names, and those
+ * writes reach only the local app on that branch and the local Home Scout in its frame. Every other origin stays refused
+ * (R-102). The masks are the pictures' masks.
+ *
+ * Home Scout's frame (licensing and logo; the Rate Widget designer) is the real local Home Scout, over local https
+ * (R-95 A-2), with rows for the video's own persona (PathfinderPro's home-scout-rows.ts writer, run on the branch).
+ */
+import type { HelpVideoList } from "../scripts/record-core.js";
+
+const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"];
+const HS = "https://localhost:3004";
+const IDENTITY = "Licensing and logo editor";
+/** Sent by PathfinderPro on every page by itself; neither draws anything. Aborted outside a writes scene. */
+const QUIET = ["/api/upsell/event", "/__nextjs_original-stack-frames"];
+const DESIGNER = "Rate widget designer";
+/** The masks pfp.rate-widget.list uses today (pfp.shots.ts): the preview's "Updated: <today>" and a widget's "Saved <date>". */
+const WIDGET_MASKS = [...MASKS, "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"];
+/**
+ * HA-1062: Check Your Rate's "Use your own domain" panel asks Cloudflare again when it opens (a local write here), and
+ * the answer it can't get locally draws "Can't check right now (checked 05:38 PM)": the time of the check. PathfinderPro
+ * doesn't mark it (CustomDomainPanel.tsx:266, a plain <p>), so the plan masks the line, as the widget's "Updated:" pair.
+ * test/record.test.ts holds the CYR step-8 list to it.
+ */
+export const DOMAIN_CHECK_MASK = "text=/^Can.t check right now/";
+const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
+
+export default {
+  app: "pathfinder-pro",
+  videos: [
+    {
+      article: "get-started-with-signature",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "signature",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
+            { point: "[data-help='get-started-list']", say: true },
+            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "signature",
+          path: "/dashboard/setup",
+          extraOrigin: HS,
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { waitFor: "iframe[title='Licensing and logo editor']" },
+            // The company NMLS is already the seed's 2045871: typing a change to it is sent up to Rello, which a local run
+            // can't reach, so it is pointed at, not retyped (BLOCKER in a1-284: PathfinderPro's Rello double).
+            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, click: { role: "button", name: "Save" } },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+            { frame: IDENTITY, click: { role: "button", name: "Save changes" }, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "signature",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=sample-borrower']", say: true },
+            { scrollTo: "[data-help='sample-borrower']" },
+            { type: "400000", into: "[data-help='sample-borrower'] input >> nth=0" },
+            { type: "25", into: "[data-help='sample-borrower'] input >> nth=1" },
+            { type: "780", into: "[data-help='sample-borrower'] input >> nth=2", say: true },
+            { click: "[data-help='sample-borrower'] button:has-text('Save borrower')", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-add-lender']" },
+            { click: "button[aria-label='Add Granite Arch Lending']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "signature",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='comp']" },
+            // The lender just added opens with its pay form (Off · set your pay to turn it on).
+            { point: "[data-help='my-rates-first-lender']", say: true },
+            { click: "[data-help='my-rates-pay-editor'] input[value='LPC']" },
+            { type: "2", into: "[data-help='my-rates-pay-editor'] input[type='number']" },
+            { click: "[data-help='my-rates-pay-editor'] button:has-text('Save and turn on')", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "signature",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
+            { type: "1987452", into: "#ind-nmls" },
+            { click: "input[aria-label='License Utah']", say: true },
+            { scrollTo: "button:has-text('Save your licensing')" },
+            { click: "button:has-text('Save your licensing')", say: true },
+          ],
+        },
+        {
+          step: 7,
+          persona: "signature",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/email-signature']", say: true },
+            { click: "[data-help='email-signature'] button:has-text('New signature')" },
+            { click: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-buttons']" },
+            { click: "[data-help='email-signature-tab-wording']" },
+            { click: "[data-help='email-signature-tab-banner']" },
+            { click: "[data-help='email-signature-tab-add']" },
+            // Growth's still (R-112 point 4): the step's own button, Copy signature, before it is pressed.
+            { point: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')", poster: true },
+            { click: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')", say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // R-112: megan-rates as a brand-new Rates account. Get started reads "1 of 8 done" at the start, not 0: PathfinderPro
+      // counts "Set assumptions for any rate" done while no lender has brought a loan type (setup-progress.ts:511-518).
+      // Recorded in the order the data allows, not 1→9: step 4's Custom Assumptions lists loan types only once a lender
+      // is on and has rates, so 5 and 6 are recorded first, then the made-up rate sheet (rate-sheets.ts, as in the last
+      // shoot), then 4, 7, 8, 9. The video still plays 1→9.
+      article: "get-started-with-rates",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
+            { point: "[data-help='get-started-list']", say: true },
+            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "rates",
+          path: "/dashboard/setup",
+          extraOrigin: HS,
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { waitFor: "iframe[title='Licensing and logo editor']" },
+            // As in the Signature video: the company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, click: { role: "button", name: "Save" } },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+            { frame: IDENTITY, click: { role: "button", name: "Save changes" } },
+          ],
+        },
+        {
+          step: 3,
+          persona: "rates",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=sample-borrower']", say: true },
+            { scrollTo: "[data-help='sample-borrower']" },
+            { type: "400000", into: "[data-help='sample-borrower'] input >> nth=0" },
+            { type: "20", into: "[data-help='sample-borrower'] input >> nth=1" },
+            { type: "760", into: "[data-help='sample-borrower'] input >> nth=2", say: true },
+            { click: "[data-help='sample-borrower'] button:has-text('Save borrower')", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "rates",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=rate-assumptions']", say: true },
+            { scrollTo: "[data-help='my-rates-custom-assumptions']" },
+            { click: "[data-help='my-rates-custom-assumptions'] button[aria-label='Expand assumptions for 30-Year Fixed']" },
+            { type: "760", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='740']" },
+            { type: "400000", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='$0']" },
+            { type: "80", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='80']" },
+            // DTI 36: the made-up sheet's profile (rate-sheets-core.ts); without it the sheet prices nothing.
+            { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
+            { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')", say: true },
+            { scrollTo: "[data-help='my-rates-set-default-open']" },
+            { click: "[data-help='my-rates-set-default-open']" },
+            { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
+            { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
+            { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-add-lender']" },
+            { click: "button[aria-label='Add Granite Arch Lending']", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='comp']" },
+            { point: "[data-help='my-rates-first-lender']", say: true },
+            { click: "[data-help='my-rates-pay-editor'] input[value='LPC']" },
+            { type: "2", into: "[data-help='my-rates-pay-editor'] input[type='number']" },
+            { click: "[data-help='my-rates-pay-editor'] button:has-text('Save and turn on')", say: true },
+          ],
+        },
+        {
+          step: 7,
+          persona: "rates",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
+            { type: "1987452", into: "#ind-nmls" },
+            { click: "input[aria-label='License Utah']", say: true },
+            { scrollTo: "button:has-text('Save your licensing')" },
+            { click: "button:has-text('Save your licensing')", say: true },
+          ],
+        },
+        {
+          step: 8,
+          persona: "rates",
+          path: "/dashboard/setup",
+          extraOrigin: HS,
+          mask: WIDGET_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/rate-widget']", say: true },
+            { waitFor: "iframe[title='Rate widget designer']" },
+            { frame: DESIGNER, click: { role: "button", name: "+ New rate widget" }, say: true },
+            { frame: DESIGNER, click: { role: "button", name: "Look" } },
+            { frame: DESIGNER, click: { role: "button", name: "Colors" } },
+            { frame: DESIGNER, click: { role: "button", name: "Buttons" } },
+            { frame: DESIGNER, click: { role: "button", name: "Add to Website" } },
+            { frame: DESIGNER, scrollTo: { role: "button", name: "Copy code" } },
+            // Growth's still is the widget running on a sample website. There is no local sample website, and the local
+            // Home Scout can't price the preview (it reads rates through Rello, a refused port here), so the still is the
+            // step's own button, Copy code, before it is pressed, and the scene ends on the last real step (KA ruling 286).
+            { frame: DESIGNER, point: { role: "button", name: "Copy code" }, poster: true, say: true },
+            { frame: DESIGNER, click: { role: "button", name: "Copy code" }, say: true },
+          ],
+        },
+        {
+          step: 9,
+          persona: "rates",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/email-signature']", say: true },
+            { click: "[data-help='email-signature'] button:has-text('New signature')" },
+            { click: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-buttons']" },
+            { click: "[data-help='email-signature-tab-wording']" },
+            { click: "[data-help='email-signature-tab-banner']" },
+            { click: "[data-help='email-signature-tab-add']" },
+            { click: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')", say: true },
+          ],
+        },
+      ],
+    },
+
+    {
+      // R-112: megan-cyr as a brand-new Check Your Rate account, recorded 1→9 in order. Get started reads "1 of 8 done" at
+      // the start, as for Rates (setup-progress.ts:511-518).
+      article: "get-started-with-check-your-rate",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
+            { point: "[data-help='get-started-list']", say: true },
+            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          extraOrigin: HS,
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { waitFor: "iframe[title='Licensing and logo editor']" },
+            // As in the Signature video: the company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
+            { frame: IDENTITY, click: { role: "button", name: "Save" } },
+            { frame: IDENTITY, scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+            { frame: IDENTITY, click: { role: "button", name: "Save changes" }, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=sample-borrower']", say: true },
+            { scrollTo: "[data-help='sample-borrower']" },
+            { type: "400000", into: "[data-help='sample-borrower'] input >> nth=0" },
+            { type: "20", into: "[data-help='sample-borrower'] input >> nth=1" },
+            { type: "760", into: "[data-help='sample-borrower'] input >> nth=2", say: true },
+            { click: "[data-help='sample-borrower'] button:has-text('Save borrower')", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=rate-assumptions']", say: true },
+            // A brand-new account has no lender on yet, so Custom Assumptions lists no loan type to open and save (the
+            // made-up rate sheet is loaded for the Rates persona only). The step points at what the page shows (a1-284).
+            { scrollTo: "[data-help='my-rates-custom-assumptions']" },
+            { point: "[data-help='my-rates-custom-assumptions']", say: true },
+            { point: "[data-help='my-rates-set-default-open']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyr",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-add-lender']" },
+            { click: "button[aria-label='Add Granite Arch Lending']", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "cyr",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='comp']" },
+            { point: "[data-help='my-rates-first-lender']", say: true },
+            { click: "[data-help='my-rates-pay-editor'] input[value='LPC']" },
+            { type: "2", into: "[data-help='my-rates-pay-editor'] input[type='number']" },
+            { click: "[data-help='my-rates-pay-editor'] button:has-text('Save and turn on')", say: true },
+          ],
+        },
+        {
+          step: 7,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
+            { type: "1987452", into: "#ind-nmls" },
+            { click: "input[aria-label='License Utah']", say: true },
+            { scrollTo: "button:has-text('Save your licensing')" },
+            { click: "button:has-text('Save your licensing')", say: true },
+          ],
+        },
+        {
+          step: 8,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']", say: true },
+            { click: "[data-help='cyr-main-page-edit']" },
+            { click: "[data-help='cyr-step-words']" },
+            { click: "[data-help='cyr-step-style']" },
+            { click: "#cyr-tab-loans" },
+            { click: "[data-help='cyr-step-go-live']", say: true },
+            { click: "[data-help='cyr-page-on-switch']", say: true },
+            // Growth's still: Go Live with the page on.
+            { point: "[data-help='cyr-page-on-switch']", poster: true },
+            { scrollTo: "[data-help='cyr-share-it']" },
+            { point: "[data-help='cyr-share-it']", say: true },
+          ],
+        },
+        {
+          step: 9,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            // The borrower's page is served by the Check Your Rate engine (a Cloudflare Worker reading
+            // /api/public/check-your-rate/site), which a local recording doesn't run, and this account has no rates to
+            // price, so no test quote can be sent. The scene shows only what is real: the step's own row, then Pipeline's
+            // Quotes tab, empty (KA ruling 286 item 2; a1-284 BLOCKER).
+            { hold: 0.4, say: true },
+            { point: "[data-help='get-started-list'] a[href^='/dashboard/pipeline?tab=quotes']", say: true },
+            { hold: 1.5, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href^='/dashboard/pipeline']", say: true },
+            { waitFor: "[data-help='pipeline-quotes-tab']" },
+            { click: "[data-help='pipeline-quotes-tab']" },
+            { point: "[data-help='pipeline-quotes-panel']", say: true },
+          ],
+        },
+      ],
+    },
+  ],
+} satisfies HelpVideoList;

@@ -297,6 +297,97 @@ describe("worker: R2 itself failing is 503, never 404", () => {
   });
 });
 
+describe("worker: video files (R-111)", () => {
+  let mf: Miniflare;
+  const MP4 = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 251));
+  const VSHA = "9a8b7c6d";
+  before(async () => {
+    mf = await worker({ WORKER_COMMIT, HELP_APPS: APP });
+    const r2 = await mf.getR2Bucket("HELP_CONTENT");
+    await r2.put(`${APP}/video/${VSHA}.mp4`, MP4);
+    await r2.put(`${APP}/video/${VSHA}.vtt`, "WEBVTT\n");
+    await r2.put(`${APP}/video/${VSHA}.webp`, "RIFF....WEBP");
+  });
+  after(async () => {
+    await mf.dispose();
+  });
+  const get = (path: string, headers: Record<string, string> = {}, method = "GET") => mf.dispatchFetch(`${BASE}${path}`, { method, headers });
+
+  it("serves each kind with its content type, immutable caching, and the whole file (200)", async () => {
+    for (const [ext, type, body] of [["mp4", "video/mp4", null], ["vtt", "text/vtt; charset=utf-8", "WEBVTT\n"], ["webp", "image/webp", "RIFF....WEBP"]] as const) {
+      const res = await get(`/${APP}/video/${VSHA}.${ext}`);
+      assert.equal(res.status, 200, ext);
+      assert.equal(res.headers.get("content-type"), type, ext);
+      assert.equal(res.headers.get("cache-control"), "public, max-age=31536000, immutable", ext);
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (body === null) assert.deepEqual(bytes, MP4);
+      else assert.equal(bytes.toString("utf8"), body);
+    }
+    const mp4 = await get(`/${APP}/video/${VSHA}.mp4`);
+    assert.equal(mp4.headers.get("accept-ranges"), "bytes", "an MP4 says it takes ranges");
+    await mp4.arrayBuffer();
+  });
+
+  it("answers an MP4 byte range with 206 and Content-Range: a first range, an open end, a suffix", async () => {
+    for (const [range, start, end] of [["bytes=0-1", 0, 1], ["bytes=100-199", 100, 199], ["bytes=990-", 990, 999], ["bytes=-10", 990, 999], ["bytes=900-5000", 900, 999]] as const) {
+      const res = await get(`/${APP}/video/${VSHA}.mp4`, { range });
+      assert.equal(res.status, 206, range);
+      assert.equal(res.headers.get("content-range"), `bytes ${start}-${end}/1000`, range);
+      assert.equal(res.headers.get("content-type"), "video/mp4", range);
+      assert.equal(res.headers.get("content-length"), String(end - start + 1), range);
+      assert.deepEqual(Buffer.from(await res.arrayBuffer()), MP4.subarray(start, end + 1), range);
+    }
+  });
+
+  it("answers a range it can't satisfy with 416 and Content-Range: bytes */<size>", async () => {
+    for (const range of ["bytes=1000-", "bytes=5000-6000", "bytes=-0"]) {
+      const res = await get(`/${APP}/video/${VSHA}.mp4`, { range });
+      assert.equal(res.status, 416, range);
+      assert.equal(res.headers.get("content-range"), "bytes */1000", range);
+      await res.arrayBuffer();
+    }
+  });
+
+  it("a malformed or multi-part Range, and a Range on captions or a poster, get the whole file (200)", async () => {
+    for (const [path, range] of [[`/${APP}/video/${VSHA}.mp4`, "bytes=5-2"], [`/${APP}/video/${VSHA}.mp4`, "bytes=0-1,5-6"], [`/${APP}/video/${VSHA}.mp4`, "items=0-1"], [`/${APP}/video/${VSHA}.vtt`, "bytes=0-1"]] as const) {
+      const res = await get(path, { range });
+      assert.equal(res.status, 200, `${path} ${range}`);
+      assert.equal(res.headers.get("content-range"), null);
+      await res.arrayBuffer();
+    }
+  });
+
+  it("HEAD gives the headers and no body; a missing file, a bad sha or a bad kind is 404", async () => {
+    const head = await get(`/${APP}/video/${VSHA}.mp4`, {}, "HEAD");
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get("content-type"), "video/mp4");
+    assert.equal(await head.text(), "");
+    for (const path of [`/${APP}/video/00000000.mp4`, `/${APP}/video/XYZ.mp4`, `/${APP}/video/${VSHA}.mov`, `/Bad_App/video/${VSHA}.mp4`]) {
+      const res = await get(path, { range: "bytes=0-1" });
+      assert.equal(res.status, 404, path);
+      await res.arrayBuffer();
+    }
+  });
+
+  it("R2 failing is 503 no-store, never 404 (unknown is not absent, R-4): whole file, range and HEAD", async () => {
+    type Handler = { fetch: (req: Request, env: unknown) => Promise<Response> };
+    const h = ((await import(pathToFileURL(join(ROOT, "worker", "index.ts")).href)) as { default: Handler }).default;
+    const down = { get: async () => Promise.reject(new Error("R2 down (test)")), head: async () => Promise.reject(new Error("R2 down (test)")) };
+    const headOk = { head: async () => ({ size: 1000 }), get: async () => Promise.reject(new Error("R2 get down (test)")) };
+    const orig = console.error;
+    console.error = () => undefined;
+    try {
+      for (const [bucket, init] of [[down, {}], [down, { headers: { range: "bytes=0-1" } }], [headOk, { headers: { range: "bytes=0-1" } }], [down, { method: "HEAD" }]] as const) {
+        const res = await h.fetch(new Request(`${BASE}/${APP}/video/${VSHA}.mp4`, init), { HELP_CONTENT: bucket });
+        assert.equal(res.status, 503, JSON.stringify(init));
+        assert.equal(res.headers.get("cache-control"), "no-store");
+      }
+    } finally {
+      console.error = orig;
+    }
+  });
+});
+
 describe("worker: wrangler.jsonc", () => {
   it("names the Worker help-content and binds HELP_CONTENT to the bucket publish-ci writes", () => {
     const raw = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");

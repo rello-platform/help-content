@@ -6,6 +6,9 @@
  *                                        "<commit>", 304 on If-None-Match
  *   GET /<app>/v/<commit>/bundle.json    immutable, one per commit
  *   GET /<app>/img/<sha8>.webp           immutable, content-addressed
+ *   GET /<app>/video/<sha8>.<mp4|vtt|webp>  R-111: immutable, content-addressed; an MP4 answers a single byte Range
+ *                                        with 206 + Content-Range (Safari asks for one before it plays), and a
+ *                                        range it can't satisfy with 416 and a Content-Range naming the size
  *   GET /health                          { worker: <its commit>, apps: { <app>: <current commit> | … } }, no-store
  *   POST /e                              a view beacon {app, slug, kind:"view"} (R-13, B-2): 204 counted, 400 not
  *                                        counted; OPTIONS /e answers the CORS preflight (BEACON_CORS below)
@@ -29,7 +32,7 @@
  * The pointer cache is never skipped (HA-102, R-35): every reader of current.json, publish-ci included, gets the
  * isolate's answer for up to POINTER_CACHE_MS. publish-ci waits that long once before its one read.
  */
-import { APP_KEY, BEACON_MAX_BYTES, CACHE, COMMIT, CONTENT_TYPE, MAX_RECORD_WALK, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, recordPrefix } from "./paths.mjs";
+import { APP_KEY, BEACON_MAX_BYTES, CACHE, COMMIT, CONTENT_TYPE, MAX_RECORD_WALK, POINTER_CACHE_MS, SHA8, bundleKey, imageKey, recordPrefix, videoKey } from "./paths.mjs";
 import { validateRecord } from "./pointer.mjs";
 import type { HelpStats as HelpStatsBody } from "../src/types.js";
 import { HelpStats as HelpStatsObject, TOP_N, isoWeek, type TopRow } from "./stats.js";
@@ -136,6 +139,11 @@ const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[]
     methods: ["GET", "HEAD"],
     handle: (req, env, m) => immutable(req, env, m[1] ?? "", m[2] ?? "", "image"),
   },
+  {
+    pattern: /^\/([^/]+)\/video\/([^/]+)\.(mp4|vtt|webp)$/,
+    methods: ["GET", "HEAD"],
+    handle: (req, env, m) => video(req, env, m[1] ?? "", m[2] ?? "", (m[3] ?? "mp4") as VideoExt),
+  },
   { pattern: BEACON_PATH, methods: ["POST", "OPTIONS"], handle: (req, env) => (req.method === "OPTIONS" ? Promise.resolve(preflight()) : beacon(req, env)) },
   { pattern: STATS_PATH, methods: ["GET", "HEAD"], handle: (req, env, m) => stats(req, env, m[1] ?? "") },
 ];
@@ -201,6 +209,62 @@ async function immutable(req: Request, env: Env, app: string, id: string, kind: 
     etag: obj.httpEtag,
   };
   return new Response(bodyFor(req, obj.body), { status: 200, headers });
+}
+
+type VideoExt = "mp4" | "vtt" | "webp";
+
+/**
+ * A single byte range from a Range header, against an object of `size` bytes (RFC 9110 §14). null: no Range, or one
+ * this Worker ignores and answers whole (another unit, several ranges, a malformed value). "unsatisfiable": a valid
+ * range that starts at or past the end (or a suffix of 0), answered 416.
+ */
+export function byteRange(header: string | null, size: number): { offset: number; length: number } | "unsatisfiable" | null {
+  if (header === null) return null;
+  const m = /^\s*bytes\s*=\s*(\d*)\s*-\s*(\d*)\s*$/i.exec(header);
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  if (m[1] === "") {
+    const suffix = Number(m[2]);
+    if (suffix === 0) return "unsatisfiable";
+    const length = Math.min(suffix, size);
+    return size === 0 ? "unsatisfiable" : { offset: size - length, length };
+  }
+  const first = Number(m[1]);
+  const last = m[2] === "" ? size - 1 : Number(m[2]);
+  if (m[2] !== "" && last < first) return null; // invalid syntax: ignored, answered whole
+  if (first >= size) return "unsatisfiable";
+  return { offset: first, length: Math.min(last, size - 1) - first + 1 };
+}
+
+const VIDEO_TYPE: Record<VideoExt, string> = { mp4: CONTENT_TYPE.mp4, vtt: CONTENT_TYPE.vtt, webp: CONTENT_TYPE.webp };
+
+/** R-111: a video file. Only an MP4 answers a Range; unknown is never absent (R-4): an R2 failure is 503. */
+async function video(req: Request, env: Env, app: string, sha8: string, ext: VideoExt): Promise<Response> {
+  if (!APP_KEY.test(app) || !SHA8.test(sha8)) return notFound();
+  const key = videoKey(app, sha8, ext);
+  const base = { "content-type": VIDEO_TYPE[ext], "cache-control": CACHE.video, ...(ext === "mp4" ? { "accept-ranges": "bytes" } : {}) };
+  const rangeHeader = ext === "mp4" ? req.headers.get("range") : null;
+  try {
+    if (rangeHeader !== null) {
+      const head = await env.HELP_CONTENT.head(key);
+      if (head === null) return notFound();
+      const range = byteRange(rangeHeader, head.size);
+      if (range === "unsatisfiable") {
+        return new Response(null, { status: 416, headers: { ...base, "content-range": `bytes */${head.size}`, "cache-control": CACHE.none } });
+      }
+      if (range !== null) {
+        const part = await env.HELP_CONTENT.get(key, { range });
+        if (part === null) return notFound();
+        const end = range.offset + range.length - 1;
+        const headers = { ...base, etag: part.httpEtag, "content-range": `bytes ${range.offset}-${end}/${head.size}`, "content-length": String(range.length) };
+        return new Response(bodyFor(req, part.body), { status: 206, headers });
+      }
+    }
+    const obj = await env.HELP_CONTENT.get(key);
+    if (obj === null) return notFound();
+    return new Response(bodyFor(req, obj.body), { status: 200, headers: { ...base, etag: obj.httpEtag, "content-length": String(obj.size) } });
+  } catch (err) {
+    return unreadable(key, err);
+  }
 }
 
 /** The app list publish-ci deployed with. Unparseable or missing → null (the list itself is unknown). */

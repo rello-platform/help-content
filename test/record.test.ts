@@ -1,0 +1,274 @@
+/**
+ * R-111: the help-video recorder (scripts/record-core.ts) against the fixture app (test/fixture-app/server.ts).
+ *
+ * - The plan: every step of the article has exactly one scene, in order; one poster; no key that lets a request out.
+ * - The masks: two runs whose rate, date, time and count differ write the same frames, byte for byte, so no frame shows
+ *   one of them (the masks are painted before every frame, as for the pictures).
+ * - The fence: a click that tries to write fails its scene, and no write reaches the app.
+ * - Assembly (needs ffmpeg with libx264; skipped by name when it is missing): an H.264, fast-start, silent MP4 whose
+ *   measured running time is the frames' total, WebVTT cues with the step words, chapters at whole seconds, a WebP poster.
+ */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, afterEach, beforeEach, describe, test } from "node:test";
+import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
+import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
+import { assembleVideo, readingMs, runRecord, stepWords, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
+import videoPlans from "../shots/pathfinder-pro.videos.js";
+
+const APP = "fixture";
+const SLUG = "open-the-menu";
+let fixture: Fixture;
+let work: string;
+const roots: string[] = [];
+
+const p = (text: string) => ({ t: "p" as const, c: [{ t: "text" as const, v: text }] });
+const article = {
+  slug: SLUG,
+  type: "how-to",
+  body: [
+    p("Intro words are not a step."),
+    {
+      t: "steps",
+      items: [
+        { title: "Open the menu", body: [p("Click your name. The menu opens.")] },
+        { title: "Find Save changes", body: [p("Look for Save changes.")] },
+      ],
+    },
+  ],
+} as unknown as HelpArticle;
+const bundle = { articles: [article] } as unknown as HelpBundle;
+
+function shots(): HelpShotList {
+  return {
+    app: APP,
+    baseUrl: "http://127.0.0.1",
+    port: fixture.port,
+    modeProbePath: "/api/dev/help-shoot-mode",
+    signInPath: null,
+    widths: { desktop: { width: 480, height: 300 }, phone: { width: 390, height: 300 } },
+    personas: { officer: FIXTURE_PERSONA },
+    shots: [],
+  };
+}
+
+function scene(step: number, over: Partial<HelpVideoScene> = {}): HelpVideoScene {
+  return { step, persona: "officer", path: "/", mask: ["[data-help-mask='rate']"], actions: [{ hold: 0.2, say: true }], ...over };
+}
+
+function plan(scenes: HelpVideoScene[] = [scene(1, { actions: [{ click: "[data-help='account-menu-button']", say: true, poster: true }] }), scene(2, { actions: [{ point: "#save", say: true }] })]): HelpVideoList {
+  return { app: APP, videos: [{ article: SLUG, scenes }] };
+}
+
+async function record(over: Partial<RecordOptions> = {}) {
+  const lines: string[] = [];
+  const run = await runRecord({ root: work, list: shots(), videos: plan(), article: SLUG, bundle, work, log: (l) => lines.push(l), now: () => new Date("2026-12-11T06:00:00Z"), ...over });
+  return { ...run, lines };
+}
+
+/** sha256 of every frame of every scene, in order. */
+function frameHashes(): string[] {
+  const out: string[] = [];
+  for (const s of ["scene-1", "scene-2"]) {
+    const dir = join(work, SLUG, s);
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".png")).sort()) out.push(`${s}/${f} ${createHash("sha256").update(readFileSync(join(dir, f))).digest("hex")}`);
+  }
+  return out;
+}
+
+beforeEach(async () => {
+  fixture = await startFixture();
+  work = mkdtempSync(join(tmpdir(), "help-record-"));
+  roots.push(work);
+});
+afterEach(async () => {
+  await fixture.close();
+});
+after(() => {
+  for (const r of roots) rmSync(r, { recursive: true, force: true });
+});
+
+describe("record: the plan (R-111)", () => {
+  const steps = (slug: string) => (slug === SLUG ? 2 : null);
+  test("a plan with one scene per step, in order, and one poster is accepted", () => {
+    const r = validateVideoList(plan(), shots(), steps);
+    assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+  });
+  test("a missing step, a repeated step, steps out of order and an unknown article are refused", () => {
+    const one = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }] })]), shots(), steps);
+    assert.equal(one.ok, false);
+    assert.match(one.ok ? "" : one.errors.join("\n"), /step 2 has 0 scenes; every step of the article has exactly one/);
+    const twice = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }] }), scene(1), scene(2)]), shots(), steps);
+    assert.match(twice.ok ? "" : twice.errors.join("\n"), /step 1 has 2 scenes/);
+    const order = validateVideoList(plan([scene(2, { actions: [{ hold: 1, poster: true }] }), scene(1)]), shots(), steps);
+    assert.match(order.ok ? "" : order.errors.join("\n"), /scenes must follow the article's step order/);
+    const unknown = validateVideoList({ app: APP, videos: [{ article: "nope", scenes: [] }] }, shots(), steps);
+    assert.match(unknown.ok ? "" : unknown.errors.join("\n"), /"nope" is not an article with steps/);
+  });
+  test("a scene names no request to let out: allowRequest is an unknown key (R-112: writes: \"local\" is the only way)", () => {
+    const r = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }], allowRequest: ["POST /api/save"] } as Partial<HelpVideoScene>), scene(2)]), shots(), steps);
+    assert.match(r.ok ? "" : r.errors.join("\n"), /unknown key "allowRequest" \(a scene names no request to let out: there is no allowRequest; writes: "local"/);
+  });
+  test("R-112: a typing, upload or frame-click action needs writes: \"local\"; writes takes only \"local\"; uploads come from shots/", () => {
+    const noWrites = validateVideoList(plan([scene(1, { actions: [{ type: "760", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!noWrites.ok && noWrites.errors.some((e) => /writes: "local"/.test(e)), JSON.stringify(noWrites));
+    const ok = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "760", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(ok.ok, JSON.stringify(ok));
+    const badWrites = validateVideoList(plan([scene(1, { writes: "remote", actions: [{ hold: 1, poster: true }] } as unknown as Partial<HelpVideoScene>), scene(2)]), shots(), steps);
+    assert.ok(!badWrites.ok);
+    const badUpload = validateVideoList(plan([scene(1, { writes: "local", actions: [{ upload: "../secrets.png", into: "#f", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!badUpload.ok);
+    const control = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "a\u0007b", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!control.ok, "a control character is refused");
+  });
+  test("exactly one poster; a bad action is refused", () => {
+    const none = validateVideoList(plan([scene(1), scene(2)]), shots(), steps);
+    assert.match(none.ok ? "" : none.errors.join("\n"), /exactly one action is the poster \(has 0\)/);
+    const bad = validateVideoList(plan([scene(1, { actions: [{ type: "x" } as never, { hold: 1, poster: true }] }), scene(2)]), shots(), steps);
+    assert.match(bad.ok ? "" : bad.errors.join("\n"), /actions\[0\] must be one of click, point/);
+  });
+});
+
+describe("record: captions are the article's step words (R-88)", () => {
+  test("each step's title and its body sentences, in order", () => {
+    assert.deepEqual(stepWords(article), [
+      { title: "Open the menu", sentences: ["Click your name.", "The menu opens."] },
+      { title: "Find Save changes", sentences: ["Look for Save changes."] },
+    ]);
+  });
+  test("a caption stays up long enough to read, never under 2.2 s", () => {
+    assert.equal(readingMs("Short."), 2200);
+    assert.equal(readingMs("one two three four five six seven eight nine ten"), 700 + 10 * 330);
+  });
+});
+
+describe("record: the recorder against the fixture app (R-111)", () => {
+  test("every frame is masked: two runs whose rate, date, time and count differ write the same frames", async () => {
+    const first = await record();
+    assert.equal(first.code, 0, first.lines.join("\n"));
+    assert.deepEqual(first.recorded, [1, 2]);
+    const a = frameHashes();
+    assert.ok(a.length > 10, `${a.length} frames`);
+    fixture.state.rate = "7.875%";
+    fixture.state.date = "Jan 3";
+    fixture.state.time = "4:12 PM";
+    fixture.state.count = "97 quotes";
+    const second = await record();
+    assert.equal(second.code, 0, second.lines.join("\n"));
+    assert.deepEqual(frameHashes(), a, "a frame changed with the rate, date, time or count: it was not masked");
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("the scene record carries the step words as timed captions and the poster frame", async () => {
+    const run = await record();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const s1 = JSON.parse(readFileSync(join(work, SLUG, "scene-1", "scene.json"), "utf8")) as { cues: { startMs: number; endMs: number; text: string }[]; poster: string | null; frames: { ms: number }[] };
+    assert.deepEqual(
+      s1.cues.map((c) => c.text),
+      ["1. Open the menu", "Click your name.", "The menu opens."],
+    );
+    const total = s1.frames.reduce((x, f) => x + f.ms, 0);
+    assert.equal(s1.cues[s1.cues.length - 1]?.endMs, total);
+    for (const [i, c] of s1.cues.entries()) assert.ok(c.endMs - c.startMs >= (i < s1.cues.length - 1 ? 2200 : 0), JSON.stringify(c));
+    assert.match(s1.poster ?? "", /^f-\d{4}\.png$/);
+  });
+  test("a click that tries to write fails its scene, and the write never reaches the app", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { actions: [{ click: "#save" }] })]) });
+    assert.equal(run.code, 1);
+    assert.deepEqual(run.recorded, [1]);
+    assert.match(run.failed[0]?.reason ?? "", /clicking #save tried to write \(POST http:\/\/127\.0\.0\.1:\d+\/api\/save\), which the fence aborted; point at a control that saves/);
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("R-112: a writes scene lets its click's POST reach the local app, listed in allowed", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(fixture.writes, ["POST /api/save"]);
+    assert.equal(run.allowed.length, 1);
+    assert.match(run.allowed[0] ?? "", /^POST http:\/\/127\.0\.0\.1:\d+\/api\/save$/);
+    assert.ok(run.lines.some((l) => /^ALLOWED POST .*\/api\/save .*R-112/.test(l)));
+  });
+  test("R-112: a writes scene still refuses a write to any other origin, and the app gets nothing from it", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#off", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(run.allowed, []);
+    assert.ok(run.aborted.includes("POST http://192.0.2.1/api/save"), JSON.stringify(run.aborted));
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("R-112: a path in the plan's quiet list stays aborted even in a writes scene", async () => {
+    const list = plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]);
+    (list.videos[0] as HelpVideoPlan).quiet = ["/api/save"];
+    const run = await record({ videos: list });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(run.allowed, []);
+    assert.ok(run.aborted.some((x) => /^POST http:\/\/127\.0\.0\.1:\d+\/api\/save$/.test(x)), JSON.stringify(run.aborted));
+    assert.deepEqual(fixture.writes, [], "the quiet path never reached the app");
+  });
+  test("R-112: a type action types the made-up text a character at a time into the field", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    const s2 = JSON.parse(readFileSync(join(work, SLUG, "scene-2", "scene.json"), "utf8")) as { frames: { ms: number }[] };
+    assert.ok(s2.frames.filter((f) => f.ms === 110).length >= 5, "one frame per typed character");
+  });
+  test("HA-1062: Check Your Rate step 8's masks hide the domain check's time: two runs whose time differs write the same frames", async () => {
+    const cyr = (videoPlans as HelpVideoList).videos.find((v) => v.article === "get-started-with-check-your-rate");
+    const goLive = cyr?.scenes.find((s) => s.step === 8);
+    assert.ok(goLive, "the plan has Check Your Rate step 8");
+    const masks = goLive.mask;
+    const list = () => plan([scene(1, { path: "/domain", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/domain", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.checked = "05:38 PM";
+    const a = await record({ videos: list() });
+    assert.equal(a.code, 0, JSON.stringify(a.failed));
+    const first = frameHashes();
+    fixture.state.checked = "11:02 AM";
+    const b = await record({ videos: list() });
+    assert.equal(b.code, 0, JSON.stringify(b.failed));
+    assert.deepEqual(frameHashes(), first, "the check's time shows through Check Your Rate step 8's masks");
+  });
+  test("HA-1062 control: without the domain-check mask, the same two runs write different frames", async () => {
+    const masks = ["[data-help-mask='rate']"];
+    const list = () => plan([scene(1, { path: "/domain", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/domain", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.checked = "05:38 PM";
+    await record({ videos: list() });
+    const first = frameHashes();
+    fixture.state.checked = "11:02 AM";
+    await record({ videos: list() });
+    assert.notDeepEqual(frameHashes(), first, "the fixture's time must be visible when unmasked, or the test above proves nothing");
+  });
+  test("refused before any browser when the probe is not a demo branch", async () => {
+    fixture.state.probe = "production";
+    const run = await record({ launch: () => Promise.reject(new Error("no browser may start")) });
+    assert.equal(run.code, 1);
+    assert.match(run.refused ?? "", /.+/);
+  });
+});
+
+const ffmpeg = spawnSync("ffmpeg", ["-hide_banner", "-encoders"], { encoding: "utf8" });
+const hasX264 = ffmpeg.status === 0 && /libx264/.test(ffmpeg.stdout);
+
+describe("record: assembling the video (R-111)", () => {
+  test("H.264, fast-start, silent; the running time is the frames'; WebVTT cues; chapters at whole seconds; a WebP poster", { skip: hasX264 ? false : "ffmpeg with libx264 is not installed (brew install ffmpeg)" }, async () => {
+    const run = await record();
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const p0 = plan().videos[0] as HelpVideoPlan;
+    const r = await assembleVideo({ root: work, app: APP, article: SLUG, plan: p0, titles: ["Open the menu", "Find Save changes"], work });
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    const mp4 = readMp4(new Uint8Array(readFileSync(join(work, "videos", APP, `${SLUG}.mp4`))));
+    assert.equal(mp4.ok, true, mp4.ok ? "" : mp4.reason);
+    assert.equal(mp4.ok && mp4.value.durationSeconds, r.durationSeconds);
+    assert.equal(r.chapters[0]?.startSeconds, 0);
+    assert.deepEqual(
+      r.chapters.map((c) => c.id),
+      ["open-the-menu", "find-save-changes"],
+    );
+    assert.ok(Number.isInteger(r.chapters[1]?.startSeconds) && (r.chapters[1]?.startSeconds ?? 0) > 0);
+    const vtt = readFileSync(join(work, "videos", APP, `${SLUG}.vtt`));
+    assert.equal(isWebVtt(new Uint8Array(vtt)), true);
+    assert.match(vtt.toString("utf8"), /00:00:0\d\.\d{3} --> .*\n1\. Open the menu\n/);
+    assert.match(vtt.toString("utf8"), /\n2\. Find Save changes\n/);
+    assert.equal(isWebP(new Uint8Array(readFileSync(join(work, "videos", APP, `${SLUG}.webp`)))), true);
+  });
+});

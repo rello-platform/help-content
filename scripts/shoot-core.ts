@@ -32,7 +32,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type APIResponse, type Browser, type Frame, type Locator, type Page, type Request, type Route } from "playwright";
+import { chromium, type APIResponse, type Browser, type BrowserContext, type Frame, type Locator, type Page, type Request, type Route } from "playwright";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
@@ -250,7 +250,7 @@ export interface ManifestEntry {
   phone?: ManifestVariant;
 }
 
-class ShotFailure extends Error {}
+export class ShotFailure extends Error {}
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
 const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
@@ -481,9 +481,9 @@ export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">, opts: { 
 
 // ─── The mode probe ──────────────────────────────────────────────────────────────────────────────────────────────
 
-type Probe = { ok: true; branch: string; persona: string | null } | { ok: false; reason: string };
+export type Probe = { ok: true; branch: string; persona: string | null } | { ok: false; reason: string };
 
-async function probeMode(origin: string, path: string, fetchFn: typeof fetch, dbBranch: string | undefined): Promise<Probe> {
+export async function probeMode(origin: string, path: string, fetchFn: typeof fetch, dbBranch: string | undefined): Promise<Probe> {
   const url = `${origin}${path}`;
   const controller = new AbortController();
   // HA-160: one deadline over the whole answer, headers AND body; a stalled body is a refusal, never a wait.
@@ -573,13 +573,13 @@ window.helpShotCodec = async function (b64, type, encode, quality) {
 };
 `;
 
-interface Decoded {
+export interface Decoded {
   w: number;
   h: number;
   rgba: Buffer;
 }
 
-class Codec {
+export class Codec {
   private constructor(private readonly page: Page) {}
 
   static async open(browser: Browser): Promise<Codec> {
@@ -748,7 +748,7 @@ interface ShotContext {
 }
 
 /** The page's requests still in flight (R-49), kept by the listeners captureWidth attaches before the first navigation. */
-type InFlight = Set<Request>;
+export type InFlight = Set<Request>;
 
 /**
  * R-49: what on the page still says it is loading, or null. An element with aria-busy="true" that is shown, or a shown
@@ -777,7 +777,7 @@ async function loadingIndicator(page: Page | Frame): Promise<string | null> {
  * R-49: waits until no request has been in flight for SETTLE_QUIET_MS and nothing on the page says it is loading.
  * Past `limitMs` the shot fails as "never settled", naming what was still pending; it is never captured.
  */
-async function waitForSettled(page: Page, inFlight: InFlight, limitMs: number, after: string, frames: () => Promise<Frame[]> = async () => []): Promise<void> {
+export async function waitForSettled(page: Page, inFlight: InFlight, limitMs: number, after: string, frames: () => Promise<Frame[]> = async () => []): Promise<void> {
   const deadline = Date.now() + limitMs;
   let quietSince: number | null = null;
   for (;;) {
@@ -930,7 +930,7 @@ export function shotSize(list: Pick<HelpShotList, "widths">, shot: Pick<HelpShot
 }
 
 /** R-95 A-2: the one iframe whose title is `title` (FRAME_TITLE holds no quote or backslash, so it sits in the selector as is). */
-const frameSelector = (title: string): string => `iframe[title="${title}"]`;
+export const frameSelector = (title: string): string => `iframe[title="${title}"]`;
 
 /** R-95 A-2: a frame step's target, matched exactly; Playwright's locators are strict, so 0 or 2+ matches fail the step. */
 function frameTarget(page: Page, step: Extract<HelpShotStep, { frame: string }>): Locator {
@@ -945,7 +945,7 @@ const isFrameStep = (step: HelpShotStep): step is Extract<HelpShotStep, { frame:
  * R-95 A-2: the frames a shot's masks, hide list and settle check reach besides the page: every frame on the extra
  * origin the shot names, and every frame whose iframe title a step names. Other frames are left as they were.
  */
-async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
+export async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
   const titles = new Set(shot.steps.filter(isFrameStep).map((s) => s.frame));
   if (titles.size === 0 && shot.extraOrigin === undefined) return [];
   const out: Frame[] = [];
@@ -970,8 +970,95 @@ async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
   return out;
 }
 
-async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
-  const size = shotSize(ctx.list, shot, width);
+/** What openFencedPage needs from a run: the browser, the probed origin, the list, and where aborted and allowed requests go. */
+export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "aborted" | "allowed" | "extraGets" | "log"> & {
+  /**
+   * R-112 (video scenes only; the picture runner never sets it): let the page's own writes reach the local app it is
+   * recording: any non-GET to the probed origin (checkBase: localhost or 127.0.0.1 only) and to the shot's extra origin
+   * (https://localhost:<port>, the local Home Scout). Sent once, never redirected, listed in `allowed`. Every other origin
+   * stays aborted, every method (R-102). `except`: app paths that stay aborted anyway (the plan's quiet beacons).
+   */
+  localWrites?: { except: readonly string[] };
+  /** R-112 (video scenes only; the recorder passes LOCAL_COPIES): reads answered from the shot's local extra origin (localCopyUrl). */
+  localCopies?: readonly LocalCopy[];
+};
+
+/**
+ * R-112 (KA ruling 286 item 3): production-host reads a local app writes into its own pages, each answered from the SAME
+ * path on the shot's local extra origin. The production host is never contacted: the request is fetched from the local
+ * copy instead. Only these paths, only GET, no query, only in a video scene, and only when the shot names a localhost
+ * extra origin; every other production path stays refused (R-102).
+ */
+export interface LocalCopy {
+  /** The production origin the page names (never contacted). */
+  readonly from: string;
+  /** The only paths on it answered locally; every other path on it stays refused. */
+  readonly path: RegExp;
+}
+export const LOCAL_COPIES: readonly LocalCopy[] = [
+  // Home Scout keeps an uploaded logo in its own database and writes its production host into the preview's URL.
+  // HA-1063: the name must end in .png, .jpg, .jpeg or .gif (lower case), as the KA's rule says.
+  { from: "https://thehomescout.app", path: /^\/api\/public\/identity-logo\/[A-Za-z0-9_-]{1,64}\.(png|jpe?g|gif)$/ },
+];
+
+/** H-1: a dot segment in the URL as written, raw or percent-encoded (".", "..", "%2e", "%2e%2e", ".%2e"), checked before `URL` normalizes it away. */
+const DOT_SEGMENT = /\/(?:\.|%2e){1,2}(?=\/|$|[?#])/i;
+
+/** R-112: the local URL that answers this request (LOCAL_COPIES), or null when it is not one of them. */
+export function localCopyUrl(ctx: Pick<FenceContext, "localCopies" | "list">, shot: Pick<HelpShot, "extraOrigin">, method: string, url: string): string | null {
+  if (ctx.localCopies === undefined || method !== "GET") return null;
+  if (DOT_SEGMENT.test(url)) return null;
+  const named = shot.extraOrigin;
+  if (named === undefined || !(ctx.list.extraOrigins ?? []).includes(named)) return null;
+  let u: URL;
+  let local: URL;
+  try {
+    u = new URL(url);
+    local = new URL(named);
+  } catch {
+    return null;
+  }
+  if (local.hostname !== "localhost" && local.hostname !== "127.0.0.1") return null;
+  if (u.search !== "" || u.username !== "" || u.password !== "") return null;
+  if (!ctx.localCopies.some((c) => c.from === u.origin && c.path.test(u.pathname))) return null;
+  return `${local.origin}${u.pathname}`;
+}
+
+/** R-112: whether a scene's local-writes fence lets this request out: a non-GET on the probed origin or the shot's extra origin. */
+export function localWriteAllowed(ctx: Pick<FenceContext, "localWrites" | "list">, shot: Pick<HelpShot, "extraOrigin">, probedOrigin: string, method: string, url: string): boolean {
+  if (ctx.localWrites === undefined || method === "GET") return false;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.origin === probedOrigin) {
+    const host = new URL(probedOrigin).hostname;
+    return (host === "localhost" || host === "127.0.0.1") && !ctx.localWrites.except.includes(u.pathname);
+  }
+  // The quiet beacons stay aborted on the extra origin too (Home Scout's dev overlay posts its stack frames there).
+  return extraOriginVerdict(ctx.list, shot, method, url) === "refused-method" && !ctx.localWrites.except.includes(u.pathname);
+}
+
+/** A page inside the runner's fence (below), with the requests it has in flight (R-49). */
+export interface FencedPage {
+  context: BrowserContext;
+  page: Page;
+  inFlight: InFlight;
+  /** True for a URL on any origin but the probed one (data:, blob: and about: stay in the page). */
+  offOrigin: (url: string) => boolean;
+  /** HA-161: throws a ShotFailure when the page has left the probed origin. */
+  stayOn: (after: string) => void;
+}
+
+/**
+ * The browser context every capture runs in, the pictures' and (R-111) the video recorder's alike: every non-GET is
+ * aborted unless the list's allowPost or the shot's allowRequest names it, every other origin is aborted (bar the
+ * shot's extra origin, GETs only), no WebSocket connects, and redirects are walked hop by hop. The caller closes
+ * `context`. `shot` is the shot being captured; a video scene passes one built from the scene, with no allowRequest.
+ */
+export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: HelpShotWidthName, size: { width: number; height: number }, scale: number): Promise<FencedPage> {
   const probed = new URL(ctx.origin).origin;
   const offOrigin = (url: string): boolean => {
     if (/^(?:data|blob|about):/i.test(url)) return false;
@@ -983,7 +1070,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
   };
   const context = await ctx.browser.newContext({
     viewport: size,
-    deviceScaleFactor: SHOT_SCALE[width],
+    deviceScaleFactor: scale,
     isMobile: width === "phone",
     hasTouch: width === "phone",
     serviceWorkers: "block",
@@ -997,6 +1084,8 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     locale: "en-US",
     timezoneId: "America/Denver",
   });
+  // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
+  const inFlight: InFlight = new Set();
   try {
     // HA-162: no WebSocket reaches the app. Each one is closed unconnected (never connectToServer) and printed.
     await context.routeWebSocket(/.*/, async (ws) => {
@@ -1008,7 +1097,38 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     // every request to any origin but the one the mode probe checked (data:, blob: and about: stay in the page).
     await context.route("**/*", async (route) => {
       const req = route.request();
+      // A non-GET let out: sent once, never redirected (a 3xx is aborted, not followed), listed in `allowed`.
+      const letOutOnce = async (method: string, url: string, why: string, local = false): Promise<void> => {
+        ctx.allowed.push(`${method} ${url}`);
+        ctx.log(`ALLOWED ${method} ${url} (${shot.id} ${width}): ${why}`);
+        const answer = await route.fetch({ maxRedirects: 0 });
+        if (answer.status() >= 300 && answer.status() < 400) {
+          ctx.aborted.push(`${method} ${url}`);
+          ctx.log(`ABORTED ${method} ${url} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${method}`);
+          await route.abort("blockedbyclient");
+          return;
+        }
+        await route.fulfill({ response: answer });
+        // R-112: a local write the fence has answered is done for the settle wait. Chromium never reports
+        // requestfinished for a fulfilled POST whose body the page doesn't read (PathfinderPro's Copy record), so
+        // waiting on it would hang every Copy press.
+        if (local) inFlight.delete(req);
+      };
       try {
+        const copy = offOrigin(req.url()) ? localCopyUrl(ctx, shot, req.method(), req.url()) : null;
+        if (copy !== null) {
+          const answer = await route.fetch({ url: copy, maxRedirects: 0 });
+          if (answer.status() >= 300 && answer.status() < 400) {
+            ctx.aborted.push(`GET ${req.url()}`);
+            ctx.log(`ABORTED GET ${req.url()} (${shot.id} ${width}): its local copy ${copy} answered a redirect (${answer.status()})`);
+            await route.abort("blockedbyclient");
+            return;
+          }
+          ctx.extraGets.push(`GET ${copy} for ${req.url()} (${shot.id} ${width})`);
+          ctx.log(`LOCAL COPY GET ${req.url()} (${shot.id} ${width}): answered from ${copy}; the production host is not contacted (R-112)`);
+          await route.fulfill({ response: answer });
+          return;
+        }
         if (offOrigin(req.url())) {
           // R-95 A-2 (R-101): the extra origin the shot being captured names: GET only, and every redirect hop stays on it.
           const extra = extraOriginVerdict(ctx.list, shot, req.method(), req.url());
@@ -1032,6 +1152,10 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
             await route.fulfill({ response: req.isNavigationRequest() ? walked.first : walked.last });
             return;
           }
+          if (localWriteAllowed(ctx, shot, probed, req.method(), req.url())) {
+            await letOutOnce(req.method(), req.url(), "the scene lets its writes reach the local extra origin (R-112)", true);
+            return;
+          }
           ctx.aborted.push(`${req.method()} ${req.url()}`);
           ctx.log(
             extra === "refused-method"
@@ -1050,16 +1174,11 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
               ? "the shot's allowRequest names this path"
               : null;
         if (named !== null) {
-          ctx.allowed.push(`${req.method()} ${req.url()}`);
-          ctx.log(`ALLOWED ${req.method()} ${req.url()} (${shot.id} ${width}): ${named}`);
-          const answer = await route.fetch({ maxRedirects: 0 });
-          if (answer.status() >= 300 && answer.status() < 400) {
-            ctx.aborted.push(`${req.method()} ${req.url()}`);
-            ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${req.method()}`);
-            await route.abort("blockedbyclient");
-            return;
-          }
-          await route.fulfill({ response: answer });
+          await letOutOnce(req.method(), req.url(), named);
+          return;
+        }
+        if (localWriteAllowed(ctx, shot, probed, req.method(), req.url())) {
+          await letOutOnce(req.method(), req.url(), "the scene lets its writes reach the local app (R-112)", true);
           return;
         }
         if (req.method() !== "GET") {
@@ -1091,8 +1210,6 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     });
     const page = await context.newPage();
     page.setDefaultTimeout(STEP_TIMEOUT_MS);
-    // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
-    const inFlight: InFlight = new Set();
     page.on("request", (r) => inFlight.add(r));
     page.on("requestfinished", (r) => inFlight.delete(r));
     page.on("requestfailed", (r) => inFlight.delete(r));
@@ -1101,6 +1218,57 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
       const now = page.url();
       if (offOrigin(now)) throw new ShotFailure(`the page left the probed origin ${probed}: it is at ${now} after ${after}; the runner shoots only the app the mode probe checked`);
     };
+    return { context, page, inFlight, offOrigin, stayOn };
+  } catch (err) {
+    await context.close().catch((e: unknown) => console.error(`[shoot] closing the browser context for ${shot.id} ${width} failed: ${message(e)}`));
+    throw err;
+  }
+}
+
+/**
+ * The masks and the hide list, painted in the page and the shot's frames before a capture (R-27, R-32, HA-163, R-95 A-2,
+ * R-103). One function for the pictures and (R-111) every frame of a video, so a video can mask nothing a picture
+ * wouldn't and miss nothing a picture masks. Safe to call again on the same document: selectors are re-tagged (new
+ * elements included) and the style is added once.
+ */
+export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[]): Promise<void> {
+  const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
+  const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
+  // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].
+  // R-95 A-2: the same masks, hide list and mask style inside the shot's frames, in the page's mask colour.
+  for (const doc of [page.mainFrame(), ...frames]) {
+    const where = doc === page.mainFrame() ? "" : ` in the frame ${doc.url()}`;
+    for (const selector of shot.mask) {
+      try {
+        await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
+      } catch (err) {
+        throw new ShotFailure(`mask selector ${selector} can't be used${where}: ${message(err)}`);
+      }
+    }
+    // R-103: the list's hide selectors, then the shot's own.
+    for (const selector of [...(list.hide ?? []), ...(shot.hide ?? [])]) {
+      try {
+        await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
+      } catch (err) {
+        throw new ShotFailure(`hide selector ${selector} can't be used${where}: ${message(err)}`);
+      }
+    }
+    try {
+      // R-111: the recorder paints before every frame; a document that already has the style keeps its one copy.
+      if (!(await doc.evaluate((id) => document.getElementById(id) !== null, MASK_FILTER_ID))) {
+        await addMaskFilter(doc, maskColor);
+        await doc.addStyleTag({ content: maskStyle(maskColor) });
+      }
+    } catch (err) {
+      throw new ShotFailure(`the mask style could not be added${where}: ${message(err)}`);
+    }
+  }
+}
+
+async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
+  const size = shotSize(ctx.list, shot, width);
+  const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, width, size, SHOT_SCALE[width]);
+  try {
     if (ctx.list.signInPath !== null) {
       const persona = ctx.list.personas[shot.persona] ?? "";
       const signIn = `${ctx.list.signInPath}?persona=${encodeURIComponent(persona)}`;
@@ -1160,34 +1328,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
-    const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
-    const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
-    // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].
-    // R-95 A-2: the same masks, hide list and mask style inside the shot's frames, in the page's mask colour.
-    for (const doc of [page.mainFrame(), ...(await frames())]) {
-      const where = doc === page.mainFrame() ? "" : ` in the frame ${doc.url()}`;
-      for (const selector of shot.mask) {
-        try {
-          await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);
-        } catch (err) {
-          throw new ShotFailure(`mask selector ${selector} can't be used${where}: ${message(err)}`);
-        }
-      }
-      // R-103: the list's hide selectors, then the shot's own.
-      for (const selector of [...(ctx.list.hide ?? []), ...(shot.hide ?? [])]) {
-        try {
-          await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), HIDE_ATTR);
-        } catch (err) {
-          throw new ShotFailure(`hide selector ${selector} can't be used${where}: ${message(err)}`);
-        }
-      }
-      try {
-        await addMaskFilter(doc, maskColor);
-        await doc.addStyleTag({ content: maskStyle(maskColor) });
-      } catch (err) {
-        throw new ShotFailure(`the mask style could not be added${where}: ${message(err)}`);
-      }
-    }
+    await paintMasks(ctx.list, page, shot, await frames());
     stayOn("the last step");
     const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
     return { png, markers };

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (R-112: help videos as a brand-new account; Rates and Check Your Rate videos)
+
+- A video scene with `writes: "local"` lets the page's own writes reach the local app (the probed localhost origin and
+  the shot's local extra origin), sent once, never redirected, listed in `allowed`; every other origin is still refused
+  and the plan's quiet paths stay aborted. New actions for such a scene: `type` (made-up text, typed a character at a
+  time), `upload` (a picture from `shots/`) and a frame `click`. A fulfilled local write counts as settled.
+- In video scenes, Home Scout's uploaded-logo read on its production host is answered from the same path on the local
+  Home Scout (`LOCAL_COPIES`); every other production path stays refused.
+- get-started-with-signature is re-recorded from a brand-new account (2:47, 7 chapters; poster: Copy signature).
+- get-started-with-rates (3:46, 9 chapters) and get-started-with-check-your-rate (3:33, 9 chapters) have their videos.
+
 ## Unreleased (R-111: help videos, and the first one, Get started with Signature)
 
 - Videos live in the repo under `videos/<app>/`; a how-to or getting-started article's front matter names its `.mp4`,

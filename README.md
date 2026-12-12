@@ -130,6 +130,16 @@ every frame. Run it once per persona the plan names, then with `--assemble` to w
 the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
 the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at.
 
+**R-112: a brand-new account doing each step.** A scene with `writes: "local"` lets the page's own writes (any method but
+GET) reach the local app it records: the probed origin (localhost or 127.0.0.1 only) and the shot's local extra origin
+(the local Home Scout). Each is sent once, never redirected, printed as `ALLOWED` and listed in the run's `allowed`. Every
+other origin stays refused, every method (R-102), and the plan's `quiet` paths stay aborted on both. Only such a scene may
+`type` (made-up text, at most 80 characters, one frame per character), `upload` a picture from `shots/` (the file picker
+opens and the repo's file is chosen) or `click` inside a frame. In every video scene a production-host read that a
+local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core.ts: today Home Scout's uploaded-logo
+path) is answered from the same path on the local extra origin, never from the production host; any other path on that
+host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
+
 ## Publishing (P-3): every push to main, no step to remember
 
 Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it

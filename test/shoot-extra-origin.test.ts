@@ -22,10 +22,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium } from "playwright";
-import { runShoot, type ShootRun } from "../scripts/shoot-core.js";
+import { LOCAL_COPIES, localCopyUrl, openFencedPage, runShoot, type FenceContext, type ShootRun } from "../scripts/shoot-core.js";
 import type { HelpShot, HelpShotList } from "../src/types.js";
 
 const BRANCH = "br-extra-origin-123456";
+/** A 1x1 PNG: the local Home Scout's copy of an uploaded logo (R-112 local copies). */
+const PIXEL_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const PERSONA = "frame-officer";
 const SHOT = "frame.designer";
 const OTHER_SHOT = "frame.not-named";
@@ -147,6 +149,11 @@ async function startApps(): Promise<Apps> {
       if (path === "/scrolled") {
         res.writeHead(204, { "Cache-Control": "no-store" });
         res.end();
+        return;
+      }
+      if (path === "/identity-logo/abc123.png") {
+        res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+        res.end(PIXEL_PNG);
         return;
       }
       if (path.startsWith("/api/")) {
@@ -451,5 +458,67 @@ describe("R-95 A-2: masks and the hide list apply inside the frame", () => {
     apps.framed.badge = true;
     assert.equal((await shoot()).code, 0);
     assert.notEqual(desktopFile(), plain);
+  });
+});
+
+describe("R-112 (KA ruling 286 item 3): a production-host read answered from the same path on the local extra origin", () => {
+  /** Opens the fenced page on the demo app and loads two pictures that name the third app (standing in for the production host). */
+  async function loadPictures(copies: FenceContext["localCopies"]): Promise<{ sizes: number[]; lines: string[]; aborted: string[]; extraGets: string[] }> {
+    const browser = await launch();
+    const lines: string[] = [];
+    const aborted: string[] = [];
+    const extraGets: string[] = [];
+    try {
+      const ctx: FenceContext = { browser, origin: apps.demo.https, list: list([shot()]), aborted, allowed: [], extraGets, log: (l) => lines.push(l), ...(copies ? { localCopies: copies } : {}) };
+      const fenced = await openFencedPage(ctx, shot(), "desktop", { width: 480, height: 300 }, 1);
+      try {
+        await fenced.page.goto(`${apps.demo.https}/`, { waitUntil: "load" });
+        // A string, not a function: tsx would wrap a function's inner names in a helper the page doesn't have.
+        const o = JSON.stringify(apps.third.origin);
+        const sizes = (await fenced.page.evaluate(
+          `Promise.all(["/identity-logo/abc123.png", "/other/abc123.png"].map(function (p) { return new Promise(function (resolve) { var img = new Image(); img.onload = function () { resolve(img.naturalWidth); }; img.onerror = function () { resolve(-1); }; img.src = ${o} + p; }); }))`,
+        )) as number[];
+        return { sizes, lines, aborted, extraGets };
+      } finally {
+        await fenced.context.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+  const copies = (): FenceContext["localCopies"] => [{ from: apps.third.origin, path: /^\/identity-logo\/[a-z0-9]+\.png$/ }];
+
+  test("the named path draws from the local app's same path; the host it names gets nothing; a different path on it stays refused", async () => {
+    const r = await loadPictures(copies());
+    assert.deepEqual(r.sizes, [1, -1], "the named logo draws (1 px, the local copy); the other path is refused");
+    assert.deepEqual(apps.third.visits, [], "the production stand-in received no request at all");
+    assert.ok(apps.hs.requests.includes("GET /identity-logo/abc123.png"), "the local extra origin answered the same path");
+    assert.ok(r.lines.some((l) => l.startsWith(`LOCAL COPY GET ${apps.third.origin}/identity-logo/abc123.png`)), "the copy is printed");
+    assert.ok(r.aborted.includes(`GET ${apps.third.origin}/other/abc123.png`), "the other path is listed as aborted");
+  });
+
+  test("control: without local copies (every picture shot) the same read is refused and still reaches nothing", async () => {
+    const r = await loadPictures(undefined);
+    assert.deepEqual(r.sizes, [-1, -1]);
+    assert.deepEqual(apps.third.visits, []);
+    assert.ok(!apps.hs.requests.includes("GET /identity-logo/abc123.png"));
+  });
+
+  test("localCopyUrl: only GET, no query, only a listed origin and path, only to a localhost extra origin the shot names", () => {
+    const l = list([shot()]);
+    const ctx = { list: l, localCopies: LOCAL_COPIES };
+    const hs = { extraOrigin: apps.hs.origin };
+    const logo = "https://thehomescout.app/api/public/identity-logo/cmabc123.png";
+    assert.equal(localCopyUrl(ctx, hs, "GET", logo), `${apps.hs.origin}/api/public/identity-logo/cmabc123.png`);
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/cmabc123"), `${apps.hs.origin}/api/public/identity-logo/cmabc123`);
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/admin/identity"), null, "a different production path");
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/../admin/x.png"), null, "a path that leaves the logo folder");
+    assert.equal(localCopyUrl(ctx, hs, "GET", `${logo}?v=2`), null, "a query");
+    assert.equal(localCopyUrl(ctx, hs, "POST", logo), null, "not a GET");
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://evil.example/api/public/identity-logo/cmabc123.png"), null, "another host");
+    assert.equal(localCopyUrl(ctx, {}, "GET", logo), null, "a shot naming no extra origin");
+    assert.equal(localCopyUrl({ list: l }, hs, "GET", logo), null, "a picture shot (no local copies)");
+    const remote = { list: { ...l, extraOrigins: ["https://thehomescout.app"] }, localCopies: LOCAL_COPIES };
+    assert.equal(localCopyUrl(remote, { extraOrigin: "https://thehomescout.app" }, "GET", logo), null, "an extra origin that is not localhost");
   });
 });

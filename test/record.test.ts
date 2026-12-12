@@ -109,9 +109,21 @@ describe("record: the plan (R-111)", () => {
     const unknown = validateVideoList({ app: APP, videos: [{ article: "nope", scenes: [] }] }, shots(), steps);
     assert.match(unknown.ok ? "" : unknown.errors.join("\n"), /"nope" is not an article with steps/);
   });
-  test("a scene can let no request out: allowRequest is an unknown key", () => {
+  test("a scene names no request to let out: allowRequest is an unknown key (R-112: writes: \"local\" is the only way)", () => {
     const r = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }], allowRequest: ["POST /api/save"] } as Partial<HelpVideoScene>), scene(2)]), shots(), steps);
-    assert.match(r.ok ? "" : r.errors.join("\n"), /unknown key "allowRequest" \(a scene lets no request out/);
+    assert.match(r.ok ? "" : r.errors.join("\n"), /unknown key "allowRequest" \(a scene names no request to let out: there is no allowRequest; writes: "local"/);
+  });
+  test("R-112: a typing, upload or frame-click action needs writes: \"local\"; writes takes only \"local\"; uploads come from shots/", () => {
+    const noWrites = validateVideoList(plan([scene(1, { actions: [{ type: "760", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!noWrites.ok && noWrites.errors.some((e) => /writes: "local"/.test(e)), JSON.stringify(noWrites));
+    const ok = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "760", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(ok.ok, JSON.stringify(ok));
+    const badWrites = validateVideoList(plan([scene(1, { writes: "remote", actions: [{ hold: 1, poster: true }] } as unknown as Partial<HelpVideoScene>), scene(2)]), shots(), steps);
+    assert.ok(!badWrites.ok);
+    const badUpload = validateVideoList(plan([scene(1, { writes: "local", actions: [{ upload: "../secrets.png", into: "#f", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!badUpload.ok);
+    const control = validateVideoList(plan([scene(1, { writes: "local", actions: [{ type: "a\u0007b", into: "#n", poster: true }] }), scene(2)]), shots(), steps);
+    assert.ok(!control.ok, "a control character is refused");
   });
   test("exactly one poster; a bad action is refused", () => {
     const none = validateVideoList(plan([scene(1), scene(2)]), shots(), steps);
@@ -169,6 +181,36 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.deepEqual(run.recorded, [1]);
     assert.match(run.failed[0]?.reason ?? "", /clicking #save tried to write \(POST http:\/\/127\.0\.0\.1:\d+\/api\/save\), which the fence aborted; point at a control that saves/);
     assert.deepEqual(fixture.writes, []);
+  });
+  test("R-112: a writes scene lets its click's POST reach the local app, listed in allowed", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(fixture.writes, ["POST /api/save"]);
+    assert.equal(run.allowed.length, 1);
+    assert.match(run.allowed[0] ?? "", /^POST http:\/\/127\.0\.0\.1:\d+\/api\/save$/);
+    assert.ok(run.lines.some((l) => /^ALLOWED POST .*\/api\/save .*R-112/.test(l)));
+  });
+  test("R-112: a writes scene still refuses a write to any other origin, and the app gets nothing from it", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#off", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(run.allowed, []);
+    assert.ok(run.aborted.includes("POST http://192.0.2.1/api/save"), JSON.stringify(run.aborted));
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("R-112: a path in the plan's quiet list stays aborted even in a writes scene", async () => {
+    const list = plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]);
+    (list.videos[0] as HelpVideoPlan).quiet = ["/api/save"];
+    const run = await record({ videos: list });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(run.allowed, []);
+    assert.ok(run.aborted.some((x) => /^POST http:\/\/127\.0\.0\.1:\d+\/api\/save$/.test(x)), JSON.stringify(run.aborted));
+    assert.deepEqual(fixture.writes, [], "the quiet path never reached the app");
+  });
+  test("R-112: a type action types the made-up text a character at a time into the field", async () => {
+    const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true }] })]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    const s2 = JSON.parse(readFileSync(join(work, SLUG, "scene-2", "scene.json"), "utf8")) as { frames: { ms: number }[] };
+    assert.ok(s2.frames.filter((f) => f.ms === 110).length >= 5, "one frame per typed character");
   });
   test("refused before any browser when the probe is not a demo branch", async () => {
     fixture.state.probe = "production";

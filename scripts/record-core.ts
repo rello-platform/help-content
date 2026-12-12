@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList } from "../src/types.js";
-import { checkBase, Codec, frameSelector, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+import { checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
 // ─── The plan ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -41,7 +41,22 @@ export type HelpVideoAction =
   | ({ scrollTo: string } & Marks)
   | ({ frame: string; scrollTo: HelpFrameTarget; align?: "start" | "end" } & Marks)
   | { waitFor: string }
-  | ({ hold: number } & Marks);
+  | ({ hold: number } & Marks)
+  // R-112, only in a scene with `writes: "local"`: what a new customer does. `type` types made-up demo words into a
+  // field at a readable pace (one frame per character); `frame` + `click` presses a control inside the shot's frame;
+  // `upload` presses the control that opens the file picker and picks a file from this repo's shots/ folder.
+  | ({ type: string; into: string } & Marks)
+  | ({ frame: string; type: string; into: HelpFrameTarget } & Marks)
+  | ({ frame: string; click: HelpFrameTarget } & Marks)
+  | ({ upload: string; into: string } & Marks)
+  | ({ frame: string; upload: string; into: HelpFrameTarget } & Marks);
+
+/** R-112: the actions that make the account's own writes, allowed only in a scene with `writes: "local"`. */
+const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload"]);
+/** R-112: a picked file: a PNG or JPEG under the repo's shots/ folder (made-up demo art only). */
+const UPLOAD_PATH = /^shots\/[a-z0-9][a-z0-9\-/]*\.(png|jpe?g)$/;
+/** R-112: typed words are short made-up demo values (an NMLS, a phone, a company, an amount). */
+const TYPE_MAX = 80;
 
 export interface HelpVideoScene {
   /** The article step this scene shows (1 = the first step). */
@@ -54,6 +69,12 @@ export interface HelpVideoScene {
   /** As a shot's `mask`; every [data-help-mask] is masked whatever this says. */
   mask: string[];
   hide?: string[];
+  /**
+   * R-112: the scene does the step, so its own writes reach the LOCAL app only: every non-GET to the probed origin
+   * (localhost) and to the scene's extraOrigin (the local Home Scout) is let out once, never redirected, and listed.
+   * Every other origin stays refused (R-102). Without it the scene lets no write out and a click that writes fails.
+   */
+  writes?: "local";
   actions: HelpVideoAction[];
 }
 
@@ -77,6 +98,7 @@ export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] 
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+const typeOk = (t: unknown): boolean => typeof t === "string" && t.length > 0 && t.length <= TYPE_MAX && !/[\u0000-\u001f]/.test(t);
 const frameTargetOk = (t: unknown): boolean =>
   isObj(t) && ((Object.keys(t).join() === "text" && nonEmpty(t.text)) || (Object.keys(t).sort().join() === "name,role" && nonEmpty(t.role) && nonEmpty(t.name)));
 
@@ -100,7 +122,8 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
     v.scenes.forEach((sc, j) => {
       const sat = `${at}.scenes[${j}]`;
       if (!isObj(sc)) return void errors.push(`${sat} must be a scene`);
-      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene lets no request out: there is no allowRequest)`);
+      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "writes", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
+      if (sc.writes !== undefined && sc.writes !== "local") errors.push(`${sat}.writes must be "local" or left out`);
       if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${String(v.article)} (1 to ${steps})`);
       else seen.push(sc.step);
       if (typeof sc.persona !== "string" || shots.personas[sc.persona] === undefined) errors.push(`${sat}.persona must be a persona key of the shot list`);
@@ -124,8 +147,14 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
           (shape === "waitFor" && nonEmpty(a.waitFor) && a.say === undefined && a.poster === undefined) ||
           (shape === "hold" && typeof a.hold === "number" && a.hold > 0 && a.hold <= 10) ||
           (shape === "frame,point" && nonEmpty(a.frame) && frameTargetOk(a.point)) ||
-          ((shape === "frame,scrollTo" || shape === "align,frame,scrollTo") && nonEmpty(a.frame) && frameTargetOk(a.scrollTo) && (a.align === undefined || a.align === "start" || a.align === "end"));
-        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, or frame + point / scrollTo (got ${JSON.stringify(a)})`);
+          ((shape === "frame,scrollTo" || shape === "align,frame,scrollTo") && nonEmpty(a.frame) && frameTargetOk(a.scrollTo) && (a.align === undefined || a.align === "start" || a.align === "end")) ||
+          (shape === "into,type" && nonEmpty(a.into) && typeOk(a.type)) ||
+          (shape === "frame,into,type" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeOk(a.type)) ||
+          (shape === "click,frame" && nonEmpty(a.frame) && frameTargetOk(a.click)) ||
+          (shape === "into,upload" && nonEmpty(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes("..")) ||
+          (shape === "frame,into,upload" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes(".."));
+        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
+        else if (WRITE_SHAPES.has(shape) && sc.writes !== "local") errors.push(`${aat}: ${shape.replace(/,/g, " + ")} writes, so its scene needs writes: "local" (R-112)`);
       });
     });
     for (let s = 1; s <= steps; s++) {
@@ -176,6 +205,8 @@ const MOVE_MS = 540;
 const SCROLL_FRAMES = 8;
 const SCROLL_MS = 640;
 const AFTER_CLICK_MS = 700;
+/** R-112: one frame per typed character, about nine characters a second: readable, not instant. */
+const TYPE_MS = 110;
 
 export interface SceneFrame {
   file: string;
@@ -195,6 +226,8 @@ export interface SceneRecord {
   poster: string | null;
   /** Every request the fence aborted during the scene (the app's own event POSTs, other origins). */
   aborted: string[];
+  /** R-112: every write let out to the local app (or the local extra origin) during the scene. */
+  allowed?: string[];
   recordedAt: string;
 }
 
@@ -321,13 +354,15 @@ export interface RecordRun {
   skipped: { step: number; reason: string }[];
   failed: { step: number; reason: string }[];
   aborted: string[];
+  /** R-112: every write let out to the local app during the run. */
+  allowed: string[];
 }
 
 /** Records every scene of the article this run's persona (and https) can, into the work folder. */
 export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   const log = opts.log ?? ((l: string) => console.log(l));
   const now = opts.now ?? (() => new Date());
-  const run: RecordRun = { code: 1, refused: null, modeLine: null, recorded: [], skipped: [], failed: [], aborted: [] };
+  const run: RecordRun = { code: 1, refused: null, modeLine: null, recorded: [], skipped: [], failed: [], aborted: [], allowed: [] };
   const refuse = (why: string): RecordRun => {
     log(`RECORD REFUSED app=${opts.list.app} reason=${why}`);
     run.refused = why;
@@ -378,7 +413,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     for (const sc of todo) {
       const sceneAborted: string[] = [];
       const allowed: string[] = [];
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log };
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] } } : {}) };
       const shot: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
@@ -396,6 +431,12 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       mkdirSync(dir, { recursive: true });
       const size = opts.list.widths.desktop;
       const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, "desktop", size, 1);
+      // R-112: a Copy button writes to the clipboard; the page may, as in a person's browser. Only in a writes scene.
+      if (sc.writes === "local") {
+        for (const o of [origin, ...(sc.extraOrigin ? [sc.extraOrigin] : [])]) {
+          await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: o }).catch((err: unknown) => console.error(`[record] clipboard permission for ${o} failed: ${err instanceof Error ? err.message : String(err)}`));
+        }
+      }
       const settle = (after: string): Promise<void> => waitForSettled(page, inFlight, opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS, after, () => shotFrames(page, shot));
       let n = 0;
       const step = words[sc.step - 1];
@@ -432,6 +473,59 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
           try {
             if ("waitFor" in a) await page.locator(a.waitFor).waitFor({ state: "visible" });
             else if ("hold" in a) hold(r, a.hold * 1000);
+            else if ("type" in a) {
+              // R-112: click into the field, clear what is there, then type the made-up words a character at a time.
+              const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
+              await moveTo(r, await centre(field));
+              await page.mouse.click(r.at.x, r.at.y);
+              await frame(r, 250);
+              if ((await field.inputValue().catch(() => "")) !== "") {
+                await field.selectText();
+                await page.keyboard.press("Backspace");
+                await frame(r, 250);
+              }
+              for (const ch of a.type) {
+                await page.keyboard.type(ch);
+                await frame(r, TYPE_MS);
+              }
+              const typed = await field.inputValue().catch(() => null);
+              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones.
+              const digits = (x: string): string => x.replace(/\D/g, "");
+              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
+              await settle(`typing into ${"frame" in a ? JSON.stringify(a.into) : a.into}`);
+              await frame(r, 300);
+            } else if ("upload" in a) {
+              // R-112: press the control that opens the file picker, and pick the repo's made-up demo file.
+              const file = join(opts.root, a.upload);
+              if (!existsSync(file)) throw new ShotFailure(`${a.upload} is not in the repo`);
+              const control = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
+              await moveTo(r, await centre(control));
+              // A frame that has drawn its button but not yet wired it (Next dev still hydrating) drops the first
+              // press; press once more, at the same spot, before calling the step failed.
+              const press = async (waitMs: number) => {
+                const chooser = page.waitForEvent("filechooser", { timeout: waitMs });
+                await page.mouse.click(r.at.x, r.at.y);
+                return chooser;
+              };
+              let picker;
+              try {
+                picker = await press(6_000);
+              } catch (err) {
+                log(`RECORD step ${sc.step}: no file picker 6 s after pressing ${JSON.stringify(a.into)} (${err instanceof Error ? err.message.split("\n")[0] : String(err)}); pressing once more`);
+                await frame(r, 300);
+                picker = await press(10_000);
+              }
+              await picker.setFiles(file);
+              await settleAfterNav(page, () => settle(`uploading ${a.upload}`));
+              stayOn(`uploading ${a.upload}`);
+              await frame(r, AFTER_CLICK_MS);
+            } else if ("frame" in a && "click" in a) {
+              await moveTo(r, await centre(frameLocator(page, a.frame, a.click)));
+              await page.mouse.click(r.at.x, r.at.y);
+              await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
+              stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
+              await frame(r, AFTER_CLICK_MS);
+            }
             else if ("click" in a || ("point" in a && !("frame" in a))) {
               const sel = "click" in a ? a.click : (a as { point: string }).point;
               await moveTo(r, await centre(page.locator(sel)));
@@ -453,7 +547,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                     return true;
                   }
                 });
-                if (writes.length > 0) throw new ShotFailure(`clicking ${sel} tried to write (${writes.join(", ")}), which the fence aborted; point at a control that saves, never click it`);
+                if (writes.length > 0 && sc.writes !== "local") throw new ShotFailure(`clicking ${sel} tried to write (${writes.join(", ")}), which the fence aborted; point at a control that saves, never click it`);
                 await frame(r, AFTER_CLICK_MS);
               } else await frame(r, 300);
             } else if ("frame" in a && "point" in a) {
@@ -512,11 +606,12 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         hold(r, 600);
         // Each cue lasts until the next starts; the last until the scene ends.
         r.cues.forEach((c, i) => (c.endMs = r.cues[i + 1]?.startMs ?? r.t));
-        const rec: SceneRecord = { article: opts.article, step: sc.step, persona: sc.persona, frames: r.frames, cues: r.cues, poster: r.poster, aborted: sceneAborted, recordedAt: now().toISOString() };
+        const rec: SceneRecord = { article: opts.article, step: sc.step, persona: sc.persona, frames: r.frames, cues: r.cues, poster: r.poster, aborted: sceneAborted, allowed, recordedAt: now().toISOString() };
         writeFileSync(join(dir, "scene.json"), `${JSON.stringify(rec, null, 2)}\n`);
         run.recorded.push(sc.step);
         run.aborted.push(...sceneAborted);
-        log(`RECORDED step ${sc.step} (${sc.persona}): ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}`);
+        run.allowed.push(...allowed);
+        log(`RECORDED step ${sc.step} (${sc.persona}): ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}`);
       } catch (err) {
         const reason = err instanceof ShotFailure ? err.message : `unexpected: ${err instanceof Error ? err.message : String(err)}`;
         run.failed.push({ step: sc.step, reason });
@@ -530,7 +625,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     await browser.close().catch((err: unknown) => console.error(`[record] closing Chromium failed: ${err instanceof Error ? err.message : String(err)}`));
   }
   run.code = run.failed.length === 0 && run.recorded.length > 0 ? 0 : 1;
-  log(`RECORD DONE ${opts.article}: recorded ${run.recorded.length} of ${plan.scenes.length} scenes (failed ${run.failed.length}, other runs ${run.skipped.length}) · aborted ${run.aborted.length}`);
+  log(`RECORD DONE ${opts.article}: recorded ${run.recorded.length} of ${plan.scenes.length} scenes (failed ${run.failed.length}, other runs ${run.skipped.length}) · aborted ${run.aborted.length} · local writes ${run.allowed.length}`);
   return run;
 }
 

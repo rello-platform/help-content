@@ -971,7 +971,70 @@ export async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
 }
 
 /** What openFencedPage needs from a run: the browser, the probed origin, the list, and where aborted and allowed requests go. */
-export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "aborted" | "allowed" | "extraGets" | "log">;
+export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "aborted" | "allowed" | "extraGets" | "log"> & {
+  /**
+   * R-112 (video scenes only; the picture runner never sets it): let the page's own writes reach the local app it is
+   * recording: any non-GET to the probed origin (checkBase: localhost or 127.0.0.1 only) and to the shot's extra origin
+   * (https://localhost:<port>, the local Home Scout). Sent once, never redirected, listed in `allowed`. Every other origin
+   * stays aborted, every method (R-102). `except`: app paths that stay aborted anyway (the plan's quiet beacons).
+   */
+  localWrites?: { except: readonly string[] };
+  /** R-112 (video scenes only; the recorder passes LOCAL_COPIES): reads answered from the shot's local extra origin (localCopyUrl). */
+  localCopies?: readonly LocalCopy[];
+};
+
+/**
+ * R-112 (KA ruling 286 item 3): production-host reads a local app writes into its own pages, each answered from the SAME
+ * path on the shot's local extra origin. The production host is never contacted: the request is fetched from the local
+ * copy instead. Only these paths, only GET, no query, only in a video scene, and only when the shot names a localhost
+ * extra origin; every other production path stays refused (R-102).
+ */
+export interface LocalCopy {
+  /** The production origin the page names (never contacted). */
+  readonly from: string;
+  /** The only paths on it answered locally; every other path on it stays refused. */
+  readonly path: RegExp;
+}
+export const LOCAL_COPIES: readonly LocalCopy[] = [
+  // Home Scout keeps an uploaded logo in its own database and writes its production host into the preview's URL.
+  { from: "https://thehomescout.app", path: /^\/api\/public\/identity-logo\/[A-Za-z0-9_-]{1,64}(\.(png|jpe?g|gif))?$/ },
+];
+
+/** R-112: the local URL that answers this request (LOCAL_COPIES), or null when it is not one of them. */
+export function localCopyUrl(ctx: Pick<FenceContext, "localCopies" | "list">, shot: Pick<HelpShot, "extraOrigin">, method: string, url: string): string | null {
+  if (ctx.localCopies === undefined || method !== "GET") return null;
+  const named = shot.extraOrigin;
+  if (named === undefined || !(ctx.list.extraOrigins ?? []).includes(named)) return null;
+  let u: URL;
+  let local: URL;
+  try {
+    u = new URL(url);
+    local = new URL(named);
+  } catch {
+    return null;
+  }
+  if (local.hostname !== "localhost" && local.hostname !== "127.0.0.1") return null;
+  if (u.search !== "" || u.username !== "" || u.password !== "") return null;
+  if (!ctx.localCopies.some((c) => c.from === u.origin && c.path.test(u.pathname))) return null;
+  return `${local.origin}${u.pathname}`;
+}
+
+/** R-112: whether a scene's local-writes fence lets this request out: a non-GET on the probed origin or the shot's extra origin. */
+export function localWriteAllowed(ctx: Pick<FenceContext, "localWrites" | "list">, shot: Pick<HelpShot, "extraOrigin">, probedOrigin: string, method: string, url: string): boolean {
+  if (ctx.localWrites === undefined || method === "GET") return false;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.origin === probedOrigin) {
+    const host = new URL(probedOrigin).hostname;
+    return (host === "localhost" || host === "127.0.0.1") && !ctx.localWrites.except.includes(u.pathname);
+  }
+  // The quiet beacons stay aborted on the extra origin too (Home Scout's dev overlay posts its stack frames there).
+  return extraOriginVerdict(ctx.list, shot, method, url) === "refused-method" && !ctx.localWrites.except.includes(u.pathname);
+}
 
 /** A page inside the runner's fence (below), with the requests it has in flight (R-49). */
 export interface FencedPage {
@@ -1016,6 +1079,8 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
     locale: "en-US",
     timezoneId: "America/Denver",
   });
+  // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
+  const inFlight: InFlight = new Set();
   try {
     // HA-162: no WebSocket reaches the app. Each one is closed unconnected (never connectToServer) and printed.
     await context.routeWebSocket(/.*/, async (ws) => {
@@ -1027,7 +1092,38 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
     // every request to any origin but the one the mode probe checked (data:, blob: and about: stay in the page).
     await context.route("**/*", async (route) => {
       const req = route.request();
+      // A non-GET let out: sent once, never redirected (a 3xx is aborted, not followed), listed in `allowed`.
+      const letOutOnce = async (method: string, url: string, why: string, local = false): Promise<void> => {
+        ctx.allowed.push(`${method} ${url}`);
+        ctx.log(`ALLOWED ${method} ${url} (${shot.id} ${width}): ${why}`);
+        const answer = await route.fetch({ maxRedirects: 0 });
+        if (answer.status() >= 300 && answer.status() < 400) {
+          ctx.aborted.push(`${method} ${url}`);
+          ctx.log(`ABORTED ${method} ${url} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${method}`);
+          await route.abort("blockedbyclient");
+          return;
+        }
+        await route.fulfill({ response: answer });
+        // R-112: a local write the fence has answered is done for the settle wait. Chromium never reports
+        // requestfinished for a fulfilled POST whose body the page doesn't read (PathfinderPro's Copy record), so
+        // waiting on it would hang every Copy press.
+        if (local) inFlight.delete(req);
+      };
       try {
+        const copy = offOrigin(req.url()) ? localCopyUrl(ctx, shot, req.method(), req.url()) : null;
+        if (copy !== null) {
+          const answer = await route.fetch({ url: copy, maxRedirects: 0 });
+          if (answer.status() >= 300 && answer.status() < 400) {
+            ctx.aborted.push(`GET ${req.url()}`);
+            ctx.log(`ABORTED GET ${req.url()} (${shot.id} ${width}): its local copy ${copy} answered a redirect (${answer.status()})`);
+            await route.abort("blockedbyclient");
+            return;
+          }
+          ctx.extraGets.push(`GET ${copy} for ${req.url()} (${shot.id} ${width})`);
+          ctx.log(`LOCAL COPY GET ${req.url()} (${shot.id} ${width}): answered from ${copy}; the production host is not contacted (R-112)`);
+          await route.fulfill({ response: answer });
+          return;
+        }
         if (offOrigin(req.url())) {
           // R-95 A-2 (R-101): the extra origin the shot being captured names: GET only, and every redirect hop stays on it.
           const extra = extraOriginVerdict(ctx.list, shot, req.method(), req.url());
@@ -1051,6 +1147,10 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
             await route.fulfill({ response: req.isNavigationRequest() ? walked.first : walked.last });
             return;
           }
+          if (localWriteAllowed(ctx, shot, probed, req.method(), req.url())) {
+            await letOutOnce(req.method(), req.url(), "the scene lets its writes reach the local extra origin (R-112)", true);
+            return;
+          }
           ctx.aborted.push(`${req.method()} ${req.url()}`);
           ctx.log(
             extra === "refused-method"
@@ -1069,16 +1169,11 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
               ? "the shot's allowRequest names this path"
               : null;
         if (named !== null) {
-          ctx.allowed.push(`${req.method()} ${req.url()}`);
-          ctx.log(`ALLOWED ${req.method()} ${req.url()} (${shot.id} ${width}): ${named}`);
-          const answer = await route.fetch({ maxRedirects: 0 });
-          if (answer.status() >= 300 && answer.status() < 400) {
-            ctx.aborted.push(`${req.method()} ${req.url()}`);
-            ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${req.method()}`);
-            await route.abort("blockedbyclient");
-            return;
-          }
-          await route.fulfill({ response: answer });
+          await letOutOnce(req.method(), req.url(), named);
+          return;
+        }
+        if (localWriteAllowed(ctx, shot, probed, req.method(), req.url())) {
+          await letOutOnce(req.method(), req.url(), "the scene lets its writes reach the local app (R-112)", true);
           return;
         }
         if (req.method() !== "GET") {
@@ -1110,8 +1205,6 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
     });
     const page = await context.newPage();
     page.setDefaultTimeout(STEP_TIMEOUT_MS);
-    // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
-    const inFlight: InFlight = new Set();
     page.on("request", (r) => inFlight.add(r));
     page.on("requestfinished", (r) => inFlight.delete(r));
     page.on("requestfailed", (r) => inFlight.delete(r));

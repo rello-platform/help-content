@@ -532,12 +532,15 @@ export interface HelpShotRef {
 /**
  * R-111: an article's video as its front matter names it. `src`, `captions` and `poster` are file names in
  * `videos/<app>/` (`<name>.mp4`, `<name>.vtt`, `<name>.webp`); the build measures the running time from the MP4 and
- * takes the transcript from the article's steps.
+ * takes the transcript from the article's steps. R-113: `section`, when given, is the id of one `##` heading of the
+ * article that holds steps: the video covers that section's steps only (its transcript, captions and chapters).
+ * Without it the video covers every step of the article.
  */
 export type HelpVideoFrontMatter = "coming-soon" | {
     src: string;
     captions: string;
     poster?: string;
+    section?: string;
     chapters: HelpVideoChapter[];
 };
 /** An article's front matter, as authored (platform spec §4.1). */

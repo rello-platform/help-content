@@ -144,6 +144,29 @@ Every scene loads its `path` afresh, unless it says `continues: true`: then it p
 left (same persona, extra origin and writes; recorded in the same run, so not with `--step`), and a value typed in one
 step is still there when a later step saves it.
 
+**R-113: a video of one section.** When an article's steps split by audience under `##` headings (the owner's steps, then
+a team loan officer's), one brand-new account sees only one of them, so a video may cover one section. The plan names
+it (`section: <the ## heading's id>` beside `article` in `shots/<app>.videos.ts`), and the plan then has one scene per
+step of that section only, `step` counting from the section's first step; captions and chapters are that section's step
+words. `--assemble` prints `section:` into the front matter block, and the build then takes the transcript from that
+section only. The build refuses a section that is not a `##` heading of the article, one that holds no steps, and a
+malformed id; the recorder refuses those too, a scene count that doesn't match the section, and a plan whose section
+differs from a ready video's front matter. The section is cut out in one place (`sectionBody`, src/build/bundle.ts).
+The bundle's video object is unchanged (R-111 point 3; no `section` key); a video without `section` covers every step,
+as before.
+
+```yaml
+video:
+  src: turn-on-your-lenders-and-set-how-youre-paid.mp4
+  captions: turn-on-your-lenders-and-set-how-youre-paid.vtt
+  poster: turn-on-your-lenders-and-set-how-youre-paid.webp
+  section: steps-on-your-own-plan-or-as-a-team-s-owner
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+```
+
 ## Publishing (P-3): every push to main, no step to remember
 
 Workers Builds runs `npm run publish:ci` (`scripts/publish-ci.mjs`) on every push to `main` (R-3). Nobody runs it

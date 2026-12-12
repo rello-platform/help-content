@@ -39,7 +39,7 @@ const BODY = [
 const CHAPTERS = "  chapters:\n    - { id: open-the-page, title: Open the page, startSeconds: 0 }\n    - { id: press-save, title: Press Save, startSeconds: 40 }";
 const READY = `video:\n  src: intro.mp4\n  captions: intro.vtt\n  poster: intro.webp\n${CHAPTERS}`;
 
-function article(video: string, type = "how-to"): string {
+function article(video: string, type = "how-to", body = BODY): string {
   return [
     "---",
     "title: Save your sample borrower",
@@ -54,12 +54,12 @@ function article(video: string, type = "how-to"): string {
     video,
     "---",
     "",
-    BODY,
+    body,
     "",
   ].join("\n");
 }
 
-function repo(video: string, files: Record<string, Buffer> = { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": WEBP }, type = "how-to"): string {
+function repo(video: string, files: Record<string, Buffer> = { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": WEBP }, type = "how-to", body = BODY): string {
   const dir = mkdtempSync(join(tmpdir(), "help-video-"));
   dirs.push(dir);
   for (const d of ["apps", "topics", "glossary", "synonyms", `articles/${APP}`, `videos/${APP}`]) mkdirSync(join(dir, d), { recursive: true });
@@ -68,7 +68,7 @@ function repo(video: string, files: Record<string, Buffer> = { "intro.mp4": mp4(
   writeFileSync(join(dir, `glossary/${APP}.yaml`), `app: ${APP}\nterms:\n  - term: Default Assumptions\n    meaning: "The sample borrower behind your rates."\n`);
   writeFileSync(join(dir, "synonyms/_shared.yaml"), "synonyms:\n  sign in: [log in]\n");
   writeFileSync(join(dir, `synonyms/${APP}.yaml`), `app: ${APP}\nsynonyms:\n  website rates: [rate widget]\n`);
-  writeFileSync(join(dir, `articles/${APP}/save-your-borrower.md`), article(video, type));
+  writeFileSync(join(dir, `articles/${APP}/save-your-borrower.md`), article(video, type, body));
   for (const [name, bytes] of Object.entries(files)) writeFileSync(join(dir, `videos/${APP}/${name}`), bytes);
   return dir;
 }
@@ -183,5 +183,90 @@ describe("R-111 point 3: the bundle's video", () => {
     const soon = build(repo("video: coming-soon", {}));
     assert.deepEqual(soon.bundle?.articles[0]?.video, { status: "coming-soon" });
     assert.match(soon.summary, /videos ready 0 of 1 slots/);
+  });
+});
+
+// ─── R-113: a video of one section ───────────────────────────────────────────────────────────────────────────────
+
+/** Two audiences in two sections, then a section with no steps (as turn-on-your-lenders-and-set-how-youre-paid). */
+const TWO = [
+  "## Steps for the owner",
+  "",
+  ':::step{title="Open the page"}',
+  "Open **My Rates** from the menu.",
+  ":::",
+  "",
+  ':::step{title="Press Save"}',
+  "Press **Save borrower**.",
+  ":::",
+  "",
+  "## Steps for a team member",
+  "",
+  ':::step{title="Find the company card"}',
+  "Find **Your company's lenders**.",
+  ":::",
+  "",
+  "## More about this",
+  "",
+  "Nothing to press here.",
+].join("\n");
+const OWNER_STEPS = [
+  { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "1. Open the page" }] }] },
+  { t: "p", c: [{ t: "text", v: "Open " }, { t: "ui", v: "My Rates" }, { t: "text", v: " from the menu." }] },
+  { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "2. Press Save" }] }] },
+  { t: "p", c: [{ t: "text", v: "Press " }, { t: "ui", v: "Save borrower" }, { t: "text", v: "." }] },
+];
+const MEMBER_STEP = [
+  { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "1. Find the company card" }] }] },
+  { t: "p", c: [{ t: "text", v: "Find " }, { t: "ui", v: "Your company's lenders" }, { t: "text", v: "." }] },
+];
+const sectioned = (section: string, chapters = CHAPTERS): string => `video:\n  src: intro.mp4\n  captions: intro.vtt\n  poster: intro.webp\n  section: ${section}\n${chapters}`;
+const ONE_CHAPTER = "  chapters:\n    - { id: find-the-company-card, title: Find the company card, startSeconds: 0 }";
+const twoSections = (video: string): string => repo(video, undefined, "how-to", TWO);
+
+/** Refused by the build (the section is a heading of the compiled body, which check:content does not compile). */
+function buildRefused(dir: string, message: RegExp): void {
+  const b = build(dir);
+  assert.equal(b.bundle, null, "a refused build writes no bundle");
+  assert.ok(b.issues.some((i) => message.test(i.message)), `build: expected ~ ${message}; got ${JSON.stringify(b.issues)}`);
+}
+
+describe("R-113: a video may cover one section of its article", () => {
+  it("names the owner's section: the transcript is that section's steps only; the bundle's shape is unchanged", () => {
+    const b = build(twoSections(sectioned("steps-for-the-owner")));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(Object.keys(video ?? {}), ["status", "src", "captions", "poster", "transcript", "durationSeconds", "chapters"]);
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, OWNER_STEPS);
+    assert.match(b.summary, /videos ready 1 of 1 slots/);
+  });
+
+  it("names the member's section: its one step, numbered from 1", () => {
+    const b = build(twoSections(sectioned("steps-for-a-team-member", ONE_CHAPTER)));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, MEMBER_STEP);
+  });
+
+  it("no section: the whole article, as before R-113", () => {
+    const b = build(twoSections(READY));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, [...OWNER_STEPS, ...MEMBER_STEP]);
+  });
+
+  it("an unknown section id is refused, naming the sections that hold steps", () => {
+    buildRefused(
+      twoSections(sectioned("steps-for-nobody")),
+      /the video's section "steps-for-nobody" is not a section of this article; a video's section is the id of a ## heading that holds steps: steps-for-the-owner, steps-for-a-team-member \(R-113\)/,
+    );
+  });
+
+  it("a section that holds no steps is refused", () => {
+    buildRefused(twoSections(sectioned("more-about-this")), /the video's section "more-about-this" holds no steps; .*steps-for-the-owner, steps-for-a-team-member \(R-113\)/);
+  });
+
+  it("a section id that isn't lowercase words joined by hyphens is refused by check:content and the build", () => {
+    refused(twoSections(sectioned("Steps_For_The_Owner")), "video.section", /must be the id of a ## heading: lowercase words joined by hyphens/);
   });
 });

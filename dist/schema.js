@@ -576,10 +576,10 @@ function validateVideo(v, type, out) {
     if (v === "coming-soon")
         return "coming-soon";
     if (!isObj(v)) {
-        out.add("video", "must be coming-soon or { src, captions, poster?, chapters }");
+        out.add("video", "must be coming-soon or { src, captions, poster?, section?, chapters }");
         return null;
     }
-    onlyKeys(v, ["src", "captions", "poster", "chapters"], "video", out);
+    onlyKeys(v, ["src", "captions", "poster", "section", "chapters"], "video", out);
     const src = str(v, "src", "video", out);
     const captions = str(v, "captions", "video", out);
     const poster = v.poster === undefined ? undefined : str(v, "poster", "video", out);
@@ -591,10 +591,17 @@ function validateVideo(v, type, out) {
             named = false;
         }
     }
+    // R-113: one section of the article, by its ## heading's id. That the heading exists and holds steps needs the
+    // compiled body, so the build checks it (src/build/bundle.ts).
+    const section = v.section === undefined ? undefined : str(v, "section", "video", out);
+    if (section !== undefined && !CHAPTER_ID_PATTERN.test(section)) {
+        out.add(join("video", "section"), `must be the id of a ## heading: lowercase words joined by hyphens (got ${JSON.stringify(section)})`);
+        named = false;
+    }
     const chapters = chapterList(v.chapters, out);
-    if (src === undefined || captions === undefined || chapters === undefined || !named)
+    if (src === undefined || captions === undefined || chapters === undefined || !named || (v.section !== undefined && section === undefined))
         return null;
-    return { src, captions, ...(poster !== undefined ? { poster } : {}), chapters };
+    return { src, captions, ...(poster !== undefined ? { poster } : {}), ...(section !== undefined ? { section } : {}), chapters };
 }
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */
 export function validateFrontMatter(raw, file, ctx) {

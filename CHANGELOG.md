@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (prompt 293, R-113: a video may cover one section of its article)
+
+- A video may name one `##` section of its article (`section:` in the front matter, and in the video plan). The plan then
+  has one scene per step of that section only; captions, chapters and the bundle's transcript are that section's step
+  words. The build refuses an unknown section id, a section with no steps and a malformed id; the recorder also refuses
+  a scene count that doesn't match the section and a plan whose section differs from a ready video's front matter. A
+  video with no section covers every step, exactly as before: the five ready videos build byte-identical. The bundle
+  contract (R-111 point 3) is unchanged.
+- turn-on-your-lenders-and-set-how-youre-paid has its video: the owner's section (steps 1 to 6), a brand-new account
+  turning on two lenders and saving its pay (R-112, R-113).
+
 ## Unreleased (prompt 292: Growth's next help videos, batch 1)
 
 - A video scene may say `continues: true`: it picks up the previous scene's page where it left off, with no reload, so a

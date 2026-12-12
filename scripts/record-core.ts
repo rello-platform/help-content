@@ -23,7 +23,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
-import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList } from "../src/types.js";
+import { sectionBody, stepSections } from "../src/build/bundle.js";
+import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
 import { checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
@@ -91,6 +92,12 @@ export interface HelpVideoPlan {
   /** The article slug. */
   article: string;
   /**
+   * R-113: the id of one `##` section of the article (one audience's steps). The plan then has one scene per step of
+   * that section only, `step` counts from the section's first step, and the captions and chapters are that section's
+   * step words. The article's front matter names the same section once the video is ready. Left out: every step.
+   */
+  section?: string;
+  /**
    * Paths on the app the app requests by itself (an event beacon, a dev tool), which the fence aborts and which draw
    * nothing. A click whose window aborts any other non-GET fails its scene. They stay aborted either way.
    */
@@ -111,8 +118,26 @@ const typeOk = (t: unknown): boolean => typeof t === "string" && t.length > 0 &&
 const frameTargetOk = (t: unknown): boolean =>
   isObj(t) && ((Object.keys(t).join() === "text" && nonEmpty(t.text)) || (Object.keys(t).sort().join() === "name,role" && nonEmpty(t.role) && nonEmpty(t.name)));
 
+/** How many steps a video of `slug` covers: the article's, or (R-113) one section's; null when it is not an article with steps. */
+export type StepCount = (slug: string, section?: string) => number | null | { refused: string };
+
+/** The step counts of a built bundle's articles (how-to and getting-started), for validateVideoList. */
+export function stepCounter(articles: { slug: string; type: string; body: HelpBlock[] }[]): StepCount {
+  return (slug, section) => {
+    const a = articles.find((x) => x.slug === slug);
+    if (!a || (a.type !== "how-to" && a.type !== "getting-started")) return null;
+    const words = stepWords(a, section);
+    if (words === null) return { refused: `"${section ?? ""}" is not a section of ${slug}; the sections that hold steps are ${stepSections(a.body).join(", ") || "none"} (R-113)` };
+    if (words.length === 0) return section === undefined ? null : { refused: `"${section}" holds no steps in ${slug}; the sections that hold steps are ${stepSections(a.body).join(", ") || "none"} (R-113)` };
+    return words.length;
+  };
+}
+
+/** R-113: a section id is a `##` heading's id: lowercase words joined by hyphens. */
+const SECTION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 /** Checks a plan against the shot list (personas, extra origin) and the article's step count. Unknown keys are errors. */
-export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: (slug: string) => number | null): Checked<HelpVideoList> {
+export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: StepCount): Checked<HelpVideoList> {
   const errors: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ["the video list must be { app, videos }"] };
   for (const k of Object.keys(raw)) if (!["app", "videos"].includes(k)) errors.push(`unknown key "${k}"`);
@@ -121,10 +146,16 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
   raw.videos.forEach((v, i) => {
     const at = `videos[${i}]`;
     if (!isObj(v)) return void errors.push(`${at} must be { article, scenes }`);
-    for (const k of Object.keys(v)) if (!["article", "quiet", "scenes"].includes(k)) errors.push(`${at}: unknown key "${k}"`);
+    for (const k of Object.keys(v)) if (!["article", "quiet", "section", "scenes"].includes(k)) errors.push(`${at}: unknown key "${k}"`);
     if (v.quiet !== undefined && (!Array.isArray(v.quiet) || !v.quiet.every((q) => typeof q === "string" && /^\/[^?#\s]*$/.test(q)))) errors.push(`${at}.quiet must be a list of app paths (no query)`);
-    const steps = typeof v.article === "string" ? stepCount(v.article) : null;
-    if (steps === null) return void errors.push(`${at}.article: ${JSON.stringify(v.article)} is not an article with steps in this app`);
+    if (v.section !== undefined && (typeof v.section !== "string" || !SECTION_ID.test(v.section))) return void errors.push(`${at}.section must be the id of a ## heading: lowercase words joined by hyphens (got ${JSON.stringify(v.section)})`);
+    const section = v.section as string | undefined;
+    const counted = typeof v.article === "string" ? stepCount(v.article, section) : null;
+    if (counted === null) return void errors.push(`${at}.article: ${JSON.stringify(v.article)} is not an article with steps in this app`);
+    if (typeof counted === "object") return void errors.push(`${at}.section: ${counted.refused}`);
+    const steps = counted;
+    // R-113: the words a refusal uses for what the video covers.
+    const covers = section === undefined ? String(v.article) : `section "${section}" of ${String(v.article)}`;
     if (!Array.isArray(v.scenes)) return void errors.push(`${at}.scenes must be a list`);
     let posters = 0;
     const seen: number[] = [];
@@ -139,7 +170,7 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
         else if (!isObj(prev)) errors.push(`${sat}.continues: the first scene has no page to continue`);
         else if (prev.persona !== sc.persona || prev.extraOrigin !== sc.extraOrigin || prev.writes !== sc.writes) errors.push(`${sat}.continues: a scene that continues keeps the previous scene's persona, extraOrigin and writes`);
       }
-      if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${String(v.article)} (1 to ${steps})`);
+      if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${covers} (1 to ${steps})`);
       else seen.push(sc.step);
       if (typeof sc.persona !== "string" || shots.personas[sc.persona] === undefined) errors.push(`${sat}.persona must be a persona key of the shot list`);
       if (typeof sc.path !== "string" || !sc.path.startsWith("/")) errors.push(`${sat}.path must start with /`);
@@ -172,14 +203,26 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
         else if (WRITE_SHAPES.has(shape) && sc.writes !== "local") errors.push(`${aat}: ${shape.replace(/,/g, " + ")} writes, so its scene needs writes: "local" (R-112)`);
       });
     });
+    if (section !== undefined && v.scenes.length !== steps) errors.push(`${at}: ${v.scenes.length} scenes, but ${covers} has ${steps} steps: one scene per step of the section (R-113)`);
     for (let s = 1; s <= steps; s++) {
       const n = seen.filter((x) => x === s).length;
-      if (n !== 1) errors.push(`${at}: step ${s} has ${n} scenes; every step of the article has exactly one (R-111: the video shows every step and no other)`);
+      if (n !== 1) errors.push(section === undefined ? `${at}: step ${s} has ${n} scenes; every step of the article has exactly one (R-111: the video shows every step and no other)` : `${at}: step ${s} of section "${section}" has ${n} scenes; every step of the section has exactly one (R-113)`);
     }
     if (seen.some((x, k) => k > 0 && x < (seen[k - 1] ?? 0))) errors.push(`${at}: scenes must follow the article's step order`);
     if (posters !== 1) errors.push(`${at}: exactly one action is the poster (has ${posters})`);
   });
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: raw as unknown as HelpVideoList };
+}
+
+/**
+ * R-113: the plan's section and the article's front matter must name the same one once the video is ready (while it is
+ * coming soon, the front matter names none yet; the assembler prints the section into the block it writes). The reason
+ * they differ, or null.
+ */
+export function sectionMismatch(planSection: string | undefined, video: HelpVideoFrontMatter | null): string | null {
+  if (video === null || video === "coming-soon" || video.section === planSection) return null;
+  if (planSection === undefined) return `the plan names no section but the article's front matter names "${video.section ?? ""}" (R-113)`;
+  return `the plan names section "${planSection}" but the article's front matter names ${video.section === undefined ? "none" : `"${video.section}"`} (R-113)`;
 }
 
 // ─── Captions: the article's own step words ──────────────────────────────────────────────────────────────────────
@@ -188,10 +231,15 @@ function inlineText(c: HelpInline[]): string {
   return c.map((i) => ("v" in i ? i.v : "c" in i ? inlineText(i.c) : "")).join("");
 }
 
-/** Each step of the article: its title, and its body as sentences (pictures left out). */
-export function stepWords(article: { body: HelpBlock[] }): { title: string; sentences: string[] }[] {
+/**
+ * Each step of the article, or (R-113) of one `##` section of it: its title, and its body as sentences (pictures left
+ * out). null when the article has no section with that id.
+ */
+export function stepWords(article: { body: HelpBlock[] }, section?: string): { title: string; sentences: string[] }[] | null {
+  const body = sectionBody(article.body, section);
+  if (body === null) return null;
   const out: { title: string; sentences: string[] }[] = [];
-  for (const block of article.body) {
+  for (const block of body) {
     if (block.t !== "steps") continue;
     for (const s of block.items) {
       const text = s.body
@@ -387,7 +435,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   if (!plan) return refuse(`no video plan for ${opts.article} in shots/${opts.list.app}.videos.ts`);
   const article = opts.bundle.articles.find((a) => a.slug === opts.article);
   if (!article) return refuse(`${opts.article} is not in the built bundle`);
-  const words = stepWords(article);
+  const words = stepWords(article, plan.section);
+  if (words === null) return refuse(`${opts.article} has no section "${plan.section ?? ""}" (R-113)`);
   const base = checkBase(opts.list, { https: opts.https === true });
   if (!base.ok) return refuse(base.errors.join("; "));
   const origin = base.value;
@@ -767,7 +816,7 @@ export async function assembleVideo(opts: { root: string; app: string; article: 
     await browser.close().catch((err: unknown) => console.error(`[record] closing Chromium failed: ${err instanceof Error ? err.message : String(err)}`));
   }
   lines.push(`ASSEMBLED videos/${opts.app}/${opts.article}.{mp4,vtt,webp}: ${planned} s, ${cues.length} captions, ${chapters.length} chapters, poster ${poster}`);
-  lines.push("FRONT MATTER:", "video:", `  src: ${opts.article}.mp4`, `  captions: ${opts.article}.vtt`, `  poster: ${opts.article}.webp`, "  chapters:");
+  lines.push("FRONT MATTER:", "video:", `  src: ${opts.article}.mp4`, `  captions: ${opts.article}.vtt`, `  poster: ${opts.article}.webp`, ...(opts.plan.section ? [`  section: ${opts.plan.section}`] : []), "  chapters:");
   for (const c of chapters) lines.push(`    - { id: ${c.id}, title: ${JSON.stringify(c.title)}, startSeconds: ${c.startSeconds} }`);
   return { code: 0, lines, durationSeconds: planned, chapters };
 }

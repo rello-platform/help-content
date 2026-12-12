@@ -690,5 +690,123 @@ export default {
         },
       ],
     },
+    {
+      // Growth #2 (R-113): the owner's section only (steps 1-6); a team loan officer's steps keep their written guide.
+      // megan-rates as seeded: its sample borrower saved (the before-you-start), no lender, no pay (prompt 293 C). The
+      // made-up lenders and the markup (1) are the pictures' (pfp.my-rates.pay-editor). Steps 2-5 continue step 1's page.
+      article: "turn-on-your-lenders-and-set-how-youre-paid",
+      section: "steps-on-your-own-plan-or-as-a-team-s-owner",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/rates']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-add-lender']" },
+            { point: "[data-help='my-rates-add-lender'] h2", say: true },
+            { point: "[data-help='my-rates-add-lender'] input[type='search']", say: true },
+            { type: "Alder", into: "[data-help='my-rates-add-lender'] input[type='search']" },
+            { click: "button[aria-label='Add Alder Ridge Lending']" },
+            { scrollTo: "[data-help='comp']" },
+            { point: "[data-help='my-rates-first-lender']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // A new lender's pay settings are already open, so its name is pointed at, not pressed (it would close them).
+            { point: "[data-help='my-rates-first-lender']", say: true },
+            { point: "[data-help='my-rates-pay-editor']", say: true },
+            { hold: 0.6, say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='my-rates-pay-editor'] label:has(input[value='LPC'])", say: true },
+            { click: "[data-help='my-rates-pay-editor'] input[value='LPC']", say: true },
+            { type: "1", into: "[data-help='my-rates-pay-editor'] input[type='number']" },
+            { point: "[data-help='my-rates-pay-editor'] label:has(input[value='BPC'])", say: true },
+            { hold: 0.6, say: true },
+            { hold: 0.6, say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='my-rates-pay-editor'] button:has-text('Save and turn on')", say: true },
+            { waitFor: "[data-help='my-rates-pay-editor'] button:has-text('Saved')" },
+            // The pointer goes to the lender's row, beside its "On" line, never over the words it names.
+            { point: "[data-help='my-rates-first-lender']", say: true },
+            { hold: 0.6, say: true },
+            { hold: 0.6, say: true },
+          ],
+        },
+        {
+          // Step 6 loads My Rates afresh: nothing typed carries over from step 5 (it saved), and on a long continued page
+          // the local next dev reloaded it mid-save (takes 2-4 of prompt 293, a document GET in the server log), which
+          // dropped the second lender's turn-on.
+          step: 6,
+          persona: "rates",
+          path: "/dashboard/rates",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='my-rates-add-lender']" },
+            { point: "[data-help='my-rates-add-lender'] input[type='search']", say: true },
+            { type: "Desert", into: "[data-help='my-rates-add-lender'] input[type='search']" },
+            { click: "button[aria-label='Add Desert Willow Mortgage Co.']" },
+            { scrollTo: "[data-help='comp']" },
+            { type: "1", into: "li[data-lender-chip]:has-text('Desert Willow Mortgage Co.') input[type='number']" },
+            { click: "li[data-lender-chip]:has-text('Desert Willow Mortgage Co.') button:has-text('Save and turn on')" },
+            { waitFor: "li[data-lender-chip]:has-text('Desert Willow Mortgage Co.') [data-chip-on]" },
+            { hold: 1.5 },
+            { scrollTo: "[data-help='comp']" },
+            // × is pointed at, never pressed: the end shot is both lenders on.
+            { point: "button[aria-label='Turn Alder Ridge Lending off']", say: true },
+            // End shot and poster (Growth: the lenders listed as on, with the pay saved): the pointer rests on the card's
+            // heading, so both "On" lines and the second lender's saved pay are clear.
+            { point: "[data-help='comp'] h2", poster: true },
+            { hold: 2 },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies HelpVideoList;

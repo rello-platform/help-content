@@ -26,7 +26,30 @@ shots:
   - id: pfp.my-rates.pay-editor
   - id: pfp.my-rates.team-lenders
   - id: pfp.my-rates.team-lenders-member
-video: coming-soon
+video:
+  src: turn-on-your-lenders-and-set-how-youre-paid.mp4
+  captions: turn-on-your-lenders-and-set-how-youre-paid.vtt
+  poster: turn-on-your-lenders-and-set-how-youre-paid.webp
+  section: steps-on-your-own-plan-or-as-a-team-s-owner
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+    - id: add-a-lender
+      title: "Add a lender"
+      startSeconds: 13
+    - id: open-its-pay-settings
+      title: "Open its pay settings"
+      startSeconds: 34
+    - id: pick-how-youre-paid
+      title: "Pick how you're paid"
+      startSeconds: 49
+    - id: turn-the-lender-on
+      title: "Turn the lender on"
+      startSeconds: 77
+    - id: add-the-rest-of-your-lenders
+      title: "Add the rest of your lenders"
+      startSeconds: 103
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made

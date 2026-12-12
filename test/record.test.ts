@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
-import { assembleVideo, readingMs, runRecord, stepWords, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 import videoPlans from "../shots/pathfinder-pro.videos.js";
 
@@ -154,6 +154,77 @@ describe("record: captions are the article's step words (R-88)", () => {
   test("a caption stays up long enough to read, never under 2.2 s", () => {
     assert.equal(readingMs("Short."), 2200);
     assert.equal(readingMs("one two three four five six seven eight nine ten"), 700 + 10 * 330);
+  });
+});
+
+describe("record: a video of one section (R-113)", () => {
+  const h2 = (id: string) => ({ t: "h2" as const, id, c: [{ t: "text" as const, v: id }] });
+  const two = {
+    slug: "two-audiences",
+    type: "how-to",
+    body: [
+      p("Before you start."),
+      h2("for-the-owner"),
+      { t: "steps", items: [{ title: "Open My Rates", body: [p("Choose My Rates.")] }, { title: "Add a lender", body: [p("Press Add.")] }] },
+      h2("for-a-member"),
+      { t: "steps", items: [{ title: "Find the company card", body: [p("Find it.")] }] },
+      h2("more-about-this"),
+      p("No steps here."),
+    ],
+  } as unknown as HelpArticle;
+  const count = stepCounter([two, { ...article, type: "explainer", slug: "an-explainer" } as unknown as HelpArticle]);
+  const sectionPlan = (section: string | undefined, scenes: HelpVideoScene[]): HelpVideoList => ({ app: APP, videos: [{ article: "two-audiences", ...(section !== undefined ? { section } : {}), scenes }] });
+  const owner = [scene(1, { actions: [{ hold: 1, poster: true }] }), scene(2)];
+
+  test("stepWords takes one section's steps; an unknown section is null; no section is every step", () => {
+    assert.deepEqual(stepWords(two, "for-the-owner")?.map((s) => s.title), ["Open My Rates", "Add a lender"]);
+    assert.deepEqual(stepWords(two, "for-a-member")?.map((s) => s.title), ["Find the company card"]);
+    assert.deepEqual(stepWords(two, "more-about-this"), []);
+    assert.equal(stepWords(two, "nope"), null);
+    assert.deepEqual(stepWords(two)?.map((s) => s.title), ["Open My Rates", "Add a lender", "Find the company card"]);
+  });
+
+  test("a plan naming a section needs one scene per step of that section only", () => {
+    const r = validateVideoList(sectionPlan("for-the-owner", owner), shots(), count);
+    assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+    const member = validateVideoList(sectionPlan("for-a-member", [scene(1, { actions: [{ hold: 1, poster: true }] })]), shots(), count);
+    assert.equal(member.ok, true, member.ok ? "" : member.errors.join("; "));
+  });
+
+  test("control: the same two scenes with no section are refused (the article has three steps)", () => {
+    const r = validateVideoList(sectionPlan(undefined, owner), shots(), count);
+    assert.match(r.ok ? "" : r.errors.join("\n"), /step 3 has 0 scenes; every step of the article has exactly one/);
+  });
+
+  test("a scene count that doesn't match the section is refused, with the counts", () => {
+    const r = validateVideoList(sectionPlan("for-the-owner", [...owner, scene(3)]), shots(), count);
+    const errors = r.ok ? "" : r.errors.join("\n");
+    assert.match(errors, /videos\[0\]: 3 scenes, but section "for-the-owner" of two-audiences has 2 steps: one scene per step of the section \(R-113\)/);
+    assert.match(errors, /scenes\[2\]\.step must be a step of section "for-the-owner" of two-audiences \(1 to 2\)/);
+    const short = validateVideoList(sectionPlan("for-the-owner", [scene(1, { actions: [{ hold: 1, poster: true }] })]), shots(), count);
+    assert.match(short.ok ? "" : short.errors.join("\n"), /1 scenes, but section "for-the-owner" of two-audiences has 2 steps/);
+  });
+
+  test("an unknown section, a section with no steps, and a malformed section are refused by name", () => {
+    const unknown = validateVideoList(sectionPlan("nope", owner), shots(), count);
+    assert.match(unknown.ok ? "" : unknown.errors.join("\n"), /videos\[0\]\.section: "nope" is not a section of two-audiences; the sections that hold steps are for-the-owner, for-a-member \(R-113\)/);
+    const empty = validateVideoList(sectionPlan("more-about-this", owner), shots(), count);
+    assert.match(empty.ok ? "" : empty.errors.join("\n"), /videos\[0\]\.section: "more-about-this" holds no steps in two-audiences/);
+    const bad = validateVideoList(sectionPlan("For_The_Owner", owner), shots(), count);
+    assert.match(bad.ok ? "" : bad.errors.join("\n"), /videos\[0\]\.section must be the id of a ## heading: lowercase words joined by hyphens/);
+    const explainer = validateVideoList({ app: APP, videos: [{ article: "an-explainer", scenes: owner }] }, shots(), count);
+    assert.match(explainer.ok ? "" : explainer.errors.join("\n"), /is not an article with steps in this app/);
+  });
+
+  test("the plan's section and the article's front matter must agree once the video is ready", () => {
+    const ready = { src: "a.mp4", captions: "a.vtt", chapters: [] };
+    assert.equal(sectionMismatch("for-the-owner", "coming-soon"), null);
+    assert.equal(sectionMismatch("for-the-owner", null), null);
+    assert.equal(sectionMismatch("for-the-owner", { ...ready, section: "for-the-owner" }), null);
+    assert.equal(sectionMismatch(undefined, ready), null);
+    assert.match(sectionMismatch("for-the-owner", ready) ?? "", /the plan names section "for-the-owner" but the article's front matter names none/);
+    assert.match(sectionMismatch(undefined, { ...ready, section: "for-a-member" }) ?? "", /the plan names no section but the article's front matter names "for-a-member"/);
+    assert.match(sectionMismatch("for-the-owner", { ...ready, section: "for-a-member" }) ?? "", /the plan names section "for-the-owner" but the article's front matter names "for-a-member"/);
   });
 });
 
@@ -307,5 +378,11 @@ describe("record: assembling the video (R-111)", () => {
     assert.match(vtt.toString("utf8"), /00:00:0\d\.\d{3} --> .*\n1\. Open the menu\n/);
     assert.match(vtt.toString("utf8"), /\n2\. Find Save changes\n/);
     assert.equal(isWebP(new Uint8Array(readFileSync(join(work, "videos", APP, `${SLUG}.webp`)))), true);
+    // R-113: no section, no section line; a plan with a section prints it in the front matter, before the chapters.
+    assert.equal(r.lines.some((l) => /^  section:/.test(l)), false);
+    const s = await assembleVideo({ root: work, app: APP, article: SLUG, plan: { ...p0, section: "for-the-owner" }, titles: ["Open the menu", "Find Save changes"], work });
+    assert.equal(s.code, 0, s.lines.join("\n"));
+    const fm = s.lines.slice(s.lines.indexOf("FRONT MATTER:") + 1);
+    assert.deepEqual(fm.slice(0, 6), ["video:", `  src: ${SLUG}.mp4`, `  captions: ${SLUG}.vtt`, `  poster: ${SLUG}.webp`, "  section: for-the-owner", "  chapters:"]);
   });
 });

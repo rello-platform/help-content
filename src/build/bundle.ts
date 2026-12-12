@@ -110,6 +110,30 @@ export const COMPILER: Compiler = { body: compileBody, inlineText: compileInline
  * R-111: a ready video's transcript is the article's own steps (R-88: the steps are the truth), never typed apart from
  * them: each step's title in bold, then its body. Pictures and "Take me there" stay with the article.
  */
+/**
+ * R-113: the blocks of one `##` section of an article body, from just after the heading whose id is `section` up to the
+ * next `##` heading (or the end). With no section, the whole body. null when no `##` heading has that id. The one place
+ * a section is cut out: the bundle's transcript (below) and the recorder's captions and chapters
+ * (scripts/record-core.ts stepWords) both read it.
+ */
+export function sectionBody(body: HelpBlock[], section: string | undefined): HelpBlock[] | null {
+  if (section === undefined) return body;
+  const at = body.findIndex((b) => b.t === "h2" && b.id === section);
+  if (at === -1) return null;
+  const next = body.findIndex((b, i) => i > at && b.t === "h2");
+  return body.slice(at + 1, next === -1 ? body.length : next);
+}
+
+/** R-113: the ids of the `##` sections that hold steps, in order (a refusal names them). */
+export function stepSections(body: HelpBlock[]): string[] {
+  const out: string[] = [];
+  for (const b of body) {
+    if (b.t !== "h2") continue;
+    if (sectionBody(body, b.id)?.some((x) => x.t === "steps" && x.items.length > 0)) out.push(b.id);
+  }
+  return out;
+}
+
 export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
   const out: HelpBlock[] = [];
   for (const block of body) {
@@ -221,13 +245,21 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       if (!measured) {
         issues.push({ file: la.file, line: null, path: "video.src", rule: "schema", message: "the video's files were not measured, so its running time is unknown; nothing is written" });
       } else {
+        // R-113: a video that names a section covers that section's steps only; with none, the whole article.
+        const section = fm.video.section;
+        const covered = sectionBody(body, section);
+        const named = `a video's section is the id of a ## heading that holds steps: ${stepSections(body).join(", ") || "(this article has none)"} (R-113)`;
         const chapters = fm.video.chapters.map((c, i) => ({ id: c.id, title: emit(c.title, la.file, `video.chapters[${i}].title`), startSeconds: c.startSeconds }));
-        video = {
+        if (covered === null) {
+          issues.push({ file: la.file, line: null, path: "video.section", rule: "schema", message: `the video's section "${section ?? ""}" is not a section of this article; ${named}` });
+        } else if (section !== undefined && !covered.some((b) => b.t === "steps" && b.items.length > 0)) {
+          issues.push({ file: la.file, line: null, path: "video.section", rule: "schema", message: `the video's section "${section ?? ""}" holds no steps; ${named}` });
+        } else video = {
           status: "ready",
           src: measured.src,
           captions: measured.captions,
           ...(measured.poster ? { poster: measured.poster } : {}),
-          transcript: transcriptOf(body),
+          transcript: transcriptOf(covered),
           durationSeconds: measured.durationSeconds,
           chapters,
         };

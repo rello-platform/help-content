@@ -15,8 +15,8 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildApp, readGit } from "./build.js";
-import { todayUtc } from "./load-content.js";
-import { assembleVideo, runRecord, stepWords, validateVideoList } from "./record-core.js";
+import { loadApp, todayUtc } from "./load-content.js";
+import { assembleVideo, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList } from "./record-core.js";
 import { validateShotList } from "./shoot-core.js";
 
 const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--assemble]";
@@ -60,15 +60,16 @@ async function main(argv: string[]): Promise<number> {
     return 1;
   }
   const bundle = built.bundle;
-  const steps = (slug: string): number | null => {
-    const a = bundle.articles.find((x) => x.slug === slug);
-    if (!a || (a.type !== "how-to" && a.type !== "getting-started")) return null;
-    const n = stepWords(a).length;
-    return n > 0 ? n : null;
-  };
-  const videos = validateVideoList(((await import(pathToFileURL(videoFile).href)) as { default?: unknown }).default, list.value, steps);
+  const videos = validateVideoList(((await import(pathToFileURL(videoFile).href)) as { default?: unknown }).default, list.value, stepCounter(bundle.articles));
   if (!videos.ok) {
     for (const e of videos.errors) console.error(`shots/${app}.videos.ts: ${e}`);
+    return 2;
+  }
+  // R-113: a ready video's front matter and its plan name the same section (the bundle doesn't carry it; the front matter does).
+  const frontMatter = loadApp(root, app, todayUtc()).library?.articles.find((x) => x.slug === article)?.frontMatter;
+  const mismatch = sectionMismatch(videos.value.videos.find((v) => v.article === article)?.section, frontMatter?.video ?? null);
+  if (mismatch) {
+    console.error(`record: ${article}: ${mismatch}`);
     return 2;
   }
   if (argv.includes("--assemble")) {
@@ -78,7 +79,12 @@ async function main(argv: string[]): Promise<number> {
       console.error(`record: no plan or article ${article}`);
       return 2;
     }
-    const r = await assembleVideo({ root, app, article, plan, titles: stepWords(a).map((s) => s.title), work });
+    const titles = stepWords(a, plan.section);
+    if (!titles) {
+      console.error(`record: ${article} has no section "${plan.section ?? ""}" (R-113)`);
+      return 2;
+    }
+    const r = await assembleVideo({ root, app, article, plan, titles: titles.map((s) => s.title), work });
     for (const l of r.lines) console.log(l);
     return r.code;
   }

@@ -18,7 +18,32 @@ quickAnswer: >-
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
   - id: pfp.my-rates.sample-borrower
-video: coming-soon
+video:
+  src: set-the-sample-borrower-behind-your-rates.mp4
+  captions: set-the-sample-borrower-behind-your-rates.vtt
+  poster: set-the-sample-borrower-behind-your-rates.webp
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+    - id: find-your-sample-borrower
+      title: "Find your sample borrower"
+      startSeconds: 13
+    - id: type-the-loan-amount
+      title: "Type the loan amount"
+      startSeconds: 29
+    - id: type-the-down-payment
+      title: "Type the down payment"
+      startSeconds: 44
+    - id: type-the-credit-score
+      title: "Type the credit score"
+      startSeconds: 60
+    - id: check-the-other-details
+      title: "Check the other details"
+      startSeconds: 73
+    - id: save-it
+      title: "Save it"
+      startSeconds: 91
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

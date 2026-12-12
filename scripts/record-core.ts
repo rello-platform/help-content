@@ -26,6 +26,8 @@ import { readMp4 } from "../src/build/video.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList } from "../src/types.js";
 import { checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
+type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
+
 // ─── The plan ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Marks the frame a scene ends an action on as the video's poster (exactly one per plan). */
@@ -75,6 +77,13 @@ export interface HelpVideoScene {
    * Every other origin stays refused (R-102). Without it the scene lets no write out and a click that writes fails.
    */
   writes?: "local";
+  /**
+   * The scene picks up the previous scene's page where it left off, with no reload: a value typed in one step and saved
+   * in a later one (an NMLS typed in step 3, ticked states in 4, saved in 5) is still in the field, as it is for the
+   * person doing it. `path` is not loaded again. Only after the scene just before it in the plan, recorded in the same
+   * run, with the same persona, extra origin and writes; never on the first scene.
+   */
+  continues?: true;
   actions: HelpVideoAction[];
 }
 
@@ -122,8 +131,14 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
     v.scenes.forEach((sc, j) => {
       const sat = `${at}.scenes[${j}]`;
       if (!isObj(sc)) return void errors.push(`${sat} must be a scene`);
-      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "writes", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
+      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "writes", "continues", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
       if (sc.writes !== undefined && sc.writes !== "local") errors.push(`${sat}.writes must be "local" or left out`);
+      if (sc.continues !== undefined) {
+        const prev: unknown = j > 0 ? (v.scenes as unknown[])[j - 1] : undefined;
+        if (sc.continues !== true) errors.push(`${sat}.continues must be true or left out`);
+        else if (!isObj(prev)) errors.push(`${sat}.continues: the first scene has no page to continue`);
+        else if (prev.persona !== sc.persona || prev.extraOrigin !== sc.extraOrigin || prev.writes !== sc.writes) errors.push(`${sat}.continues: a scene that continues keeps the previous scene's persona, extraOrigin and writes`);
+      }
       if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${String(v.article)} (1 to ${steps})`);
       else seen.push(sc.step);
       if (typeof sc.persona !== "string" || shots.personas[sc.persona] === undefined) errors.push(`${sat}.persona must be a persona key of the shot list`);
@@ -409,12 +424,39 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     log(`RECORD FAILED: Chromium did not start (${err instanceof Error ? err.message : String(err)})`);
     return run;
   }
+  /** The page a scene left open for the next scene, which continues it (`continues`). */
+  type Carry = { step: number; context: FencedPage; shot: HelpShot; aborted: string[]; allowed: string[]; at: { x: number; y: number } };
+  let carry: Carry | null = null;
+  const closeCarry = async (): Promise<void> => {
+    if (carry === null) return;
+    const c = carry;
+    carry = null;
+    await c.context.context.close().catch((err: unknown) => console.error(`[record] closing the context kept after step ${c.step} failed: ${err instanceof Error ? err.message : String(err)}`));
+  };
   try {
-    for (const sc of todo) {
-      const sceneAborted: string[] = [];
-      const allowed: string[] = [];
+    for (const [ti, sc] of todo.entries()) {
+      const planIndex = plan.scenes.indexOf(sc);
+      const before = planIndex > 0 ? plan.scenes[planIndex - 1] : undefined;
+      const nextSc = todo[ti + 1];
+      // This scene's page stays open only for the scene right after it in the plan, recorded next in this run.
+      const keepOpen = nextSc !== undefined && nextSc.continues === true && plan.scenes.indexOf(nextSc) === planIndex + 1;
+      if (sc.continues === true && (carry === null || before === undefined || carry.step !== before.step)) {
+        const reason = `it continues step ${before?.step ?? "?"}, which was not recorded just before it in this run (record the steps together, without --step)`;
+        await closeCarry();
+        run.failed.push({ step: sc.step, reason });
+        log(`FAILED step ${sc.step}: ${reason}`);
+        continue;
+      }
+      if (sc.continues !== true) await closeCarry();
+      const kept: Carry | null = sc.continues === true ? carry : null;
+      carry = null;
+      const sceneAborted: string[] = kept ? kept.aborted : [];
+      const allowed: string[] = kept ? kept.allowed : [];
+      // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
+      sceneAborted.length = 0;
+      allowed.length = 0;
       const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] } } : {}) };
-      const shot: HelpShot = {
+      const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
         path: sc.path,
@@ -426,13 +468,18 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         ...(sc.hide ? { hide: sc.hide } : {}),
         ...(sc.extraOrigin ? { extraOrigin: sc.extraOrigin } : {}),
       };
+      // A continued page's fence reads the shot it was opened with (its log names shot.id): make that object this scene's.
+      const shot: HelpShot = kept ? Object.assign(kept.shot, fresh) : fresh;
+      if (kept && fresh.hide === undefined) delete shot.hide;
       const dir = join(opts.work, opts.article, `scene-${sc.step}`);
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
       const size = opts.list.widths.desktop;
-      const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, "desktop", size, 1);
+      const opened: FencedPage = kept ? kept.context : await openFencedPage(ctx, shot, "desktop", size, 1);
+      const { context, page, inFlight, stayOn } = opened;
+      let sceneOk = false;
       // R-112: a Copy button writes to the clipboard; the page may, as in a person's browser. Only in a writes scene.
-      if (sc.writes === "local") {
+      if (sc.writes === "local" && !kept) {
         for (const o of [origin, ...(sc.extraOrigin ? [sc.extraOrigin] : [])]) {
           await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: o }).catch((err: unknown) => console.error(`[record] clipboard permission for ${o} failed: ${err instanceof Error ? err.message : String(err)}`));
         }
@@ -448,7 +495,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         pending: step ? [`${sc.step}. ${step.title}`, ...step.sentences] : [],
         // The pointer starts in the right-hand gutter, over nothing: started over the page, it hovered whatever link was
         // there (on the Get started card, another step's) while the next caption named this one.
-        at: { x: size.width - 70, y: Math.round(size.height * 0.5) },
+        at: kept ? kept.at : { x: size.width - 70, y: Math.round(size.height * 0.5) },
         poster: null,
         t: 0,
         capture: async () => {
@@ -461,12 +508,17 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         },
       };
       try {
-        const res = await page.goto(`${origin}${sc.path}`, { waitUntil: "load" }).catch((err: unknown) => {
-          throw new ShotFailure(`GET ${sc.path} failed: ${err instanceof Error ? err.message : String(err)}`);
-        });
-        if (!res || res.status() >= 400) throw new ShotFailure(`GET ${sc.path} answered ${res?.status() ?? "nothing"}`);
-        stayOn(`GET ${sc.path}`);
-        await settle(`GET ${sc.path}`);
+        if (kept) {
+          // `continues`: the page as the previous step left it (typed values unsaved, the pointer where it was).
+          await settle(`continuing step ${kept.step}`);
+        } else {
+          const res = await page.goto(`${origin}${sc.path}`, { waitUntil: "load" }).catch((err: unknown) => {
+            throw new ShotFailure(`GET ${sc.path} failed: ${err instanceof Error ? err.message : String(err)}`);
+          });
+          if (!res || res.status() >= 400) throw new ShotFailure(`GET ${sc.path} answered ${res?.status() ?? "nothing"}`);
+          stayOn(`GET ${sc.path}`);
+          await settle(`GET ${sc.path}`);
+        }
         await page.mouse.move(r.at.x, r.at.y);
         await frame(r, 900);
         for (const [k, a] of sc.actions.entries()) {
@@ -611,17 +663,20 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         run.recorded.push(sc.step);
         run.aborted.push(...sceneAborted);
         run.allowed.push(...allowed);
-        log(`RECORDED step ${sc.step} (${sc.persona}): ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}`);
+        log(`RECORDED step ${sc.step} (${sc.persona})${kept ? ` continuing step ${kept.step}` : ""}: ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}`);
+        sceneOk = true;
       } catch (err) {
         const reason = err instanceof ShotFailure ? err.message : `unexpected: ${err instanceof Error ? err.message : String(err)}`;
         run.failed.push({ step: sc.step, reason });
         rmSync(dir, { recursive: true, force: true });
         log(`FAILED step ${sc.step}: ${reason}`);
       } finally {
-        await context.close().catch((err: unknown) => console.error(`[record] closing the context for step ${sc.step} failed: ${err instanceof Error ? err.message : String(err)}`));
+        if (sceneOk && keepOpen) carry = { step: sc.step, context: opened, shot, aborted: sceneAborted, allowed, at: r.at };
+        else await context.close().catch((err: unknown) => console.error(`[record] closing the context for step ${sc.step} failed: ${err instanceof Error ? err.message : String(err)}`));
       }
     }
   } finally {
+    await closeCarry();
     await browser.close().catch((err: unknown) => console.error(`[record] closing Chromium failed: ${err instanceof Error ? err.message : String(err)}`));
   }
   run.code = run.failed.length === 0 && run.recorded.length > 0 ? 0 : 1;

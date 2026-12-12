@@ -21,7 +21,26 @@ path: [Your name, Get Started, Confirm your licensed states]
 shots:
   - id: pfp.setup.identity
   - id: pfp.settings.compliance
-video: coming-soon
+video:
+  src: save-your-nmls-and-licensed-states.mp4
+  captions: save-your-nmls-and-licensed-states.vtt
+  poster: save-your-nmls-and-licensed-states.webp
+  chapters:
+    - id: add-your-licensing-info
+      title: "Add your licensing info"
+      startSeconds: 0
+    - id: open-your-licensed-states
+      title: "Open your licensed states"
+      startSeconds: 32
+    - id: type-your-nmls-id
+      title: "Type your NMLS ID"
+      startSeconds: 46
+    - id: tick-your-states
+      title: "Tick your states"
+      startSeconds: 57
+    - id: save
+      title: "Save"
+      startSeconds: 67
 related:
   - get-started-with-rates
   - get-started-with-check-your-rate

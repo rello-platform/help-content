@@ -510,7 +510,28 @@ describe("R-112 (KA ruling 286 item 3): a production-host read answered from the
     const hs = { extraOrigin: apps.hs.origin };
     const logo = "https://thehomescout.app/api/public/identity-logo/cmabc123.png";
     assert.equal(localCopyUrl(ctx, hs, "GET", logo), `${apps.hs.origin}/api/public/identity-logo/cmabc123.png`);
-    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/cmabc123"), `${apps.hs.origin}/api/public/identity-logo/cmabc123`);
+    for (const ext of ["png", "jpg", "jpeg", "gif"]) {
+      assert.equal(localCopyUrl(ctx, hs, "GET", `https://thehomescout.app/api/public/identity-logo/cmabc123.${ext}`), `${apps.hs.origin}/api/public/identity-logo/cmabc123.${ext}`, ext);
+    }
+    // HA-1063: the name must end in .png, .jpg, .jpeg or .gif.
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/cmabc123"), null, "a name with no extension");
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/cmabc123.svg"), null, "another extension");
+    assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/cmabc123.PNG"), null, "an upper-case extension");
+    // H-1: any dot-segment spelling is refused, raw or percent-encoded, even one that would normalize back into the logo folder.
+    for (const raw of [
+      "https://thehomescout.app/api/public/identity-logo/../x.png",
+      "https://thehomescout.app/api/public/identity-logo/%2e%2e/x.png",
+      "https://thehomescout.app/api/public/identity-logo/%2E%2E/x.png",
+      "https://thehomescout.app/api/public/identity-logo/.%2e/x.png",
+      "https://thehomescout.app/api/public/identity-logo/a/../cmabc123.png",
+      "https://thehomescout.app/api/public/identity-logo/a/%2e%2e/cmabc123.png",
+      "https://thehomescout.app/api/public/identity-logo/./cmabc123.png",
+      "https://thehomescout.app/api/public/identity-logo/%2e/cmabc123.png",
+      "https://thehomescout.app/api/public/identity-logo/..%2fcmabc123.png",
+      "https://thehomescout.app/api/public/identity-logo/cmabc123.png/..",
+    ]) {
+      assert.equal(localCopyUrl(ctx, hs, "GET", raw), null, raw);
+    }
     assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/admin/identity"), null, "a different production path");
     assert.equal(localCopyUrl(ctx, hs, "GET", "https://thehomescout.app/api/public/identity-logo/../admin/x.png"), null, "a path that leaves the logo folder");
     assert.equal(localCopyUrl(ctx, hs, "GET", `${logo}?v=2`), null, "a query");

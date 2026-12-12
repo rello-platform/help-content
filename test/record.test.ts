@@ -19,6 +19,7 @@ import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
 import { assembleVideo, readingMs, runRecord, stepWords, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
+import videoPlans from "../shots/pathfinder-pro.videos.js";
 
 const APP = "fixture";
 const SLUG = "open-the-menu";
@@ -211,6 +212,31 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.equal(run.code, 0, JSON.stringify(run.failed));
     const s2 = JSON.parse(readFileSync(join(work, SLUG, "scene-2", "scene.json"), "utf8")) as { frames: { ms: number }[] };
     assert.ok(s2.frames.filter((f) => f.ms === 110).length >= 5, "one frame per typed character");
+  });
+  test("HA-1062: Check Your Rate step 8's masks hide the domain check's time: two runs whose time differs write the same frames", async () => {
+    const cyr = (videoPlans as HelpVideoList).videos.find((v) => v.article === "get-started-with-check-your-rate");
+    const goLive = cyr?.scenes.find((s) => s.step === 8);
+    assert.ok(goLive, "the plan has Check Your Rate step 8");
+    const masks = goLive.mask;
+    const list = () => plan([scene(1, { path: "/domain", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/domain", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.checked = "05:38 PM";
+    const a = await record({ videos: list() });
+    assert.equal(a.code, 0, JSON.stringify(a.failed));
+    const first = frameHashes();
+    fixture.state.checked = "11:02 AM";
+    const b = await record({ videos: list() });
+    assert.equal(b.code, 0, JSON.stringify(b.failed));
+    assert.deepEqual(frameHashes(), first, "the check's time shows through Check Your Rate step 8's masks");
+  });
+  test("HA-1062 control: without the domain-check mask, the same two runs write different frames", async () => {
+    const masks = ["[data-help-mask='rate']"];
+    const list = () => plan([scene(1, { path: "/domain", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/domain", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.checked = "05:38 PM";
+    await record({ videos: list() });
+    const first = frameHashes();
+    fixture.state.checked = "11:02 AM";
+    await record({ videos: list() });
+    assert.notDeepEqual(frameHashes(), first, "the fixture's time must be visible when unmasked, or the test above proves nothing");
   });
   test("refused before any browser when the probe is not a demo branch", async () => {
     fixture.state.probe = "production";

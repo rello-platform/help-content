@@ -997,12 +997,17 @@ export interface LocalCopy {
 }
 export const LOCAL_COPIES: readonly LocalCopy[] = [
   // Home Scout keeps an uploaded logo in its own database and writes its production host into the preview's URL.
-  { from: "https://thehomescout.app", path: /^\/api\/public\/identity-logo\/[A-Za-z0-9_-]{1,64}(\.(png|jpe?g|gif))?$/ },
+  // HA-1063: the name must end in .png, .jpg, .jpeg or .gif (lower case), as the KA's rule says.
+  { from: "https://thehomescout.app", path: /^\/api\/public\/identity-logo\/[A-Za-z0-9_-]{1,64}\.(png|jpe?g|gif)$/ },
 ];
+
+/** H-1: a dot segment in the URL as written, raw or percent-encoded (".", "..", "%2e", "%2e%2e", ".%2e"), checked before `URL` normalizes it away. */
+const DOT_SEGMENT = /\/(?:\.|%2e){1,2}(?=\/|$|[?#])/i;
 
 /** R-112: the local URL that answers this request (LOCAL_COPIES), or null when it is not one of them. */
 export function localCopyUrl(ctx: Pick<FenceContext, "localCopies" | "list">, shot: Pick<HelpShot, "extraOrigin">, method: string, url: string): string | null {
   if (ctx.localCopies === undefined || method !== "GET") return null;
+  if (DOT_SEGMENT.test(url)) return null;
   const named = shot.extraOrigin;
   if (named === undefined || !(ctx.list.extraOrigins ?? []).includes(named)) return null;
   let u: URL;

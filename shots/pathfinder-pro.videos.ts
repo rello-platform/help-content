@@ -23,6 +23,14 @@ const QUIET = ["/api/upsell/event", "/__nextjs_original-stack-frames"];
 const DESIGNER = "Rate widget designer";
 /** The masks pfp.rate-widget.list uses today (pfp.shots.ts): the preview's "Updated: <today>" and a widget's "Saved <date>". */
 const WIDGET_MASKS = [...MASKS, "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"];
+/**
+ * HA-1062: Check Your Rate's "Use your own domain" panel asks Cloudflare again when it opens (a local write here), and
+ * the answer it can't get locally draws "Can't check right now (checked 05:38 PM)": the time of the check. PathfinderPro
+ * doesn't mark it (CustomDomainPanel.tsx:266, a plain <p>), so the plan masks the line, as the widget's "Updated:" pair.
+ * test/record.test.ts holds the CYR step-8 list to it.
+ */
+export const DOMAIN_CHECK_MASK = "text=/^Can.t check right now/";
+const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
 
 export default {
   app: "pathfinder-pro",
@@ -441,7 +449,7 @@ export default {
           step: 8,
           persona: "cyr",
           path: "/dashboard/setup",
-          mask: MASKS,
+          mask: GO_LIVE_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },

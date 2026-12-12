@@ -137,8 +137,8 @@ other origin stays refused, every method (R-102), and the plan's `quiet` paths s
 `type` (made-up text, at most 80 characters, one frame per character), `upload` a picture from `shots/` (the file picker
 opens and the repo's file is chosen) or `click` inside a frame. In every video scene a production-host read that a
 local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core.ts: today Home Scout's uploaded-logo
-path) is answered from the same path on the local extra origin, never from the production host; any other path on that
-host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
+path, a name ending in .png, .jpg, .jpeg or .gif, with no dot segment as written) is answered from the same path on the
+local extra origin, never from the production host; any other path on that host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
 
 ## Publishing (P-3): every push to main, no step to remember
 

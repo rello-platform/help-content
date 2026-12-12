@@ -10,6 +10,10 @@
   Home Scout (`LOCAL_COPIES`); every other production path stays refused.
 - get-started-with-signature is re-recorded from a brand-new account (2:47, 7 chapters; poster: Copy signature).
 - get-started-with-rates (3:46, 9 chapters) and get-started-with-check-your-rate (3:33, 9 chapters) have their videos.
+- Audit 27 HA-55 fixes: Check Your Rate step 8 masks the domain panel's "Can't check right now (checked …)" line (a test
+  records it twice with different times and needs the same frames; its control shows the time without the mask), and
+  step 8 is re-recorded. LOCAL_COPIES needs a .png, .jpg, .jpeg or .gif name and refuses any dot segment as written,
+  raw or percent-encoded.
 
 ## Unreleased (R-111: help videos, and the first one, Get started with Signature)
 

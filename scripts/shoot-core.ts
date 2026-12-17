@@ -1001,7 +1001,59 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
   localWrites?: { except: readonly string[] };
   /** R-112 (video scenes only; the recorder passes LOCAL_COPIES): reads answered from the shot's local extra origin (localCopyUrl). */
   localCopies?: readonly LocalCopy[];
+  /**
+   * Prompt 310 (video scenes only): the bytes of every file the recorder's own `upload` action picked, by file name (a PNG
+   * or JPEG from this repo's shots/ folder). Playwright shows a route the multipart body of a picked file with the file's
+   * bytes left out, so the fence's re-send of a local write would reach the app with an empty upload; refillPickedFiles
+   * puts those bytes back. Nothing else about a let-out write changes (same origins, once, no redirect).
+   */
+  pickedFiles?: ReadonlyMap<string, Buffer>;
 };
+
+/**
+ * Prompt 310: Playwright hands a route the multipart body of a request that carries a picked file with that file's bytes
+ * left out (the part's body is empty: measured, an 891-byte body for a 24 KB PNG). `files` holds the bytes of the files
+ * the recorder itself picked, by name. Each EMPTY file part whose filename is one of them is filled with those bytes; no
+ * other byte of the body changes. Returns null when nothing was filled (not multipart, no boundary, no empty part that
+ * names a picked file), so the caller then sends the body as it is.
+ */
+export function refillPickedFiles(body: Buffer | null, contentType: string | undefined, files: ReadonlyMap<string, Buffer>): Buffer | null {
+  if (body === null || files.size === 0) return null;
+  const m = /^multipart\/form-data;\s*boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(contentType ?? "");
+  const boundary = m ? (m[1] ?? m[2]) : undefined;
+  if (boundary === undefined || boundary === "") return null;
+  const delimiter = Buffer.from(`--${boundary}`);
+  const CRLF2 = Buffer.from("\r\n\r\n");
+  const out: Buffer[] = [];
+  let filled = false;
+  let at = body.indexOf(delimiter);
+  if (at < 0) return null;
+  out.push(body.subarray(0, at));
+  while (at >= 0) {
+    const from = at + delimiter.length;
+    const next = body.indexOf(delimiter, from);
+    const segment = body.subarray(from, next < 0 ? body.length : next);
+    out.push(delimiter);
+    // A segment is CRLF, the part's headers, a blank line, its body and a CRLF; the closing one is "--" and a CRLF.
+    const headerEnd = segment.indexOf(CRLF2);
+    if (!segment.subarray(0, 2).equals(Buffer.from("\r\n")) || headerEnd < 0 || next < 0) {
+      out.push(segment);
+    } else {
+      const head = segment.subarray(0, headerEnd).toString("latin1");
+      const content = segment.subarray(headerEnd + CRLF2.length, segment.length - 2);
+      const name = /;\s*filename="([^"]*)"/i.exec(head)?.[1];
+      const bytes = name !== undefined && content.length === 0 ? files.get(name) : undefined;
+      if (bytes !== undefined) {
+        out.push(segment.subarray(0, headerEnd + CRLF2.length), bytes, segment.subarray(segment.length - 2));
+        filled = true;
+      } else {
+        out.push(segment);
+      }
+    }
+    at = next;
+  }
+  return filled ? Buffer.concat(out) : null;
+}
 
 /**
  * R-112 (KA ruling 286 item 3): production-host reads a local app writes into its own pages, each answered from the SAME
@@ -1121,7 +1173,9 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
       const letOutOnce = async (method: string, url: string, why: string, local = false): Promise<void> => {
         ctx.allowed.push(`${method} ${url}`);
         ctx.log(`ALLOWED ${method} ${url} (${shot.id} ${width}): ${why}`);
-        const answer = await route.fetch({ maxRedirects: 0 });
+        // Prompt 310: a picked file's bytes are not in the body the route shows, so put them back before the one send.
+        const refilled = ctx.pickedFiles ? refillPickedFiles(req.postDataBuffer(), req.headers()["content-type"], ctx.pickedFiles) : null;
+        const answer = await route.fetch({ maxRedirects: 0, ...(refilled ? { postData: refilled } : {}) });
         if (answer.status() >= 300 && answer.status() < 400) {
           ctx.aborted.push(`${method} ${url}`);
           ctx.log(`ABORTED ${method} ${url} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${method}`);

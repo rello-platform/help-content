@@ -40,6 +40,8 @@ export interface Fixture {
   state: FixtureState;
   /** Every non-GET request the server received, as "<METHOD> <path>". */
   writes: string[];
+  /** Prompt 310: the whole body of every POST to /api/upload (a multipart form with a picked file). */
+  uploads: Buffer[];
   /** Every GET of the mode probe. */
   probes: number;
   /** Every persona the sign-in route was asked for. */
@@ -126,7 +128,8 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
   const state: FixtureState = { ...defaultState(), ...initial };
   const writes: string[] = [];
   const signIns: string[] = [];
-  const fixture = { state, writes, probes: 0, signIns } as Fixture;
+  const uploads: Buffer[] = [];
+  const fixture = { state, writes, uploads, probes: 0, signIns } as Fixture;
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const send = (status: number, type: string, body: string, headers: Record<string, string> = {}) => {
@@ -135,6 +138,15 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
     };
     if (req.method !== "GET") {
       writes.push(`${req.method ?? "?"} ${url.pathname}`);
+      if (url.pathname === "/api/upload") {
+        const chunks: Buffer[] = [];
+        req.on("data", (c: Buffer) => chunks.push(c));
+        req.on("end", () => {
+          uploads.push(Buffer.concat(chunks));
+          send(200, "application/json", "{\"saved\":true}");
+        });
+        return;
+      }
       req.resume();
       send(200, "application/json", "{\"saved\":true}");
       return;
@@ -164,6 +176,13 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
     // HA-1062: Check Your Rate's domain panel after a check it couldn't complete; the line carries the check's time.
     if (url.pathname === "/domain")
       return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<main><h2>Use your own domain</h2><p>rates.example.test</p><p>Waiting for your DNS record</p><p id="note">Can't check right now (checked ${escapeHtml(state.checked)})</p><button type="button" id="done" style="min-height:44px">Done</button></main></body></html>`);
+    // Prompt 310: a button that opens the file picker and a Send that posts the picked file as a multipart form, as Match my design does.
+    if (url.pathname === "/upload")
+      return send(
+        200,
+        "text/html; charset=utf-8",
+        `${WAIT_HEAD}<main><button type="button" id="pick" style="min-height:44px" onclick="document.getElementById('f').click()">Choose a file</button><input type="file" id="f" hidden onchange="document.getElementById('name').textContent=this.files[0].name"><span id="name"></span><button type="button" id="send" style="min-height:44px" onclick="var d=new FormData();d.append('screenshot',document.getElementById('f').files[0]);d.append('notes','made-up notes');fetch('/api/upload',{method:'POST',body:d})">Send</button></main></body></html>`,
+      );
     // A signature preview as PathfinderPro draws it: an iframe with scripts off, on no origin of its own.
     if (url.pathname === "/preview") return send(200, "text/html; charset=utf-8", previewPage(state));
     const waitPage = WAIT_PAGES[url.pathname];

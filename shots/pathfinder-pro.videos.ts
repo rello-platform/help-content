@@ -44,6 +44,9 @@ const HOME_RATES_MASKS = [...MASKS, "[data-home-rate] dd"];
 export const DOMAIN_CHECK_MASK = "text=/^Can.t check right now/";
 const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
 
+/** PathfinderPro's signature Preview: an `<iframe sandbox="" srcdoc>` on no origin of its own, so the masks name it. */
+const SIG_PREVIEW = "Your signature, as it will look in an email";
+
 export default {
   app: "pathfinder-pro",
   videos: [
@@ -949,6 +952,101 @@ export default {
             // End shot: the table just copied.
             { point: "[data-help='my-rates-todays-rates'] tbody", say: true },
             { hold: 1.5 },
+          ],
+        },
+      ],
+    },
+    {
+      // Growth #4 (prompt 306): megan-signature as a brand-new account. Its one signature is made by the app's own "New
+      // signature" route on the throwaway branch after the seed's copied one is deleted: 30-year only, no rate view chosen,
+      // never copied. The Preview is the shoot's stand-in (made-up figures, every one masked); it is in maskFrames. In
+      // Fade it draws the first loan only, so it changes at Loan 1 and at the view presses, not at Loans 2 to 4. End shot
+      // and poster: the Preview showing the four chosen loans in a still row.
+      article: "choose-which-loans-show-in-your-signature",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "signature",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/email-signature']", say: true },
+            { click: "[data-help='email-signature-row-edit']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='email-signature-tab-style']", say: true },
+            { scrollTo: "[data-help='email-signature-loans']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='loan-slot-1']" },
+            { click: "[data-testid='loan-slot-1-option-RATE_15YR_FIXED']", say: true },
+            { frame: SIG_PREVIEW, point: { text: "15-Year Fixed" }, say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='loan-slot-2']" },
+            { click: "[data-testid='loan-slot-2-option-RATE_30YR_FIXED']" },
+            { click: "[data-testid='loan-slot-3']" },
+            { click: "[data-testid='loan-slot-3-option-RATE_FHA_30YR']", say: true },
+            { click: "[data-testid='loan-slot-4']" },
+            // The "—" choice is pointed at, never pressed: the end shot is four loans.
+            { point: "[data-testid='loan-slot-4-option-none']", say: true },
+            { click: "[data-testid='loan-slot-4-option-RATE_VA_30YR']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='email-signature-rate-view']" },
+            { click: "[data-testid='rate-view-headline']", say: true },
+            { hold: 1.2 },
+            { click: "[data-testid='rate-view-fade']" },
+            { hold: 1.2 },
+            { click: "[data-testid='rate-view-still']", say: true },
+            // End shot and poster (Growth): the Preview with the four chosen loans; the pointer rests off the figures.
+            { point: "text=as it looks in an email", poster: true },
+            { hold: 2 },
           ],
         },
       ],

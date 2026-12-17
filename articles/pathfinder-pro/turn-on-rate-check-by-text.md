@@ -25,7 +25,29 @@ shots:
   - id: pfp.cyr.rate-check-fee
   - id: pfp.cyr.rate-check-ready
   - id: pfp.cyr.rate-check-status
-video: coming-soon
+video:
+  src: turn-on-rate-check-by-text.mp4
+  captions: turn-on-rate-check-by-text.vtt
+  poster: turn-on-rate-check-by-text.webp
+  chapters:
+    - id: open-rate-check-by-text
+      title: "Open Rate Check by Text"
+      startSeconds: 0
+    - id: start-the-setup
+      title: "Start the setup"
+      startSeconds: 20
+    - id: fill-in-your-business-details
+      title: "Fill in your business details"
+      startSeconds: 29
+    - id: agree-to-the-setup-fee
+      title: "Agree to the setup fee"
+      startSeconds: 85
+    - id: send-it
+      title: "Send it"
+      startSeconds: 110
+    - id: watch-the-status
+      title: "Watch the status"
+      startSeconds: 122
 related:
   - get-started-with-check-your-rate
   - put-your-check-your-rate-page-live-and-share-it

@@ -20,7 +20,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
@@ -452,6 +452,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   const log = opts.log ?? ((l: string) => console.log(l));
   const now = opts.now ?? (() => new Date());
   const run: RecordRun = { code: 1, refused: null, modeLine: null, recorded: [], skipped: [], failed: [], aborted: [], allowed: [] };
+  /** Prompt 310: the files this run's `upload` actions picked (by name), whose bytes the fence puts back into an upload's body. */
+  const pickedFiles = new Map<string, Buffer>();
   const refuse = (why: string): RecordRun => {
     log(`RECORD REFUSED app=${opts.list.app} reason=${why}`);
     run.refused = why;
@@ -530,7 +532,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
       sceneAborted.length = 0;
       allowed.length = 0;
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] } } : {}) };
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
       const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
@@ -652,6 +654,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                 picker = await press(10_000);
               }
               await picker.setFiles(file);
+              // Prompt 310: the fence puts these bytes back into the upload's body (the route is shown it empty).
+              pickedFiles.set(basename(file), readFileSync(file));
               await settleAfterNav(page, () => settle(`uploading ${a.upload}`));
               stayOn(`uploading ${a.upload}`);
               await frame(r, AFTER_CLICK_MS);

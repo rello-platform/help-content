@@ -18,7 +18,32 @@ shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.match-my-design
   - id: pfp.email-signature.match-my-design-form
-video: coming-soon
+video:
+  src: have-us-match-your-current-signature-design.mp4
+  captions: have-us-match-your-current-signature-design.vtt
+  poster: have-us-match-your-current-signature-design.webp
+  chapters:
+    - id: open-your-signature
+      title: "Open your signature"
+      startSeconds: 0
+    - id: find-match-my-design
+      title: "Find Match my design"
+      startSeconds: 14
+    - id: open-the-form
+      title: "Open the form"
+      startSeconds: 29
+    - id: add-your-screenshot
+      title: "Add your screenshot"
+      startSeconds: 37
+    - id: tell-us-what-to-keep
+      title: "Tell us what to keep"
+      startSeconds: 47
+    - id: agree-to-the-charge
+      title: "Agree to the charge"
+      startSeconds: 69
+    - id: send-it
+      title: "Send it"
+      startSeconds: 79
 related:
   - create-and-design-your-email-signature
   - duplicate-rename-or-delete-a-signature

@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
@@ -321,6 +321,22 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.ok(run.aborted.some((x) => /^POST http:\/\/127\.0\.0\.1:\d+\/api\/save$/.test(x)), JSON.stringify(run.aborted));
     assert.deepEqual(fixture.writes, [], "the quiet path never reached the app");
   });
+  test("prompt 310: a picked file's bytes reach the app in the upload's body (the route is shown it empty)", async () => {
+    const rel = "shots/fixtures/demo-company-logo.png";
+    mkdirSync(join(work, "shots", "fixtures"), { recursive: true });
+    const bytes = readFileSync(new URL(`../${rel}`, import.meta.url));
+    writeFileSync(join(work, rel), bytes);
+    const upload = plan([scene(1, { path: "/upload", writes: "local", actions: [{ upload: rel, into: "#pick", say: true, poster: true }, { click: "#send", say: true }] }), scene(2, { path: "/upload", actions: [{ hold: 0.2, say: true }] })]);
+    const run = await record({ videos: upload });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.deepEqual(fixture.writes, ["POST /api/upload"]);
+    assert.equal(fixture.uploads.length, 1);
+    const body = fixture.uploads[0] as Buffer;
+    assert.ok(body.includes(bytes), "the app received the picked PNG's bytes");
+    assert.ok(body.includes(Buffer.from('filename="demo-company-logo.png"')));
+    assert.equal(run.allowed.length, 1);
+    assert.match(run.allowed[0] ?? "", /^POST http:\/\/127\.0\.0\.1:\d+\/api\/upload$/);
+  });
   test("R-112: a type action types the made-up text a character at a time into the field", async () => {
     const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true }] })]) });
     assert.equal(run.code, 0, JSON.stringify(run.failed));
@@ -378,6 +394,33 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     fixture.state.checked = "11:02 AM";
     await record({ videos: list() });
     assert.notDeepEqual(frameHashes(), first, "the fixture's time must be visible when unmasked, or the test above proves nothing");
+  });
+  test("R-115: Rate Check by text step 1's masks hide Home's card date and time: two runs whose date and time differ write the same frames", async () => {
+    const v7 = (videoPlans as HelpVideoList).videos.find((v) => v.article === "turn-on-rate-check-by-text");
+    const open = v7?.scenes.find((s) => s.step === 1);
+    assert.ok(open, "the plan has Rate Check by text step 1");
+    assert.equal(open.path, "/dashboard/scenarios", "step 1 opens on Home");
+    const masks = open.mask;
+    const list = () => plan([scene(1, { path: "/home-card", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/home-card", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.received = "Dec 1, 2026, 12:00 PM";
+    const a = await record({ videos: list() });
+    assert.equal(a.code, 0, JSON.stringify(a.failed));
+    const first = frameHashes();
+    // Same characters wide (digits only differ): a mask box follows the text it covers, so a longer date would change the frames by itself.
+    fixture.state.received = "Dec 7, 2026, 03:41 PM";
+    const b = await record({ videos: list() });
+    assert.equal(b.code, 0, JSON.stringify(b.failed));
+    assert.deepEqual(frameHashes(), first, "Home's card date and time show through Rate Check by text step 1's masks");
+  });
+  test("R-115 control: without the card's mask, the same two runs write different frames", async () => {
+    const masks = ["[data-help-mask='rate']"];
+    const list = () => plan([scene(1, { path: "/home-card", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/home-card", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.received = "Dec 1, 2026, 12:00 PM";
+    await record({ videos: list() });
+    const first = frameHashes();
+    fixture.state.received = "Dec 7, 2026, 03:41 PM";
+    await record({ videos: list() });
+    assert.notDeepEqual(frameHashes(), first, "the fixture's date and time must be visible when unmasked, or the test above proves nothing");
   });
   test("refused before any browser when the probe is not a demo branch", async () => {
     fixture.state.probe = "production";

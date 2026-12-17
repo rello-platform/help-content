@@ -1023,28 +1023,46 @@ export function refillPickedFiles(body: Buffer | null, contentType: string | und
   const boundary = m ? (m[1] ?? m[2]) : undefined;
   if (boundary === undefined || boundary === "") return null;
   const delimiter = Buffer.from(`--${boundary}`);
+  const CRLF = Buffer.from("\r\n");
   const CRLF2 = Buffer.from("\r\n\r\n");
+  const DASHES = Buffer.from("--");
+  // HA-1070: a delimiter is a whole line: CRLF (or the start of the body), "--" and the boundary, then CRLF, or "--" for the
+  // close. The same bytes inside a part ("ab--demo123", "\r\n--demox") are payload, so they never end a part.
+  const delimiterAt = (from: number): number => {
+    for (let i = from; i <= body.length - delimiter.length; ) {
+      const at = body.indexOf(delimiter, i);
+      if (at < 0) return -1;
+      const lineStart = at === 0 || (at >= 2 && body.subarray(at - 2, at).equals(CRLF));
+      const after = body.subarray(at + delimiter.length, at + delimiter.length + 2);
+      if (lineStart && (after.equals(CRLF) || after.equals(DASHES))) return at;
+      i = at + 1;
+    }
+    return -1;
+  };
   const out: Buffer[] = [];
   let filled = false;
-  let at = body.indexOf(delimiter);
+  let at = delimiterAt(0);
   if (at < 0) return null;
   out.push(body.subarray(0, at));
   while (at >= 0) {
     const from = at + delimiter.length;
-    const next = body.indexOf(delimiter, from);
+    const next = delimiterAt(from);
     const segment = body.subarray(from, next < 0 ? body.length : next);
     out.push(delimiter);
-    // A segment is CRLF, the part's headers, a blank line, its body and a CRLF; the closing one is "--" and a CRLF.
+    // A segment is CRLF, the part's headers, a blank line, its payload and a CRLF; the closing one is "--" and a CRLF.
     const headerEnd = segment.indexOf(CRLF2);
-    if (!segment.subarray(0, 2).equals(Buffer.from("\r\n")) || headerEnd < 0 || next < 0) {
+    // The CRLF that ends the payload is checked before the payload's length is measured.
+    const endsInCrlf = segment.length >= headerEnd + CRLF2.length + CRLF.length && segment.subarray(segment.length - CRLF.length).equals(CRLF);
+    if (!segment.subarray(0, 2).equals(CRLF) || headerEnd < 0 || next < 0 || !endsInCrlf) {
       out.push(segment);
     } else {
       const head = segment.subarray(0, headerEnd).toString("latin1");
-      const content = segment.subarray(headerEnd + CRLF2.length, segment.length - 2);
+      // Empty means exactly zero bytes between the header block and the CRLF before the next real delimiter line.
+      const empty = segment.length - CRLF.length === headerEnd + CRLF2.length;
       const name = /;\s*filename="([^"]*)"/i.exec(head)?.[1];
-      const bytes = name !== undefined && content.length === 0 ? files.get(name) : undefined;
+      const bytes = name !== undefined && empty ? files.get(name) : undefined;
       if (bytes !== undefined) {
-        out.push(segment.subarray(0, headerEnd + CRLF2.length), bytes, segment.subarray(segment.length - 2));
+        out.push(segment.subarray(0, headerEnd + CRLF2.length), bytes, segment.subarray(segment.length - CRLF.length));
         filled = true;
       } else {
         out.push(segment);

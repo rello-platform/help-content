@@ -686,9 +686,29 @@ function maskStyle(color: string): string {
   ].join("\n");
 }
 
+/** Whether the mask style is in this document now: a frame that reloaded after it was painted has lost it. */
+export const masksPainted = (doc: Page | Frame): Promise<boolean> => doc.evaluate((id) => document.getElementById(id) !== null, MASK_STYLE_ID);
+
 /** Elements whose painted content CSS colour can't cover (HA-163). */
 const REPLACED = ["canvas", "img", "video", "iframe", "svg", "picture", "object", "embed", "input", "textarea", "select"] as const;
 const MASK_FILTER_ID = "help-shot-mask-fill";
+const MASK_STYLE_ID = "help-shot-mask-style";
+
+/**
+ * The mask rules, put in with evaluate. Not addStyleTag: it waits for the style's load event, which never fires in a
+ * frame with scripts off (PathfinderPro's signature Preview, `<iframe sandbox="" srcdoc>`), so it never returned.
+ */
+async function addMaskStyle(page: Page | Frame, color: string): Promise<void> {
+  await page.evaluate(
+    ({ id, css }) => {
+      const style = document.createElement("style");
+      style.id = id;
+      style.textContent = css;
+      (document.head ?? document.documentElement).append(style);
+    },
+    { id: MASK_STYLE_ID, css: maskStyle(color) },
+  );
+}
 
 /** The fill filter: every pixel of the element's box (its background is the opaque token colour) becomes `color`. */
 async function addMaskFilter(page: Page | Frame, color: string): Promise<void> {
@@ -1257,7 +1277,7 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
       // R-111: the recorder paints before every frame; a document that already has the style keeps its one copy.
       if (!(await doc.evaluate((id) => document.getElementById(id) !== null, MASK_FILTER_ID))) {
         await addMaskFilter(doc, maskColor);
-        await doc.addStyleTag({ content: maskStyle(maskColor) });
+        await addMaskStyle(doc, maskColor);
       }
     } catch (err) {
       throw new ShotFailure(`the mask style could not be added${where}: ${message(err)}`);

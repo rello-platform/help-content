@@ -21,11 +21,11 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium, type Browser, type Locator, type Page } from "playwright";
+import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
-import { checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+import { checkBase, Codec, frameSelector, LOCAL_COPIES, masksPainted, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
@@ -73,6 +73,12 @@ export interface HelpVideoScene {
   mask: string[];
   hide?: string[];
   /**
+   * Titles of iframes the masks and hide list reach besides the shot's own frames: one on no origin of its own, such as
+   * PathfinderPro's signature Preview (`<iframe sandbox="" srcdoc>`). The scene fails if a named iframe never appears in
+   * any frame of it, or if one reloads between the paint and the capture.
+   */
+  maskFrames?: string[];
+  /**
    * R-112: the scene does the step, so its own writes reach the LOCAL app only: every non-GET to the probed origin
    * (localhost) and to the scene's extraOrigin (the local Home Scout) is let out once, never redirected, and listed.
    * Every other origin stays refused (R-102). Without it the scene lets no write out and a click that writes fails.
@@ -114,6 +120,8 @@ export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] 
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+/** A title frameSelector can hold as it is. */
+const iframeTitle = (t: unknown): boolean => nonEmpty(t) && !/["\\]/.test(t);
 const typeOk = (t: unknown): boolean => typeof t === "string" && t.length > 0 && t.length <= TYPE_MAX && !/[\u0000-\u001f]/.test(t);
 const frameTargetOk = (t: unknown): boolean =>
   isObj(t) && ((Object.keys(t).join() === "text" && nonEmpty(t.text)) || (Object.keys(t).sort().join() === "name,role" && nonEmpty(t.role) && nonEmpty(t.name)));
@@ -162,7 +170,7 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
     v.scenes.forEach((sc, j) => {
       const sat = `${at}.scenes[${j}]`;
       if (!isObj(sc)) return void errors.push(`${sat} must be a scene`);
-      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "writes", "continues", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
+      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "maskFrames", "writes", "continues", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
       if (sc.writes !== undefined && sc.writes !== "local") errors.push(`${sat}.writes must be "local" or left out`);
       if (sc.continues !== undefined) {
         const prev: unknown = j > 0 ? (v.scenes as unknown[])[j - 1] : undefined;
@@ -177,6 +185,7 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
       if (sc.extraOrigin !== undefined && sc.extraOrigin !== shots.extraOrigins?.[0]) errors.push(`${sat}.extraOrigin must be the shot list's extraOrigins entry`);
       if (!Array.isArray(sc.mask) || !sc.mask.every(nonEmpty)) errors.push(`${sat}.mask must be a list of selectors`);
       if (sc.hide !== undefined && (!Array.isArray(sc.hide) || sc.hide.length === 0 || !sc.hide.every(nonEmpty))) errors.push(`${sat}.hide must be a non-empty list of selectors`);
+      if (sc.maskFrames !== undefined && (!Array.isArray(sc.maskFrames) || sc.maskFrames.length === 0 || !sc.maskFrames.every(iframeTitle))) errors.push(`${sat}.maskFrames must be a non-empty list of iframe titles (no quote or backslash)`);
       if (!Array.isArray(sc.actions) || sc.actions.length === 0) return void errors.push(`${sat}.actions must be a non-empty list`);
       sc.actions.forEach((a, k) => {
         const aat = `${sat}.actions[${k}]`;
@@ -371,6 +380,23 @@ function frameLocator(page: Page, title: string, t: HelpFrameTarget): Locator {
 }
 
 /**
+ * The documents of the iframes titled as the scene names. An iframe with no document fails the capture (a frame is never
+ * taken unmasked); a title no iframe has yet is the caller's to judge.
+ */
+async function framesTitled(page: Page, titles: readonly string[]): Promise<{ title: string; frame: Frame }[]> {
+  const out: { title: string; frame: Frame }[] = [];
+  for (const title of titles) {
+    for (const el of await page.locator(frameSelector(title)).elementHandles()) {
+      const doc = await el.contentFrame();
+      await el.dispose().catch((err: unknown) => console.error(`[record] releasing the iframe handle "${title}" failed: ${err instanceof Error ? err.message : String(err)}`));
+      if (!doc) throw new ShotFailure(`the iframe "${title}" has no document to mask`);
+      out.push({ title, frame: doc });
+    }
+  }
+  return out;
+}
+
+/**
  * A click may start a navigation: the page's own scripts are then torn down mid-read. Waits for the load, then for the
  * page to settle, reading again (up to 3 times) when the old document goes away under the read.
  */
@@ -536,6 +562,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       const settle = (after: string): Promise<void> => waitForSettled(page, inFlight, opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS, after, () => shotFrames(page, shot));
       let n = 0;
       const step = words[sc.step - 1];
+      /** The maskFrames titles painted in at least one frame of this scene. */
+      const painted = new Set<string>();
       const r: SceneRun = {
         page,
         dir,
@@ -548,11 +576,18 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         poster: null,
         t: 0,
         capture: async () => {
-          // Before every frame: the picture runner's masks and hide list, in the page and the shot's frames.
-          await paintMasks(opts.list, page, shot, await shotFrames(page, shot));
+          // Before every frame: the picture runner's masks and hide list, in the page, the shot's frames and the scene's
+          // named iframes.
+          const named = await framesTitled(page, sc.maskFrames ?? []);
+          await paintMasks(opts.list, page, shot, [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)]);
           await placePointer(page, r.at);
           const file = `f-${String(++n).padStart(4, "0")}.png`;
-          writeFileSync(join(dir, file), await page.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
+          const png = await page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+          for (const { title, frame: doc } of named) {
+            if (!(await masksPainted(doc))) throw new ShotFailure(`the iframe "${title}" reloaded between the mask and the picture`);
+            painted.add(title);
+          }
+          writeFileSync(join(dir, file), png);
           return file;
         },
       };
@@ -704,6 +739,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
           if ("say" in a && a.say) say(r);
         }
         while (r.pending.length > 0) say(r);
+        const never = (sc.maskFrames ?? []).filter((title) => !painted.has(title));
+        if (never.length > 0) throw new ShotFailure(`no iframe titled ${never.map((t) => `"${t}"`).join(", ")} appeared in any frame of this step, so nothing there was masked`);
         hold(r, 600);
         // Each cue lasts until the next starts; the last until the scene ends.
         r.cues.forEach((c, i) => (c.endMs = r.cues[i + 1]?.startMs ?? r.t));

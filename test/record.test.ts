@@ -144,6 +144,39 @@ describe("record: the plan (R-111)", () => {
   });
 });
 
+describe("record: masks inside an iframe with scripts off (maskFrames)", () => {
+  const previewPlan = (maskFrames: string[] | undefined) => {
+    const over: Partial<HelpVideoScene> = { path: "/preview", ...(maskFrames ? { maskFrames } : {}) };
+    return plan([scene(1, { ...over, actions: [{ point: "[data-help='account-menu-button']", say: true, poster: true }] }), scene(2, { ...over, actions: [{ point: "#save", say: true }] })]);
+  };
+  const framesAt = async (rate: string, maskFrames: string[] | undefined): Promise<string[]> => {
+    fixture.state.rate = rate;
+    const run = await record({ videos: previewPlan(maskFrames) });
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    return frameHashes();
+  };
+
+  test("a named iframe's rate is masked: two rates write the same frames", { timeout: 60_000 }, async () => {
+    assert.deepEqual(await framesAt("6.125%", ["Preview"]), await framesAt("7.875%", ["Preview"]));
+  });
+  test("control: with the iframe not named, the frames differ, so the rate shows", { timeout: 60_000 }, async () => {
+    assert.notDeepEqual(await framesAt("6.125%", undefined), await framesAt("7.875%", undefined));
+  });
+  test("a named iframe that never appears fails the step", { timeout: 60_000 }, async () => {
+    const run = await record({ videos: previewPlan(["Preveiw"]) });
+    assert.equal(run.code, 1);
+    assert.match(run.failed.map((f) => f.reason).join("\n"), /no iframe titled "Preveiw" appeared in any frame of this step/);
+  });
+  test("maskFrames takes a non-empty list of titles without quotes", () => {
+    for (const bad of [[], "Preview", [""], ['a"b'], ["a\\b"], [3]]) {
+      const r = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }], maskFrames: bad as never }), scene(2)]), shots(), (s) => (s === SLUG ? 2 : null));
+      assert.match(r.ok ? "" : r.errors.join("\n"), /maskFrames must be a non-empty list of iframe titles/, JSON.stringify(bad));
+    }
+    const ok = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }], maskFrames: ["Your signature, as it will look in an email"] }), scene(2)]), shots(), (s) => (s === SLUG ? 2 : null));
+    assert.equal(ok.ok, true, ok.ok ? "" : ok.errors.join("; "));
+  });
+});
+
 describe("record: captions are the article's step words (R-88)", () => {
   test("each step's title and its body sentences, in order", () => {
     assert.deepEqual(stepWords(article), [

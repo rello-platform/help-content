@@ -395,6 +395,33 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     await record({ videos: list() });
     assert.notDeepEqual(frameHashes(), first, "the fixture's time must be visible when unmasked, or the test above proves nothing");
   });
+  test("R-115: Rate Check by text step 1's masks hide Home's card date and time: two runs whose date and time differ write the same frames", async () => {
+    const v7 = (videoPlans as HelpVideoList).videos.find((v) => v.article === "turn-on-rate-check-by-text");
+    const open = v7?.scenes.find((s) => s.step === 1);
+    assert.ok(open, "the plan has Rate Check by text step 1");
+    assert.equal(open.path, "/dashboard/scenarios", "step 1 opens on Home");
+    const masks = open.mask;
+    const list = () => plan([scene(1, { path: "/home-card", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/home-card", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.received = "Dec 1, 2026, 12:00 PM";
+    const a = await record({ videos: list() });
+    assert.equal(a.code, 0, JSON.stringify(a.failed));
+    const first = frameHashes();
+    // Same characters wide (digits only differ): a mask box follows the text it covers, so a longer date would change the frames by itself.
+    fixture.state.received = "Dec 7, 2026, 03:41 PM";
+    const b = await record({ videos: list() });
+    assert.equal(b.code, 0, JSON.stringify(b.failed));
+    assert.deepEqual(frameHashes(), first, "Home's card date and time show through Rate Check by text step 1's masks");
+  });
+  test("R-115 control: without the card's mask, the same two runs write different frames", async () => {
+    const masks = ["[data-help-mask='rate']"];
+    const list = () => plan([scene(1, { path: "/home-card", mask: masks, actions: [{ point: "#done", say: true, poster: true }] }), scene(2, { path: "/home-card", mask: masks, actions: [{ hold: 0.2, say: true }] })]);
+    fixture.state.received = "Dec 1, 2026, 12:00 PM";
+    await record({ videos: list() });
+    const first = frameHashes();
+    fixture.state.received = "Dec 7, 2026, 03:41 PM";
+    await record({ videos: list() });
+    assert.notDeepEqual(frameHashes(), first, "the fixture's date and time must be visible when unmasked, or the test above proves nothing");
+  });
   test("refused before any browser when the probe is not a demo branch", async () => {
     fixture.state.probe = "production";
     const run = await record({ launch: () => Promise.reject(new Error("no browser may start")) });

@@ -32,6 +32,8 @@ export interface FixtureState {
   left: number;
   /** HA-1062: the time on /domain's "Can't check right now (checked …)" line. */
   checked: string;
+  /** Prompt 313 (R-115): the date and time in Home's Check Your Rate card, "Newest: <name> · Received <date, time>". */
+  received: string;
 }
 
 export interface Fixture {
@@ -101,7 +103,7 @@ function previewPage(s: FixtureState): string {
 }
 
 export function defaultState(): FixtureState {
-  return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12, checked: "05:38 PM" };
+  return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12, checked: "05:38 PM", received: "Dec 1, 2026, 12:00 PM" };
 }
 
 function escapeHtml(s: string): string {
@@ -174,6 +176,9 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
     }
     if (url.pathname === "/api/hang") return; // never answered: a request that does not settle
     // HA-1062: Check Your Rate's domain panel after a check it couldn't complete; the line carries the check's time.
+    // Prompt 313: Home's Check Your Rate card as PathfinderPro draws it (GatewayHome.tsx CyrCard): one <time> in `data-home-newest`.
+    if (url.pathname === "/home-card")
+      return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<main><h2>Check Your Rate</h2><p>2 quotes</p><p data-home-newest="">Newest: <b>Priya Nakamura</b> · Received <time datetime="2026-12-01T12:00:00Z">${escapeHtml(state.received)}</time></p><button type="button" id="done" style="min-height:44px">Done</button></main></body></html>`);
     if (url.pathname === "/domain")
       return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<main><h2>Use your own domain</h2><p>rates.example.test</p><p>Waiting for your DNS record</p><p id="note">Can't check right now (checked ${escapeHtml(state.checked)})</p><button type="button" id="done" style="min-height:44px">Done</button></main></body></html>`);
     // Prompt 310: a button that opens the file picker and a Send that posts the picked file as a multipart form, as Match my design does.

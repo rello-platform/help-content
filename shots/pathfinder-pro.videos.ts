@@ -48,6 +48,13 @@ const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
 const SIG_PREVIEW = "Your signature, as it will look in an email";
 /** Prompt 310: the Rate Check by text form's "Texting setup fee: $29, one time." line (RateCheckTextSection.tsx, `data-texting-setup-fee`) has no data-help-mask; no fee figure is shown unmasked. */
 const SETUP_FEE_MASKS = [...MASKS, "[data-texting-setup-fee] strong"];
+/**
+ * Prompt 313 (R-115 point 1): video 7 opens on Home (/dashboard/scenarios), whose Check Your Rate card prints "Newest: <name> · Received
+ * <date, time>" (GatewayHome.tsx CyrCard, `<p data-home-newest>` holding one `<ClientTime>` = one `<time>`). The app does not mark the
+ * date and time; a seeded one reads stale the day after, so step 1 masks it. `[data-home-newest] time` matches that one element and
+ * nothing else (measured on megan-cyr: 1 of the page's 3 `<time>`; the other two are Recent Calls' rows, below the fold).
+ */
+const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
 
 export default {
   app: "pathfinder-pro",
@@ -1066,7 +1073,7 @@ export default {
           step: 1,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: SETUP_FEE_MASKS,
+          mask: HOME_NEWEST_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },

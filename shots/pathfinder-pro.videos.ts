@@ -46,6 +46,8 @@ const GO_LIVE_MASKS = [...MASKS, DOMAIN_CHECK_MASK];
 
 /** PathfinderPro's signature Preview: an `<iframe sandbox="" srcdoc>` on no origin of its own, so the masks name it. */
 const SIG_PREVIEW = "Your signature, as it will look in an email";
+/** Prompt 310: the Rate Check by text form's "Texting setup fee: $29, one time." line (RateCheckTextSection.tsx, `data-texting-setup-fee`) has no data-help-mask; no fee figure is shown unmasked. */
+const SETUP_FEE_MASKS = [...MASKS, "[data-texting-setup-fee] strong"];
 
 export default {
   app: "pathfinder-pro",
@@ -1046,6 +1048,312 @@ export default {
             { click: "[data-testid='rate-view-still']", say: true },
             // End shot and poster (Growth): the Preview with the four chosen loans; the pointer rests off the figures.
             { point: "text=as it looks in an email", poster: true },
+            { hold: 2 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 310, Growth's list item 7: megan-cyr as a brand-new account (no Rate Check by text row; its Check Your Rate
+      // page is on), on the throwaway branch. The form is the Sole proprietorship one (no EIN question), so step 3 types
+      // the made-up details and step 4 ticks the fee. PathfinderPro #1324 answers the Submit locally, in a shoot only: the
+      // card then reads "Sent to the carriers" (the end shot and poster). The Texting setup fee's figure is not marked by the
+      // app (RateCheckTextSection.tsx, `data-texting-setup-fee`), so the plan masks that line.
+      article: "turn-on-rate-check-by-text",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']", say: true },
+            { click: "[data-help='cyr-main-page-edit']" },
+            { click: "#cyr-tab-text", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='cyr-rate-check-turn-on']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-rate-check-form']", say: true },
+            { type: "Sole proprietorship", into: "select[name='business.businessType']", say: true },
+            { type: "Megan", into: "input[name='soleProprietor.firstName']", say: true },
+            { type: "Whitaker", into: "input[name='soleProprietor.lastName']" },
+            { type: "Red Rock Mortgage Studio", into: "input[name='soleProprietor.brandName']" },
+            { type: "megan@redrockmortgage.example", into: "input[name='soleProprietor.email']" },
+            { type: "4355550119", into: "input[name='soleProprietor.phone']", say: true },
+            { type: "4355550120", into: "input[name='soleProprietor.mobilePhone']" },
+            { type: "86 W Tabernacle St", into: "input[name='soleProprietor.address.street']" },
+            { type: "St. George", into: "input[name='soleProprietor.address.city']" },
+            { type: "UT", into: "input[name='soleProprietor.address.region']" },
+            { type: "84770", into: "input[name='soleProprietor.address.postalCode']", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='cyr-rate-check-fee']" },
+            { point: "[data-help='cyr-rate-check-fee']", say: true },
+            { click: "[data-help='cyr-rate-check-fee'] input[type='checkbox']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='cyr-rate-check-form'] button[type='submit']", say: true },
+            { waitFor: "[data-help='cyr-rate-check-status']" },
+          ],
+        },
+        {
+          step: 6,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate?tab=text",
+          mask: SETUP_FEE_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='cyr-rate-check-status']" },
+            { point: "[data-help='cyr-rate-check-status']", say: true },
+            // End shot and poster (Growth): the setting on, "Sent to the carriers". The pointer rests on the status box.
+            { point: "[data-help='cyr-rate-check-status']", poster: true },
+            { hold: 2 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 310, Growth's list item 8 (R-114): megan-signature, an owner with a card on file, on the throwaway branch
+      // (no Check Your Rate add-on yet). PathfinderPro #1324 answers the trial start locally, in a shoot only. Step 4 shows the
+      // card's "Check Your Rate is on. Your free trial runs until <date>." (the date is masked); step 5's words are unchanged
+      // and its scene holds on the same screen (no card page opens for an owner with a card, R-114 point 1). The price after
+      // the trial ($99/$990) stays unmasked, as the plans page prints it on every card (R-114 point 3).
+      article: "start-a-check-your-rate-free-trial-on-signature-or-rates",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "signature",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/locked/check-your-rate']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "signature",
+          path: "/dashboard/locked/check-your-rate",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "a:has-text('Start your free 14-day trial') >> nth=0", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "signature",
+          path: "/dashboard/upgrade",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='upgrade-cyr-start']", say: true },
+            { waitFor: "[data-help='upgrade-cyr-confirm']" },
+            { point: "[data-help='upgrade-cyr-confirm']", say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "signature",
+          path: "/dashboard/upgrade",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='upgrade-cyr-confirm'] button:has-text('Start your free 14-day trial')", say: true },
+            { waitFor: "[data-testid='cyr-offer-done']" },
+            { scrollTo: "[data-testid='cyr-offer-done']" },
+            { point: "[data-testid='cyr-offer-done'] a", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "signature",
+          path: "/dashboard/upgrade",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // Step 5's screen is step 4's: an owner with a card on file sees no card page (R-114). End shot and poster
+            // (Growth): "Check Your Rate is on. Your free trial runs until …"; the pointer rests on the link under it.
+            { point: "[data-testid='cyr-offer-done'] a", poster: true, say: true },
+            { hold: 2 },
+          ],
+        },
+        {
+          step: 6,
+          persona: "signature",
+          path: "/dashboard/upgrade",
+          mask: MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a:has-text('Check Your Rate') >> nth=0", say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 310, Growth's list item 9: megan-signature, a made-up current-signature screenshot and made-up notes (no
+      // real person's signature: shots/fixtures/demo-current-signature.png is drawn art with initials, not a photo).
+      // PathfinderPro #1324 answers the charge locally, in a shoot only. The signature Preview shows from the Edit press on,
+      // so every scene names it in maskFrames. End shot and poster: "✓ Request sent. We charged $123. …", amount masked.
+      article: "have-us-match-your-current-signature-design",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "signature",
+          path: "/dashboard/scenarios",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { click: "[role='menu'] a[href='/dashboard/email-signature']", say: true },
+            { click: "[data-help='email-signature-row-edit']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='email-signature-tab-design']", say: true },
+            { scrollTo: "[data-help='email-signature-match-my-design']" },
+            { point: "[data-testid='match-my-design-price']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='email-signature-match-my-design-open']", say: true },
+            { waitFor: "[data-help='email-signature-match-my-design-form']" },
+          ],
+        },
+        {
+          step: 4,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { upload: "shots/fixtures/demo-current-signature.png", into: "[data-testid='match-my-design-pick']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "Keep the round photo, the serif name and the teal line at the top.", into: "[data-testid='match-my-design-notes']", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // The terms box loads a moment after the form opens: wait for the checkbox before pressing it.
+            { waitFor: "[data-help='email-signature-match-my-design-form'] input[type='checkbox']" },
+            { click: "[data-help='email-signature-match-my-design-form'] input[type='checkbox']", say: true },
+          ],
+        },
+        {
+          step: 7,
+          persona: "signature",
+          path: "/dashboard/email-signature",
+          mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='match-my-design-send']", say: true },
+            { waitFor: "[data-testid='match-my-design-status']" },
+            { scrollTo: "[data-testid='match-my-design-status']" },
+            // End shot and poster (Growth): the card's "✓ Request sent. We charged …"; the pointer rests on the card's heading.
+            { point: "[data-help='email-signature-match-my-design'] h2 >> nth=0", poster: true },
             { hold: 2 },
           ],
         },

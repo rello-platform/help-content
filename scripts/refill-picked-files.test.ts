@@ -143,6 +143,12 @@ describe("refillPickedFiles: Chromium's own body (R-116 pin)", () => {
     assert.equal(refillPickedFiles(full, pin.contentType, files), null);
     assert.equal(refillPickedFiles(shown, pin.contentType, new Map([["other.png", PNG_FILE]])), null);
   });
+  test("HA-1075 (c): the shown body followed by itself (a complete close, then a second form) is null, and the input is not touched", () => {
+    const twice = Buffer.concat([shown, shown]);
+    const before = Buffer.from(twice);
+    assert.equal(refillPickedFiles(twice, pin.contentType, files), null);
+    assert.ok(twice.equals(before));
+  });
 });
 
 describe("refillPickedFiles: everything outside that shape is returned unchanged (R-116)", () => {
@@ -176,6 +182,26 @@ describe("refillPickedFiles: everything outside that shape is returned unchanged
     assert.equal(refill(raw(`${CRLF}--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`)), null, "a leading CRLF is a preamble");
     assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}epilogue`)), null);
     assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}${CRLF}`)), null, "more than one CRLF after the close");
+  });
+  const block = empty();
+  test("HA-1075 (a): the auditor's 119-byte block followed by itself is null, and the input is not touched", () => {
+    assert.equal(block.length, 119, "the auditor's block");
+    const twice = Buffer.concat([block, block]);
+    const before = Buffer.from(twice);
+    assert.equal(refill(twice), null);
+    assert.ok(twice.equals(before), "the input buffer is not touched");
+  });
+  test("HA-1075 (b): a notes-only form followed by that block is null", () => {
+    assert.equal(refill(Buffer.concat([raw(`--demo${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`), block])), null);
+  });
+  test("HA-1075: any byte after the first complete close is null, even with a fill pending; the close alone still refills", () => {
+    assert.equal(refill(Buffer.concat([empty("--demo--"), block])), null, "a close with no CRLF, then the block");
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`, `--demo${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`)), null, "a close, then another delimiter line and a notes part");
+    assert.ok(refill(block)?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo--${CRLF}`)), "control: the block alone is still refilled");
+  });
+  test("a payload that merely starts like a close (CRLF--B--x) is payload, not a close: the form is still refilled exactly", () => {
+    const got = refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc${CRLF}--demo--x`, `${CRLF}--demo--${CRLF}`));
+    assert.ok(got?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc${CRLF}--demo--x`, `${CRLF}--demo--${CRLF}`)));
   });
   test("other or reordered headers are null: Content-Type before Content-Disposition, an extra header, a lowercase name, no Content-Type on a file part, a text part with a Content-Type", () => {
     const shot = (headers: string): Buffer => raw(`--demo${CRLF}`, headers, `${CRLF}${CRLF}`, `${CRLF}--demo--${CRLF}`);

@@ -1044,7 +1044,12 @@ export function refillPickedFiles(body: Buffer | null, contentType: string | und
       if (d < 0) return null;
       const after = d + separator.length;
       if (crlfAt(after)) { end = d; resume = after + 2; break; }
-      if (body[after] === 0x2d && body[after + 1] === 0x2d && (after + 2 === body.length || (crlfAt(after + 2) && after + 4 === body.length))) { end = d; break; }
+      if (body[after] === 0x2d && body[after + 1] === 0x2d && (after + 2 === body.length || crlfAt(after + 2))) {
+        // A complete close line: the body must end here (R-116, HA-1075). Any byte after it is not Chromium's shape: null, whatever is pending.
+        if (after + 2 !== body.length && after + 4 !== body.length) return null;
+        end = d;
+        break;
+      }
       from = d + 1;
     }
     const headerEnd = body.indexOf("\r\n\r\n", start);

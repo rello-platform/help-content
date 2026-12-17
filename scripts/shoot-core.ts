@@ -1011,47 +1011,45 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
 };
 
 /**
- * Prompt 310 / R-116: Playwright hands a route the multipart body of a request that carries a picked file with that file's bytes
+ * Prompt 310 / R-116 / R-117: Playwright hands a route the multipart body of a request that carries a picked file with that file's bytes
  * left out (the part's payload is empty: measured, an 891-byte body for video 9's 24 KB PNG). `files` holds the bytes of the files the
- * recorder itself picked, by name. This reads ONLY the form Chromium writes for a file-chooser upload, nothing wider:
- *   --B CRLF, then each part as its header block, CRLFCRLF, its payload, then CRLF --B CRLF (or, last, CRLF --B -- then CRLF or the end);
- *   the first delimiter at byte 0 (no preamble), nothing after the close but one optional CRLF; a header block is only
- *   `Content-Disposition: form-data; name="…"` (a file part adds `; filename="…"` and then one `Content-Type: …` line), CRLF line ends only.
- * Any deviation (padding, a preamble, other or reordered headers, a bare CR or LF in a header block, a filename outside
- * Content-Disposition, no close) returns null: the body is sent as it is, and the recording fails loudly instead of guessing.
- * Only a file part whose filename was picked and whose payload is exactly empty is filled; no other byte changes. Returns
- * null too when nothing was filled.
+ * recorder itself picked, by name. This reads ONLY the form Chromium writes for a file-chooser upload, nothing wider, and it splits the
+ * body by position, never by scanning past anything it does not recognise (R-117):
+ *   every occurrence of `--B` at byte 0 and of CRLF `--B` anywhere is a boundary mark. Every mark but the last is a delimiter line
+ *   (followed directly by CRLF); the last is the close (`--` then the end of the body, or exactly CRLF and the end). Any other occurrence
+ *   (padding, `--B--x`, a second close, bytes after the close, a preamble) returns null. RFC 2046 keeps the boundary out of every part and
+ *   Chromium picks a random one, so a real upload has no other occurrence.
+ * Between the marks each part is its header block, CRLFCRLF, then its payload; a header block is only
+ * `Content-Disposition: form-data; name="…"` (a file part adds `; filename="…"` and then one `Content-Type: …` line), CRLF line ends only.
+ * Any deviation (other or reordered headers, a bare CR or LF in a header block, a filename outside Content-Disposition) returns null: the
+ * body is sent as it is, and the recording fails loudly instead of guessing. Every part is checked before any byte is put in. Only a file
+ * part whose filename was picked and whose payload is exactly empty is filled; no other byte changes. Returns null too when nothing was filled.
  */
 export function refillPickedFiles(body: Buffer | null, contentType: string | undefined, files: ReadonlyMap<string, Buffer>): Buffer | null {
   if (body === null || files.size === 0) return null;
   const boundary = /^multipart\/form-data; boundary=([^\s;"]+)$/.exec(contentType ?? "")?.[1];
   if (boundary === undefined) return null;
-  const opening = Buffer.from(`--${boundary}\r\n`);
+  const opening = Buffer.from(`--${boundary}`);
   const separator = Buffer.from(`\r\n--${boundary}`);
-  if (!body.subarray(0, opening.length).equals(opening)) return null;
+  if (!body.subarray(0, opening.length).equals(opening)) return null; // no preamble
   const crlfAt = (i: number): boolean => body[i] === 0x0d && body[i + 1] === 0x0a;
+  // Every boundary mark: the opening at byte 0, then each CRLF--B anywhere. `end` is where the mark's boundary text stops.
+  const marks: { at: number; end: number }[] = [{ at: 0, end: opening.length }];
+  for (let d: number = body.indexOf(separator); d >= 0; d = body.indexOf(separator, d + 1)) marks.push({ at: d, end: d + separator.length });
+  for (const [n, m] of marks.entries()) {
+    const closing = n === marks.length - 1;
+    const wellFormed = closing
+      ? body[m.end] === 0x2d && body[m.end + 1] === 0x2d && (m.end + 2 === body.length || (crlfAt(m.end + 2) && m.end + 4 === body.length))
+      : crlfAt(m.end);
+    if (!wellFormed) return null;
+  }
   // One explicit rule rejects a bare CR or LF in a header block; these patterns then only check the words (dotAll: they don't also police line ends).
   const DISPOSITION = /^Content-Disposition: form-data; name="[^"]*"(?:; filename="([^"]*)")?$/s;
   const FILE_TYPE = /^Content-Type: .+$/s;
   const fillAt: { at: number; bytes: Buffer }[] = [];
-  let start = opening.length;
-  for (;;) {
-    // The part ends at the next separator that is a whole delimiter line or the close; any other "\r\n--B…" is payload.
-    let end = -1;
-    let resume = -1; // where the next part's header block starts; -1 after the close
-    for (let from: number = start; ; ) {
-      const d: number = body.indexOf(separator, from);
-      if (d < 0) return null;
-      const after = d + separator.length;
-      if (crlfAt(after)) { end = d; resume = after + 2; break; }
-      if (body[after] === 0x2d && body[after + 1] === 0x2d && (after + 2 === body.length || crlfAt(after + 2))) {
-        // A complete close line: the body must end here (R-116, HA-1075). Any byte after it is not Chromium's shape: null, whatever is pending.
-        if (after + 2 !== body.length && after + 4 !== body.length) return null;
-        end = d;
-        break;
-      }
-      from = d + 1;
-    }
+  for (let n = 0; n < marks.length - 1; n++) {
+    const start: number = marks[n]!.end + 2;
+    const end: number = marks[n + 1]!.at;
     const headerEnd = body.indexOf("\r\n\r\n", start);
     if (headerEnd < 0 || headerEnd + 4 > end) return null;
     const lines = body.subarray(start, headerEnd).toString("latin1").split("\r\n");
@@ -1062,8 +1060,6 @@ export function refillPickedFiles(body: Buffer | null, contentType: string | und
     if (lines.length !== (filename === undefined ? 1 : 2) || (filename !== undefined && !FILE_TYPE.test(lines[1] ?? ""))) return null;
     const bytes = filename === undefined ? undefined : files.get(filename);
     if (bytes !== undefined && headerEnd + 4 === end) fillAt.push({ at: end, bytes });
-    if (resume < 0) break;
-    start = resume;
   }
   if (fillAt.length === 0) return null;
   const out: Buffer[] = [];

@@ -199,9 +199,36 @@ describe("refillPickedFiles: everything outside that shape is returned unchanged
     assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`, `--demo${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`)), null, "a close, then another delimiter line and a notes part");
     assert.ok(refill(block)?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo--${CRLF}`)), "control: the block alone is still refilled");
   });
-  test("a payload that merely starts like a close (CRLF--B--x) is payload, not a close: the form is still refilled exactly", () => {
-    const got = refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc${CRLF}--demo--x`, `${CRLF}--demo--${CRLF}`));
-    assert.ok(got?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc${CRLF}--demo--x`, `${CRLF}--demo--${CRLF}`)));
+  test("R-117 point 3 (flips the prompt-324 test): CRLF--B--x inside a part is a boundary occurrence that is not a delimiter line or the final close: null", () => {
+    // Prompt 324 had this body refilled, with `CRLF--demo--x` kept as payload. R-117 says every occurrence of the boundary is a delimiter line or the final close, so it is null now.
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc${CRLF}--demo--x`, `${CRLF}--demo--${CRLF}`)), null);
+  });
+  test("HA-1076: a close padded with SP, HTAB or both, followed by a second file-shaped block, is null and the input is not touched", () => {
+    const block = empty();
+    for (const pad of [" ", "\t", " \t"]) {
+      const padded = Buffer.concat([empty(`--demo--${pad}${CRLF}`), block]);
+      const before = Buffer.from(padded);
+      assert.equal(refill(padded), null, JSON.stringify(pad));
+      assert.ok(padded.equals(before), "the input buffer is not touched");
+    }
+  });
+  test("HA-1076 (pin): the pinned Chromium shown body with one SP before its final CRLF, followed by an unmodified copy, is null", () => {
+    const pin = JSON.parse(readFileSync(new URL("../test/fixtures/chromium-upload-shown.json", import.meta.url), "utf8")) as { filename: string; contentType: string; shownBase64: string };
+    const shown = Buffer.from(pin.shownBase64, "base64");
+    assert.equal(shown.subarray(shown.length - 2).toString("latin1"), CRLF, "the pin ends with its close line's CRLF");
+    const padded = Buffer.concat([shown.subarray(0, shown.length - 2), Buffer.from(" "), shown.subarray(shown.length - 2), shown]);
+    const before = Buffer.from(padded);
+    assert.equal(refillPickedFiles(padded, pin.contentType, new Map([[pin.filename, PNG]])), null);
+    assert.ok(padded.equals(before));
+  });
+  test("a delimiter line whose boundary is followed by two other bytes instead of CRLF is null, even when the next part's header block then parses cleanly", () => {
+    // Surfaced by the mutation run: without the explicit "followed directly by CRLF" check, skipping the two bytes after a boundary would let these through.
+    const notes = `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc`;
+    assert.ok(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, notes, `${CRLF}--demo--${CRLF}`)), "control: the same form with real CRLFs is refilled");
+    for (const two of ["XX", " \t", "\t ", "12"]) {
+      assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${two}`, notes, `${CRLF}--demo--${CRLF}`)), null, `a later delimiter followed by ${JSON.stringify(two)}`);
+      assert.equal(refill(raw(`--demo${two}`, SHOT, `${CRLF}--demo${CRLF}`, notes, `${CRLF}--demo--${CRLF}`)), null, `the opening delimiter followed by ${JSON.stringify(two)}`);
+    }
   });
   test("other or reordered headers are null: Content-Type before Content-Disposition, an extra header, a lowercase name, no Content-Type on a file part, a text part with a Content-Type", () => {
     const shot = (headers: string): Buffer => raw(`--demo${CRLF}`, headers, `${CRLF}${CRLF}`, `${CRLF}--demo--${CRLF}`);

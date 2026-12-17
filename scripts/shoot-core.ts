@@ -1011,89 +1011,64 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
 };
 
 /**
- * Prompt 310: Playwright hands a route the multipart body of a request that carries a picked file with that file's bytes
- * left out (the part's body is empty: measured, an 891-byte body for a 24 KB PNG). `files` holds the bytes of the files
- * the recorder itself picked, by name. Each EMPTY file part whose filename is one of them is filled with those bytes; no
- * other byte of the body changes. Returns null when nothing was filled (not multipart, no boundary, no empty part that
- * names a picked file), so the caller then sends the body as it is.
+ * Prompt 310 / R-116: Playwright hands a route the multipart body of a request that carries a picked file with that file's bytes
+ * left out (the part's payload is empty: measured, an 891-byte body for video 9's 24 KB PNG). `files` holds the bytes of the files the
+ * recorder itself picked, by name. This reads ONLY the form Chromium writes for a file-chooser upload, nothing wider:
+ *   --B CRLF, then each part as its header block, CRLFCRLF, its payload, then CRLF --B CRLF (or, last, CRLF --B -- then CRLF or the end);
+ *   the first delimiter at byte 0 (no preamble), nothing after the close but one optional CRLF; a header block is only
+ *   `Content-Disposition: form-data; name="…"` (a file part adds `; filename="…"` and then one `Content-Type: …` line), CRLF line ends only.
+ * Any deviation (padding, a preamble, other or reordered headers, a bare CR or LF in a header block, a filename outside
+ * Content-Disposition, no close) returns null: the body is sent as it is, and the recording fails loudly instead of guessing.
+ * Only a file part whose filename was picked and whose payload is exactly empty is filled; no other byte changes. Returns
+ * null too when nothing was filled.
  */
 export function refillPickedFiles(body: Buffer | null, contentType: string | undefined, files: ReadonlyMap<string, Buffer>): Buffer | null {
   if (body === null || files.size === 0) return null;
-  const m = /^multipart\/form-data;\s*boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(contentType ?? "");
-  const boundary = m ? (m[1] ?? m[2]) : undefined;
-  if (boundary === undefined || boundary === "") return null;
-  const delimiter = Buffer.from(`--${boundary}`);
-  const CRLF = Buffer.from("\r\n");
-  const CRLF2 = Buffer.from("\r\n\r\n");
-  const SP = 0x20;
-  const HTAB = 0x09;
-  const skipPadding = (i: number): number => {
-    let j = i;
-    while (j < body.length && (body[j] === SP || body[j] === HTAB)) j++;
-    return j;
-  };
-  const crlfAt = (i: number): boolean => i + 2 <= body.length && body[i] === 0x0d && body[i + 1] === 0x0a;
-  // HA-1070/1072/H-1: a delimiter is a whole line: CRLF (or the start of the body), "--", the boundary, optional spaces or tabs,
-  // then CRLF. A close is the same with "--" after the boundary, then optional spaces or tabs, then CRLF or the end of the body.
-  // Any other bytes that hold "--<boundary>" ("ab--demo123", CRLF--demox, CRLF--demo--cd) are payload and never end a part.
-  const delimiterAt = (from: number): { at: number; close: boolean } | null => {
-    for (let i: number = from; i <= body.length - delimiter.length; ) {
-      const at: number = body.indexOf(delimiter, i);
-      if (at < 0) return null;
-      i = at + 1;
-      const lineStart = at === 0 || (at >= 2 && crlfAt(at - 2));
-      if (!lineStart) continue;
-      const afterBoundary = at + delimiter.length;
-      const padEnd = skipPadding(afterBoundary);
-      if (crlfAt(padEnd)) return { at, close: false };
-      if (body[afterBoundary] === 0x2d && body[afterBoundary + 1] === 0x2d) {
-        const closeEnd = skipPadding(afterBoundary + 2);
-        if (closeEnd === body.length || crlfAt(closeEnd)) return { at, close: true };
-      }
+  const boundary = /^multipart\/form-data; boundary=([^\s;"]+)$/.exec(contentType ?? "")?.[1];
+  if (boundary === undefined) return null;
+  const opening = Buffer.from(`--${boundary}\r\n`);
+  const separator = Buffer.from(`\r\n--${boundary}`);
+  if (!body.subarray(0, opening.length).equals(opening)) return null;
+  const crlfAt = (i: number): boolean => body[i] === 0x0d && body[i + 1] === 0x0a;
+  // One explicit rule rejects a bare CR or LF in a header block; these patterns then only check the words (dotAll: they don't also police line ends).
+  const DISPOSITION = /^Content-Disposition: form-data; name="[^"]*"(?:; filename="([^"]*)")?$/s;
+  const FILE_TYPE = /^Content-Type: .+$/s;
+  const fillAt: { at: number; bytes: Buffer }[] = [];
+  let start = opening.length;
+  for (;;) {
+    // The part ends at the next separator that is a whole delimiter line or the close; any other "\r\n--B…" is payload.
+    let end = -1;
+    let resume = -1; // where the next part's header block starts; -1 after the close
+    for (let from: number = start; ; ) {
+      const d: number = body.indexOf(separator, from);
+      if (d < 0) return null;
+      const after = d + separator.length;
+      if (crlfAt(after)) { end = d; resume = after + 2; break; }
+      if (body[after] === 0x2d && body[after + 1] === 0x2d && (after + 2 === body.length || (crlfAt(after + 2) && after + 4 === body.length))) { end = d; break; }
+      from = d + 1;
     }
-    return null;
-  };
-  const out: Buffer[] = [];
-  let filled = false;
-  let cur = delimiterAt(0);
-  if (cur === null) return null;
-  out.push(body.subarray(0, cur.at));
-  while (cur !== null) {
-    const from = cur.at + delimiter.length;
-    out.push(delimiter);
-    // The close line and whatever follows it (the epilogue) are copied unchanged.
-    if (cur.close) {
-      out.push(body.subarray(from));
-      return filled ? Buffer.concat(out) : null;
-    }
-    const next = delimiterAt(from);
-    // An open delimiter with no delimiter after it is a body that cannot be read cleanly: unchanged, never guessed.
-    if (next === null) return null;
-    const segment = body.subarray(from, next.at);
-    // A segment is the padding and CRLF that end the delimiter line, the part's headers, a blank line, its payload and a CRLF.
-    let pad = 0;
-    while (pad < segment.length && (segment[pad] === SP || segment[pad] === HTAB)) pad++;
-    const headerEnd = segment.indexOf(CRLF2, pad);
-    // The CRLF that ends the payload is checked before the payload's length is measured.
-    const endsInCrlf = headerEnd >= 0 && segment.length >= headerEnd + CRLF2.length + CRLF.length && segment.subarray(segment.length - CRLF.length).equals(CRLF);
-    if (!segment.subarray(pad, pad + 2).equals(CRLF) || headerEnd < 0 || !endsInCrlf) {
-      out.push(segment);
-    } else {
-      const head = segment.subarray(0, headerEnd).toString("latin1");
-      // Empty means exactly zero bytes between the header block and the CRLF before the next real delimiter line.
-      const empty = segment.length - CRLF.length === headerEnd + CRLF2.length;
-      const name = /;\s*filename="([^"]*)"/i.exec(head)?.[1];
-      const bytes = name !== undefined && empty ? files.get(name) : undefined;
-      if (bytes !== undefined) {
-        out.push(segment.subarray(0, headerEnd + CRLF2.length), bytes, segment.subarray(segment.length - CRLF.length));
-        filled = true;
-      } else {
-        out.push(segment);
-      }
-    }
-    cur = next;
+    const headerEnd = body.indexOf("\r\n\r\n", start);
+    if (headerEnd < 0 || headerEnd + 4 > end) return null;
+    const lines = body.subarray(start, headerEnd).toString("latin1").split("\r\n");
+    if (lines.some((l) => /[\r\n]/.test(l))) return null; // a bare CR or LF: the first CRLFCRLF may then be file content
+    const disposition = DISPOSITION.exec(lines[0] ?? "");
+    if (disposition === null) return null;
+    const filename = disposition[1];
+    if (lines.length !== (filename === undefined ? 1 : 2) || (filename !== undefined && !FILE_TYPE.test(lines[1] ?? ""))) return null;
+    const bytes = filename === undefined ? undefined : files.get(filename);
+    if (bytes !== undefined && headerEnd + 4 === end) fillAt.push({ at: end, bytes });
+    if (resume < 0) break;
+    start = resume;
   }
-  return null;
+  if (fillAt.length === 0) return null;
+  const out: Buffer[] = [];
+  let from = 0;
+  for (const f of fillAt) {
+    out.push(body.subarray(from, f.at), f.bytes);
+    from = f.at;
+  }
+  out.push(body.subarray(from));
+  return Buffer.concat(out);
 }
 
 /**

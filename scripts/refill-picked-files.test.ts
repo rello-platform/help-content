@@ -4,6 +4,8 @@
  * Node's own FormData (the browser's encoding), then the file's bytes are cut out the way Playwright shows them.
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { refillPickedFiles } from "./shoot-core.js";
 
@@ -112,50 +114,90 @@ describe("refillPickedFiles: only complete delimiter lines end a part (HA-1070)"
 });
 
 /**
- * Prompt 319 (HA-1072, H-1, check 3): the delimiter line may carry spaces or tabs before its CRLF (RFC 2046 transport
- * padding; Python's email parser and Next's Busboy both accept it), and a close line is "--boundary--", optional padding,
- * then CRLF or the end of the body. Expected bodies are written out byte for byte.
+ * Prompt 321 (R-116): the refill reads ONLY the multipart form Chromium writes for a file-chooser upload, and returns null (the
+ * body goes on unchanged, the recording fails loudly) for anything else. HA-1072's padded delimiter lines therefore return null now,
+ * by design (R-116 point 2), and its tests below say so. Expected bodies are written out byte for byte.
  */
 const SHOT = `Content-Disposition: form-data; name="screenshot"; filename="demo.png"${CRLF}Content-Type: image/png${CRLF}${CRLF}`;
 const NOTES = `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc`;
 const raw = (...lines: string[]): Buffer => Buffer.from(lines.join(""));
 const refill = (b: Buffer): Buffer | null => refillPickedFiles(b, TYPE, picked);
 
-describe("refillPickedFiles: padded delimiter lines, close lines, and what stays payload (HA-1072, H-1)", () => {
+describe("refillPickedFiles: Chromium's own body (R-116 pin)", () => {
+  const pin = JSON.parse(readFileSync(new URL("../test/fixtures/chromium-upload-shown.json", import.meta.url), "utf8")) as { filename: string; contentType: string; cutAt: number; shownBase64: string; fullSha256: string; fullBytes: number };
+  const PNG_FILE = readFileSync(new URL(`../shots/fixtures/${pin.filename}`, import.meta.url));
+  const shown = Buffer.from(pin.shownBase64, "base64");
+  const full = Buffer.concat([shown.subarray(0, pin.cutAt), PNG_FILE, shown.subarray(pin.cutAt)]);
+  const files = new Map([[pin.filename, PNG_FILE]]);
+  test("the pin is what a real browser sent: the rebuilt full body has the sha-256 and length the app received", () => {
+    assert.equal(full.length, pin.fullBytes);
+    assert.equal(createHash("sha256").update(full).digest("hex"), pin.fullSha256);
+    assert.match(pin.contentType, /^multipart\/form-data; boundary=----WebKitFormBoundary[A-Za-z0-9]+$/);
+  });
+  test("the body as Chromium hands it to a route (the file's bytes left out) is refilled byte for byte", () => {
+    const got = refillPickedFiles(shown, pin.contentType, files);
+    assert.ok(got);
+    assert.ok(got.equals(full));
+  });
+  test("the same body whole is unchanged (null), and so is a name nobody picked", () => {
+    assert.equal(refillPickedFiles(full, pin.contentType, files), null);
+    assert.equal(refillPickedFiles(shown, pin.contentType, new Map([["other.png", PNG_FILE]])), null);
+  });
+});
+
+describe("refillPickedFiles: everything outside that shape is returned unchanged (R-116)", () => {
+  const empty = (close = `--demo--${CRLF}`): Buffer => raw(`--demo${CRLF}`, SHOT, `${CRLF}${close}`);
+  test("control: the same hand-built body in Chromium's shape is refilled", () => {
+    assert.ok(refill(empty())?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo--${CRLF}`)));
+    assert.ok(refill(empty("--demo--"))?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo--`)), "a close at the very end of the body");
+  });
   for (const [label, pad] of [["one space", " "], ["one tab", "\t"], ["a space and a tab", " \t"]] as const) {
-    test(`HA-1072: an empty picked file before a delimiter line padded with ${label} is refilled, and the padding is kept`, () => {
-      const before = raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${pad}${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
-      const want = raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo${pad}${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
-      const got = refill(before);
-      assert.ok(got, "the empty file was refilled");
-      assert.ok(got.equals(want), JSON.stringify(got.toString()));
+    test(`HA-1072 (superseded): a delimiter line padded with ${label} is not Chromium's: null`, () => {
+      assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${pad}${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`)), null);
     });
   }
-  test("the first delimiter line may be padded too, and so may the one after the picked part's neighbour", () => {
-    const before = raw(`--demo \t${CRLF}`, SHOT, `${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo-- ${CRLF}`);
-    const want = raw(`--demo \t${CRLF}`, SHOT, `PICKED${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo-- ${CRLF}`);
-    assert.ok(refill(before)?.equals(want));
+  test("HA-1072 (superseded): a padded first delimiter line and padded close lines are null", () => {
+    assert.equal(refill(raw(`--demo \t${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`)), null);
+    for (const closeLine of [`--demo-- ${CRLF}`, `--demo--\t \t${CRLF}`, "--demo-- "]) assert.equal(refill(empty(closeLine)), null, JSON.stringify(closeLine));
   });
-  test("a padded close line ends the body: an empty picked file before it is refilled, padding kept; a close at the very end of the body (no CRLF) works too", () => {
-    for (const closeLine of [`--demo-- ${CRLF}`, `--demo--\t \t${CRLF}`, "--demo--", "--demo-- "]) {
-      const got = refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}${closeLine}`));
-      assert.ok(got?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}${closeLine}`)), JSON.stringify(closeLine));
-    }
+  test("HA-1073: a filename parameter in a Content-Type header (headers reordered) fills nothing: null", () => {
+    const body = raw(`--demo${CRLF}`, `Content-Type: image/png; filename="demo.png"${CRLF}`, `Content-Disposition: form-data; name="avatar"; filename="other.png"${CRLF}${CRLF}`, `${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
+    assert.equal(refill(body), null);
+    const text = raw(`--demo${CRLF}`, `Content-Disposition: form-data; name="notes"${CRLF}`, `Content-Type: text/plain; filename="demo.png"${CRLF}${CRLF}`, `${CRLF}--demo${CRLF}`, `Content-Disposition: form-data; name="other"${CRLF}${CRLF}abc`, `${CRLF}--demo--${CRLF}`);
+    assert.equal(refill(text), null, "a text field whose Content-Type carries the picked name");
   });
-  test("check 3: file bytes 'ab--demo' CRLF and a header-shaped block are payload, not a new part: nothing is filled (null)", () => {
-    const payload = `ab--demo${CRLF}${SHOT}`;
-    assert.equal(refill(body(part("screenshot", "demo.png", payload))), null);
+  test("HA-1074: a bare LF inside a header block (the first CRLFCRLF is then file content) is null", () => {
+    const body = raw(`--demo${CRLF}`, `Content-Disposition: form-data; name="screenshot"; filename="demo.png"${CRLF}`, `Content-Type: image/png\n\nabc${CRLF}${CRLF}`, `${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
+    assert.equal(refill(body), null);
+    assert.equal(refill(raw(`--demo${CRLF}`, `Content-Disposition: form-data; name="screenshot"; filename="demo.png"${CRLF}Content-Type: image/png\rX${CRLF}${CRLF}`, `${CRLF}--demo--${CRLF}`)), null, "a bare CR");
   });
-  test("H-1: file bytes CRLF--demo--cd (and CRLF--demo---) are payload: the close line must end in padding then CRLF or the end of the body (null)", () => {
-    for (const payload of [`${CRLF}--demo--cd`, `${CRLF}--demo---`, `${CRLF}--demo-- x`]) {
+  test("a preamble before the first delimiter, or an epilogue after the close, is null", () => {
+    assert.equal(refill(raw(`preamble${CRLF}`, `--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`)), null);
+    assert.equal(refill(raw(`${CRLF}--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}`)), null, "a leading CRLF is a preamble");
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}epilogue`)), null);
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo--${CRLF}${CRLF}`)), null, "more than one CRLF after the close");
+  });
+  test("other or reordered headers are null: Content-Type before Content-Disposition, an extra header, a lowercase name, no Content-Type on a file part, a text part with a Content-Type", () => {
+    const shot = (headers: string): Buffer => raw(`--demo${CRLF}`, headers, `${CRLF}${CRLF}`, `${CRLF}--demo--${CRLF}`);
+    const cd = 'Content-Disposition: form-data; name="screenshot"; filename="demo.png"';
+    assert.ok(refill(shot(`${cd}${CRLF}Content-Type: image/png`)), "control: Chromium's two header lines");
+    assert.equal(refill(shot(`Content-Type: image/png${CRLF}${cd}`)), null, "reordered");
+    assert.equal(refill(shot(`${cd}${CRLF}Content-Type: image/png${CRLF}X-Extra: 1`)), null, "an extra header");
+    assert.equal(refill(shot(`content-disposition: form-data; name="screenshot"; filename="demo.png"${CRLF}Content-Type: image/png`)), null, "lowercase name");
+    assert.equal(refill(shot(cd)), null, "no Content-Type on a file part");
+    assert.equal(refill(shot(`Content-Disposition: attachment; name="screenshot"; filename="demo.png"${CRLF}Content-Type: image/png`)), null, "not form-data");
+    assert.equal(refill(shot(`${cd}; filename*=UTF-8''demo.png${CRLF}Content-Type: image/png`)), null, "another parameter");
+  });
+  test("the earlier findings still return unchanged: HA-1070 (ab--demo123 and kin), H-1, check 3, a delimiter that is not followed by CRLF, no close line", () => {
+    for (const payload of ["ab--demo123", "--demo123", `${CRLF}--demox`, "ab--demo--cd", `ab--demo${CRLF}cd`, `${CRLF}--demo--cd`, `${CRLF}--demo---`, `${CRLF}--demo x${CRLF}more`, `ab--demo${CRLF}${SHOT}`]) {
       assert.equal(refill(body(part("screenshot", "demo.png", payload))), null, JSON.stringify(payload));
     }
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}`)), null, "no close line");
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, NOTES)), null, "no close line after a second part");
   });
-  test("a delimiter with padding that is not followed by CRLF ('--demo x', '--demo' then a letter) is payload", () => {
-    assert.equal(refill(body(part("screenshot", "demo.png", `${CRLF}--demo x${CRLF}more`))), null);
-  });
-  test("a body with no close line cannot be read cleanly: unchanged (null), even with an empty picked file in it", () => {
-    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}`)), null);
-    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, NOTES)), null);
+  test("a non-empty file part and an unpicked name are untouched, and mixed neighbours stay exact", () => {
+    assert.equal(refill(body(part("screenshot", "demo.png", "abc"))), null);
+    const got = refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`));
+    assert.ok(got?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`)));
   });
 });

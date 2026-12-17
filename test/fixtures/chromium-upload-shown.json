@@ -1,0 +1,9 @@
+{
+  "note": "Chromium's multipart body as a Playwright route is shown it (the picked file's bytes left out) for an <input type=file> upload of shots/fixtures/demo-current-signature.png plus a text field 'notes', from test/fixture-app /upload; captured 2026-12-17 (prompt 321, R-116).",
+  "filename": "demo-current-signature.png",
+  "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryt7S3Bk3SsM8jcvhF",
+  "cutAt": 159,
+  "shownBase64": "LS0tLS0tV2ViS2l0Rm9ybUJvdW5kYXJ5dDdTM0JrM1NzTThqY3ZoRg0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJzY3JlZW5zaG90IjsgZmlsZW5hbWU9ImRlbW8tY3VycmVudC1zaWduYXR1cmUucG5nIg0KQ29udGVudC1UeXBlOiBpbWFnZS9wbmcNCg0KDQotLS0tLS1XZWJLaXRGb3JtQm91bmRhcnl0N1MzQmszU3NNOGpjdmhGDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9Im5vdGVzIg0KDQptYWRlLXVwIG5vdGVzDQotLS0tLS1XZWJLaXRGb3JtQm91bmRhcnl0N1MzQmszU3NNOGpjdmhGLS0NCg==",
+  "fullSha256": "2f56381efea12697833746a45527c0cdd3ba356b27581ed1f37f85e308ac153a",
+  "fullBytes": 24683
+}

@@ -1025,35 +1025,58 @@ export function refillPickedFiles(body: Buffer | null, contentType: string | und
   const delimiter = Buffer.from(`--${boundary}`);
   const CRLF = Buffer.from("\r\n");
   const CRLF2 = Buffer.from("\r\n\r\n");
-  const DASHES = Buffer.from("--");
-  // HA-1070: a delimiter is a whole line: CRLF (or the start of the body), "--" and the boundary, then CRLF, or "--" for the
-  // close. The same bytes inside a part ("ab--demo123", "\r\n--demox") are payload, so they never end a part.
-  const delimiterAt = (from: number): number => {
-    for (let i = from; i <= body.length - delimiter.length; ) {
-      const at = body.indexOf(delimiter, i);
-      if (at < 0) return -1;
-      const lineStart = at === 0 || (at >= 2 && body.subarray(at - 2, at).equals(CRLF));
-      const after = body.subarray(at + delimiter.length, at + delimiter.length + 2);
-      if (lineStart && (after.equals(CRLF) || after.equals(DASHES))) return at;
+  const SP = 0x20;
+  const HTAB = 0x09;
+  const skipPadding = (i: number): number => {
+    let j = i;
+    while (j < body.length && (body[j] === SP || body[j] === HTAB)) j++;
+    return j;
+  };
+  const crlfAt = (i: number): boolean => i + 2 <= body.length && body[i] === 0x0d && body[i + 1] === 0x0a;
+  // HA-1070/1072/H-1: a delimiter is a whole line: CRLF (or the start of the body), "--", the boundary, optional spaces or tabs,
+  // then CRLF. A close is the same with "--" after the boundary, then optional spaces or tabs, then CRLF or the end of the body.
+  // Any other bytes that hold "--<boundary>" ("ab--demo123", CRLF--demox, CRLF--demo--cd) are payload and never end a part.
+  const delimiterAt = (from: number): { at: number; close: boolean } | null => {
+    for (let i: number = from; i <= body.length - delimiter.length; ) {
+      const at: number = body.indexOf(delimiter, i);
+      if (at < 0) return null;
       i = at + 1;
+      const lineStart = at === 0 || (at >= 2 && crlfAt(at - 2));
+      if (!lineStart) continue;
+      const afterBoundary = at + delimiter.length;
+      const padEnd = skipPadding(afterBoundary);
+      if (crlfAt(padEnd)) return { at, close: false };
+      if (body[afterBoundary] === 0x2d && body[afterBoundary + 1] === 0x2d) {
+        const closeEnd = skipPadding(afterBoundary + 2);
+        if (closeEnd === body.length || crlfAt(closeEnd)) return { at, close: true };
+      }
     }
-    return -1;
+    return null;
   };
   const out: Buffer[] = [];
   let filled = false;
-  let at = delimiterAt(0);
-  if (at < 0) return null;
-  out.push(body.subarray(0, at));
-  while (at >= 0) {
-    const from = at + delimiter.length;
-    const next = delimiterAt(from);
-    const segment = body.subarray(from, next < 0 ? body.length : next);
+  let cur = delimiterAt(0);
+  if (cur === null) return null;
+  out.push(body.subarray(0, cur.at));
+  while (cur !== null) {
+    const from = cur.at + delimiter.length;
     out.push(delimiter);
-    // A segment is CRLF, the part's headers, a blank line, its payload and a CRLF; the closing one is "--" and a CRLF.
-    const headerEnd = segment.indexOf(CRLF2);
+    // The close line and whatever follows it (the epilogue) are copied unchanged.
+    if (cur.close) {
+      out.push(body.subarray(from));
+      return filled ? Buffer.concat(out) : null;
+    }
+    const next = delimiterAt(from);
+    // An open delimiter with no delimiter after it is a body that cannot be read cleanly: unchanged, never guessed.
+    if (next === null) return null;
+    const segment = body.subarray(from, next.at);
+    // A segment is the padding and CRLF that end the delimiter line, the part's headers, a blank line, its payload and a CRLF.
+    let pad = 0;
+    while (pad < segment.length && (segment[pad] === SP || segment[pad] === HTAB)) pad++;
+    const headerEnd = segment.indexOf(CRLF2, pad);
     // The CRLF that ends the payload is checked before the payload's length is measured.
-    const endsInCrlf = segment.length >= headerEnd + CRLF2.length + CRLF.length && segment.subarray(segment.length - CRLF.length).equals(CRLF);
-    if (!segment.subarray(0, 2).equals(CRLF) || headerEnd < 0 || next < 0 || !endsInCrlf) {
+    const endsInCrlf = headerEnd >= 0 && segment.length >= headerEnd + CRLF2.length + CRLF.length && segment.subarray(segment.length - CRLF.length).equals(CRLF);
+    if (!segment.subarray(pad, pad + 2).equals(CRLF) || headerEnd < 0 || !endsInCrlf) {
       out.push(segment);
     } else {
       const head = segment.subarray(0, headerEnd).toString("latin1");
@@ -1068,9 +1091,9 @@ export function refillPickedFiles(body: Buffer | null, contentType: string | und
         out.push(segment);
       }
     }
-    at = next;
+    cur = next;
   }
-  return filled ? Buffer.concat(out) : null;
+  return null;
 }
 
 /**

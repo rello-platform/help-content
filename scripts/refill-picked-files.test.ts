@@ -110,3 +110,52 @@ describe("refillPickedFiles: only complete delimiter lines end a part (HA-1070)"
     assert.ok(refilled.equals(body(part("a", "other.png", "ab--demo123"), part("screenshot", "demo.png", PICKED))));
   });
 });
+
+/**
+ * Prompt 319 (HA-1072, H-1, check 3): the delimiter line may carry spaces or tabs before its CRLF (RFC 2046 transport
+ * padding; Python's email parser and Next's Busboy both accept it), and a close line is "--boundary--", optional padding,
+ * then CRLF or the end of the body. Expected bodies are written out byte for byte.
+ */
+const SHOT = `Content-Disposition: form-data; name="screenshot"; filename="demo.png"${CRLF}Content-Type: image/png${CRLF}${CRLF}`;
+const NOTES = `Content-Disposition: form-data; name="notes"${CRLF}${CRLF}abc`;
+const raw = (...lines: string[]): Buffer => Buffer.from(lines.join(""));
+const refill = (b: Buffer): Buffer | null => refillPickedFiles(b, TYPE, picked);
+
+describe("refillPickedFiles: padded delimiter lines, close lines, and what stays payload (HA-1072, H-1)", () => {
+  for (const [label, pad] of [["one space", " "], ["one tab", "\t"], ["a space and a tab", " \t"]] as const) {
+    test(`HA-1072: an empty picked file before a delimiter line padded with ${label} is refilled, and the padding is kept`, () => {
+      const before = raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${pad}${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
+      const want = raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}--demo${pad}${CRLF}`, NOTES, `${CRLF}--demo--${CRLF}`);
+      const got = refill(before);
+      assert.ok(got, "the empty file was refilled");
+      assert.ok(got.equals(want), JSON.stringify(got.toString()));
+    });
+  }
+  test("the first delimiter line may be padded too, and so may the one after the picked part's neighbour", () => {
+    const before = raw(`--demo \t${CRLF}`, SHOT, `${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo-- ${CRLF}`);
+    const want = raw(`--demo \t${CRLF}`, SHOT, `PICKED${CRLF}--demo ${CRLF}`, NOTES, `${CRLF}--demo-- ${CRLF}`);
+    assert.ok(refill(before)?.equals(want));
+  });
+  test("a padded close line ends the body: an empty picked file before it is refilled, padding kept; a close at the very end of the body (no CRLF) works too", () => {
+    for (const closeLine of [`--demo-- ${CRLF}`, `--demo--\t \t${CRLF}`, "--demo--", "--demo-- "]) {
+      const got = refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}${closeLine}`));
+      assert.ok(got?.equals(raw(`--demo${CRLF}`, SHOT, `PICKED${CRLF}${closeLine}`)), JSON.stringify(closeLine));
+    }
+  });
+  test("check 3: file bytes 'ab--demo' CRLF and a header-shaped block are payload, not a new part: nothing is filled (null)", () => {
+    const payload = `ab--demo${CRLF}${SHOT}`;
+    assert.equal(refill(body(part("screenshot", "demo.png", payload))), null);
+  });
+  test("H-1: file bytes CRLF--demo--cd (and CRLF--demo---) are payload: the close line must end in padding then CRLF or the end of the body (null)", () => {
+    for (const payload of [`${CRLF}--demo--cd`, `${CRLF}--demo---`, `${CRLF}--demo-- x`]) {
+      assert.equal(refill(body(part("screenshot", "demo.png", payload))), null, JSON.stringify(payload));
+    }
+  });
+  test("a delimiter with padding that is not followed by CRLF ('--demo x', '--demo' then a letter) is payload", () => {
+    assert.equal(refill(body(part("screenshot", "demo.png", `${CRLF}--demo x${CRLF}more`))), null);
+  });
+  test("a body with no close line cannot be read cleanly: unchanged (null), even with an empty picked file in it", () => {
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}`)), null);
+    assert.equal(refill(raw(`--demo${CRLF}`, SHOT, `${CRLF}--demo${CRLF}`, NOTES)), null);
+  });
+});

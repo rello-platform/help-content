@@ -18,7 +18,26 @@ path: [Your name, Email Signature, Edit, Style, Loans in the rate line]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.style-loans
-video: coming-soon
+video:
+  src: choose-which-loans-show-in-your-signature.mp4
+  captions: choose-which-loans-show-in-your-signature.vtt
+  poster: choose-which-loans-show-in-your-signature.webp
+  chapters:
+    - id: open-your-signature
+      title: "Open your signature"
+      startSeconds: 0
+    - id: go-to-style
+      title: "Go to Style"
+      startSeconds: 16
+    - id: pick-your-first-loan
+      title: "Pick your first loan"
+      startSeconds: 29
+    - id: add-up-to-three-more
+      title: "Add up to three more"
+      startSeconds: 46
+    - id: choose-how-the-rate-line-shows
+      title: "Choose how the rate line shows"
+      startSeconds: 73
 related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates

@@ -140,6 +140,11 @@ local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core
 path, a name ending in .png, .jpg, .jpeg or .gif, with no dot segment as written) is answered from the same path on the
 local extra origin, never from the production host; any other path on that host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
 
+**An iframe with scripts off.** A scene may name iframes by title (`maskFrames: ["Your signature, as it will look in an
+email"]`) when the masks must reach one that is on no origin of its own, such as PathfinderPro's signature Preview
+(`<iframe sandbox="" srcdoc>`). The same masks and hide list are painted in it before every frame; the scene fails if a
+named iframe appears in none of its frames, or reloads between the paint and the picture.
+
 Every scene loads its `path` afresh, unless it says `continues: true`: then it picks up the page the scene just before it
 left (same persona, extra origin and writes; recorded in the same run, so not with `--step`), and a value typed in one
 step is still there when a later step saves it.

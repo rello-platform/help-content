@@ -90,6 +90,14 @@ new IntersectionObserver(function (es, io) {
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 
+function previewPage(s: FixtureState): string {
+  const doc = `<!doctype html><html><head></head><body style="margin:0;background:#fff;font:16px sans-serif"><p style="margin:8px">Rates <span data-help-mask="rate">${escapeHtml(s.rate)}</span></p></body></html>`;
+  return (
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Signature</title><style>body{margin:0;background:#fff;font:16px sans-serif}iframe{border:0;width:420px;height:80px;display:block}button{min-height:44px}</style></head>` +
+    `<body><button type="button" data-help="account-menu-button">Menu</button><div id="save">Save changes</div><iframe sandbox="" title="Preview" srcdoc="${escapeHtml(doc)}"></iframe></body></html>`
+  );
+}
+
 export function defaultState(): FixtureState {
   return { probe: "demo", persona: FIXTURE_PERSONA, headline: "Today's rates", rate: "6.125%", date: "Dec 10", time: "9:48 AM", count: "12 quotes", menuLabel: "My Rates", left: 12, checked: "05:38 PM" };
 }
@@ -156,6 +164,8 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
     // HA-1062: Check Your Rate's domain panel after a check it couldn't complete; the line carries the check's time.
     if (url.pathname === "/domain")
       return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<main><h2>Use your own domain</h2><p>rates.example.test</p><p>Waiting for your DNS record</p><p id="note">Can't check right now (checked ${escapeHtml(state.checked)})</p><button type="button" id="done" style="min-height:44px">Done</button></main></body></html>`);
+    // A signature preview as PathfinderPro draws it: an iframe with scripts off, on no origin of its own.
+    if (url.pathname === "/preview") return send(200, "text/html; charset=utf-8", previewPage(state));
     const waitPage = WAIT_PAGES[url.pathname];
     if (waitPage !== undefined) return send(200, "text/html; charset=utf-8", waitPage);
     send(404, "text/plain", "not found");

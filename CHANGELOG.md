@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (prompt 306: the masks reach PathfinderPro's signature Preview)
+
+- The mask painter puts its style in with `evaluate`, not `addStyleTag`, which never returned in a frame with scripts off
+  (`<iframe sandbox="" srcdoc>`). Painted frames that worked before are unchanged.
+- A video scene may name `maskFrames` (iframe titles) so the masks reach a frame on no origin of its own.
+- choose-which-loans-show-in-your-signature has its video: a brand-new account picking four loans and how the rate line
+  shows (R-112).
+
 ## Unreleased (prompt 293, R-113: a video may cover one section of its article)
 
 - A video may name one `##` section of its article (`section:` in the front matter, and in the video plan). The plan then

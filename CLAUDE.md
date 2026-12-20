@@ -9,7 +9,7 @@ Rulings: the HELP PAGES KA's `KA-RULINGS` (iCloud `Prompts/help-pages/`).
 - **Hooks:** `npm run hooks` once per clone. Never `--no-verify`. There is NO CI except `publish.yml` on `v*` tags
   (carve-out 9). Do not add another workflow.
 - **Lockfile:** `@rello-platform/*` must resolve `git+https`. After `npm install`, run
-  `npx --yes github:rello-platform/scripts#v0.20.0 check-lockfile-ssh --fix`.
+  `npx --yes github:rello-platform/scripts#v0.22.0 check-lockfile-ssh --fix`.
 - **Words (R-8, R-15):** customer-facing text says "Rallyroo Support" / "message us" for support in every app. Only
   sign-in, account and billing articles name the app. Never "Rello"/"hellorello" in customer text. Support name and
   address come from `PLATFORM_BRAND` (`@rello-platform/slugs`); `apps/*.yaml` must not carry them.

@@ -242,6 +242,22 @@ function inlineText(c: HelpInline[]): string {
 }
 
 /**
+ * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
+ * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
+ */
+function sentencesOf(text: string): string[] {
+  const out: string[] = [];
+  let quoteOpen = false;
+  for (const part of text.split(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/)) {
+    if (part === "") continue;
+    if (quoteOpen) out[out.length - 1] += ` ${part}`;
+    else out.push(part);
+    if ((part.match(/["“”]/g) ?? []).length % 2 === 1) quoteOpen = !quoteOpen;
+  }
+  return out;
+}
+
+/**
  * Each step of the article, or (R-113) of one `##` section of it: its title, and its body as sentences (pictures left
  * out). null when the article has no section with that id.
  */
@@ -256,8 +272,7 @@ export function stepWords(article: { body: HelpBlock[] }, section?: string): { t
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
-      const sentences = text === "" ? [] : text.split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).map((x) => x.trim()).filter(Boolean);
-      out.push({ title: s.title, sentences });
+      out.push({ title: s.title, sentences: sentencesOf(text) });
     }
   }
   return out;

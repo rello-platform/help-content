@@ -184,6 +184,12 @@ describe("record: captions are the article's step words (R-88)", () => {
       { title: "Find Save changes", sentences: ["Look for Save changes."] },
     ]);
   });
+  test("what the screen says in quotation marks is never cut in two", () => {
+    const words = (text: string) => stepWords({ ...article, body: [{ t: "steps", items: [{ title: "Copy it", body: [p(text)] }] }] } as unknown as HelpArticle)?.[0]?.sentences;
+    assert.deepEqual(words('Press Copy. You see "Copied. Paste it into your mail app." The button now reads Copy again.'), ["Press Copy.", 'You see "Copied. Paste it into your mail app."', "The button now reads Copy again."]);
+    assert.deepEqual(words("You see “Saved. All done.” Press Close."), ["You see “Saved. All done.”", "Press Close."]);
+    assert.deepEqual(words('If you see "Paid. Nothing is due.", go on. "Next" is ready.'), ['If you see "Paid. Nothing is due.", go on.', '"Next" is ready.']);
+  });
   test("a caption stays up long enough to read, never under 2.2 s", () => {
     assert.equal(readingMs("Short."), 2200);
     assert.equal(readingMs("one two three four five six seven eight nine ten"), 700 + 10 * 330);

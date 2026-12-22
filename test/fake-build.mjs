@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { withoutGitLocation } from "../scripts/git-env.mjs";
 
 const argv = process.argv.slice(2);
 const out = argv[argv.indexOf("--out") + 1];
@@ -25,7 +26,7 @@ if (!out || argv.indexOf("--out") < 0 || !argv.includes("--all")) {
   process.stderr.write(`fake-build: expected --all --out <dir>, got ${argv.join(" ")}\n`);
   process.exit(2);
 }
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const git = (...args) => execFileSync("git", args, { env: withoutGitLocation(), encoding: "utf8" }).trim();
 const commit = git("rev-parse", "HEAD");
 const commitTime = new Date(git("log", "-1", "--format=%cI", "HEAD")).toISOString();
 for (const a of spec.apps ?? []) {

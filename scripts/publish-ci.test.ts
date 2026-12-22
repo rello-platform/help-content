@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { withoutGitLocation } from "./git-env.mjs";
 import { READ_WAIT_MS, publishCi } from "./publish-ci.mjs";
 import { recordKey } from "../worker/paths.mjs";
 import { workerFetch } from "../test/file-bucket.js";
@@ -35,7 +36,7 @@ const tmp = (label: string): string => {
 };
 
 const gitEnv = (time: string) => ({
-  ...process.env,
+  ...withoutGitLocation(),
   GIT_AUTHOR_NAME: "t",
   GIT_AUTHOR_EMAIL: "t@example.com",
   GIT_COMMITTER_NAME: "t",

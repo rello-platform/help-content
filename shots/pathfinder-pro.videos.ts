@@ -22,7 +22,13 @@ const IDENTITY = "Licensing and logo editor";
 const QUIET = ["/api/upsell/event", "/__nextjs_original-stack-frames"];
 const DESIGNER = "Rate widget designer";
 /** The masks pfp.rate-widget.list uses today (pfp.shots.ts): the preview's "Updated: <today>" and a widget's "Saved <date>". */
-const WIDGET_MASKS = [...MASKS, "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"];
+/**
+ * Prompt 387: the demo's rate widget now draws made-up rates (PathfinderPro rello-double.ts effectiveRatesDemoAnswer), and Home Scout marks none of
+ * its figures. The three classes cover every rate, APR and points figure in all six looks (rate-widget-layouts.tsx @ c22accb3, each look drawn and
+ * read); the text rule covers the ones the designer prints itself: the Loans rows, + Add a loan and Points.
+ */
+const WIDGET_FIGURES = [".hsrw-rate", ".hsrw-pts", ".hsrw-tnum", "text=/[0-9]\\.[0-9]{3}%/"];
+const WIDGET_MASKS = [...MASKS, ...WIDGET_FIGURES, "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"];
 /**
  * HA-1062: Check Your Rate's "Use your own domain" panel asks Cloudflare again when it opens (a local write here), and
  * the answer it can't get locally draws "Can't check right now (checked 05:38 PM)": the time of the check. PathfinderPro
@@ -3094,8 +3100,8 @@ export default {
       ],
     },
     {
-      // Prompt 387, Growth 3: megan-rates with its lenders on and no rate widget yet. The local Home Scout can't price the designer's preview (it reads
-      // rates through Rello, a refused port here), so the preview says so in place of figures. Not recorded yet, as above.
+      // Prompt 387, Growth 3: megan-rates with its lenders on and no rate widget yet. The designer's preview shows the demo's
+      // made-up rates, every one covered (WIDGET_FIGURES). Not recorded yet, as above.
       article: "put-your-rates-on-your-website",
       quiet: QUIET,
       scenes: [

@@ -28,6 +28,6 @@ shortLink: faq-states
 
 ## More
 
-- To add a state's wording, go to **Get Started** and open **Add your Licensing Info and Logo**. Under **State advertising disclosures**, turn on each state you advertise in. Fill in anything the state's line says it needs. When the line starts with **Ready**, press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho need it.
+- To add a state's wording, go to **Get Started** and open **Add your Licensing Info and Logo**. Under **State advertising disclosures**, turn on each state you advertise in. Fill in anything the state's line says it needs. When the line starts with **Ready**, press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho need it. See [[turn-on-a-states-advertising-wording]].
 - A state you don't turn on still gets quotes. It doesn't get that state's wording.
 - Save the states you're licensed in on the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].

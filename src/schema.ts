@@ -85,7 +85,7 @@ export const LIMITS = {
 export const HOW_TO_VERBS: readonly string[] = [
   "Add", "Ask", "Cancel", "Change", "Check", "Choose", "Connect", "Copy", "Create", "Delete", "Download", "Duplicate",
   "Edit", "Export", "Find", "Fix", "Get", "Give", "Have", "Hide", "Import", "Invite", "Make", "Match", "Move", "Open",
-  "Pick", "Put", "Remove", "Rename", "Request", "Reset", "Resubscribe", "Run", "Save", "See", "Send", "Set", "Share",
+  "Pick", "Put", "Remove", "Rename", "Reply", "Request", "Reset", "Resubscribe", "Run", "Save", "See", "Send", "Set", "Share",
   "Show", "Sign", "Sponsor", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Upload", "Use", "Write",
 ];
 

@@ -38,6 +38,7 @@ related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - put-your-rates-on-your-website
   - create-and-design-your-email-signature
+  - make-and-share-a-rates-page
 shortLink: copy-rates
 # R-47: Today's rates renders for every Check Your Rate Team officer (MyRatesSimple.tsx:136, outside showOwnerCards); a member
 # has no Add a lender (MyRatesSimple.tsx:59, :125-133) and sees "Your company's lenders" (TeamLendersCard.tsx:302-312).

@@ -48,7 +48,7 @@ shortLink: setup-steps
 - **Turn on your lenders:** at least one lender is turned on.
 - **Set how you're paid:** your pay is saved for a lender you turned on.
 - **Confirm your licensed states:** at least one state is saved under **Licensed states**. The step's line says "your disclosures are saved".
-- **Enter your closing costs:** your closing costs are saved, by you or for your whole company. You can skip this one, and your page can still go live.
+- **Enter your closing costs:** your closing costs are saved, by you or for your whole company. You can skip this one, and your page can still go live. See [[add-your-closing-costs]].
 - **Put your rates on your website:** you have a saved Rate Widget with at least one loan in it. The step's line says "your widget is first seen on your website".
 - **Add rates to your email signature:** your signature is saved.
 - **Set up Check Your Rate:** your page is turned on and saved.

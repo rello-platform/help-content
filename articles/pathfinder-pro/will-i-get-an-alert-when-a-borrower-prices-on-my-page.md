@@ -27,6 +27,7 @@ quickAnswer: >-
   **Quotes** often.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
+  - set-your-text-alerts-phone
 shortLink: faq-quote-alert
 ---
 

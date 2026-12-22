@@ -82,7 +82,7 @@ Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 
 :::callout{kind="good-to-know"}
 - Quotes work in every state, whichever states you tick.
-- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**. Fill in anything its line says it needs, then press **Save changes**.
+- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**. Fill in anything its line says it needs, then press **Save changes**. See [[turn-on-a-states-advertising-wording]].
 - Your personal NMLS number is needed before your Check Your Rate page can go live.
 - The **Compliance** page also has **Company compliance settings**. Only the company's owner account can change them.
 :::

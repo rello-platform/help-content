@@ -84,7 +84,7 @@ When everything is right, look at **Preview** once more.
 :::
 
 :::step{title="Copy it and send it" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Is everything right? On **Add to Email**, press **Copy signature**. Send it only after it says **Copied. Paste it into your mail app's signature settings.** It goes in their mail app, not yours, so send it to them to paste there. If it says an NMLS number is missing, nothing was copied. Stop and contact us, as in the step before. If it says something else, see [[my-signature-wont-copy]].
+Is everything right? On **Add to Email**, press **Copy signature**. Wait until it says **Copied. Paste it into your mail app's signature settings.** If it says your browser didn't allow copying, the signature is selected for you. Press Ctrl+C, or Cmd+C on a Mac, and don't wait for **Copied**. It goes in their mail app, not yours. Paste it into an email to them, check that it's the right signature, and send it. If it says an NMLS number is missing, nothing was copied. Stop and contact us, as in the step before. If it says something else, see [[my-signature-wont-copy]].
 :::
 
 :::step{title="Go back to your own" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -95,6 +95,7 @@ Press **My signatures** to work on your own signatures again.
 
 :::callout{kind="good-to-know"}
 - Each loan officer without a login uses one extra signature. Adding them under **People** buys it, so don't add one under **Extras** first. Doing both can buy two.
+- To take one off your account, see [[remove-a-loan-officer-who-doesnt-sign-in]].
 - Loan officers who have their own login make and edit their own signatures.
 :::
 

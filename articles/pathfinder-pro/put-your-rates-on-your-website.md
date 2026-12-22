@@ -90,7 +90,7 @@ Open your website builder. Add a block named HTML, Code or Embed where you want 
 :::
 
 :::callout{kind="tip"}
-- No website? Press **‹ All rate widgets**, then **Copy link** on your widget, to share a page of your live rates by text. To paste a picture of today's rates into an email, press **Copy for email** on **Add to Website**.
+- No website? Press **‹ All rate widgets**, then **Copy link** on your widget, to share a page of your live rates by text. To give that page its own address and look, see [[make-and-share-a-rates-page]]. To paste a picture of today's rates into an email, press **Copy for email** on **Add to Website**.
 - In the preview, press **Phone** to see how your widget looks on a phone before you copy the code.
 - **Strip** fits across the top of a page. **Stack** fits a narrow sidebar.
 - To pick one widget as your main one, press **⋯** on it, then **Make this the default**.

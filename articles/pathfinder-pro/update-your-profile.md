@@ -1,0 +1,57 @@
+---
+# Prompt 356, the ninth guide: no live guide covers My Profile (only the Text alerts phone box is named, in two).
+# Read at PathfinderPro 6d75a9ae: settings/page.tsx ProfileTab (the fields), :175-200 (saves half a second after the last change),
+# :340-355 (Saving..., Saved, Save failed), the "Phone not changed." note; brokerage/company-identity-wire.ts:39-56 (the owner-only line).
+title: Update your profile
+type: how-to
+topic: account-settings
+plans: [all]
+routes: [/dashboard/settings?tab=profile]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "6d75a9ae"
+quickAnswer: >-
+  Open **Settings & Billing**, then the **My Profile** tab. Change what you need, such as your name, title or phone. It
+  saves by itself a moment after you stop typing. Only **Text alerts phone** has its own **Save** button.
+path: [Your name, Settings & Billing, My Profile]
+shots:
+  - id: pfp.settings.my-profile
+    standIn: true
+video: coming-soon
+related:
+  - set-your-text-alerts-phone
+  - save-your-nmls-and-licensed-states
+  - change-the-legal-wording-on-your-signature
+shortLink: my-profile
+---
+
+## Steps
+
+:::step{title="Open My Profile" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+Click your name in the top right corner and choose **Settings & Billing**. Choose the **My Profile** tab.
+:::
+
+:::step{title="Change your details" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+Type over anything that's wrong. You can change your name, title, phone, licenses, website, tagline, bio and brand colors here.
+:::
+
+:::step{title="Check that it saved" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- **Text alerts phone** doesn't save by itself. See [[set-your-text-alerts-phone]].
+- **Brokerage License** is your company's NMLS number. Only the account owner can change it.
+- To save your NMLS numbers, logo and licensed states for your setup steps, see [[save-your-nmls-and-licensed-states]].
+- A new name here doesn't change the legal wording on a signature you've already made. See [[change-the-legal-wording-on-your-signature]].
+:::
+
+:::callout{kind="troubleshooting"}
+### It says "Save failed."
+Check your connection. Then change the box again so it saves.
+
+### It says "Phone not changed."
+Read the reason beside it, fix the number and wait for **Saved**.
+:::

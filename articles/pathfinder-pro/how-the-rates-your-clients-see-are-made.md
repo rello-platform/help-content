@@ -75,7 +75,7 @@ Any cost or credit left over shows as points.
 
 What your clients see depends on where they look, whichever way you're paid:
 
-- **Your email signature** shows the rate closest to zero points, of the prices it has for that loan. On the {{plan:rates}} plan, a price you pick for a loan in your Rate Widget is used here too.
+- **Your email signature** shows the rate closest to zero points, of the prices it has for that loan. On the {{plan:rates}} plan, a price you pick for a loan in your default rate widget is used here too. If that widget has the loan twice, your signature uses the first one that's turned on.
 - **Your website widget** shows the price you pick under **Points**. Until you change it, that is today's par rate.
 - **Your Check Your Rate page** recommends an option from the borrower's answers.
 

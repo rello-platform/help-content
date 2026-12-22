@@ -51,7 +51,7 @@ Copy your signature again after you change:
 - the design.
 - any of the colors on the **Style** step.
 - your photo or logo, if there wasn't one before. A new picture in place of an old one updates by itself.
-- the legal wording.
+- the legal wording. See [[change-the-legal-wording-on-your-signature]].
 - a button's words or link.
 - your name, business name, phone or web address.
 - your address or job title.

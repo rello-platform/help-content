@@ -43,6 +43,7 @@ video:
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate
+  - set-your-text-alerts-phone
 shortLink: quotes
 ---
 

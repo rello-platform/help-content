@@ -123,7 +123,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 :::callout{kind="good-to-know"}
 - A step checks off by itself when it's done. You never tick it. **Set up Check Your Rate** checks off once your page is on.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
-- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing.
+- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing. See [[add-your-closing-costs]].
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].

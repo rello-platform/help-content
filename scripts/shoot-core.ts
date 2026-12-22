@@ -21,7 +21,9 @@
  *   4. Pictures are WebP quality 80 (Chromium's own encoder), 2× for desktop and 3× for phone, named
  *      `<shotId>.<width>.<sha8>.webp`. Each is compared with the committed one (pixelmatch, threshold 0.1): over 2 %
  *      of pixels changed writes the new picture and lists it in needs-a-look.json; 2 % or less keeps the old file,
- *      unless a marker moved (then the picture is rewritten so picture and markers agree, and it is not listed).
+ *      unless a marker moved (then the picture is rewritten so picture and markers agree, and it is not listed) or a
+ *      cover changed (prompt 365: a figure covered, or uncovered, is written however small the change; not listed).
+ *      The run says of each picture "written" or "kept, N % changed".
  *   5. A shot that fails (a marker target matching 0 or 2+ elements, a step that times out) keeps its old pictures
  *      and manifest entry. Files the manifest no longer names are deleted.
  *
@@ -635,10 +637,44 @@ export class Codec {
   }
 }
 
-/** Share of pixels that differ (pixelmatch at DIFF_THRESHOLD); 1 when the sizes differ. */
-export function changedShare(a: Decoded, b: Decoded): number {
-  if (a.w !== b.w || a.h !== b.h) return 1;
-  return pixelmatch(a.rgba, b.rgba, null, a.w, a.h, { threshold: DIFF_THRESHOLD }) / (a.w * a.h);
+/** Where a capture's covers are, in the picture's own pixels, and their colour. */
+interface Covers {
+  boxes: { left: number; top: number; right: number; bottom: number }[];
+  rgb: readonly number[];
+}
+
+/** WebP moves a flat colour by a level or two; a pixel this close to the cover colour on every channel is a cover's. */
+const COVER_COLOR_NEAR = 12;
+/** A cover is a flat patch: this many pixels of its colour on every side. The soft edge of a letter, or a border, isn't. */
+const COVER_PATCH = 4;
+
+/**
+ * What changed between the committed picture and the new one. `share`: the pixels that differ (pixelmatch at
+ * DIFF_THRESHOLD); 1 when the sizes differ. `cover` (prompt 365): one of them is under a cover of the new picture, or was
+ * in a flat patch of the cover colour in the old one, so a figure was covered or uncovered. The share alone can't tell: covering three rates
+ * changed 0.12 % of a picture, so the one with the open rates was kept.
+ */
+function changes(old: Decoded, now: Decoded, covers: Covers): { share: number; cover: boolean } {
+  if (old.w !== now.w || old.h !== now.h) return { share: 1, cover: true };
+  const diff = new Uint8Array(now.rgba.length);
+  const share = pixelmatch(old.rgba, now.rgba, diff, now.w, now.h, { threshold: DIFF_THRESHOLD, diffMask: true }) / (now.w * now.h);
+  const wasCovered = (x: number, y: number): boolean => {
+    for (let v = y - COVER_PATCH; v <= y + COVER_PATCH; v++) {
+      for (let u = x - COVER_PATCH; u <= x + COVER_PATCH; u++) {
+        if (u < 0 || v < 0 || u >= old.w || v >= old.h) continue; // a cover may run to the picture's edge
+        if (!covers.rgb.every((c, k) => Math.abs((old.rgba[(v * old.w + u) * 4 + k] ?? 0) - c) <= COVER_COLOR_NEAR)) return false;
+      }
+    }
+    return true;
+  };
+  let cover = false;
+  for (let i = 0; i < now.w * now.h && !cover; i++) {
+    if (diff[i * 4 + 3] === 0) continue;
+    const x = i % now.w;
+    const y = Math.floor(i / now.w);
+    cover = covers.boxes.some((b) => x >= b.left && x < b.right && y >= b.top && y < b.bottom) || wasCovered(x, y);
+  }
+  return { share, cover };
 }
 
 // ─── The manifest ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -690,6 +726,8 @@ function markersMoved(a: HelpMarker[] | undefined, b: HelpMarker[]): boolean {
 
 /** Set on the elements a shot's own `mask` selectors match. */
 const SHOT_MASK_ATTR = "data-help-shot-masked";
+/** Every element the runner covers, once paintMasks has tagged the shot's own. */
+const MASKED = `${MASK_EVERY_KIND}, [${SHOT_MASK_ATTR}]`;
 /** Set on the elements the list's `hide` selectors (and, R-103, the shot's own) match. */
 const HIDE_ATTR = "data-help-shot-hidden";
 
@@ -700,7 +738,7 @@ const HIDE_ATTR = "data-help-shot-hidden";
  * account menu over a masked rate.) Colour and visibility only: nothing moves, so the markers read before stay true.
  */
 function maskStyle(color: string): string {
-  const masked = `[data-help-mask], [${SHOT_MASK_ATTR}]`;
+  const masked = MASKED;
   return [
     `:is(${masked}) { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: ${color} !important; border-color: ${color} !important; box-shadow: none !important; outline: none !important; }`,
     `:is(${masked}) *, :is(${masked})::before, :is(${masked})::after { visibility: hidden !important; }`,
@@ -772,6 +810,8 @@ interface WidthResult {
   picture: Decoded & { webp: Buffer };
   /** Against the committed picture; null when there is none. */
   changed: number | null;
+  /** Prompt 365: a cover is among what changed. */
+  coverChanged: boolean;
 }
 
 interface ShotResult {
@@ -1393,7 +1433,7 @@ async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promi
  * wouldn't and miss nothing a picture masks. Safe to call again on the same document: selectors are re-tagged (new
  * elements included) and the style is added once. A frame that holds a mask and isn't in `frames` is refused (prompt 365).
  */
-export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[]): Promise<void> {
+export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[]): Promise<string> {
   await refuseUnmaskedFrames(page, frames);
   const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
   const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
@@ -1426,9 +1466,32 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
       throw new ShotFailure(`the mask style could not be added${where}: ${message(err)}`);
     }
   }
+  return maskColor;
 }
 
-async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, listed: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
+/** The covers in the page and `frames` as painted now (a box inside a frame is measured from the page's own corner). */
+async function readCovers(page: Page, frames: readonly Frame[], color: string, scale: number): Promise<Covers> {
+  const boxes: Covers["boxes"] = [];
+  for (const doc of [page.mainFrame(), ...frames]) {
+    for (const el of await doc.locator(MASKED).elementHandles()) {
+      const b = await el.boundingBox();
+      await el.dispose();
+      if (b) boxes.push({ left: Math.floor(b.x * scale), top: Math.floor(b.y * scale), right: Math.ceil((b.x + b.width) * scale), bottom: Math.ceil((b.y + b.height) * scale) });
+    }
+  }
+  // The browser reads the colour, however the token writes it.
+  const rgb = await page.evaluate((c) => {
+    const g = document.createElement("canvas").getContext("2d");
+    if (!g) return [];
+    g.fillStyle = c;
+    g.fillRect(0, 0, 1, 1);
+    return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, color);
+  if (rgb.length !== 3) throw new ShotFailure(`the cover colour ${color} can't be read, so a changed cover can't be told`);
+  return { boxes, rgb };
+}
+
+async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, listed: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[]; covers: Covers }> {
   let shot = listed;
   const local = localRunOf(ctx.list) !== null;
   const size = shotSize(ctx.list, shot, width);
@@ -1504,10 +1567,12 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
     const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
-    await paintMasks(ctx.list, page, shot, await frames());
+    const maskedFrames = await frames();
+    const color = await paintMasks(ctx.list, page, shot, maskedFrames);
     stayOn("the last step");
     const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
-    return { png, markers };
+    const covers = await readCovers(page, maskedFrames, color, SHOT_SCALE[width]);
+    return { png, markers, covers };
   } finally {
     await context.close().catch((err: unknown) => console.error(`[shoot] closing the browser context for ${shot.id} ${width} failed: ${message(err)}`));
   }
@@ -1526,10 +1591,13 @@ async function shootOne(ctx: ShotContext & Pick<FenceContext, "session">, shot: 
     }
     const before = ctx.previous?.[width];
     let changed: number | null = null;
+    let coverChanged = false;
     if (before && existsSync(join(ctx.dir, before.file))) {
-      changed = changedShare(await ctx.codec.decode(readFileSync(join(ctx.dir, before.file))), picture);
+      const c = changes(await ctx.codec.decode(readFileSync(join(ctx.dir, before.file))), picture, captured.covers);
+      changed = c.share;
+      coverChanged = c.cover;
     }
-    widths.push({ width, picture, changed });
+    widths.push({ width, picture, changed, coverChanged });
   }
   return { shot, markers, widths };
 }
@@ -1624,6 +1692,8 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     await browser.close().catch((err: unknown) => console.error(`[shoot] closing Chromium failed: ${message(err)}`));
   }
 
+  let writtenCount = 0;
+  let keptCount = 0;
   if (results.length > 0) {
     mkdirSync(dir, { recursive: true });
     const next: Record<string, ManifestEntry> = { ...previous.value };
@@ -1642,13 +1712,17 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
       const variants: Partial<Record<HelpShotWidthName, ManifestVariant>> = {};
       let wrote = false;
       let desktopWritten = false;
+      // Never "0 %" for a change that is there.
+      const percent = (share: number): string => (share > 0 && share < 0.000001 ? "under 0.0001" : String(round4(share * 100)));
       for (const w of r.widths) {
         run.diffs[`${id}.${w.width}`] = w.changed === null ? null : round4(w.changed);
         const kept = before?.[w.width];
         const listed = w.changed === null || w.changed > CHANGED_A_LOT;
-        if (kept && !listed && !(w.width === "desktop" && moved)) {
+        const why = [...(w.coverChanged ? ["a cover changed"] : []), ...(w.width === "desktop" && moved ? ["a marker moved"] : [])];
+        if (kept && !listed && why.length === 0) {
           variants[w.width] = kept;
-          log(`KEPT ${id} ${w.width}: ${(w.changed ?? 0) * 100 < 0.005 ? "0" : round4((w.changed ?? 0) * 100)} % changed (≤ 2 %)`);
+          keptCount += 1;
+          log(`PICTURE ${id} ${w.width}: kept, ${percent(w.changed ?? 0)} % changed`);
           continue;
         }
         const file = `${id}.${w.width}.${createHash("sha256").update(w.picture.webp).digest("hex").slice(0, 8)}.webp`;
@@ -1656,8 +1730,9 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
         variants[w.width] = { file, w: w.picture.w, h: w.picture.h };
         wrote = true;
         if (w.width === "desktop") desktopWritten = true;
-        const what = w.changed === null ? "new" : `${round4(w.changed * 100)} % changed${listed ? "" : ", a marker moved"}`;
-        log(`WROTE images/${list.app}/${file} (${what})`);
+        const what = w.changed === null ? "new" : [`${percent(w.changed)} % changed`, ...(listed ? [] : why)].join(", ");
+        writtenCount += 1;
+        log(`PICTURE ${id} ${w.width}: written (${what}): images/${list.app}/${file}`);
         if (listed) run.needsALook.push({ id, width: w.width, changed: w.changed === null ? null : round4(w.changed), file, articles: [...(opts.articleUses?.[id] ?? [])].sort() });
       }
       const desktop = variants.desktop;
@@ -1684,7 +1759,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
 
   run.code = run.failed.length === 0 && results.length > 0 ? 0 : 1;
   log(
-    `SHOOT DONE app=${list.app}: shot ${run.shot.length} of ${shots.length} (failed ${run.failed.length}, other personas ${run.skipped.length}) · ` +
+    `SHOOT DONE app=${list.app}: shot ${run.shot.length} of ${shots.length} (failed ${run.failed.length}, other personas ${run.skipped.length}) · pictures written ${writtenCount}, kept ${keptCount} · ` +
       `needs a look ${run.needsALook.length} · deleted ${run.deleted.length} · writes aborted ${run.aborted.length}` +
       (list.extraOrigins !== undefined ? ` · extra-origin GETs ${run.extraGets.length}` : ""),
   );

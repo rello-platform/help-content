@@ -228,7 +228,7 @@ describe("pictures, markers and the manifest", () => {
     assert.equal(run.diffs[`${SHOT}.phone`], 0);
     assert.deepEqual(run.needsALook, []);
     assert.equal(manifestText(), before);
-    assert.ok(!run.lines.some((l) => l.startsWith("WROTE")), run.lines.join("\n"));
+    assert.ok(!run.lines.some((l) => l.includes(": written")), run.lines.join("\n"));
   });
 
   test("a masked time change → 0 % diff (time is masked though the shot names only the rate)", async () => {
@@ -291,6 +291,59 @@ describe("pictures, markers and the manifest", () => {
     assert.notEqual(now.markers[1]?.x, old.markers[1]?.x);
     assert.notEqual(now.desktop.file, old.desktop.file);
     assert.equal(run.needsALook.filter((e) => e.width === "desktop").length, 0);
+  });
+
+  describe("prompt 365: a cover that changed is always written, however small the change", () => {
+    const later = () => new Date("2026-12-11T06:00:00Z");
+    // The headline stands for a figure: a few characters, well under 2 % of the picture.
+    const covered = (yes: boolean) => list({}, [shot(yes ? { mask: ["[data-help-mask='rate']", "h1"] } : {})]);
+    const said = (run: { lines: string[] }, width: string) => run.lines.filter((l) => l.startsWith(`PICTURE ${SHOT} ${width}: `));
+
+    for (const [what, before, after] of [["put over a figure", false, true], ["taken off", true, false]] as const) {
+      test(`a cover ${what}: both widths are written, and the run says so`, async () => {
+        fixture.state.headline = "6.1%";
+        assert.equal((await shoot({ list: covered(before) })).code, 0);
+        const old = manifest().shots[SHOT];
+        const run = await shoot({ list: covered(after), now: later });
+        assert.equal(run.code, 0, run.lines.join("\n"));
+        const now = manifest().shots[SHOT];
+        assert.ok(old?.phone && now?.phone);
+        for (const [width, a, b] of [["desktop", old.desktop, now.desktop], ["phone", old.phone, now.phone]] as const) {
+          const d = run.diffs[`${SHOT}.${width}`] ?? 1;
+          assert.ok(d > 0 && d <= 0.02, `${width}: ${d} is not a small change`);
+          assert.notEqual(b.file, a.file, `${width}: the old file was kept`);
+          assert.ok(!pictures().includes(a.file), `${width}: the old file is still there`);
+          assert.equal(said(run, width).length, 1, run.lines.join("\n"));
+          assert.match(said(run, width)[0] ?? "", /: written \([\d.]+ % changed, a cover changed\)/);
+        }
+        assert.equal(now.shotAt, "2026-12-11T06:00:00.000Z");
+        assert.match(run.lines.at(-1) ?? "", /pictures written 2, kept 0/);
+      });
+    }
+
+    test("control: the same picture again is kept, covers and all", async () => {
+      fixture.state.headline = "6.1%";
+      assert.equal((await shoot({ list: covered(true) })).code, 0);
+      const before = manifestText();
+      fixture.state.headline = "7.4%"; // under the cover
+      const run = await shoot({ list: covered(true), now: later });
+      assert.equal(run.code, 0, run.lines.join("\n"));
+      assert.equal(manifestText(), before);
+      for (const width of ["desktop", "phone"]) assert.deepEqual(said(run, width), [`PICTURE ${SHOT} ${width}: kept, 0 % changed`]);
+      assert.match(run.lines.at(-1) ?? "", /pictures written 0, kept 2/);
+    });
+
+    test("control: a small change with no cover in it is kept, and the run gives its share", async () => {
+      fixture.state.headline = "6.1%";
+      assert.equal((await shoot({ list: covered(false) })).code, 0);
+      const before = manifestText();
+      fixture.state.headline = "7.4%";
+      const run = await shoot({ list: covered(false), now: later });
+      assert.equal(run.code, 0, run.lines.join("\n"));
+      assert.ok((run.diffs[`${SHOT}.desktop`] ?? 0) > 0, "the change does show");
+      assert.equal(manifestText(), before);
+      assert.match(said(run, "desktop")[0] ?? "", /: kept, 0\.\d+ % changed$/);
+    });
   });
 
   test("a POST during a shoot is aborted: it never reaches the app", async () => {

@@ -106,6 +106,10 @@ production or on a timer. Commit what it writes as a normal pull request.
     `images/<app>/needs-a-look.json` with the articles that use it.
   - 2 % or less: the old file stays, unless a marker moved by more than 0.5 % of the picture. Then the new picture
     is written so that picture and markers agree, but it isn't listed.
+  - A cover that changed (a figure covered now that wasn't, or the other way round) is always written, however small the
+    change (prompt 365). It isn't listed either.
+  - The run prints one line per picture, `PICTURE <shotId> <width>: written (<why>)` or `: kept, N % changed`, and counts
+    both in its last line.
   - The list holds this run's entries only. Files the manifest no longer names are deleted. On a full run, manifest
     entries for shots no longer in the shot list are dropped.
 - Exit 0 when every shot it ran was shot; 1 when refused or when a shot failed; 2 for bad arguments or a bad list.

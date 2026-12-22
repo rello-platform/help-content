@@ -1642,6 +1642,13 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
       };
       run.shot.push(id);
     }
+    // HA-1243: words only, no picture: a description changed in the list reaches the manifest whichever shot was taken.
+    for (const s of list.shots) {
+      const entry = next[s.id];
+      if (!entry || entry.alt === s.alt || run.failed.some((f) => f.id === s.id)) continue; // a failed shot's entry stays as it was
+      next[s.id] = { ...entry, alt: s.alt };
+      log(`WORDS ${s.id}: its description now matches the shot list`);
+    }
     writeManifest(dir, next);
     writeNeedsALook(root, list.app, run.needsALook);
     const named = new Set(Object.values(next).flatMap((e) => [e.desktop.file, ...(e.phone ? [e.phone.file] : [])]));

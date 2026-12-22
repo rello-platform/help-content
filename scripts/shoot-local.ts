@@ -57,7 +57,8 @@ export const SIGNED_OUT = "signed-out";
 /** The demo's own role names ("A", "A-new"), or any other plain word: never something that could be a path. */
 export const LOCAL_PERSONA = /^[A-Za-z0-9]+(?:-[a-z0-9]+)*$/;
 const APP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ANSWER_PATH = /^\/api\/[A-Za-z0-9_\-/]*[A-Za-z0-9_\-]$/;
+/** `/apps/<app>/` first when the screen is another app's, shown by this one at that address (its own calls carry it). */
+const ANSWER_PATH = /^(?:\/apps\/[a-z0-9]+(?:-[a-z0-9]+)*)?\/api\/[A-Za-z0-9_\-/]*[A-Za-z0-9_\-]$/;
 const ROLE_TARGET = /^role=[a-z]+\[name="[^"]+"\]$/;
 const TARGET_ATTR = "data-help-shot-target";
 const UPLOAD_FILE = /^shots\/[a-z0-9][a-z0-9\-/]*\.(?:png|jpe?g)$/;
@@ -89,7 +90,7 @@ export function localRunErrors(list: Record<string, unknown>): string[] {
       if (s.allowRequest !== undefined) errors.push(`shots[${i}].allowRequest: a local run lets no write out`);
       const a = s.answer;
       if (a !== undefined && !(isObj(a) && Object.keys(a).sort().join(",") === "body,path" && typeof a.path === "string" && ANSWER_PATH.test(a.path) && isObj(a.body))) {
-        errors.push(`shots[${i}].answer: must be { path: a plain /api/… path, body: { … } }`);
+        errors.push(`shots[${i}].answer: must be { path: a plain /api/… or /apps/<app>/api/… path, body: { … } }`);
       }
     }
   }

@@ -67,7 +67,9 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /tall-below  a 900 px blue target 1,200 px down the page (R-59: a per-shot height fits it on desktop; on the phone
  *            its top is scrolled into view);
  *   /at-end  a 260 px target is the last thing on the page, so scrolling it to the top is clamped by the page's end and
- *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list).
+ *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list);
+ *   /fields  prompt 365: a field with its label right above it, one with its label well clear, one whose label only a
+ *            screen reader gets, and a dialog over the words of the page behind it.
  */
 const WAIT_PAGES: Record<string, string> = {
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
@@ -91,6 +93,12 @@ new IntersectionObserver(function (es, io) {
   fetch("/api/slow?ms=800").then(function (r) { return r.text(); }).then(function () { t.style.background = "#1d4ed8"; t.setAttribute("aria-busy", "false"); });
 }).observe(t);
 </script></body></html>`,
+  "/fields": `${WAIT_HEAD}<main style="font:14px/14px sans-serif">
+<div id="near-field" style="width:300px"><label for="near" style="display:block">Time zone</label><div id="near-box"><input id="near" style="display:block;width:300px;height:44px"></div></div>
+<div style="width:300px;margin-top:20px"><label for="far" style="display:block;margin-bottom:12px">Weekly hours</label><input id="far" style="display:block;width:300px;height:44px"></div>
+<div style="position:relative;margin-top:20px;width:300px"><label for="quiet" style="position:absolute;top:-6px;width:1px;height:1px;overflow:hidden">Search</label><input id="quiet" style="display:block;width:300px;height:44px"></div>
+<div id="dialog" role="dialog" aria-label="Confirm" style="position:absolute;box-sizing:border-box;left:340px;top:40px;width:120px;height:100px;background:#fff;border:1px solid #6b7280;padding:16px">Sure?</div>
+</main></body></html>`,
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 

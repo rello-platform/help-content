@@ -9,6 +9,9 @@
 - A picture listed at a guide's top that no step or figure shows is refused. Twelve were: three now sit under
   their words, nine came off the list.
 - The picture tool's `place` step also refuses a target hidden by a cover that lets clicks through (HA-1291).
+- An outline no longer hides words beside what it marks. Eight Rallyroo pictures mark each field with its label, five
+  PathfinderPro pictures draw it on the dialog's or menu row's own edge (`inside: true`), and one marks the card alone. No
+  picture is retaken. The picture tool now refuses a box whose outline would run over the label of the field it marks.
 
 ## Unreleased (prompt 370: PathfinderPro videos, batch 1)
 

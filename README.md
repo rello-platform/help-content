@@ -99,6 +99,10 @@ production or on a timer. Commit what it writes as a normal pull request.
   The build draws each box a little outside the measured place (`src/build/outlines.ts`), so its border doesn't cover the
   words it marks; the manifest keeps the measured place. A mark has a number (`n`) only when each guide that shows it calls
   it "number 2" in its words; the content check refuses any other, because a number's badge covers words.
+- **An outline must not hide a word** (prompt 365). A box whose outline would run over the label of the field it marks fails by
+  name: mark the element that holds both, `div:has(> label[for='email'])`. For a dialog or an open menu, which lies over the
+  page's own words, add `inside: true`: the outline is then drawn on its edge, not outside it. Only a field's own label is
+  checked; look at the picture for other words close to a mark.
 - **Masks.** Every `[data-help-mask]` element (`rate`, `date`, `count`, `time`; R-27) and every selector in the shot's
   `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.

@@ -38,6 +38,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSyn
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium, type APIResponse, type Browser, type BrowserContext, type Frame, type Locator, type Page, type Request, type Route } from "playwright";
+import { GUIDE_PICTURE_WIDTH, OUTLINE_BORDER, OUTLINE_CLEARANCE, outlinesClearOf } from "../src/build/outlines.js";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
@@ -458,8 +459,9 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
       else
         s.markers.forEach((m: unknown, j: number) => {
           const mp = `${p}.markers[${j}]`;
-          if (!isObj(m)) return void errors.push(`${mp}: must be { n?, kind, target }`);
-          onlyKeys(m, ["n", "kind", "target"], mp, errors);
+          if (!isObj(m)) return void errors.push(`${mp}: must be { n?, kind, target, inside? }`);
+          onlyKeys(m, ["n", "kind", "target", "inside"], mp, errors);
+          if (m.inside !== undefined && (m.inside !== true || m.kind !== "box")) errors.push(`${mp}.inside: must be true, on a box`);
           if (m.kind !== "circle" && m.kind !== "box") errors.push(`${mp}.kind: must be circle or box`);
           if (!nonEmpty(m.target)) errors.push(`${mp}.target: must be a CSS selector`);
           if (m.n !== undefined && (typeof m.n !== "number" || !Number.isInteger(m.n) || m.n < 1 || m.n > 20)) errors.push(`${mp}.n: must be a whole number from 1 to 20`);
@@ -965,6 +967,14 @@ async function readMarkers(page: Page, shot: HelpShot, size: { width: number; he
       if (x < 0 || x > 1 || y < 0 || y > 1) throw new ShotFailure(`${label} is outside the picture (add a step that brings it into view)`);
       out.push({ ...n, kind: "circle", x, y });
     } else {
+      if (m.inside === true) {
+        // The build moves every side out by the clearance; moved in by as much here, the outline ends on the thing's edge.
+        const by = Math.min((OUTLINE_CLEARANCE * size.width) / GUIDE_PICTURE_WIDTH, box.width / 4, box.height / 4);
+        box.x += by;
+        box.y += by;
+        box.width -= 2 * by;
+        box.height -= 2 * by;
+      }
       const x = round4(box.x / size.width);
       const y = round4(box.y / size.height);
       if (x < 0 || y < 0 || (box.x + box.width) / size.width > 1.0001 || (box.y + box.height) / size.height > 1.0001) {
@@ -976,6 +986,47 @@ async function readMarkers(page: Page, shot: HelpShot, size: { width: number; he
   const checked = validateMarkers(out, "manifest.json", `shots.${shot.id}.markers`);
   if (!checked.ok) throw new ShotFailure(`the markers would not pass the build: ${checked.issues.map((i) => i.message).join("; ")}`);
   return out;
+}
+
+/**
+ * Prompt 365: refuses a box whose outline, drawn as the build draws it, would run over the label of the field it marks
+ * ("Day of week" was half hidden). Only a field's own label is looked at: the page ties the two together, so its place is
+ * known while the page is open. Other words near a mark still need a look at the picture.
+ */
+async function refuseOutlinesOverLabels(page: Page, shot: HelpShot, markers: HelpMarker[], size: { width: number; height: number }): Promise<void> {
+  const drawn = outlinesClearOf(markers, { w: size.width, h: size.height });
+  const border = (OUTLINE_BORDER * size.width) / GUIDE_PICTURE_WIDTH;
+  for (const [i, m] of shot.markers.entries()) {
+    const d = drawn[i];
+    if (m.kind !== "box" || d?.w === undefined || d.h === undefined) continue;
+    const ring = { left: d.x * size.width, top: d.y * size.height, right: (d.x + d.w) * size.width, bottom: (d.y + d.h) * size.height };
+    // No named function inside the page function (tsx's keepNames).
+    const lines = await page.locator(m.target).evaluate((el) => {
+      const found: { text: string; left: number; top: number; right: number; bottom: number }[] = [];
+      const labels = new Set([el, ...el.querySelectorAll("input, select, textarea, button")].flatMap((f) => ("labels" in f ? [...((f as HTMLInputElement).labels ?? [])] : [])));
+      for (const label of labels) {
+        const own = label.getBoundingClientRect();
+        // A label only a screen reader gets is 1 px big.
+        if (own.width <= 1 || own.height <= 1 || !label.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+        const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+        for (let t = words.nextNode(); t !== null; t = words.nextNode()) {
+          if ((t.textContent ?? "").trim() === "" || t.parentElement?.closest("select, textarea")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          for (const r of range.getClientRects()) found.push({ text: (label.textContent ?? "").replace(/\s+/g, " ").trim(), left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+        }
+      }
+      return found;
+    });
+    for (const l of lines) {
+      // A line of text is taller than its letters: about a fifth of it is empty above them, and a hair below.
+      const top = l.top + (l.bottom - l.top) * 0.2;
+      const bottom = l.bottom - (l.bottom - l.top) * 0.05;
+      const touches = l.right > ring.left && l.left < ring.right && bottom > ring.top && top < ring.bottom;
+      const within = l.left >= ring.left + border && l.right <= ring.right - border && top >= ring.top + border && bottom <= ring.bottom - border;
+      if (touches && !within) throw new ShotFailure(`marker ${m.n ?? i + 1} target ${m.target}: its outline runs over the field's own label ${JSON.stringify(l.text)}; mark the element that holds both the label and the field`);
+    }
+  }
 }
 
 /** The most redirects one request may follow (R-39); the 11th is refused. */
@@ -1564,6 +1615,7 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
     // Prompt 345: a local shot's targets must be on the phone picture too, so they are looked for there and not kept.
     const found = width === "desktop" || local ? await readMarkers(page, shot, size) : [];
     const markers = width === "desktop" ? found : [];
+    await refuseOutlinesOverLabels(page, shot, markers, size);
     const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);

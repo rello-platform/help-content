@@ -136,7 +136,7 @@ export default {
       alt: "Scheduling settings on the Availability tab. The hours are a draft, and Confirm hours is beside them.",
       markers: [
         // no mark: Confirm hours, Time zone and Save settings
-        { kind: "box", target: "#sched-tz" },
+        { kind: "box", target: "div:has(> label[for='sched-tz'])" },
         { kind: "box", target: "role=button[name=\"Save settings\"]" },
         { kind: "box", target: "role=button[name=\"Confirm hours\"]" },
       ],
@@ -150,7 +150,7 @@ export default {
       path: "/settings/communication/availability",
       steps: [{ click: "button[aria-label='Add availability window']" }, { waitFor: "#dow-select" }],
       alt: "The window for adding hours, with Day of week, Start time, End time and the Add button.",
-      markers: [{ kind: "box", target: "#dow-select" }],
+      markers: [{ kind: "box", target: "div:has(> label[for='dow-select'])" }],
       mask: [],
       widths: BOTH,
     },
@@ -268,7 +268,7 @@ export default {
       alt: "The 4-digit code box under the phone number, with a made-up code typed in and Verify next to it.",
       markers: [
         // no mark: the code box has an id, and Verify has only its name
-        { kind: "box", target: "#phone-verify-code" },
+        { kind: "box", target: "div:has(> label[for='phone-verify-code'])" },
         { kind: "box", target: "role=button[name=\"Verify\"]" },
       ],
       mask: [],
@@ -284,10 +284,10 @@ export default {
       markers: [
         // no mark: the license tick
         { kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
-        { kind: "box", target: "[data-guide='field:license-company-nmls']" },
+        { kind: "box", target: "div:has(> label):has([data-guide='field:license-company-nmls'])" },
         { kind: "box", target: "[data-guide='field:license-personal-nmls']" },
         // no mark: the box of states, and Save
-        { kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
+        { kind: "box", target: "[data-guide='section:profile-licensing'] div:has(> label):has(div.focus-within\\:ring-2)" },
         { kind: "box", target: "role=button[name=\"Save\"]" },
       ],
       mask: [],
@@ -347,11 +347,11 @@ export default {
       ],
       alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
       markers: [
-        { kind: "box", target: "#firstName" },
-        { kind: "box", target: "#lastName" },
-        { kind: "box", target: "#email" },
-        { kind: "box", target: "#licenseNumber" },
-        { kind: "box", target: "#licenseState" },
+        { kind: "box", target: "div:has(> label[for='firstName'])" },
+        { kind: "box", target: "div:has(> label[for='lastName'])" },
+        { kind: "box", target: "div:has(> label[for='email'])" },
+        { kind: "box", target: "div:has(> label[for='licenseNumber'])" },
+        { kind: "box", target: "div:has(> label[for='licenseState'])" },
       ],
       mask: [],
       widths: BOTH,
@@ -374,7 +374,7 @@ export default {
       steps: [{ fill: "#email", value: "maren@juniperbend.example" }],
       alt: "The Rallyroo sign-in page, with the Email address box and Send magic link.",
       markers: [
-        { kind: "box", target: "#email" },
+        { kind: "box", target: "div:has(> label[for='email'])" },
         { kind: "box", target: "button[type='submit']" },
       ],
       mask: [],
@@ -410,7 +410,7 @@ export default {
       alt: "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
       markers: [
         { kind: "box", target: "button[aria-label='Past Client Book']" },
-        { kind: "box", target: "#batch-relationship" },
+        { kind: "box", target: "div:has(> label[for='batch-relationship'])" },
         { kind: "box", target: "label:has(input[type='file'])" },
       ],
       mask: [],

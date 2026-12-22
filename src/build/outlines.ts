@@ -17,6 +17,8 @@ export const GUIDE_PICTURE_WIDTH = 662;
  * leaves the thing it marks and runs into the label above a form box (890 square px of text covered, against 388).
  */
 export const OUTLINE_CLEARANCE = 3.5;
+/** How wide the guide draws the outline's border, in guide pixels; it lies inside the clearance. */
+export const OUTLINE_BORDER = 3;
 /** Guide pixels left between two outlines that share the space between them. */
 export const OUTLINE_SLIT = 2;
 

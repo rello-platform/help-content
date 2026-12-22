@@ -12,8 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
-import { runShoot, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
-import type { HelpShot, HelpShotList } from "../src/types.js";
+import { runShoot, validateShotList, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
+import { GUIDE_PICTURE_WIDTH, OUTLINE_CLEARANCE, outlinesClearOf } from "../src/build/outlines.js";
+import type { HelpMarker, HelpShot, HelpShotList } from "../src/types.js";
 import { FIXTURE_BRANCH, FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 
 const APP = "fixture";
@@ -206,6 +207,53 @@ describe("pictures, markers and the manifest", () => {
     assert.match(run.failed[0]?.reason ?? "", /matches 2 elements \(it must match exactly 1\)/);
     assert.equal(manifestText(), before);
     assert.deepEqual(pictures(), files);
+  });
+
+  // Prompt 365: "Day of week" and "Time zone" were half hidden by the outline round the box under them.
+  const field = (target: string, over: object = {}) => shot({ path: "/fields", steps: [], markers: [{ kind: "box", target, ...over }], mask: [] });
+
+  test("a box whose outline would run over the field's own label fails that shot, and names the label", async () => {
+    // The field itself, and a wrapper that holds the field without its label.
+    for (const target of ["#near", "#near-box"]) {
+      const run = await shoot({ list: list({}, [field(target)]) });
+      assert.equal(run.code, 1, target);
+      assert.match(run.failed[0]?.reason ?? "", /#near.*runs over the field's own label "Time zone"/, target);
+      assert.deepEqual(pictures(), []);
+    }
+  });
+
+  test("control: the field marked with its label, a label well clear of the box, and a label nobody sees all pass", async () => {
+    for (const target of ["#near-field", "#far", "#quiet"]) {
+      const run = await shoot({ list: list({}, [field(target)]) });
+      assert.deepEqual(run.failed, [], target);
+      assert.equal(run.code, 0, target);
+    }
+  });
+
+  test("a box marked `inside` is drawn on the thing's own edge, not on what lies behind it", async () => {
+    const drawn = async (over: object): Promise<HelpMarker> => {
+      const run = await shoot({ list: list({}, [field("#dialog", over)]) });
+      assert.deepEqual(run.failed, []);
+      return outlinesClearOf(manifest().shots[SHOT]?.markers as HelpMarker[], { w: 480, h: 300 })[0]!;
+    };
+    const near = (m: HelpMarker, left: number, top: number, right: number, bottom: number) => {
+      const got = [m.x * 480, m.y * 300, (m.x + m.w!) * 480, (m.y + m.h!) * 300];
+      [left, top, right, bottom].forEach((v, i) => assert.ok(Math.abs(v - got[i]!) < 0.2, `${String(i)}: ${String(got[i])}, not ${String(v)}`));
+    };
+    near(await drawn({ inside: true }), 340, 40, 460, 140);
+    const out = (OUTLINE_CLEARANCE * 480) / GUIDE_PICTURE_WIDTH;
+    near(await drawn({}), 340 - out, 40 - out, 460 + out, 140 + out); // control: without it, outside
+  });
+
+  test("`inside` is true or left out, and only a box takes it", () => {
+    const checked = (over: object) => validateShotList(list({}, [field("#dialog", over)]), APP);
+    for (const bad of [{ inside: false }, { inside: "yes" }, { kind: "circle", inside: true }]) {
+      const r = checked(bad);
+      assert.equal(r.ok, false, JSON.stringify(bad));
+      assert.match(r.ok ? "" : r.errors.join("; "), /inside: must be true, on a box/, JSON.stringify(bad));
+    }
+    const good = checked({ inside: true });
+    assert.doesNotMatch(good.ok ? "" : good.errors.join("; "), /markers/);
   });
 
   test("a marker selector that matches nothing fails that shot and keeps the old file", async () => {

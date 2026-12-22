@@ -19,8 +19,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Your company's lenders, My adjustments]
 shots:
   - id: pfp.my-rates.team-lenders-member
-  - id: pfp.my-rates.my-adjustments
-    standIn: true
 video: coming-soon
 related:
   - whose-rates-show-on-a-team
@@ -45,11 +43,11 @@ Click your name in the top right corner and choose **My Rates**. Find **Your com
 Press **My adjustments** on the lender. You only see it on a lender that is on for you. The first time, the list starts as a copy of your company's adjustments.
 :::
 
-:::step{title="Change the list" shot="pfp.my-rates.my-adjustments" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Change the list" goTo="/dashboard/rates" guide="section:lenders"}
 Press **Add adjustment** for a new one, or **Remove** to take one out. For each, pick a **Type**, give it a **Name** and type its **Points**. Points can be from -10 to 10. A plus number adds cost to the loan. A minus number takes cost off.
 :::
 
-:::step{title="Save" shot="pfp.my-rates.my-adjustments" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Save" goTo="/dashboard/rates" guide="section:lenders"}
 Press **Save my adjustments**. The line under the lender's name then shows how many you have, with **(yours)** after it.
 :::
 

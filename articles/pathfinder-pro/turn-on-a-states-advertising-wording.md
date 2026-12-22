@@ -18,11 +18,6 @@ quickAnswer: >-
   state and fill in what it asks for. When its line starts with **Ready**, press **Save changes**. Only Illinois, Texas,
   New York, Utah and Idaho are listed.
 path: [Your name, Get Started, Add your Licensing Info and Logo, State advertising disclosures]
-shots:
-  - id: pfp.setup.state-disclosures
-    standIn: true
-  - id: pfp.setup.state-disclosure-open
-    standIn: true
 video: coming-soon
 related:
   - save-your-nmls-and-licensed-states
@@ -41,23 +36,23 @@ shortLink: state-wording
 
 ## Steps
 
-:::step{title="Open your licensing page" shot="pfp.setup.state-disclosures" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Open your licensing page" goTo="/dashboard/setup/identity" guide="section:identity"}
 Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Scroll to **State advertising disclosures**.
 :::
 
-:::step{title="Tick the state" shot="pfp.setup.state-disclosures" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Tick the state" goTo="/dashboard/setup/identity" guide="section:identity"}
 Tick each state where you advertise to borrowers. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
 :::
 
-:::step{title="Fill in what it asks for" shot="pfp.setup.state-disclosure-open" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Fill in what it asks for" goTo="/dashboard/setup/identity" guide="section:identity"}
 Read the line under the state. If it says the state **needs** something, fill that in. Boxes marked optional can stay blank.
 :::
 
-:::step{title="Read the wording" shot="pfp.setup.state-disclosure-open" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Read the wording" goTo="/dashboard/setup/identity" guide="section:identity"}
 Press **See the wording**. It shows the words with your details in them. A part in [brackets] is still missing. You can't change the legal words, only your details.
 :::
 
-:::step{title="Save" shot="pfp.setup.state-disclosure-open" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Save" goTo="/dashboard/setup/identity" guide="section:identity"}
 When the state's line starts with **Ready**, press **Save changes**.
 :::
 

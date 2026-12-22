@@ -18,11 +18,6 @@ quickAnswer: >-
   Open **Pipeline (Quotes)** and choose the **Rate Checks** tab. Press **Open** on one marked **New**. Type your answer under
   **Reply from here** and press **Send**. It goes to the agent as a text from the number they texted.
 path: [Your name, Pipeline (Quotes), Rate Checks]
-shots:
-  - id: pfp.pipeline.rate-checks
-    standIn: true
-  - id: pfp.pipeline.rate-check-open
-    standIn: true
 video: coming-soon
 related:
   - turn-on-rate-check-by-text
@@ -38,23 +33,23 @@ shortLink: rate-check-reply
 
 ## Steps
 
-:::step{title="Open Rate Checks" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
+:::step{title="Open Rate Checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
 Click your name in the top right corner and choose **Pipeline (Quotes)**. On Signature or Rates, it's called **Pipeline**. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
 :::
 
-:::step{title="Find one that needs you" shot="pfp.pipeline.rate-checks"}
+:::step{title="Find one that needs you"}
 Look for **New** under **Status**. Under **What went back**, **Handed to you** means the agent got no rate, and it says why. **Quote link sent** means they got one.
 :::
 
-:::step{title="Open it and read the texts" shot="pfp.pipeline.rate-check-open"}
+:::step{title="Open it and read the texts"}
 Press **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows the newest messages, oldest first. Texts you send from your own phone's messages to the agent don't show there.
 :::
 
-:::step{title="Send your answer" shot="pfp.pipeline.rate-check-open"}
+:::step{title="Send your answer"}
 Under **Handle it**, type your answer in **Reply from here** and press **Send**. The agent gets your exact words. You can also press **Call** or **Text from my phone**.
 :::
 
-:::step{title="Close it when you're done" shot="pfp.pipeline.rate-check-open"}
+:::step{title="Close it when you're done"}
 Press **Close this rate check**. The agent's next RATE CHECK text starts a new one.
 :::
 

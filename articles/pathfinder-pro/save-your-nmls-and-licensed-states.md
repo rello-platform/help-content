@@ -49,6 +49,7 @@ related:
   - get-started-with-rates
   - get-started-with-check-your-rate
   - get-started-with-signature
+  - update-your-profile
 shortLink: nmls
 ---
 

@@ -50,7 +50,7 @@ Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't
 :::
 
 :::step{title="Check back in a few days" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-When **Page** says **Signed in**, they've opened it. If it says **Not yet**, press **Resend** to send a new link.
+When **Page** says **Signed in**, they've opened their page. If it says **Not yet**, press **Resend** to send a new link.
 :::
 
 ## More about this

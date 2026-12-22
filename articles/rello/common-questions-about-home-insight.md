@@ -38,7 +38,7 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-From Utah county records, moved forward with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
+They can come from Utah county records, moved forward with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 

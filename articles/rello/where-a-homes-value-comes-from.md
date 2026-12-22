@@ -12,8 +12,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  It comes from Utah county records, moved forward with a home price index. It has a low, a high and a date. It's an estimate,
-  not an appraisal. We have county values for Utah homes only for now.
+  It can come from Utah county records, moved forward with a home price index. A county value has a low, a high and a date.
+  It's an estimate, not an appraisal. We have county values for Utah homes only for now.
 shots:
   - id: rallyroo.homeowner-page.value
     standIn: true

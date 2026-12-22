@@ -23,6 +23,7 @@ related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - get-started-with-check-your-rate-team
   - how-the-rates-your-clients-see-are-made
+  - set-your-own-price-adjustments-on-a-team
 shortLink: team-lenders
 ---
 

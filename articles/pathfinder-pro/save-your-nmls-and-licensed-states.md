@@ -10,6 +10,8 @@
 # Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb IdentityEditorClient.tsx:598-637.
 # Second read (328 amended), PathfinderPro 2c7e09bb: on a team, only the owner can change the company NMLS
 # (Home Scout 1faa1ddb IdentityEditorClient.tsx:437, :717-725).
+# HA-1320 (audit 40): the company NMLS is the account owner's on every plan (Home Scout IdentityEditorClient.tsx:437, :718-723;
+# identity-service.ts:399-404), and so is the company's logo (identity-caller.ts:65-69, identity-service.ts:534).
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
@@ -19,9 +21,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **Get Started**, open **Add your Licensing Info and Logo** to save your NMLS numbers and logo. Then open **Confirm
-  your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
-path: [Your name, Get Started, Confirm your licensed states]
+  On **Get Started** (**Setup guide** on Full PathfinderPro), open **Add your Licensing Info and Logo** to save your
+  NMLS number. The account owner adds the company NMLS number and logo there too. Then open **Confirm your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
+path: [Confirm your licensed states, Compliance, Save your licensing]
 shots:
   - id: pfp.setup.identity
   - id: pfp.settings.compliance
@@ -49,6 +51,7 @@ related:
   - get-started-with-rates
   - get-started-with-check-your-rate
   - get-started-with-signature
+  - update-your-profile
 shortLink: nmls
 ---
 
@@ -59,11 +62,11 @@ shortLink: nmls
 ## Steps
 
 :::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Add your personal NMLS number, your company NMLS number and your logo, then press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can change the company NMLS number.
+Click your name in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then press **Save changes**.
 :::
 
 :::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Back on **Get Started**, open **Confirm your licensed states**. The **Compliance** page opens.
+Back on **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}), open **Confirm your licensed states**. The **Compliance** page opens.
 :::
 
 :::step{title="Type your NMLS ID" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
@@ -82,14 +85,14 @@ Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 
 :::callout{kind="good-to-know"}
 - Quotes work in every state, whichever states you tick.
-- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**. Fill in anything its line says it needs, then press **Save changes**.
+- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**. Fill in anything its line says it needs, then press **Save changes**. See [[turn-on-a-states-advertising-wording]].
 - Your personal NMLS number is needed before your Check Your Rate page can go live.
 - The **Compliance** page also has **Company compliance settings**. Only the company's owner account can change them.
 :::
 
 :::callout{kind="troubleshooting"}
 ### I can't find Compliance in Settings.
-It isn't there. Open it from **Get Started**, on the **Confirm your licensed states** row.
+It isn't there. Open it from **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}), on the **Confirm your licensed states** row.
 
 ### It says my licensing wasn't saved.
 Press **Save your licensing** again.

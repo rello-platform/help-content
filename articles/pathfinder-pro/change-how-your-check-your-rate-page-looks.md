@@ -25,7 +25,32 @@ shots:
   - id: pfp.cyr.style-logo
   - id: pfp.cyr.style-colors
   - id: pfp.cyr.style-header-links
-video: coming-soon
+video:
+  src: change-how-your-check-your-rate-page-looks.mp4
+  captions: change-how-your-check-your-rate-page-looks.vtt
+  poster: change-how-your-check-your-rate-page-looks.webp
+  chapters:
+    - id: open-your-page
+      title: "Open your page"
+      startSeconds: 0
+    - id: change-the-words
+      title: "Change the words"
+      startSeconds: 21
+    - id: add-your-logo
+      title: "Add your logo"
+      startSeconds: 47
+    - id: pick-your-colors
+      title: "Pick your colors"
+      startSeconds: 92
+    - id: pick-your-fonts
+      title: "Pick your fonts"
+      startSeconds: 111
+    - id: add-header-links
+      title: "Add header links"
+      startSeconds: 123
+    - id: check-how-it-looks
+      title: "Check how it looks"
+      startSeconds: 148
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - add-another-check-your-rate-page

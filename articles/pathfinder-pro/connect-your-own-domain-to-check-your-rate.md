@@ -19,7 +19,26 @@ shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.domain-add
   - id: pfp.cyr.domain-status
-video: coming-soon
+video:
+  src: connect-your-own-domain-to-check-your-rate.mp4
+  captions: connect-your-own-domain-to-check-your-rate.vtt
+  poster: connect-your-own-domain-to-check-your-rate.webp
+  chapters:
+    - id: open-your-main-page
+      title: "Open your main page"
+      startSeconds: 0
+    - id: go-to-go-live
+      title: "Go to Go Live"
+      startSeconds: 20
+    - id: add-your-domain
+      title: "Add your domain"
+      startSeconds: 34
+    - id: add-the-cname-record
+      title: "Add the CNAME record"
+      startSeconds: 51
+    - id: wait-for-live
+      title: "Wait for Live"
+      startSeconds: 73
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - add-another-check-your-rate-page

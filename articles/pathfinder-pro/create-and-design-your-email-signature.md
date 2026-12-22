@@ -31,6 +31,7 @@ related:
   - add-a-call-text-or-booking-button
   - run-a-banner-for-a-few-days
   - add-your-signature-to-gmail-outlook-or-apple-mail
+  - change-the-legal-wording-on-your-signature
 shortLink: signature-design
 ---
 

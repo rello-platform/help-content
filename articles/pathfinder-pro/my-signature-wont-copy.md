@@ -60,11 +60,11 @@ Is it your own? If your NMLS number or your company's NMLS number is missing, pr
 :::
 
 :::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}
-If your browser blocked the copy, the signature below the button is already selected. Press Ctrl+C, or Cmd+C on a Mac.
+If your browser blocked the copy, the signature below the button is already selected. Press Ctrl+C, or Cmd+C on a Mac. That copies it, so skip the next step. You won't see **Copied**. Paste it into your mail app and check it there before you send it to anyone.
 :::
 
 :::step{title="Copy again" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Copy signature**, or **Copy again** if you've copied it before. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+If you fixed something above, press **Copy signature**, or **Copy again** if you've copied it before. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this

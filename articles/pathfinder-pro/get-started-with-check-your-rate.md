@@ -83,11 +83,11 @@ shortLink: start-cyr
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save. Your page needs your personal NMLS to go live.
+Open **Add your Licensing Info and Logo**. Type your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then save. Your page needs your personal NMLS to go live.
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
@@ -115,7 +115,7 @@ Open **Check Your Rate** from the menu. If you see your list of pages, press **E
 :::
 
 :::step{title="Send yourself a test quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
-Open your page and price a loan the way a borrower would. Ask for the details. Then open **Pipeline (Quotes)** from the menu and look under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
+Open your page and price a loan the way a borrower would. Ask for the details. Then open **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}, from the menu and look under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
 :::
 
 ## More about this
@@ -123,7 +123,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 :::callout{kind="good-to-know"}
 - A step checks off by itself when it's done. You never tick it. **Set up Check Your Rate** checks off once your page is on.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
-- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing.
+- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing. See [[add-your-closing-costs]].
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].

@@ -2526,5 +2526,74 @@ export default {
         },
       ],
     },
+    {
+      // Prompt 374 no. 4: megan-rates. Manage billing is pointed at and never pressed: it opens the payment provider's page, which no video shows.
+      // Steps 2 and 3 rest on the button while their words are read; for "You return to Billing." the pointer moves to the Billing tab (R-131).
+      article: "cancel-or-manage-your-billing",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { point: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
+            { waitFor: "button:has-text('Manage billing')" },
+            { point: "[role='tab']:text-is('Billing')", say: true },
+            { click: "[role='tab']:text-is('Billing')" },
+            { waitFor: "button:has-text('Manage billing')" },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // End shot and poster (Growth): the Billing tab with Manage billing in view.
+            { point: "button:has-text('Manage billing')", say: true, poster: true },
+            { hold: 0.3, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 0.3, say: true },
+            { hold: 0.3, say: true },
+            { hold: 0.3, say: true },
+            { hold: 0.3, say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 0.3, say: true },
+            { point: "[role='tab']:text-is('Billing')", say: true },
+            { hold: 1 },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies HelpVideoList;

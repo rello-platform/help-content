@@ -76,20 +76,6 @@ export default {
       widths: BOTH,
     },
     {
-      id: "rallyroo.lead.record",
-      persona: "owner",
-      path: "/leads/helpdemo_a_08",
-      steps: [],
-      alt: "One homeowner's record, with their email address and home address.",
-      markers: [
-        // no mark: the address line and the email link in the record's header
-        { n: 1, kind: "box", target: "p[title^='650 Copperthorn St']" },
-        { n: 2, kind: "box", target: "a[href='mailto:hollis.brandt@mail.example']:has(span.truncate)" },
-      ],
-      mask: ["div.mt-0\\.5 > p.text-xs:first-child:has(+ span)"],
-      widths: BOTH,
-    },
-    {
       id: "rallyroo.lead.contact-address",
       persona: "owner",
       path: "/leads/helpdemo_a_08",
@@ -161,7 +147,7 @@ export default {
       persona: "partway",
       path: "/settings/communication/booking-links",
       steps: [{ waitFor: "[data-testid='scheduling-setup-card']" }],
-      alt: "The list at the top of Booking links that shows what the booking page still needs.",
+      alt: "The list at the top of Booking Links that shows what the booking page still needs.",
       markers: [{ kind: "box", target: "ul[aria-label='Scheduling setup checklist']" }],
       mask: [],
       widths: BOTH,
@@ -172,7 +158,7 @@ export default {
       path: "/settings/communication/booking-links",
       // Pressing a type's title does nothing in the app; here it brings both cards whole into view.
       steps: [{ waitFor: "button[aria-label='Switch on 10-Minute Call']" }, { click: "h4:text-is('Quick 15-Minute Call')" }],
-      alt: "The meeting types on Booking links. One is the default, another can be made the default, and the rest have Switch on beside them.",
+      alt: "The meeting types on Booking Links. One is the default, another can be made the default, and the rest have Switch on beside them.",
       markers: [
         // no mark: each type's own buttons
         { n: 1, kind: "box", target: "button[aria-label='Switch on 10-Minute Call']" },
@@ -343,17 +329,17 @@ export default {
         { fill: "#licenseNumber", value: "0000108-SA00" },
         { select: "#licenseState", value: "UT" },
       ],
-      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in, and Create realtor prospect at the end.",
+      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
       markers: [
-        { n: 1, kind: "box", target: "#email" },
-        { n: 2, kind: "box", target: "#licenseNumber" },
-        { n: 3, kind: "box", target: "#licenseState" },
-        // no mark
-        { n: 4, kind: "box", target: "role=button[name=\"Create realtor prospect\"]" },
+        { n: 1, kind: "box", target: "#firstName" },
+        { n: 2, kind: "box", target: "#lastName" },
+        { n: 3, kind: "box", target: "#email" },
+        { n: 4, kind: "box", target: "#licenseNumber" },
+        { n: 5, kind: "box", target: "#licenseState" },
       ],
       mask: [],
       widths: BOTH,
-      height: { desktop: 2130, phone: 2430 }, // down to the button the step ends with
+      // Not down to Create realtor prospect: at any ordinary height the app's own build note above it is in the frame.
     },
     {
       id: "rallyroo.realtor-prospect.sponsor",

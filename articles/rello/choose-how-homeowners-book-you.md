@@ -12,9 +12,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Open **Calendar**, then its **Settings** tab, then **Booking links**. If you see **Start
+  Open **Calendar**, then its **Settings** tab, then **Booking Links**. If you see **Start
   scheduling setup**, press it. Your booking page then offers no times until you confirm your hours. Then press **Switch on** beside one meeting type, like the **10-Minute Call**. Without one, your homeowner pages have no button to book a call.
-path: [Calendar, Settings, Booking links]
+path: [Calendar, Settings, Booking Links]
 shots:
   - id: rallyroo.booking-links.list
   - id: rallyroo.booking-links.checklist
@@ -30,8 +30,8 @@ A {{term:meeting type}} is a kind of call people can book with you. You need at 
 
 ## Steps
 
-:::step{title="Open Booking links" shot="rallyroo.booking-links.checklist" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. If you see **Start scheduling setup**, press it. It adds some meeting types for you, all switched off. Your booking page then offers no times until you confirm your hours. See [[set-your-booking-hours]].
+:::step{title="Open Booking Links" shot="rallyroo.booking-links.checklist" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. If you see **Start scheduling setup**, press it. It adds some meeting types for you, all switched off. Your booking page then offers no times until you confirm your hours. See [[set-your-booking-hours]].
 :::
 
 :::step{title="Switch one on" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}

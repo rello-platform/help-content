@@ -2,23 +2,21 @@
   "app": "rello",
   "shots": [
     {
-      "id": "rallyroo.lead.contact-address",
+      "id": "rallyroo.realtor-prospect.new",
       "width": "desktop",
-      "changed": 1,
-      "file": "rallyroo.lead.contact-address.desktop.0e7bab33.webp",
+      "changed": null,
+      "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
       "articles": [
-        "a-homeowner-cant-get-into-their-page",
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+        "sponsor-an-agent"
       ]
     },
     {
-      "id": "rallyroo.lead.contact-address",
+      "id": "rallyroo.realtor-prospect.new",
       "width": "phone",
-      "changed": 1,
-      "file": "rallyroo.lead.contact-address.phone.20d1cbc3.webp",
+      "changed": null,
+      "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
       "articles": [
-        "a-homeowner-cant-get-into-their-page",
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+        "sponsor-an-agent"
       ]
     }
   ]

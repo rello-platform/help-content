@@ -41,7 +41,7 @@ shortLink: booked-call
 ## Steps
 
 :::step{title="Switch on a meeting type" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
 :::
 
 :::step{title="Your homeowner asks for a call" shot="rallyroo.homeowner-page.book-a-call"}
@@ -50,7 +50,7 @@ On their page, they open a question and press **Book a call with** and your name
 :::
 
 :::step{title="You hear about it" shot="rallyroo.leads.home-insight"}
-<!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
+<!-- The picture is Home Insight on Leads, for the Status column. No goTo: the news comes by email, text or alert; the next step opens Home Insight. -->
 We email you their name, and we can text you too. In {{app}}, your alerts say **Lead requested a call**. On **Leads**, under **Home Insight**, their **Status** says **Booked a call**.
 :::
 

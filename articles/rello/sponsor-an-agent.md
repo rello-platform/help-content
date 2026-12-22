@@ -50,7 +50,7 @@ Type their first name, last name and email. Then add their **License number** an
 On their record, press **Sponsor**. The next page may say "This isn't on your plan." That's only the agent's own page. To check that it worked, open **Team**, then **Realtor Prospects**, and press **Converted**. The agent is on that list.
 :::
 
-:::step{title="Tell them to check their email" shot="rallyroo.realtor-prospect.sponsor"}
+:::step{title="Tell them to check their email"}
 We email them a link to sign in. See [[sign-in-with-an-email-link]] for what they'll see.
 :::
 

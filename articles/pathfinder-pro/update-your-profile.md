@@ -12,9 +12,10 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Settings & Billing**, then the **My Profile** tab. Change what you need, such as your name, title or phone. It
-  saves by itself a moment after you stop typing. Only **Text alerts phone**, if you see it, has its own **Save** button.
-path: [Your name, Settings & Billing, My Profile]
+  Open **Settings & Billing** (**Settings** on Full PathfinderPro), then the **My Profile** tab. Change what you need,
+  such as your name, title or phone. It saves by itself a moment after you stop typing. Only **Text alerts phone**, if
+  you see it, has its own **Save** button.
+path: [Settings, My Profile]
 video: coming-soon
 related:
   - set-your-text-alerts-phone
@@ -26,7 +27,7 @@ shortLink: my-profile
 ## Steps
 
 :::step{title="Open My Profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing**. On {{term:Full PathfinderPro}}, choose **Settings** instead. Choose the **My Profile** tab.
+Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
 :::
 
 :::step{title="Change your details" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}

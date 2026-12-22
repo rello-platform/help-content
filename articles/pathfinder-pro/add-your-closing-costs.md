@@ -16,10 +16,10 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Settings & Billing**, choose **Costs & Defaults**, and press **Open →** beside **Closing costs**. Save your
-  company fees, then the fees for each state. Until you save a fee, borrowers see standard fees. Once you save one, the
-  standard fees stop, so enter them all in one sitting.
-path: [Your name, Settings & Billing, Costs & Defaults, Closing costs]
+  Open **Settings & Billing** (**Settings** on Full PathfinderPro), choose **Costs & Defaults**, and press **Open →**
+  beside **Closing costs**. Save your company fees, then the fees for each state. Until you save a fee, borrowers see
+  standard fees. Once you save one, the standard fees stop, so enter them all in one sitting.
+path: [Costs & Defaults, Closing costs]
 video: coming-soon
 related:
   - what-borrowers-see-on-your-check-your-rate-page
@@ -38,7 +38,7 @@ shortLink: closing-costs
 ## Steps
 
 :::step{title="Open Costs & Defaults" goTo="/dashboard/settings?tab=closing" guide="tab:closing"}
-Click your name in the top right corner and choose **Settings & Billing**. Choose the **Costs & Defaults** tab. Beside **Closing costs**, press **Open →**.
+Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **Costs & Defaults** tab. Beside **Closing costs**, press **Open →**.
 :::
 
 :::step{title="Fill in your company fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}

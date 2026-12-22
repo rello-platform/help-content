@@ -18,7 +18,7 @@ quickAnswer: >-
   On Signature, Rates, Check Your Rate and Check Your Rate Team, open **Get Started**, then **Add your Licensing Info and
   Logo**. On Full PathfinderPro, open **Licensing & contact** in Home Scout. Under **State advertising disclosures**,
   tick the state and fill in what it asks for. When its line starts with **Ready**, press **Save changes**.
-path: [Your name, Get Started, Add your Licensing Info and Logo, State advertising disclosures]
+path: [State advertising disclosures, Save changes]
 video: coming-soon
 related:
   - save-your-nmls-and-licensed-states

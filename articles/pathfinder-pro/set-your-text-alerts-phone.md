@@ -14,9 +14,10 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Settings & Billing**, then the **My Profile** tab. If you see **Text alerts phone**, type your cell number there
-  and press **Save**. We can text you there when a borrower acts. Borrowers don't see this number.
-path: [Your name, Settings & Billing, My Profile, Text alerts phone]
+  Open **Settings & Billing** (**Settings** on Full PathfinderPro), then the **My Profile** tab. If you see **Text
+  alerts phone**, type your cell number there and press **Save**. We can text you there when a borrower acts.
+  Borrowers don't see this number.
+path: [My Profile, Text alerts phone]
 video: coming-soon
 related:
   - will-i-get-an-alert-when-a-borrower-prices-on-my-page
@@ -28,11 +29,13 @@ shortLink: text-alerts
 ## Steps
 
 :::step{title="Open My Profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing**. On {{term:Full PathfinderPro}}, choose **Settings** instead. Choose the **My Profile** tab.
+Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
 :::
 
 :::step{title="Type your cell number" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-If you see **Text alerts phone**, type a US cell number with its area code. Some accounts don't have this box. If yours doesn't, check that **Phone** on the same tab is right. We can text that number. Borrowers can see it too.
+If you see **Text alerts phone**, type a US cell number with its area code.
+
+Some accounts don't have this box. If yours doesn't, check that **Phone** on the same tab is right. We can text that number. Borrowers can see it too. **Phone** saves by itself. Skip the next step.
 :::
 
 :::step{title="Save it" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}

@@ -24,8 +24,9 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Yes, you can get an email and a text when a borrower asks for their quote details. For the text, open **Settings &
-  Billing**, then the **My Profile** tab. If you see **Text alerts phone**, save your cell number there. If not, we
-  can text the **Phone** on your profile. Not every quote sends an alert, so check **Quotes** often.
+  Billing** (**Settings** on Full PathfinderPro), then **My Profile**. If you see **Text alerts phone**, save your
+  cell number there. If not, we can text the **Phone** there. Not every quote sends an alert, so check **Quotes**
+  often.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
   - set-your-text-alerts-phone

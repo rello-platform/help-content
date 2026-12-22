@@ -575,7 +575,7 @@
     },
     "pfp.email-signature.add-to-email": {
       "alt": "The email signature editor on Add to Email, with the Copy signature button.",
-      "shotAt": "2026-12-22T22:32:22.024Z",
+      "shotAt": "2026-12-22T22:51:13.102Z",
       "markers": [
         {
           "kind": "box",
@@ -586,19 +586,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.add-to-email.desktop.777bafa9.webp",
+        "file": "pfp.email-signature.add-to-email.desktop.7cbb09a7.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.add-to-email.phone.bc4b802a.webp",
+        "file": "pfp.email-signature.add-to-email.phone.007b59de.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.banner": {
       "alt": "The email signature editor on Banner: Banner wording, Banner color, Banner link and When it shows.",
-      "shotAt": "2026-12-22T22:29:56.308Z",
+      "shotAt": "2026-12-22T22:50:56.470Z",
       "markers": [
         {
           "kind": "box",
@@ -609,7 +609,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.banner.desktop.5e07b1c1.webp",
+        "file": "pfp.email-signature.banner.desktop.90103440.webp",
         "w": 2880,
         "h": 1800
       },
@@ -621,7 +621,7 @@
     },
     "pfp.email-signature.buttons": {
       "alt": "The email signature editor on Buttons, with Button 1 and Button 2.",
-      "shotAt": "2026-12-22T22:29:30.006Z",
+      "shotAt": "2026-12-22T22:50:40.347Z",
       "markers": [
         {
           "kind": "box",
@@ -632,7 +632,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.buttons.desktop.f4d074cb.webp",
+        "file": "pfp.email-signature.buttons.desktop.4928085d.webp",
         "w": 2880,
         "h": 1800
       },
@@ -644,7 +644,7 @@
     },
     "pfp.email-signature.copy-again": {
       "alt": "The email signature editor on Add to Email for a signature you copied before: the button says Copy again.",
-      "shotAt": "2026-12-22T22:32:06.685Z",
+      "shotAt": "2026-12-22T22:49:44.349Z",
       "markers": [
         {
           "kind": "box",
@@ -655,19 +655,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.copy-again.desktop.9e57e55e.webp",
+        "file": "pfp.email-signature.copy-again.desktop.43547e66.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.copy-again.phone.b76736a6.webp",
+        "file": "pfp.email-signature.copy-again.phone.d1fcfc89.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.copy-panel": {
       "alt": "The Add to Email step: the Copy signature button and the line under it.",
-      "shotAt": "2026-12-22T22:32:32.930Z",
+      "shotAt": "2026-12-22T22:51:24.131Z",
       "markers": [
         {
           "kind": "box",
@@ -678,12 +678,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.copy-panel.desktop.777bafa9.webp",
+        "file": "pfp.email-signature.copy-panel.desktop.7cbb09a7.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.copy-panel.phone.bc4b802a.webp",
+        "file": "pfp.email-signature.copy-panel.phone.007b59de.webp",
         "w": 1170,
         "h": 2532
       }
@@ -713,7 +713,7 @@
     },
     "pfp.email-signature.design": {
       "alt": "The email signature editor on Design, with the design tiles 01 to 10.",
-      "shotAt": "2026-12-22T22:28:54.968Z",
+      "shotAt": "2026-12-22T22:50:04.122Z",
       "markers": [
         {
           "kind": "box",
@@ -724,7 +724,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.design.desktop.716f6216.webp",
+        "file": "pfp.email-signature.design.desktop.d6538508.webp",
         "w": 2880,
         "h": 1800
       },
@@ -782,7 +782,7 @@
     },
     "pfp.email-signature.match-my-design": {
       "alt": "The Match my design card on the Design step, with its button and its price.",
-      "shotAt": "2026-12-22T22:29:06.380Z",
+      "shotAt": "2026-12-22T22:50:14.421Z",
       "markers": [
         {
           "kind": "box",
@@ -793,19 +793,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.match-my-design.desktop.aceb580a.webp",
+        "file": "pfp.email-signature.match-my-design.desktop.00d71dc5.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.match-my-design.phone.b9e6fa93.webp",
+        "file": "pfp.email-signature.match-my-design.phone.39ff7ef6.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.match-my-design-form": {
       "alt": "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
-      "shotAt": "2026-12-22T22:29:19.365Z",
+      "shotAt": "2026-12-22T22:50:26.726Z",
       "markers": [
         {
           "kind": "box",
@@ -816,12 +816,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.match-my-design-form.desktop.e45dba54.webp",
+        "file": "pfp.email-signature.match-my-design-form.desktop.0ca44957.webp",
         "w": 2880,
         "h": 3400
       },
       "phone": {
-        "file": "pfp.email-signature.match-my-design-form.phone.384d97ea.webp",
+        "file": "pfp.email-signature.match-my-design-form.phone.bc19afd6.webp",
         "w": 1170,
         "h": 6600
       }
@@ -935,7 +935,7 @@
     },
     "pfp.email-signature.top-card": {
       "alt": "The email signature editor's top card, with Signature name.",
-      "shotAt": "2026-12-22T22:28:40.500Z",
+      "shotAt": "2026-12-22T22:49:53.768Z",
       "markers": [
         {
           "kind": "box",
@@ -946,7 +946,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.top-card.desktop.54dbeea5.webp",
+        "file": "pfp.email-signature.top-card.desktop.9f2b70c8.webp",
         "w": 2880,
         "h": 1800
       },
@@ -958,7 +958,7 @@
     },
     "pfp.email-signature.wording": {
       "alt": "The email signature editor on Wording.",
-      "shotAt": "2026-12-22T22:29:45.679Z",
+      "shotAt": "2026-12-22T22:49:23.605Z",
       "markers": [
         {
           "kind": "box",
@@ -969,7 +969,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.wording.desktop.e7c54c6a.webp",
+        "file": "pfp.email-signature.wording.desktop.26cdb2c1.webp",
         "w": 2880,
         "h": 3600
       },

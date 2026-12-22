@@ -15,8 +15,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Read the line under the Copy button. It names what stopped the copy: a change that didn't save, a missing NMLS
-  number, or your browser. Fix that, then press the button again.
+  Read the line beside or under the Copy button. It names what stopped the copy: a change that didn't save, a missing
+  NMLS number, or your browser. Fix that, then press the button again. If your browser blocked it, press Ctrl+C, or
+  Cmd+C on a Mac.
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
@@ -44,15 +45,19 @@ You press **Copy signature** or **Copy again** on **Add to Email**, and your sig
 ## Fix it
 
 :::step{title="Open Add to Email" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line under the button.
+Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line beside or under the button.
 :::
 
-:::step{title="Fix a refused change" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Fix a change that didn't save" goTo="/dashboard/email-signature" guide="section:email-signature"}
+If it says **Save your changes first, then copy.**, wait until the top says **All changes saved**. If you see **Retry** there, press it.
+
 If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**. For what each box does, see [[create-and-design-your-email-signature]].
 :::
 
 :::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back. Is it a signature for a loan officer without a login? Those settings don't change theirs. See [[make-a-signature-for-a-loan-officer-who-doesnt-sign-in]].
+Is it a signature for a loan officer without a login? Stop here. Your own identity settings don't change theirs. See [[make-a-signature-for-a-loan-officer-who-doesnt-sign-in]].
+
+Is it your own? If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back.
 :::
 
 :::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}

@@ -8,6 +8,8 @@
 # (picked, no APR), heloc-advertised.ts:181-199 (a line's own words), cross-lender-best.ts:866-893 (lender-paid nearest zero; borrower-paid par, then added).
 # Second read (328 amended), PathfinderPro 2c7e09bb: officer-default-assumption.ts:164-171 (blank box), effective-rates.ts:2150-2204 (line), cross-lender-best.ts:714-737
 # (who competes), Home Scout 1faa1ddb rate-widget-points.ts:6-9 (widget points), check-your-rate f22c7230
+# HA-1093: rate-widget-points.ts:6-9, signature/quotes.js:112-128, find-your-rate/recommendation.ts:326-362 (what each place shows);
+# api/embed/rates/route.ts:615-624 (the signature uses the widget's card); quotes.js:116 (no APR: left out); rate-widget-layouts.tsx:376-406 (Assumptions).
 # src/signature/quotes.js:16, :122-124 (4 days) and src/browser/app.js:1870-1876 (the page's own words).
 title: How the rates your clients see are made
 type: explainer
@@ -20,7 +22,7 @@ checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your rates come from the wholesale lenders you turn on. {{app}} collects their rate sheets for you each day. Each
   sheet is priced for your sample borrower, with the lender's price changes and your pay. The lender with the lowest
-  cost over 5 years wins, and its rate is the one your clients see.
+  cost over 5 years wins. Your signature and your website widget use that lender's prices.
 shots:
   - id: pfp.my-rates.lenders
   - id: pfp.my-rates.sample-borrower
@@ -64,25 +66,31 @@ Each lender adds or takes off {{term:points}} for the credit score, the down pay
 
 ## 5. One rate is picked for each lender
 
-How you're paid decides which of a lender's rates is picked:
+On **My Rates**, how you're paid decides which of a lender's rates is picked:
 
 - {{term:Lender-paid}}: the rate whose final price, with your pay added, is closest to zero points.
-- {{term:Borrower-paid}}: on **My Rates**, the lender's {{term:par}} rate, with the lender's price changes and your fee added as points. Your clients see the rate closest to zero points after the lender's price changes. Your fee isn't in those points, so the rate can differ from **My Rates**.
+- {{term:Borrower-paid}}: **My Rates** starts at the lender's {{term:par}} rate and adds the lender's price changes and your fee as points. Your fee stays out of the points your clients see. So their rate and points can differ from **My Rates**.
 
 Any cost or credit left over shows as points.
 
+What your clients see depends on where they look, whichever way you're paid:
+
+- **Your email signature** shows the rate closest to zero points, of the prices it has for that loan. On the {{plan:rates}} plan, a price you pick for a loan in your Rate Widget is used here too.
+- **Your website widget** shows the price you pick under **Points**. Until you change it, that is today's par rate.
+- **Your Check Your Rate page** recommends an option from the borrower's answers.
+
 ## 6. The best lender wins
 
-Every lender you turned on that can price the loan competes for it. The winner has the lowest total cost over 5 years. Its rate shows in your signature and your website widget. If you picked other points for a loan in the widget, that price shows there instead. On your Check Your Rate page, the same lenders and pay are used, but the borrower's own answers take the place of your sample borrower.
+Every lender you turned on that can price the loan competes for it. The winner has the lowest total cost over 5 years. Your signature and your website widget use that lender's prices. On your Check Your Rate page, the same lenders and pay are used, but the borrower's own answers take the place of your sample borrower.
 
 ## 7. The APR is worked out
 
-For a regular loan, the {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply.
+For a regular loan, the {{term:APR}} adds in any points shown with the rate, standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply.
 
 We don't show your own rate without its APR:
 
 - If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average, or the loan is left out.
-- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" instead.
+- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** and in your widget. Your email signature leaves that loan out.
 
 A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
 
@@ -96,7 +104,7 @@ Your own screens fill in the national {{term:Market average|market average}} for
 
 ## 10. What your clients read under a rate
 
-For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and the borrower it is priced for. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. In your widget, the words at the bottom for a loan at {{term:par}} also end with "This estimate is from" and your company's name, once that name is saved.
+For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and the borrower it is priced for. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. In your widget, the words at the bottom can also name your company. Clients there press **Assumptions** to read these words. If you turn off **Show "See assumptions" under the rates**, they don't show.
 
 A home equity line has its own words. They name the credit line and its fees. Your Check Your Rate page has its own words too, based on the borrower's answers.
 
@@ -105,7 +113,7 @@ A home equity line has its own words. They name the credit line and its fees. Yo
 No state filter applies. Your lenders are licensed in all states, so your rates show for every state.
 
 :::callout{kind="good-to-know"}
-- To change the rates your clients see, change your lenders, your pay or your sample borrower.
+- To change the rates your clients see, change your lenders, your sample borrower or your Custom Assumptions. If you're lender-paid, changing your markup can change them too.
 - Turning on more lenders gives more chances for a better rate.
 :::
 

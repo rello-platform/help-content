@@ -9,8 +9,8 @@
  * Targets are Rello's `data-guide` marks where a screen has one, then its `data-testid`, then role and name. The ones
  * with no stable mark say `no mark:` beside them: a renamed button breaks those pictures.
  *
- * The upload screens are Harvest Home's. Rello shows them at /apps/harvest-home, so the same demo takes them, with that
- * app's own scripts/help-demo started beside it.
+ * The upload screens are Harvest Home's and the trusted pros are The Oven's. Rello shows both at /apps/<app>, so the same
+ * demo takes them, with that app's own scripts/help-demo started beside it.
  *
  * Five pictures have a made-up answer, given inside the browser (the app never gets the request): the calendar list, which
  * Google would have to answer; the texted code; the sign-in link check; and the start of an upload, twice, because a real
@@ -447,6 +447,40 @@ export default {
       steps: [...PRESS_EXECUTE, { waitFor: "text=Import complete" }],
       alt: "Import complete, with everyone on the list imported and the Back to Rallyroo button.",
       markers: [{ kind: "box", target: "role=link[name=\"Back to Rallyroo\"]" }],
+      mask: [],
+      widths: BOTH,
+    },
+    // The Oven's trusted pros, inside Rello.
+    {
+      id: "rallyroo.trusted-pros.list",
+      persona: "owner",
+      path: "/apps/the-oven/service-providers",
+      steps: [{ waitFor: "text=Bramblequill Plumbing" }],
+      alt: "Service Providers with four made-up trusted pros on the list, and the Add provider button.",
+      markers: [{ kind: "box", target: "button[aria-label='Add a service provider']" }],
+      mask: [],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.trusted-pros.add",
+      persona: "owner",
+      path: "/apps/the-oven/service-providers",
+      steps: [
+        { click: "button[aria-label='Add a service provider']" },
+        { fill: "#sp-name", value: "Marrowgate Landscaping" },
+        { click: "#sp-category" },
+        { click: "role=option[name='Landscaper']" },
+        { fill: "#sp-phone", value: "(801) 555-0165" },
+        { fill: "#sp-website", value: "https://marrowgate.example" },
+        { fill: "#sp-description", value: "Yard clean-ups, sprinklers and trees." },
+      ],
+      alt: "The Add service provider box with a made-up landscaper's name, category, phone, website and description filled in.",
+      markers: [
+        { kind: "box", target: "#sp-name" },
+        { kind: "box", target: "#sp-category" },
+        { kind: "box", target: "#sp-phone" },
+        { kind: "box", target: "[role='dialog'] button[type='submit']" },
+      ],
       mask: [],
       widths: BOTH,
     },

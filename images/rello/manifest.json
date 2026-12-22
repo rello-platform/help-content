@@ -881,6 +881,73 @@
         "h": 3846
       }
     },
+    "rallyroo.trusted-pros.add": {
+      "alt": "The Add service provider box with a made-up landscaper's name, category, phone, website and description filled in.",
+      "shotAt": "2026-12-22T15:56:26.161Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3396,
+          "y": 0.3033,
+          "w": 0.3208,
+          "h": 0.04
+        },
+        {
+          "kind": "box",
+          "x": 0.3396,
+          "y": 0.3856,
+          "w": 0.3208,
+          "h": 0.04
+        },
+        {
+          "kind": "box",
+          "x": 0.3396,
+          "y": 0.4678,
+          "w": 0.3208,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.5782,
+          "y": 0.7722,
+          "w": 0.0822,
+          "h": 0.04
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.trusted-pros.add.desktop.9a45990e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.trusted-pros.add.phone.92e3b890.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.trusted-pros.list": {
+      "alt": "Service Providers with four made-up trusted pros on the list, and the Add provider button.",
+      "shotAt": "2026-12-22T15:56:21.047Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8553,
+          "y": 0.1394,
+          "w": 0.1045,
+          "h": 0.04
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.trusted-pros.list.desktop.ea91f76f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.trusted-pros.list.phone.15fdd6b8.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.upload.choose-file": {
       "alt": "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
       "shotAt": "2026-12-22T12:35:13.017Z",

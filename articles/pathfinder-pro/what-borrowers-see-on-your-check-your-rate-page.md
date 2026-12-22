@@ -12,6 +12,7 @@
 # Checked again at c83804f2 (prompt 328): Estimated closing costs: fees/assemble-closing-costs.ts:755-764 (standard fees only when none are saved).
 # Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb find-your-rate: intake.ts:281, :358, :366-380, programs.ts:40-50,
 # nonqm.ts:125-142; site-config.ts:297-298; check-your-rate f22c7230 pair-results.js:219-230 (one monthly figure).
+# Prompt 394, PathfinderPro 8e550d47: the state wording in a quote's small print, check-your-rate 359a09f6 src/ui/state-wording.js:48-54, pair-results.js:427.
 title: What borrowers see on your Check Your Rate page
 type: explainer
 topic: check-your-rate
@@ -19,7 +20,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "2c7e09bb"
+checkedAt: "8e550d47"
 quickAnswer: >-
   Borrowers answer a few questions about the loan they want. Then most see real prices from your lenders, with your
   pay, each with an APR. To get the details, they give their name, email and phone, and the quote lands in your
@@ -69,7 +70,7 @@ A quote can show more than one option, such as a lower cost now or a lower month
 
 Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and press **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
 
-Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo** (**Licensing & contact** in Home Scout on {{term:Full PathfinderPro}}), don't change that. See [[turn-on-a-states-advertising-wording]].
+Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo** (**Licensing & contact** in Home Scout on {{term:Full PathfinderPro}}), don't change that. They add the state's advertising wording to a quote, once, in the small print below the prices. To see which quotes show it, read [[turn-on-a-states-advertising-wording]].
 
 ## When they ask for the details
 

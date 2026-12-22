@@ -3,8 +3,11 @@
 # components/admin/identity/IdentityEditorClient.tsx:73-84 (each state's line), :596-640 (the Ready and needs lines), :764-906 (the card, the
 # boxes, Save changes). What each state needs: lib/rate-surface.ts:334-405. Which reader sees it: lib/geo-state-resolver.ts:284-375 (one state on
 # = everyone; more than one = the reader's own state). The email signature has its own Legal wording (PathfinderPro signature-rules.ts:598-).
-# Check Your Rate quotes print none of it: Home Scout sends it (api/public/scenario/route.ts:336-347), but its card (find-your-rate/scenario-card.ts,
-# recommendation-card-html.ts:148) and check-your-rate f22c7230 (0 files name stateBlock) never read it. Filed as DISCOVERED-HS; if fixed, change this guide.
+# Prompt 394, PathfinderPro 8e550d47: Check Your Rate quotes print it since 2026-12-22 (check-your-rate 359a09f6 src/ui/state-wording.js:48-54,
+# pair-results.js:427, results.js:193, rate-watch.js:137, :175; Home Scout c22accb3 find-your-rate/scenario-card.ts:380-384). Which state: one on = the
+# page sends that state with every quote (check-your-rate src/tenant/profile.js:473-475, :510; quote-handler.js:436); more than one = the home's (:447).
+# Texas: the page footer's own notice (profile.js:243-247) is hidden while the Texas wording shows (state-wording.js:17, :53).
+# Ready = the required details are filled in (IdentityEditorClient.tsx:598-606, as typed); quotes use the saved details, Home Scout 5fc6c4f8 rate-surface.ts:443-446; a state can be on and saved without it (IdentityEditorClient.tsx:468-483).
 # No goTo on any step: Full can read this guide, and /dashboard/setup/identity sends Full to Upgrade (route-map.ts:191). The button can't differ by plan (help/client/take-me-there.ts).
 # AUDIT 40 HA-1251: Full has no Get Started page (PathfinderPro gateway/route-map.ts:191-196); its editor is Home Scout's Licensing & contact (gateway/identity-editor-link.ts:9-16, Home Scout AdminShell.tsx:51).
 title: Turn on a state's advertising wording
@@ -14,7 +17,7 @@ plans: [all]
 routes: [/dashboard/setup/identity]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "6d75a9ae"
+checkedAt: "8e550d47"
 quickAnswer: >-
   On Signature, Rates, Check Your Rate and Check Your Rate Team, open **Get Started**, then **Add your Licensing Info and
   Logo**. On Full PathfinderPro, open **Licensing & contact** in Home Scout. Under **State advertising disclosures**,
@@ -62,7 +65,9 @@ When the state's line starts with **Ready**, press **Save changes**.
 
 :::callout{kind="good-to-know"}
 - **On your website rates:** if one state is on, visitors anywhere can see its wording. If more than one is on, a visitor can see only the wording for the state they're in.
-- **On your Check Your Rate page:** quotes don't show this wording today. If Texas is on, the bottom of the page says where to find the Texas complaint notice. If your state needs it there, ask your compliance person what to do.
+- **On your Check Your Rate page:** a quote can show a state's wording only when that state's line says **Ready** and you've saved your changes. If you've turned on only one state and its line says **Ready**, every quote shows that state's wording, wherever the home is. If more than one is on, only the state the home is in counts. If that state is off or still needs details, the quote shows its prices with no state wording. The wording shows once, in the small print below the prices.
+- **On Rate Watch:** the page your borrowers open from a Rate Watch email can show the wording too.
+- **If Texas is on:** the Texas wording says where to find the Texas complaint notice. When a quote doesn't show that wording, or there's no quote yet, the bottom of your Check Your Rate page says it instead.
 - This doesn't change where you can lend or which states get quotes.
 - Your email signature has its own legal wording. See [[change-the-legal-wording-on-your-signature]].
 - Each loan officer with a login does this for their own rates.

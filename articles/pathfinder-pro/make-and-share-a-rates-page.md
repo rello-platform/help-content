@@ -18,6 +18,9 @@ quickAnswer: >-
   Open **Rate Widget** and press **+ Rates Page**. Choose your page's address, its look and the rates it shows, then
   press **Save**. Press **Copy URL** to share it. You don't need a website.
 path: [Your name, Rate Widget, + Rates Page]
+shots:
+  - id: pfp.rate-widget.rates-page
+  - id: pfp.rate-widget.shareable-page
 video: coming-soon
 related:
   - put-your-rates-on-your-website
@@ -33,27 +36,27 @@ shortLink: rates-page
 
 ## Steps
 
-:::step{title="Open Rate Widget" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Open Rate Widget" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Click your name in the top right corner and choose **Rate Widget**. Press **+ Rates Page**. **Your main rates page** opens.
 :::
 
-:::step{title="Choose your address" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Choose your address" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Under **Your rates page address**, keep the name in the box or type your own. Use 3 to 63 lowercase letters, numbers or hyphens. Start and end with a letter or a number. Wait for **✓ That name is free.** If you already use the name, it says **✓ That name is yours.** Your address ends in .currentrates.app.
 :::
 
-:::step{title="Set the look" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Set the look" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Pick a **Font** and your **Colors**. Fill in **Title**, **Subtitle** and **Paragraph** if you want them. **Live preview** shows your changes before you save.
 :::
 
-:::step{title="Choose the rates it shows" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Choose the rates it shows" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Tick it, or leave it ticked, to show the card.
 :::
 
-:::step{title="Save it" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Save it" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Save** and wait for **Saved.** This page doesn't save by itself.
 :::
 
-:::step{title="Share it" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Share it" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Preview** to see the page as borrowers do. Then press **Copy URL** and paste the link anywhere. **Text it to me** starts a text with the link in it, on a device that can send texts.
 :::
 
@@ -61,15 +64,15 @@ Press **Preview** to see the page as borrowers do. Then press **Copy URL** and p
 
 Your main page can show all your rates. One widget can also have its own page, such as a page for VA loans.
 
-:::step{title="Open the widget's last step" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Open the widget's last step" shot="pfp.rate-widget.shareable-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Save your main page's address first. Then press **Edit** on the widget and go to **Add to Website**. Press **Shareable rates page** to open it.
 :::
 
-:::step{title="Give it an address" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Give it an address" shot="pfp.rate-widget.shareable-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Type a word under **Page address**, such as va, and click outside the box. The page turns on by itself. Changes to its look save by themselves too.
 :::
 
-:::step{title="Share the widget's page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Share the widget's page" shot="pfp.rate-widget.shareable-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Copy URL**, or **Preview** to look first.
 :::
 

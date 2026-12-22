@@ -119,6 +119,54 @@
         "h": 2532
       }
     },
+    "pfp.closing-costs.by-state": {
+      "alt": "Utah under By state on the Closing costs page. It reads Complete, with amounts for appraisal, settlement fee, title endorsements and closing protection letter, and its own Save button.",
+      "shotAt": "2026-12-22T12:43:36.902Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.25,
+          "y": 0.5889,
+          "w": 0.5,
+          "h": 0.3756
+        }
+      ],
+      "desktop": {
+        "file": "pfp.closing-costs.by-state.desktop.e22c3309.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.closing-costs.by-state.phone.ff787be2.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.closing-costs.company-fees": {
+      "alt": "The Closing costs page. Company fees reads Complete, with an amount in each fee: origination, underwriting, processing, credit report and more. Save is at the top of the card.",
+      "shotAt": "2026-12-22T13:05:32.307Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.25,
+          "y": 0.258,
+          "w": 0.5,
+          "h": 0.7294
+        }
+      ],
+      "desktop": {
+        "file": "pfp.closing-costs.company-fees.desktop.dd522119.webp",
+        "w": 2880,
+        "h": 2550
+      },
+      "phone": {
+        "file": "pfp.closing-costs.company-fees.phone.2b83c88c.webp",
+        "w": 1170,
+        "h": 5736
+      }
+    },
     "pfp.cyr.apply-link": {
       "alt": "Ready to quote on Check Your Rate: the Apply-now link row says Missing, with an empty field and Save.",
       "shotAt": "2026-12-11T16:53:16.966Z",
@@ -752,6 +800,30 @@
         "h": 5400
       }
     },
+    "pfp.email-signature.legal-wording": {
+      "alt": "The foot of the Wording step in the email signature editor. Legal wording has boxes for the words before, between and after your two NMLS numbers, with Swap the two NMLS pieces.",
+      "shotAt": "2026-12-22T13:51:25.613Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1007,
+          "y": 0.3894,
+          "w": 0.4463,
+          "h": 0.4556
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.legal-wording.desktop.901c424c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.legal-wording.phone.48e2b0a0.webp",
+        "w": 1170,
+        "h": 3660
+      }
+    },
     "pfp.email-signature.list-more": {
       "alt": "The Email Signature page with a signature's ⋯ open: Duplicate and Delete.",
       "shotAt": "2026-12-11T17:03:54.295Z",
@@ -1294,6 +1366,30 @@
         "h": 2532
       }
     },
+    "pfp.my-rates.my-adjustments": {
+      "alt": "My adjustments open on one of the company's lenders. Each adjustment has a Type, a Name and Points, with Remove. Below are Add adjustment and Save my adjustments.",
+      "shotAt": "2026-12-22T13:05:56.280Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1785,
+          "y": 0.4731,
+          "w": 0.6431,
+          "h": 0.3285
+        }
+      ],
+      "desktop": {
+        "file": "pfp.my-rates.my-adjustments.desktop.2734c651.webp",
+        "w": 2880,
+        "h": 1936
+      },
+      "phone": {
+        "file": "pfp.my-rates.my-adjustments.phone.e78b1416.webp",
+        "w": 1170,
+        "h": 3000
+      }
+    },
     "pfp.my-rates.pay-editor": {
       "alt": "A lender's pay settings open on My Rates: Lender-paid (LPC) or Borrower-paid (BPC), Markup %, and Save compensation.",
       "shotAt": "2026-12-11T16:59:36.239Z",
@@ -1540,6 +1636,54 @@
         "h": 2532
       }
     },
+    "pfp.pipeline.rate-check-open": {
+      "alt": "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",
+      "shotAt": "2026-12-22T12:51:48.233Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2667,
+          "y": 0.0209,
+          "w": 0.4667,
+          "h": 0.86
+        }
+      ],
+      "desktop": {
+        "file": "pfp.pipeline.rate-check-open.desktop.2192516b.webp",
+        "w": 2880,
+        "h": 2300
+      },
+      "phone": {
+        "file": "pfp.pipeline.rate-check-open.phone.707f1e8b.webp",
+        "w": 1170,
+        "h": 4500
+      }
+    },
+    "pfp.pipeline.rate-checks": {
+      "alt": "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
+      "shotAt": "2026-12-22T12:51:40.237Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.0667,
+          "y": 0.1933,
+          "w": 0.8667,
+          "h": 0.4511
+        }
+      ],
+      "desktop": {
+        "file": "pfp.pipeline.rate-checks.desktop.28d5c913.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.pipeline.rate-checks.phone.6e181002.webp",
+        "w": 1170,
+        "h": 3690
+      }
+    },
     "pfp.plan-ended": {
       "alt": "Your plan has ended: the date you can download your data until, Download my data, and Billing to start a plan again.",
       "shotAt": "2026-12-11T16:54:05.928Z",
@@ -1639,6 +1783,36 @@
         "h": 2532
       }
     },
+    "pfp.rate-widget.rates-page": {
+      "alt": "The top of Your main rates page: Your rates page address with a check mark under it, then Font, Colors and Title.",
+      "shotAt": "2026-12-22T13:12:56.830Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.rates-page.desktop.69552cf1.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.rates-page.phone.d435f625.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.shareable-page": {
+      "alt": "Shareable rates page open in the widget's Add to Website step: the page is on, with its Page address filled in.",
+      "shotAt": "2026-12-22T13:13:06.005Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.shareable-page.desktop.52f804c3.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.shareable-page.phone.b8307cfe.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.settings.billing": {
       "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       "shotAt": "2026-12-11T16:59:36.239Z",
@@ -1717,6 +1891,28 @@
         "h": 6450
       }
     },
+    "pfp.settings.costs-defaults": {
+      "alt": "Settings & Billing on the Costs & Defaults tab. The Closing costs row at the top has the Open button.",
+      "shotAt": "2026-12-22T12:43:19.323Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "circle",
+          "x": 0.7796,
+          "y": 0.3789
+        }
+      ],
+      "desktop": {
+        "file": "pfp.settings.costs-defaults.desktop.0ebaad2b.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.costs-defaults.phone.f7387a24.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.settings.cyr-trial": {
       "alt": "Your Check Your Rate free trial on the Billing tab: the trial's dates, the price after the trial, how to cancel, and Turn off my trial.",
       "shotAt": "2026-12-11T16:51:25.322Z",
@@ -1763,6 +1959,21 @@
         "file": "pfp.settings.data-export.phone.0b9eda7f.webp",
         "w": 1170,
         "h": 2532
+      }
+    },
+    "pfp.settings.my-profile": {
+      "alt": "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
+      "shotAt": "2026-12-22T13:11:22.934Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.settings.my-profile.desktop.2a62f680.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.my-profile.phone.deec5c4e.webp",
+        "w": 1170,
+        "h": 3240
       }
     },
     "pfp.settings.people": {
@@ -1909,6 +2120,21 @@
         "h": 2532
       }
     },
+    "pfp.settings.text-alerts-phone": {
+      "alt": "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
+      "shotAt": "2026-12-22T13:11:14.521Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.settings.text-alerts-phone.desktop.a6e3351b.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.text-alerts-phone.phone.d8abf16f.webp",
+        "w": 1170,
+        "h": 3240
+      }
+    },
     "pfp.setup.identity": {
       "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
       "shotAt": "2026-12-11T17:08:04.821Z",
@@ -1953,6 +2179,36 @@
       },
       "phone": {
         "file": "pfp.setup.not-finished.phone.f9a696eb.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.setup.state-disclosure-open": {
+      "alt": "Utah's line starts with Ready. See the wording is open with the words filled in, and Save changes is below.",
+      "shotAt": "2026-12-22T13:12:18.398Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.setup.state-disclosure-open.desktop.60d78788.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.setup.state-disclosure-open.phone.2d3ae0fe.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.setup.state-disclosures": {
+      "alt": "State advertising disclosures: a box to tick for each state that needs extra wording, such as Illinois, Texas, New York, Utah and Idaho.",
+      "shotAt": "2026-12-22T13:08:22.628Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.setup.state-disclosures.desktop.be0e3153.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.setup.state-disclosures.phone.9c66abda.webp",
         "w": 1170,
         "h": 2532
       }

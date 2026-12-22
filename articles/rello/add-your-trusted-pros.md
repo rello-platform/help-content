@@ -19,9 +19,7 @@ path: [Apps, Service Providers, Add provider]
 shots:
   - id: rallyroo.apps.trusted-pros
   - id: rallyroo.trusted-pros.list
-    standIn: true
   - id: rallyroo.trusted-pros.add
-    standIn: true
 video: coming-soon
 related:
   - what-your-homeowner-sees-and-the-monthly-email

@@ -1366,5 +1366,98 @@ export default {
         },
       ],
     },
+    {
+      // Prompt 370, Growth's order 12-22 no. 1: megan-cyr as a brand-new account on the throwaway branch (page off, no web address, no
+      // own domain, no borrower yet). Page on asks Home Scout for the personal NMLS (go-live-nmls.ts), so it is recorded in an
+      // --https run with the local Home Scout, though no scene frames it. It opens on Get started, not Home: Home's Check Your Rate
+      // card says "Your page is live" for a page that is still off.
+      article: "put-your-check-your-rate-page-live-and-share-it",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { point: "[role='menu'] a[href='/dashboard/check-your-rate']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']" },
+            { point: "[data-help='cyr-main-page-edit']", say: true },
+            { click: "[data-help='cyr-main-page-edit']" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-step-go-live']", say: true },
+            { click: "[data-help='cyr-step-go-live']" },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='cyr-address-input']", say: true },
+            { type: "megan-whitaker", into: "[data-testid='cyr-address-input']", say: true },
+            { waitFor: "[data-testid='cyr-address-line']:has-text('is available')" },
+            { point: "[data-help='cyr-web-address'] button:has-text('Save')", say: true },
+            { click: "[data-help='cyr-web-address'] button:has-text('Save')" },
+            { waitFor: "[data-testid='cyr-address-line']:has-text('Saved')" },
+            { hold: 1.5 },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-page-on-switch']", say: true },
+            { click: "[data-help='cyr-page-on-switch']" },
+            { waitFor: "[data-help='cyr-page-on-switch'][aria-checked='true']" },
+            { point: "text=/^Live$/", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // One scroll shows all of it: Page on (the Ready to quote card's), Copy link, the QR code and Copy code.
+            { scrollTo: "[data-help='cyr-web-address']" },
+            { point: "#cyr-share-h", say: true },
+            // End shot and poster (Growth): Page on switched on, with Copy link and the QR code in view. It is taken before the press,
+            // while the button still reads Copy link.
+            { point: "[data-help='cyr-share-it'] button:has-text('Copy link')", say: true, poster: true },
+            { click: "[data-help='cyr-share-it'] button:has-text('Copy link')" },
+            { point: "[data-help='cyr-share-it'] button:has-text('Download PNG')", say: true },
+            { point: "[data-help='cyr-share-it'] button:has-text('Copy code')", say: true },
+            { click: "[data-help='cyr-share-it'] button:has-text('Copy code')" },
+            { hold: 2 },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies HelpVideoList;

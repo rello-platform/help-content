@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (prompt 345: Rallyroo's real pictures, part 1)
+
+- The picture tool shoots an app from its own local demo: a list with `localRun`, and `--sessions <folder>`
+  (scripts/shoot-local.ts). It is refused for any other database, host, port or mode, and when the demo doesn't answer.
+  PathfinderPro's list, tests and way of shooting are unchanged, and nothing an app imports changed.
+- Rallyroo's shot list and its first 28 pictures of 41. The other 13 are still stand-ins: 11 need Harvest Home, The Oven or
+  The Home Scout, and 2 are held.
+
 ## Unreleased (prompt 340: Rallyroo's help, part 2)
 
 - Fourteen more guides: photo, logo, texts, booking hours, meeting types, calendar and trusted pros; loan corrections, a

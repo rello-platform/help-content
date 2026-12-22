@@ -20,7 +20,6 @@ shots:
   - id: rallyroo.homeowner-page.loan-fix
     standIn: true
   - id: rallyroo.leads.page-activity
-    standIn: true
 related:
   - a-homeowner-refinanced-with-someone-else
   - see-whos-looking-and-what-to-do-next

@@ -1,5 +1,6 @@
 /**
  * `npm run shoot -- --app <app> [--only <shotId>] [--db-branch <id>] [--branch-expires <ISO>]`
+ * For a list that names a local run (Rallyroo): `npm run shoot -- --app rello --sessions <the demo's folder> [--only <shotId>]`
  *
  * Shoots the app's screens from `shots/<app>.shots.ts` into `images/<app>/` (platform spec §4.6; the runner is
  * scripts/shoot-core.ts). Run it by hand per article wave against the app running locally on its demo branch; never
@@ -14,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadApp, todayUtc } from "./load-content.js";
 import { parseShootArgs, runShoot, validateShotList } from "./shoot-core.js";
 
-const USAGE = "usage: npm run shoot -- --app <app> [--only <shotId>] [--db-branch <br-…>] [--branch-expires <ISO>]";
+const USAGE = "usage: npm run shoot -- --app <app> [--only <shotId>] [--db-branch <br-…>] [--branch-expires <ISO>]\n       npm run shoot -- --app <app with a localRun list> --sessions <folder> [--only <shotId>]";
 
 /** Shot id → the slugs of the articles whose front matter lists it. */
 function articleUses(root: string, app: string): Record<string, string[]> {

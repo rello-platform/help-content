@@ -24,25 +24,15 @@ shots:
   - id: rallyroo.setup-guide.open
     standIn: true
   - id: rallyroo.profile.business
-    standIn: true
   - id: rallyroo.profile.photo
-    standIn: true
   - id: rallyroo.brand.logo
-    standIn: true
   - id: rallyroo.profile.phone-check
-    standIn: true
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.availability.hours
-    standIn: true
   - id: rallyroo.booking-links.list
-    standIn: true
   - id: rallyroo.connected-accounts.calendars
-    standIn: true
   - id: rallyroo.team.realtor-prospects
-    standIn: true
   - id: rallyroo.apps.trusted-pros
-    standIn: true
 video: coming-soon
 related:
   - add-your-nmls-and-company
@@ -95,7 +85,7 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Availability**.
 :::
 
 :::step{title="Choose how homeowners book you" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one {{term:meeting type}}. If the list is empty, press **Start scheduling setup** in the step above first. Without one, your homeowner pages have no button to book a call. They show **Call** and **Text** if you've saved your phone number.
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Press **Switch on** beside one {{term:meeting type}}. If the list is empty, press **Start scheduling setup** in the step above first. Without one, your homeowner pages have no button to book a call. They show **Call** and **Text** if you've saved your phone number.
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}

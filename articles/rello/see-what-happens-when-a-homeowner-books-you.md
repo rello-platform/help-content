@@ -21,13 +21,10 @@ quickAnswer: >-
 path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.booking-links.list
-    standIn: true
   - id: rallyroo.homeowner-page.book-a-call
     standIn: true
-  - id: rallyroo.today.why-these-five
-    standIn: true
+  - id: rallyroo.leads.home-insight
   - id: rallyroo.leads.page-activity
-    standIn: true
 video: coming-soon
 related:
   - see-whos-looking-and-what-to-do-next
@@ -44,7 +41,7 @@ shortLink: booked-call
 ## Steps
 
 :::step{title="Switch on a meeting type" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
 :::
 
 :::step{title="Your homeowner asks for a call" shot="rallyroo.homeowner-page.book-a-call"}
@@ -52,8 +49,8 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**
 On their page, they open a question and press **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
 :::
 
-:::step{title="You hear about it" shot="rallyroo.today.why-these-five"}
-<!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
+:::step{title="You hear about it" shot="rallyroo.leads.home-insight"}
+<!-- The picture is Home Insight on Leads, for the Status column. No goTo: the news comes by email, text or alert; the next step opens Home Insight. -->
 We email you their name, and we can text you too. In {{app}}, your alerts say **Lead requested a call**. On **Leads**, under **Home Insight**, their **Status** says **Booked a call**.
 :::
 

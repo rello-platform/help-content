@@ -1,0 +1,23 @@
+{
+  "app": "rello",
+  "shots": [
+    {
+      "id": "rallyroo.realtor-prospect.new",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
+      "articles": [
+        "sponsor-an-agent"
+      ]
+    },
+    {
+      "id": "rallyroo.realtor-prospect.new",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
+      "articles": [
+        "sponsor-an-agent"
+      ]
+    }
+  ]
+}

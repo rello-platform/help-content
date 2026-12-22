@@ -55,7 +55,7 @@ On **Design**, press one of the ten tiles, 01 to 10. The one you chose says **Se
 :::
 
 :::step{title="Add your photo and logo" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Style**. Under **Headshot**, press **Choose an image** and pick a square photo. Move it into place, then press **Save**. Your **Logo** starts from your settings. To use a different one, press **Change image**, pick it and press **Save**.
+Press **Next: Style**. If your profile has a photo, your signature uses it until you add one here. Under **Headshot**, press **Choose an image** and pick a square photo. Move it into place, then press **Save**. Your **Logo** starts from your settings. To use a different one, press **Change image**, pick it and press **Save**.
 :::
 
 :::step{title="Pick your colors" shot="pfp.email-signature.style-colors" goTo="/dashboard/email-signature" guide="section:email-signature"}

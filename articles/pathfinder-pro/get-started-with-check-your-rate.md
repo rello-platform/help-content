@@ -87,7 +87,7 @@ Click your name in the top right corner. In the menu, choose **Get Started**. Th
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save. Your page needs your personal NMLS to go live.
+Open **Add your Licensing Info and Logo**. Type your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then save. Your page needs your personal NMLS to go live.
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}

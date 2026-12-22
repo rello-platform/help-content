@@ -49,7 +49,7 @@ In the message at the top of your page, press **Go to Identity →**.
 :::
 
 :::step{title="Save your NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Add your personal NMLS number, and your company NMLS number if it isn't there. Press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can add the company NMLS number. Your page can go live without it. See [[save-your-nmls-and-licensed-states]].
+Add your personal NMLS number. If you own the account and the company NMLS number isn't there, add it too. Press **Save changes**. If you don't own the account, ask the owner to add the company number. Your page can go live without it. See [[save-your-nmls-and-licensed-states]].
 :::
 
 :::step{title="Switch Page on again" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

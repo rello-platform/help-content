@@ -10,6 +10,8 @@
 # Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb IdentityEditorClient.tsx:598-637.
 # Second read (328 amended), PathfinderPro 2c7e09bb: on a team, only the owner can change the company NMLS
 # (Home Scout 1faa1ddb IdentityEditorClient.tsx:437, :717-725).
+# HA-1320 (audit 40): the company NMLS is the account owner's on every plan (Home Scout IdentityEditorClient.tsx:437, :718-723;
+# identity-service.ts:399-404), and so is the company's logo (identity-caller.ts:65-69, identity-service.ts:534).
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
@@ -20,7 +22,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Get Started** (**Setup guide** on Full PathfinderPro), open **Add your Licensing Info and Logo** to save your
-  NMLS numbers and logo. Then open **Confirm your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
+  NMLS number. The account owner adds the company NMLS number and logo there too. Then open **Confirm your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
 path: [Confirm your licensed states, Compliance, Save your licensing]
 shots:
   - id: pfp.setup.identity
@@ -60,7 +62,7 @@ shortLink: nmls
 ## Steps
 
 :::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number, your company NMLS number and your logo, then press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can change the company NMLS number.
+Click your name in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then press **Save changes**.
 :::
 
 :::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}

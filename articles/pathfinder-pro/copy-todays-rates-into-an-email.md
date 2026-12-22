@@ -44,6 +44,10 @@ shortLink: copy-rates
 # has no Add a lender (MyRatesSimple.tsx:59, :125-133) and sees "Your company's lenders" (TeamLendersCard.tsx:302-312).
 ---
 
+:::callout{kind="before-you-start"}
+- This guide isn't for {{term:Full PathfinderPro}}: its **Rates** page doesn't have this table.
+:::
+
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.my-rates.todays-rates"}

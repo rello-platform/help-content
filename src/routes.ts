@@ -14,7 +14,7 @@
  *     the page's own. Each article appears once, in the route map's order (the build orders it by type, then title).
  *   - A path with no pattern gives `[]`: the HelpTab then shows search and "Browse the Help Center" (M3), never an error.
  */
-import type { HelpArticle, HelpBundle, HelpRouteSearch } from "./types.js";
+import type { HelpAppConfig, HelpArticle, HelpBundle, HelpRouteSearch } from "./types.js";
 
 /**
  * A pathname without query, hash, doubled or trailing slashes. `/` stays `/`. Anything that does not start with `/`
@@ -106,4 +106,11 @@ export function articlesForPath(bundle: Pick<HelpBundle, "articles" | "routes">,
     }
   }
   return out;
+}
+
+/** Why `route` can't be used in this app, or null. The tab is not checked: only the page file is known. Internal: not exported from the package. */
+export function unlistedScreen(route: string, app: Pick<HelpAppConfig, "app" | "screens">): string | null {
+  const page = route.split("?")[0] ?? route;
+  if (app.screens.length === 0 || app.screens.includes(page)) return null;
+  return `"${page}" is not a page listed under screens in apps/${app.app}.yaml`;
 }

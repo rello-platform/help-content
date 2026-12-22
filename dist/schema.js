@@ -6,6 +6,7 @@
  * defaults filled in, or `{ ok: false, issues }` listing every issue it found, not just the first.
  */
 import { APP_SLUGS, PLATFORM_BRAND } from "@rello-platform/slugs";
+import { unlistedScreen } from "./routes.js";
 // ─── Constants (exported: the build, the loader and apps read the same rules) ────────────────────────────────────
 export const ARTICLE_TYPES = ["getting-started", "how-to", "explainer", "faq", "troubleshooting"];
 export const AUDIENCES = ["everyone", "owner", "officer"];
@@ -19,6 +20,8 @@ export const ROUTE_PATTERN = /^(?:\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-zA-Z][a-zA-
 /** e.g. `pfp.account-menu.open`: at least two parts joined by `.`, each lowercase-hyphenated. */
 export const SHOT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 export const PLAN_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** A reader role's key (R-121): the app's own word for it, lowercase-hyphenated. */
+const ROLE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const TOPIC_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /**
  * A step's goTo guide key (R-19): the app's own `data-guide="<key>"`. Lowercase-hyphenated words, joined by ":" for the
@@ -60,7 +63,7 @@ export const HOW_TO_VERBS = [
     "Add", "Ask", "Cancel", "Change", "Check", "Choose", "Connect", "Copy", "Create", "Delete", "Download", "Duplicate",
     "Edit", "Export", "Find", "Fix", "Get", "Give", "Have", "Hide", "Import", "Invite", "Make", "Match", "Move", "Open",
     "Pick", "Put", "Remove", "Rename", "Request", "Reset", "Resubscribe", "Run", "Save", "See", "Send", "Set", "Share",
-    "Show", "Sign", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Use", "Write",
+    "Show", "Sign", "Sponsor", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Upload", "Use", "Write",
 ];
 /** Who answers support in every app (R-15, Kelly 11-30): read from PLATFORM_BRAND, never typed. */
 export const HELP_SUPPORT = Object.freeze({
@@ -186,8 +189,70 @@ function isAppSlug(s) {
     return APP_SLUGS.includes(s);
 }
 // ─── App, topics, glossary, synonyms ─────────────────────────────────────────────────────────────────────────────
-const APP_KEYS = ["app", "name", "helpTitle", "otherBrandsAllowed", "plans"];
+const APP_KEYS = ["app", "name", "helpTitle", "otherBrandsAllowed", "plans", "roles", "screens"];
 const SUPPORT_KEYS = ["supportName", "supportEmail"];
+/** R-121: whether the app sells anything yet. An app whose plans are all off sale is written ahead of its sale day. */
+function hasPlanOnSale(plans) {
+    return Object.values(plans).some((p) => p.onSale);
+}
+/** R-121: the app's reader roles. Left out = none; `alsoReads` names other declared roles, one level deep. */
+function roleList(v, out) {
+    if (v === undefined)
+        return [];
+    if (!Array.isArray(v)) {
+        out.add("roles", "must be a list of { key, alsoReads? }");
+        return [];
+    }
+    if (v.length === 0)
+        out.add("roles", "must list at least one role; leave roles out when the app has none");
+    const roles = [];
+    v.forEach((r, i) => {
+        const p = join("roles", i);
+        if (!isObj(r)) {
+            out.add(p, "must be { key, alsoReads? }");
+            return;
+        }
+        onlyKeys(r, ["key", "alsoReads"], p, out);
+        const key = str(r, "key", p, out);
+        if (key !== undefined) {
+            if (!ROLE_KEY_PATTERN.test(key))
+                out.add(join(p, "key"), "role key must be lowercase-hyphenated");
+            if (roles.some((x) => x.key === key))
+                out.add(join(p, "key"), `duplicate role "${key}"`);
+        }
+        const list = r.alsoReads === undefined ? [] : strList(r.alsoReads, join(p, "alsoReads"), out) ?? [];
+        list.forEach((e) => {
+            const at = join(join(p, "alsoReads"), e.index);
+            if (e.value === key)
+                out.add(at, "a role already reads its own articles: it can't name itself");
+            else {
+                const other = v.find((x) => isObj(x) && x.key === e.value);
+                if (!other)
+                    out.add(at, `"${e.value}" is not a role in this file`);
+                else if (other.alsoReads !== undefined)
+                    out.add(at, `"${e.value}" has its own alsoReads; list the roles it reads here instead`);
+            }
+        });
+        roles.push({ key: key ?? "", alsoReads: values(list) });
+    });
+    return roles;
+}
+/** The app's own pages, so a route no page answers is refused. Left out = not checked. */
+function screenList(v, out) {
+    if (v === undefined)
+        return [];
+    const list = strList(v, "screens", out);
+    if (list !== undefined && list.length === 0)
+        out.add("screens", "must list at least one page; leave screens out to check none");
+    for (const e of list ?? []) {
+        const p = join("screens", e.index);
+        if (!ROUTE_PATTERN.test(e.value))
+            out.add(p, `"${e.value}" is not an app path (e.g. /leads)`);
+        else if (e.value.includes("?"))
+            out.add(p, `"${e.value}" must be the page without its tab`);
+    }
+    return values(list);
+}
 /** `apps/<app>.yaml`. The file name must be `<app>.yaml`. */
 export function validateAppConfig(raw, file) {
     const out = new Issues(file);
@@ -240,10 +305,12 @@ export function validateAppConfig(raw, file) {
             if (planName !== undefined && typeof plan.onSale === "boolean")
                 plans[key] = { name: planName, onSale: plan.onSale };
         }
-        if (entries.length > 0 && !Object.values(plans).some((p) => p.onSale))
-            out.add("plans", "at least one plan must be on sale");
+        // R-121 point 1: every plan may be off sale (an app written ahead of its sale day). An article naming only off-sale
+        // plans is still refused as soon as one plan is on sale: validateFrontMatter.
     }
-    return done(out, { app: app ?? "", name: name ?? "", helpTitle: helpTitle ?? "", otherBrandsAllowed, plans });
+    const roles = roleList(raw.roles, out);
+    const screens = screenList(raw.screens, out);
+    return done(out, { app: app ?? "", name: name ?? "", helpTitle: helpTitle ?? "", otherBrandsAllowed, plans, roles, screens });
 }
 function fileApp(raw, out) {
     const app = str(raw, "app", "", out);
@@ -393,7 +460,7 @@ export function validateSynonymsFile(raw, file) {
 }
 // ─── Front matter ────────────────────────────────────────────────────────────────────────────────────────────────
 export const FRONT_MATTER_KEYS = [
-    "title", "type", "topic", "plans", "routes", "audience", "lastChecked", "checkedAt", "quickAnswer", "path", "shots",
+    "title", "type", "topic", "plans", "roles", "routes", "audience", "lastChecked", "checkedAt", "quickAnswer", "path", "shots",
     "video", "related", "shortLink",
 ];
 function validateMarker(m, p, out) {
@@ -640,10 +707,24 @@ export function validateFrontMatter(raw, file, ctx) {
                     out.add(join("plans", e.index), `"${e.value}" is not a plan in apps/${ctx.app.app}.yaml`);
             }
             const known = plans.filter((k) => k in ctx.app.plans);
-            if (known.length > 0 && known.length === plans.length && !known.some((k) => ctx.app.plans[k]?.onSale)) {
+            // R-121: with no plan of the app on sale yet, there is no on-sale plan to add.
+            if (hasPlanOnSale(ctx.app.plans) && known.length > 0 && known.length === plans.length && !known.some((k) => ctx.app.plans[k]?.onSale)) {
                 out.add("plans", "lists only plans that are not on sale; add the on-sale plan the same screen serves (R-11)");
             }
         }
+    }
+    // R-121: who it is for. Left out = everyone; an empty list is refused, so "everyone" is never a slip.
+    const roleEntries = raw.roles === undefined ? [] : strList(raw.roles, "roles", out) ?? [];
+    const roles = values(roleEntries);
+    if (Array.isArray(raw.roles) && raw.roles.length === 0)
+        out.add("roles", "must list at least one role; leave roles out for everyone");
+    for (const e of roleEntries) {
+        const role = ctx.app.roles.find((r) => r.key === e.value);
+        const covered = role?.alsoReads.find((k) => roles.includes(k));
+        if (!role)
+            out.add(join("roles", e.index), `"${e.value}" is not a role in apps/${ctx.app.app}.yaml`);
+        else if (covered !== undefined)
+            out.add(join("roles", e.index), `"${e.value}" already reads what "${covered}" reads (alsoReads in apps/${ctx.app.app}.yaml); list "${covered}" alone`);
     }
     let routes = [];
     if (raw.routes !== undefined && raw.routes !== null) {
@@ -652,6 +733,11 @@ export function validateFrontMatter(raw, file, ctx) {
         for (const e of list ?? []) {
             if (!ROUTE_PATTERN.test(e.value)) {
                 out.add(join("routes", e.index), `"${e.value}" is not an app path (e.g. /dashboard/rates, /dashboard/loan-programs/[slug], /dashboard/settings?tab=billing)`);
+            }
+            else {
+                const why = unlistedScreen(e.value, ctx.app);
+                if (why !== null)
+                    out.add(join("routes", e.index), why);
             }
         }
     }
@@ -716,6 +802,7 @@ export function validateFrontMatter(raw, file, ctx) {
         type: type ?? "how-to",
         topic: topic ?? "",
         plans,
+        roles,
         routes,
         audience: audience ?? "everyone",
         lastChecked: lastChecked ?? "",

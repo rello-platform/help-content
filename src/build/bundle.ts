@@ -20,6 +20,7 @@ import {
   type HelpMarker,
   type HelpNames,
   type HelpPointer,
+  type HelpRole,
   type HelpTopic,
   type HelpVideo,
 } from "../types.js";
@@ -146,6 +147,14 @@ export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
   return out;
 }
 
+/**
+ * R-121: every declared role that reads an article naming `named`: those roles, and each role whose `alsoReads` names
+ * one of them. The one place `alsoReads` is applied, so an app only looks for the reader's role in the bundle's list.
+ */
+function readersOf(declared: readonly HelpRole[], named: readonly string[]): string[] {
+  return declared.filter((r) => named.includes(r.key) || r.alsoReads.some((k) => named.includes(k))).map((r) => r.key);
+}
+
 export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): BuildResult {
   const { library } = input;
   const app = library.app.app;
@@ -170,6 +179,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
     lineOffset,
     names,
     planNames,
+    app: library.app,
     terms,
     titles,
     shots,
@@ -305,6 +315,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       type: fm.type,
       topic: fm.topic,
       plans: fm.plans,
+      ...(fm.roles.length > 0 ? { roles: readersOf(library.app.roles, fm.roles) } : {}),
       routes: fm.routes,
       audience: fm.audience,
       lastChecked: fm.lastChecked,

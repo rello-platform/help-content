@@ -1,0 +1,79 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 6, corrected from source: the button on a homeowner's page sends a call REQUEST and sets no
+# time. Checked at The Home Scout 1faa1ddb: api/homeowner-hub/book-a-call/route.ts, components/homeowner-hub/
+# HubBookingPanel.tsx (one press sends one request; no switched-on meeting type = Text and Call only),
+# components/tools/BookACall.tsx:58-59 ("Call requested."). Rello origin/main 9920c58fa: lib/signals/
+# cta-treatment-config.ts:225-245 (email and text, any hour, "Lead requested a call"), lib/home-insight/today-words.ts:33,
+# :78 (Today and the timeline), dashboard-words.ts (Status, Page activity), lib/scheduling/service.ts:222-275 (Start
+# scheduling setup makes the draft meeting types), settings/communication/availability/page.tsx, BookingLinksManager.tsx:732.
+title: See what happens when a homeowner books you
+type: how-to
+topic: daily-work
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/today, /settings/communication/booking-links]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "9920c58f"
+quickAnswer: >-
+  When a homeowner presses **Book a call** on their page, you get a request for a call. We email you, and we can text you
+  too. No time is set yet, so call them and agree on one.
+path: [Leads, Home Insight, Page activity]
+shots:
+  - id: rallyroo.booking-links.list
+    standIn: true
+  - id: rallyroo.homeowner-page.book-a-call
+    standIn: true
+  - id: rallyroo.today.why-these-five
+    standIn: true
+  - id: rallyroo.leads.page-activity
+    standIn: true
+video: coming-soon
+related:
+  - see-whos-looking-and-what-to-do-next
+  - what-your-homeowner-sees-and-the-monthly-email
+  - get-started-with-home-insight
+shortLink: booked-call
+---
+
+:::callout{kind="before-you-start"}
+- The button shows only when you have a {{term:meeting type}} switched on. Without one, your homeowner still sees **Text** and **Call**.
+- To get a text, save your mobile number and check it. See [[get-started-with-home-insight]].
+:::
+
+## Steps
+
+:::step{title="Switch on a meeting type" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
+:::
+
+:::step{title="Your homeowner asks for a call" shot="rallyroo.homeowner-page.book-a-call"}
+<!-- No goTo: this happens on the homeowner's own page. -->
+On their page, they open a question and press **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
+:::
+
+:::step{title="You hear about it" shot="rallyroo.today.why-these-five"}
+<!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
+We email you their name, and we can text you too. In {{app}}, your alerts say **Lead requested a call**. On **Leads**, under **Home Insight**, their **Status** says **Booked a call**.
+:::
+
+:::step{title="Call them and set the time" shot="rallyroo.leads.page-activity" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+Open **Leads**, then **Home Insight**, then **Page activity**. Find **Booked a call with you** and open the person. Call them and agree on a time.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- The request doesn't go on your calendar. Add the call yourself once you've agreed on a time.
+- An alert can come at any hour, day or night.
+- Your booking hours don't limit this button. They set the times people can pick on your own booking page.
+- If you press the button in **Preview a page**, nothing is sent.
+:::
+
+:::callout{kind="troubleshooting"}
+### There is no button to book a call on my pages.
+No meeting type is switched on. Do step 1 above, then open the page again.
+
+### I got the email but no text.
+Check that your mobile number is saved and says **Verified** on your **Profile** tab. A text can still fail to arrive, so check **Page activity** and your email too.
+:::

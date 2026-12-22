@@ -35,14 +35,41 @@ function articleSlugsOnDisk(app: string): string[] {
 // R-41: the live library is checked against today's UTC date (the date the build and check:content use), so an
 // article checked today passes and one dated tomorrow is refused. Fixture tests keep their pinned TODAY.
 describe("the repo's content", () => {
-  it("has exactly one app today, pathfinder-pro", () => {
-    assert.deepEqual(listApps(ROOT), ["pathfinder-pro"]);
+  it("has two apps today, pathfinder-pro and rello", () => {
+    assert.deepEqual(listApps(ROOT), ["pathfinder-pro", "rello"]);
   });
 
-  it("passes the schema with 0 issues", () => {
-    const c = loadApp(ROOT, "pathfinder-pro", todayUtc());
-    assert.deepEqual(c.issues, []);
-    assert.ok(c.library);
+  for (const app of listApps(ROOT)) {
+    it(`passes the schema with 0 issues: ${app}`, () => {
+      const c = loadApp(ROOT, app, todayUtc());
+      assert.deepEqual(c.issues, []);
+      assert.ok(c.library);
+      assert.deepEqual(c.library.articles.map((a) => a.slug).sort(), articleSlugsOnDisk(app));
+    });
+  }
+
+  // R-121 lets an app whose plans are all off sale through, so PathfinderPro, which sells today, is held to it by name.
+  it("keeps PathfinderPro on sale, and every Rallyroo plan off sale until sales open (R-121)", () => {
+    const plansOf = (app: string) => Object.values(loadApp(ROOT, app, todayUtc()).library?.app.plans ?? {});
+    assert.ok(plansOf("pathfinder-pro").some((p) => p.onSale));
+    assert.ok(plansOf("rello").length > 0);
+    assert.deepEqual(plansOf("rello").filter((p) => p.onSale), []);
+  });
+
+  it("lists Rallyroo's pages, and /dashboard is not one of them: an owner's dashboard is /mlo or /broker", () => {
+    // src/lib/auth/dashboard-path.ts @ Rello 9920c58fa; /dashboard answers 404.
+    const lib = loadApp(ROOT, "rello", todayUtc()).library;
+    assert.ok(lib);
+    assert.ok(lib.app.screens.includes("/mlo") && lib.app.screens.includes("/broker"));
+    assert.equal(lib.app.screens.includes("/dashboard"), false);
+    assert.deepEqual(lib.articles.filter((a) => a.frontMatter.routes.includes("/mlo") !== a.frontMatter.routes.includes("/broker")).map((a) => a.slug), []);
+  });
+
+  it("declares Rallyroo's five roles as Rello's GUIDE_ROLES has them, and a broker-owner reads what a lo-owner reads", () => {
+    // src/lib/home-insight/guide-steps.ts:44 @ Rello 9920c58fa, in its order.
+    const roles = loadApp(ROOT, "rello", todayUtc()).library?.app.roles ?? [];
+    assert.deepEqual(roles.map((r) => r.key), ["lo-owner", "lo-invited", "sponsored-agent", "agent-owner", "broker-owner"]);
+    assert.deepEqual(roles.filter((r) => r.alsoReads.length > 0), [{ key: "broker-owner", alsoReads: ["lo-owner"] }]);
   });
 
   it("holds 29 of FACTS-PFP §4.5's 30 glossary terms by name (all but Reprice), M1's 6 topics in order, and every article on disk", () => {
@@ -63,7 +90,9 @@ describe("the repo's content", () => {
   it("names no support address or support team in the app file (R-15)", () => {
     const lib = loadApp(ROOT, "pathfinder-pro", todayUtc()).library;
     assert.ok(lib);
-    assert.deepEqual(Object.keys(lib.app).sort(), ["app", "helpTitle", "name", "otherBrandsAllowed", "plans"]);
+    assert.deepEqual(Object.keys(lib.app).sort(), ["app", "helpTitle", "name", "otherBrandsAllowed", "plans", "roles", "screens"]);
+    assert.deepEqual(lib.app.roles, []);
+    assert.deepEqual(lib.app.screens, []);
   });
 });
 

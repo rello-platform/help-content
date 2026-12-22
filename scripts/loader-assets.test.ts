@@ -6,7 +6,7 @@
  * Prints `asset addresses absolute in a loaded bundle: <X> of <Y> (<app>)`.
  */
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -27,9 +27,18 @@ function assets(v: unknown): string[] {
   return Object.values(v).flatMap(assets);
 }
 
+/** Picture and video files this repo holds for an app. */
+function assetFiles(app: string): number {
+  return ["images", "videos"].reduce((n, dir) => {
+    const at = join(ROOT, dir, app);
+    return n + (existsSync(at) ? readdirSync(at).length : 0);
+  }, 0);
+}
+
 describe("the loader over the real build (R-96)", () => {
   it("there is an app to check", () => {
     assert.ok(APPS.length > 0);
+    assert.ok(APPS.some((app) => assetFiles(app) > 0), "at least one app must have files on disk, or no address is checked");
   });
 
   for (const app of APPS) {
@@ -38,7 +47,11 @@ describe("the loader over the real build (R-96)", () => {
       const { bundle, bundleJson, pointer, pointerJson } = built;
       assert.ok(bundle && bundleJson && pointer && pointerJson, `${built.summary} ${JSON.stringify(built.issues)}`);
       const published = assets(JSON.parse(bundleJson));
-      assert.ok(published.length > 0, "the build must emit at least one asset address, or this checks nothing");
+      // From the disk, not from the build: an app with picture or video files must emit addresses, or this checks nothing;
+      // an app written before its pictures (R-121) must emit none.
+      const files = assetFiles(app);
+      if (files > 0) assert.ok(published.length > 0, `${files} files on disk, so the build must emit at least one asset address, or this checks nothing`);
+      else assert.deepEqual(published, [], "no picture or video file on disk, so no address may be emitted");
       const fake = (async (url: string | URL | Request) => {
         if (String(url) === `${BASE}/${app}/current.json`) return new Response(pointerJson);
         if (String(url) === `${BASE}${pointer.bundlePath}`) return new Response(bundleJson);

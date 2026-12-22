@@ -1,0 +1,39 @@
+# People's words → the guides' words. Spelling mistakes are handled by fuzzy search, not listed here.
+app: rello
+synonyms:
+  csv:
+    - upload
+  spreadsheet:
+    - upload
+  import:
+    - upload
+  past clients:
+    - past borrowers
+  database:
+    - past borrowers
+  home value:
+    - value range
+  zestimate:
+    - value range
+  blank:
+    - missing
+  login:
+    - sign in
+  log in:
+    - sign in
+  password:
+    - sign in
+  magic link:
+    - sign-in link
+  realtor:
+    - agent
+  appointment:
+    - book a call
+  meeting:
+    - book a call
+  hot leads:
+    - checking
+  license:
+    - nmls
+  invite:
+    - send page invites

@@ -17,8 +17,9 @@ import type { ContainerDirective, LeafDirective } from "mdast-util-directive";
 import remarkDirective from "remark-directive";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { unlistedScreen } from "../routes.js";
 import { validateGoTo } from "../schema.js";
-import type { HelpBlock, HelpCalloutKind, HelpGoTo, HelpInline, HelpNames, HelpStep } from "../types.js";
+import type { HelpAppConfig, HelpBlock, HelpCalloutKind, HelpGoTo, HelpInline, HelpNames, HelpStep } from "../types.js";
 import { markUnit, visibleUnits } from "./visible.js";
 
 export type BuildRule =
@@ -43,6 +44,8 @@ export interface CompileContext {
   names: HelpNames;
   /** plan key → plan name. */
   planNames: Record<string, string>;
+  /** The app file's key and its listed screens, for a step's goTo. */
+  app: Pick<HelpAppConfig, "app" | "screens">;
   /** folded term or alias → the glossary term. */
   terms: ReadonlyMap<string, string>;
   /** slug → substituted title, for `[[slug]]`. */
@@ -394,8 +397,11 @@ function step(node: ContainerDirective, ctx: CompileContext, where: Where): Help
     if (a.goTo !== undefined) raw.path = a.goTo;
     if (a.guide !== undefined) raw.guide = a.guide;
     const checked = validateGoTo(raw, ctx.file, "step");
-    if (checked.ok) s.goTo = checked.value satisfies HelpGoTo;
-    else for (const i of checked.issues) ctx.issue("go-to", line, `${i.path}: ${i.message}${i.path.endsWith("guide") ? ' (add guide="<data-guide key>")' : ""}`);
+    if (checked.ok) {
+      s.goTo = checked.value satisfies HelpGoTo;
+      const why = unlistedScreen(checked.value.path, ctx.app);
+      if (why !== null) ctx.issue("go-to", line, `step.goTo.path: ${why}`);
+    } else for (const i of checked.issues) ctx.issue("go-to", line, `${i.path}: ${i.message}${i.path.endsWith("guide") ? ' (add guide="<data-guide key>")' : ""}`);
   }
   return s;
 }

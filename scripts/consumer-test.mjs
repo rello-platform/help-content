@@ -167,7 +167,7 @@ void forHelpSearchProp; void reason; void pending; void forPage; void badReason;
 // @ts-expect-error a Start-here step must carry articleSlug
 const noSlug: HelpStartHereStep = { label: "x", done: false };
 // @ts-expect-error the app config has no support fields (R-15)
-const cfg: HelpAppConfig = { app: "pathfinder-pro", name: "P", helpTitle: "P Help", otherBrandsAllowed: [], plans: {}, supportEmail: "x" };
+const cfg: HelpAppConfig = { app: "pathfinder-pro", name: "P", helpTitle: "P Help", otherBrandsAllowed: [], plans: {}, roles: [], screens: [], supportEmail: "x" };
 // @ts-expect-error not an event kind
 const ev: HelpEvent["kind"] = "view";
 export { article, start, port, signIn, names, support, noSlug, cfg, ev };

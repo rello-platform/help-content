@@ -1,0 +1,40 @@
+# The topic cards on Rallyroo Help's home (R-121 point 6: one help set). Topics grow as guides land; full Rallyroo's own
+# topics come with its guides (FACTS-RELLO-HELP-261222 §6).
+# featured: the articles shown on the card. Only articles that exist may be listed.
+app: rello
+topics:
+  - key: get-set-up
+    title: Get set up
+    blurb: Your first steps, your license details and what to finish first
+    order: 1
+    featured:
+      - get-started-with-home-insight
+      - add-your-nmls-and-company
+  - key: homeowner-pages
+    title: Your homeowners and their pages
+    blurb: Upload past borrowers, send their pages and see what they see
+    order: 2
+    featured:
+      - upload-your-past-borrowers
+      - send-your-homeowners-their-pages
+      - what-your-homeowner-sees-and-the-monthly-email
+      - a-homeowners-page-shows-no-value-or-a-number-is-missing
+  - key: daily-work
+    title: Your day
+    blurb: Who is looking, who to call and what to do when someone books
+    order: 3
+    featured:
+      - see-whos-looking-and-what-to-do-next
+      - see-what-happens-when-a-homeowner-books-you
+  - key: agents
+    title: Agents you sponsor
+    blurb: Bring in a real estate agent and give their clients pages
+    order: 4
+    featured:
+      - sponsor-an-agent
+  - key: account
+    title: Your account and signing in
+    blurb: Sign in, your profile and your settings
+    order: 5
+    featured:
+      - sign-in-with-an-email-link

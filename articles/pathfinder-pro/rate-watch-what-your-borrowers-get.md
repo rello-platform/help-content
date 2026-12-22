@@ -14,8 +14,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/settings?tab=billing]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Rate Watch sends your borrowers emails about their rate, so they keep coming back to you. It comes with Check Your
   Rate. It stops when Check Your Rate ends, or when you switch your main page off. Billing shows how many of your

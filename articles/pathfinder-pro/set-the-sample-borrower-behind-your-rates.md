@@ -9,8 +9,8 @@ topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates, /dashboard/setup]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Every rate you show is priced for one sample borrower, and clients see these details under the rate. On **My Rates**,
   fill in the loan amount, down payment and credit score, check the other details, and press **Save borrower**. You
@@ -91,7 +91,7 @@ Press **Save borrower**. If a line says **Still needed:**, fill in what it names
 
 :::callout{kind="good-to-know"}
 - Clients see these details under every rate you show. A strong borrower shows a better rate.
-- The rate shown is at {{term:par}}, so it costs about zero {{term:points}}.
+- If the lender pays you, the rate shown costs about zero {{term:points}}. If the borrower pays you, the rate stays at {{term:par}} and your fee shows as points.
 - Loan types that have no borrower of their own use this one too, where it fits. For example, a $400k loan doesn't fit a jumbo loan, so jumbo uses a standard borrower instead.
 - Your lenders can't turn on until this is saved.
 :::

@@ -10,8 +10,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Not the bare domain. Use a subdomain of it, like rates.mycompany.com. A bare domain like mycompany.com isn't
   supported.

@@ -9,8 +9,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Read the line under the Copy button. It names what stopped the copy: a change that didn't save, a missing NMLS
   number, or your browser. Fix that, then press **Copy signature** again.

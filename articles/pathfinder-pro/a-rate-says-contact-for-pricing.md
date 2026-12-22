@@ -6,21 +6,23 @@
 # name under Your lenders, and the name is not a button then (LenderChips.tsx:224, :245, :283-292).
 # FACTS's "no current sheet" and "no price at your lock length" causes are not
 # withheld reasons in code: those fall through to Market average (T-3), so they are not written here.
+# Checked again at c83804f2 (prompt 328): the APR is missing for a conventional loan above 80% loan-to-value (advertised-row-apr-basis.ts:132-140); second loans held back (rate-type-program-map.ts:302); second-lien HELOCs serve when complete (effective-rates.ts:2118-2226).
 title: A rate says "Contact for pricing"
 type: troubleshooting
 topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   "Contact for pricing" means there is no rate we can show for that loan type right now. Most often a lender's pay
-  isn't set, or the lender's sheet has no APR for that loan. HELOCs and second loans always show it.
+  isn't set, or we can't work out the APR for your sample borrower. That happens with a conventional loan with less than
+  20% down. Second loans and most HELOCs show it too.
 path: [Your name, My Rates, Today's rates]
 shots:
   - id: pfp.my-rates.todays-rates
-  - id: pfp.my-rates.lenders
+  - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.team-lenders
   - id: pfp.my-rates.lender-not-on
 related:
@@ -38,8 +40,8 @@ In **Today's rates** on **My Rates**, a loan shows **Contact for pricing** where
 ## Likely causes
 
 1. The lender that would price it has no pay saved. Then the **From** column says **Set comp for** and the lender's name.
-2. The lender's rate sheet has no APR for that loan. {{app}} never shows a rate without its APR. This happens most with ARMs.
-3. It is a HELOC or a second loan. These always show **Contact for pricing**, because the rules for advertising them need wording we don't have yet.
+2. We can't work out the APR for that loan and your sample borrower. {{app}} never shows a rate without its APR. This happens most with a conventional loan with less than 20% down.
+3. It is a second loan or a HELOC. A fixed second loan always shows **Contact for pricing**. A HELOC shows it unless we have the details the ad rules ask for from that lender.
 
 ## Fix it
 
@@ -53,8 +55,8 @@ Click your name in the top right corner and choose **My Rates**. In **Today's ra
 If it says **Set comp for** a lender, find that lender under **Your lenders**. Its pay form is already open below its name. Fill in your pay and save it. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
-:::step{title="Turn on more lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-If the APR is missing, another lender may price the same loan with an APR. Add and turn on more lenders, then look again.
+:::step{title="Check your down payment" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
+If the **From** column shows only a lender's name, look at **Down payment (%)** on your sample borrower. A conventional loan with less than 20% down can't show an APR here. Type 20 or more, press **Save borrower**, then look again.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -66,7 +68,7 @@ Find **Your company's lenders**. If you can change your own, press **Set my own 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A HELOC or second loan can't show a rate today, whatever you change.
+- A fixed second loan can't show a rate today, whatever you change. Most HELOCs can't either.
 - Rates change during the day. A row can price again after the lender's next sheet.
 :::
 

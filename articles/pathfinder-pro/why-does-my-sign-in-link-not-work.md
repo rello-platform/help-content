@@ -10,8 +10,8 @@ type: faq
 topic: account-settings
 plans: [all]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   A {{app}} sign-in link works once, for 10 minutes. If it has expired or was already used, the sign-in page says so.
   Type your email and press **Send me a sign-in link** to get a new one.

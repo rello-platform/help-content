@@ -13,8 +13,8 @@ topic: account-settings
 plans: [all]
 routes: [/dashboard/setup, /dashboard/setup/identity, /dashboard/rate-widget, /dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   We're finishing your account. There's nothing you need to do: check back in a few minutes. On Identity, Rate Widget
   and Get started, 15 minutes after you bought it changes to "Your account didn't finish setting up": press Try again

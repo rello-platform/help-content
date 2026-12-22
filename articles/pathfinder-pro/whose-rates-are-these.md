@@ -12,11 +12,11 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Yours. They come from the wholesale lenders you turn on, priced for your sample borrower and with your pay. If none
-  of your lenders prices a loan, My Rates shows **Market average** for it. That is never shown as your rate on your
+  of your lenders prices a common loan type, My Rates shows **Market average** for it. That is never shown as your rate on your
   website.
 related:
   - whose-rates-show-on-a-team

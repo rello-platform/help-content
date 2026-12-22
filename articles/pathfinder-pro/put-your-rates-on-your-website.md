@@ -13,8 +13,8 @@ topic: rates
 plans: [rates]
 routes: [/dashboard/rate-widget]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open your account menu (your name, top right) and choose **Rate Widget**. Press **+ New rate widget**, pick your
   loans, look, colors and buttons. On **Add to Website**, press **Copy code** and paste it into your website. Your
@@ -102,7 +102,7 @@ On a Check Your Rate Team, a loan officer has no **Add a lender**. **My Rates** 
 None of your lenders has a price for that loan today. Pick a different loan, or turn on a lender who offers it.
 
 ### It says "Rates are temporarily unavailable."
-Today's rate sheets aren't in yet. Check again in a few hours. If it lasts all day, message us.
+The widget couldn't read a current rate right now. Check again in a few minutes. If it lasts all day, message us.
 
 ### I pasted the code, but nothing shows on my site.
 Make sure you used an HTML, Code or Embed block, not a text block. Then publish the page, not only save it. Some builders only show the widget on the live site, not in the editor.

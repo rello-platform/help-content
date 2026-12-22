@@ -10,8 +10,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/settings?tab=billing]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Changes take about a minute to reach your live page, so wait and reload. Then check the borrower has the right
   page's link, and that your plan or Check Your Rate add-on is active in Billing. The editor's Live badge doesn't check

@@ -1,17 +1,18 @@
 ---
 # FACTS-PFP-HELP-261209 ★3 (§1.3, §1.4, §2C). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Checked again at c83804f2 (prompt 328): nine steps since Enter your closing costs joined (setup-progress.ts:213-221, step-ids.ts:45-59); it is not required (:67-74). No "›" on the list (get-started.test.tsx:374).
 title: Get started with Check Your Rate
 type: getting-started
 topic: check-your-rate
 plans: [check-your-rate]
 routes: [/dashboard/setup, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Check Your Rate is your own web page. Borrowers answer a few questions, see a real rate from your lenders, and become
-  your lead. After you buy, you land on **Get started**. It lists eight steps. Your page can't go live until your
+  your lead. After you buy, you land on **Get started**. It lists nine steps. Your page can't go live until your
   personal NMLS is saved.
 path: [Your name, Get Started, Get set up]
 shots:
@@ -74,7 +75,7 @@ shortLink: start-cyr
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. Press **›** on a step to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
@@ -86,7 +87,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**.
+Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
@@ -98,7 +99,7 @@ Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borr
 :::
 
 :::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed states**. Press **Save your licensing**.
 :::
 
 :::step{title="Set up your page and turn it on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -113,7 +114,8 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 
 :::callout{kind="good-to-know"}
 - A step checks off by itself when its details are saved. You never tick it.
-- The **Ready to quote** list on **Go Live** is there to help you. Nothing on it stops your page from going live.
+- The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
+- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing.
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Every change saves as you go. There is no Save button in the page editor.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].

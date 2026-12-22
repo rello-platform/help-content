@@ -9,14 +9,15 @@
 # what the page says when it is off. "No credit check" is quoted only as the editor's default paragraph.
 # Team member (R-47): company look settings/CompanyLookSection.tsx:1-10 (owner edits, others read-only); page field wins;
 # "Use company look" check-your-rate/CheckYourRateEditor.tsx:2146.
+# Checked again at c83804f2 (prompt 328): Estimated closing costs: fees/assemble-closing-costs.ts:755-764 (standard fees only when none are saved).
 title: What borrowers see on your Check Your Rate page
 type: explainer
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Borrowers answer a few questions about the loan they want. Then they see real prices from your lenders, with your
   pay, each with an APR. To get the details, they give their name, email and phone, and the quote lands in your
@@ -58,10 +59,12 @@ A quote can show more than one option, such as a lower cost now or a lower month
 
 - the rate and the {{term:APR}};
 - the monthly payment and the monthly total;
-- the closing cost, or the lender credit;
+- what that rate costs at closing, or the lender credit it gives;
 - the loan term.
 
-Your page quotes in every state. Your license numbers only decide which state disclosure shows on a quote.
+Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing**, choose the **Costs & Defaults** tab, and press **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page.
+
+Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo**, decide which state wording shows on a quote.
 
 ## When they ask for the details
 

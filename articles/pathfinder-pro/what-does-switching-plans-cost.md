@@ -11,8 +11,8 @@ topic: plan-billing
 plans: [all]
 routes: [/dashboard/upgrade]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   You see the exact cost before anything changes. On the plans page, press **Switch to** and the plan's name. You see
   each line of your new bill, the **Total** and what is **Due now**. Nothing changes until you confirm.

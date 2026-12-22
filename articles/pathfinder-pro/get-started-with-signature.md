@@ -1,18 +1,19 @@
 ---
 # FACTS-PFP-HELP-261209 ★1 (§1.3, §1.4). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Checked again at c83804f2 (prompt 328): six steps, nine with Check Your Rate added (setup-progress.ts:205-212). The list hides while the Setup Guide is open (GuideOpenNotice.tsx:21-63). Trial length: R-118.
 title: Get started with Signature
 type: getting-started
 topic: email-signature
 plans: [signature]
 routes: [/dashboard/setup, /dashboard/scenarios]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Signature puts your name, NMLS and today's live rates in every email you send. After you buy, you land on **Get
-  started**. It lists six steps, and each one checks off by itself once its details are saved. Do them in any order,
-  then copy your signature into your mail app.
+  started**. It lists six steps, and each one checks off by itself once its details are saved. Save your sample
+  borrower before you turn on a lender. Then copy your signature into your mail app.
 path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.signature
@@ -67,11 +68,11 @@ shortLink: start-signature
 
 :::step{title="Open Get started" shot="pfp.get-started.signature"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your six steps. Press **›** on a step to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your six steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save. Your signature can't show rates without these.
+Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save. Your signature won't copy without both NMLS numbers. The step checks off once both numbers and your logo are saved.
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
@@ -87,7 +88,7 @@ Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borr
 :::
 
 :::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed states**. Press **Save your licensing**.
 :::
 
 :::step{title="Make your signature and add it to your email" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -99,13 +100,13 @@ Open **Email Signature** from the menu and press **New signature**. Work through
 :::callout{kind="good-to-know"}
 - A step checks off by itself when its details are saved. You never tick it.
 - The Setup Guide on the side of your screen walks the same steps. Press **Show me where** to see where each one is.
-- Everything saves as you go. There is no Save button on the signature screens.
-- Your rates update on their own through the day. You copy your signature once.
+- Your signature saves as you go. There is no Save button on the signature screens. The other steps save when you press their save button.
+- Your rates update on their own. You don't need to copy your signature again when they change.
 - On the {{plan:signature}} plan, **Rate Widget** shows a lock. It comes with the {{plan:rates}} plan.
 :::
 
 :::callout{kind="tip"}
-- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}, with a free 14-day trial the first time you add it. It adds two more steps to your list.
+- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}. The first time you add it, it starts with a free trial. The trial is usually 14 days, and the screen shows the day it ends. It adds three more steps to your list: your closing costs, your page, and a test quote.
 :::
 
 :::callout{kind="troubleshooting"}

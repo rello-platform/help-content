@@ -14,8 +14,8 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   {{app}} collects your lenders' rate sheets three times a day by default: at 10 a.m., noon and 2 p.m. Mountain time.
   Your email signature and your Rate Widget show the newest rates by themselves. You don't need to copy or paste

@@ -7,8 +7,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On your list of pages, press **+ New page**, or press **⋯** and **Duplicate** on a page you have. A new page starts off,
   with no address. Give it a **Page address** on **Go Live**, then switch **Page on**.
@@ -59,7 +59,7 @@ At the top, switch **Page on**.
 - An extra page lives at your web address, then /check-your-rate/, then its page address.
 - All your pages share one web address. Change it on your main page.
 - Your main page can't be deleted. It is the page at /check-your-rate/, and your texted quotes point to it.
-- Every page prices every loan your lenders price. You can't pick the loans for one page yet.
+- Every page prices all the loans on its **Loans** step. A loan shows when your lenders price it for the visitor's answers. You can't pick the loans for one page yet.
 - To delete an extra page, press **⋯** on its row, then **Delete**, then **Delete** again. If it was live, its link stops working.
 :::
 

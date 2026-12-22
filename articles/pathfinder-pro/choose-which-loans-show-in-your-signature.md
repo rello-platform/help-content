@@ -8,8 +8,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **Style**, pick 1 to 4 loans under **Loans in the rate line (up to 4)**. **Loan 1** can't be empty. Then choose
   how they show: **Fade** shows one at a time, **Still row** shows them side by side, and **Headline** shows the first

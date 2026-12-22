@@ -13,8 +13,8 @@ topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Your rates come only from the lenders you turn on. Open **My Rates**, press **Add** next to a lender, then pick how
   you're paid for it and press **Save and turn on**. A loan officer on a Check Your Rate Team works from **Your
@@ -147,6 +147,6 @@ Your sample borrower isn't saved yet. Fill it in lower on the page and press **S
 ### It says my Default Assumptions are missing or incomplete.
 That is your sample borrower. The message names what is missing. Fill those in and save. See [[set-the-sample-borrower-behind-your-rates]].
 
-### The lender says "Late."
-The lender didn't send a new rate sheet by the end of the next business day. It is only a warning. Your rates keep showing.
+### The lender says "Yesterday's sheet" or "Last sheet" and a date.
+The lender is late. It didn't send a new rate sheet by the end of the next business day. It is only a warning. Its last sheet keeps pricing your rates for up to 7 days.
 :::

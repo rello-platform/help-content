@@ -57,7 +57,7 @@ Each lender adds or takes off {{term:points}} for the credit score, the down pay
 
 ## 5. One rate is picked for each lender
 
-For each lender, the rate shown is the one whose final price is closest to zero points. Within 0.125 points counts as zero. Any cost left over shows as points.
+For each lender, the rate shown is the one whose final price is closest to zero points. Any cost or credit left over shows as points.
 
 ## 6. The best lender wins
 
@@ -69,7 +69,7 @@ The {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mo
 
 ## 8. When none of your lenders price a loan
 
-Your own screens fill in the national {{term:Market average|market average}} for that loan type, marked "Market average." It is never your rate, and your website widget never shows it as yours.
+Your own screens fill in the national {{term:Market average|market average}} for common loan types, marked "Market average." Other loan types, such as DSCR, are left out. It is never your rate, and your website widget never shows it as yours.
 
 ## 9. Late sheets and mid-day changes
 
@@ -78,7 +78,7 @@ Your own screens fill in the national {{term:Market average|market average}} for
 
 ## 10. What your clients read under a rate
 
-Under each rate, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate and terms depend on your application and qualification." When your company name is saved, it ends with "This estimate is from" and your company's name.
+Under each rate, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. When your company name is saved, it ends with "This estimate is from" and your company's name.
 
 ## 11. Every state
 
@@ -91,7 +91,7 @@ No state filter applies. Your lenders are licensed in all states, so your rates 
 
 :::callout{kind="troubleshooting"}
 ### A rate says "Contact for pricing."
-None of your lenders has a usable price for that loan right now. Often the loan has no APR, a lender has no pay set, or no sheet is current. Turn on more lenders, or check your pay. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+There is no rate we can show for that loan right now. Often a lender has no pay set. Or your sample borrower puts less than 20% down on a conventional loan, so we can't work out the APR. Check your pay and your sample borrower's down payment. See [[a-rate-says-contact-for-pricing]].
 
 ### A rate says "Market average."
 No lender you turned on priced that loan type. Turn on more lenders, or give that loan type its own borrower under Custom Assumptions.

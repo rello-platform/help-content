@@ -10,8 +10,8 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   "Market average" means no lender you turned on priced that loan type, so your screen shows the national average
   instead. It is never shown as your rate on your website. Turn on more lenders, or give that loan type its own
@@ -41,7 +41,7 @@ In **Today's rates**, the **From** column says **Market average**, and APR and p
 
 1. You have no lender turned on yet.
 2. None of your lenders offers that loan type.
-3. Your sample borrower doesn't fit the loan. For example, a credit score below the lowest one the lender prices gets no offer, and a $400k loan doesn't fit a jumbo.
+3. Your sample borrower doesn't fit the loan. For example, a credit score below the lowest one the lender prices gets no offer.
 
 ## Fix it
 

@@ -13,8 +13,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=text]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Real estate agents text RATE CHECK and the home's details to your number. They get your rate back in seconds. Turn it
   on in the **Rate Check by Text** step of your page editor. Texting setup is $29, one time.
@@ -81,7 +81,7 @@ Otherwise, choose your **Business type**. Most types then ask **Do you have an E
 :::step{title="Agree to the setup fee" shot="pfp.cyr.rate-check-fee" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
 If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is nothing to tick. Go to the next step.
 
-Otherwise, read the **Texting setup fee** box and tick it. **Submit** stays off until you do.
+Otherwise, read the **Texting setup fee** box and tick it. If a second box asks you to agree to the terms, read it and tick it too. **Submit** stays off until every box is ticked.
 :::
 
 :::step{title="Send it" shot="pfp.cyr.rate-check-ready" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}

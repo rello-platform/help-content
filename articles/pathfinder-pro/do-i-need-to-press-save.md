@@ -15,8 +15,8 @@ topic: account-settings
 plans: [all]
 routes: [/dashboard/email-signature, /dashboard/check-your-rate, /dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Not on Email Signature or in the Check Your Rate page editor. They save each change by themselves. Forms with their
   own button, like **Save borrower** on My Rates and **Save your licensing**, save only when you press it.

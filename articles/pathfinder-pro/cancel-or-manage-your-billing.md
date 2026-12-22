@@ -11,8 +11,8 @@ topic: plan-billing
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings?tab=billing]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open **Settings & Billing** and the **Billing** tab. Press **Manage billing** to open your billing page, where you can
   update your card and see invoices. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it

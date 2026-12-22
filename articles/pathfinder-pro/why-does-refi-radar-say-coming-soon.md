@@ -17,8 +17,8 @@ topic: plan-billing
 plans: [all]
 routes: [/dashboard/refi-radar, /dashboard/locked/refi-radar]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "4841c1d5"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Refi Radar isn't on sale yet, so no plan can add it. Its menu item has a 🔒. It opens a page that says
   **Refi Radar is coming soon.** (with **Coming soon** where a button would be).

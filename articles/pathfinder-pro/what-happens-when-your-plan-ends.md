@@ -8,18 +8,19 @@
 # PathfinderPro, which never times the window: export-only.ts:6-8).
 # Team member (R-47): download owner/admin (data-export/words.ts); start a plan owner/admin (billing-owner-lines.ts:19, 22).
 # HA-445 (R-55): ZIP explained in the same words as wave 2b's download-your-data (#10 @ 5bb79b07).
+# Checked again at c83804f2 (prompt 328): no menu in the 30 days (export-only/ExportOnlyShell.tsx) and no plans on Billing (ExportOnlyBilling.tsx).
 title: What happens when your plan ends
 type: explainer
 topic: plan-billing
 plans: [all]
 routes: [/plan-ended]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   For 30 days after your plan ends, you can sign in to download your data and see Billing. Your signature's rate line
-  goes blank, and the rest of the signature stays. Your Check Your Rate page goes off. Start a plan again any time from
-  Billing or Resubscribe.
+  goes blank, and the rest of the signature stays. Your Check Your Rate page goes off. To start a plan again, press
+  **Billing** on that page, or contact us.
 shots:
   - id: pfp.plan-ended
 related:
@@ -38,7 +39,7 @@ On that page you can:
 - **Download my data.** You get one ZIP file, with a spreadsheet (CSV) for each kind of record and a README that explains each file.
 - **Open Billing.** "Billing has your invoices and payment details, and you can start a plan again there."
 
-The menu shows only **Settings & Billing** and **Resubscribe**. If you still pay for Check Your Rate on its own, it stays in the menu too.
+There is no menu in these 30 days. At the top of the page you see only the app's name and **Sign out**.
 
 ::figure{image="pfp.plan-ended" caption="Your plan has ended: the date you can download until, Download my data and Billing."}
 
@@ -57,8 +58,8 @@ On **Your plan has ended**, press **Download my data**. Check your browser's dow
 :::
 
 :::step{title="Start a plan again" shot="pfp.plan-ended"}
-<!-- No goTo: as above; Resubscribe is a menu item (route-map.ts:632), shown only while the menu is open. -->
-Press **Billing**, or choose **Resubscribe** from the menu. Pick a plan.
+<!-- No goTo: as above. -->
+Press **Billing**, then **Manage billing** to open your billing page. If you don't see a way to start a plan there, contact us.
 :::
 
 :::callout{kind="good-to-know"}

@@ -12,8 +12,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/settings?tab=billing, /dashboard/email-signature]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   You can make and edit signatures for loan officers who never sign in. Add each one under **People** on the Billing
   tab, as a loan officer without a login. Adding them buys the one extra signature they need. Then make their signature

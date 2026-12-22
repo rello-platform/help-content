@@ -6,18 +6,19 @@
 # edited social link (signature-rules.ts:933-937). Photo, logo and colours are in neither list; the article leaves them
 # out (FACTS marks the photo and logo INFERRED). Buttons: CopyPanel.tsx:518 ("Copy again" / "Copy signature").
 # HA-445 (R-55): the Add to Email route needs its own press: CopyPanel.tsx:518 ("Copy again" once copied, else "Copy signature").
+# Checked again at c83804f2 (prompt 328): colors, and a first photo or logo, are in the installed HTML too (the recorded host in signature/__tests__/fixtures), and the app shows no notice for them (signature-rules.ts:938-946).
 title: When to copy your signature again
 type: explainer
 topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Your rates, the way the rate line shows, and your banner update by themselves in emails. Changing your words,
-  buttons, contact details or design needs a new copy. The screen tells you: "Saved. Copy your signature again and
-  paste it into your mail app to use the new wording."
+  colors, buttons, contact details or design needs a new copy. For most of these, the screen tells you: "Saved. Copy your
+  signature again and paste it into your mail app to use the new wording."
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.copy-again
@@ -45,13 +46,15 @@ You don't need to copy again after you change:
 Copy your signature again after you change:
 
 - the design.
+- any of the colors on the **Style** step.
+- your photo or logo, if there wasn't one before. A new picture in place of an old one updates by itself.
 - the legal wording.
 - a button's words or link.
 - your name, business name, phone or web address.
 - your address or job title.
 - which social networks show. Adding or removing one needs a new copy.
 
-After one of these, the editor says: "Saved. Copy your signature again and paste it into your mail app to use the new wording." You only see it once you have copied that signature before.
+After most of these, the editor says: "Saved. Copy your signature again and paste it into your mail app to use the new wording." You only see it once you have copied that signature before. It doesn't show after a change to your colors, photo or logo, so copy again without waiting for it.
 
 ## Copy it again
 

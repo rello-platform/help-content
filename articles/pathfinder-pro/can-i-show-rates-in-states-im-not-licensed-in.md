@@ -6,16 +6,18 @@
 # check-your-rate/CheckYourRateEditor.tsx:2524-2527 (S-20: no state picker). Get Started step: setup-guide/pfp-steps.ts
 # (Confirm your licensed states), as main's ★1–★3 cite it. Licensing is each officer's own (AgentConfig.licensedStates,
 # compliance/gate.ts:120-124), so a Team member saves their own; nothing owner-only.
+# Checked again at c83804f2 (prompt 328): the state wording follows State advertising disclosures (Home Scout IdentityEditorClient.tsx:764-790), not the licensed states.
 title: Can I show rates in states I'm not licensed in?
 type: faq
 topic: rates
 plans: [all]
 routes: [/dashboard/settings/compliance, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
-  Yes. Quotes work in every state. The states you're licensed in decide which state disclosure shows on a quote.
+  Yes. Quotes work in every state. The states you turn on under **State advertising
+  disclosures** decide which state wording shows on a quote.
 related:
   - save-your-nmls-and-licensed-states
   - get-started-with-check-your-rate
@@ -25,5 +27,6 @@ shortLink: faq-states
 
 ## More
 
-- Save your states on **Get Started**, in the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].
-- A state you don't save still gets quotes. It doesn't get that state's disclosure.
+- To add a state's wording, go to **Get Started** and open **Add your Licensing Info and Logo**. Under **State advertising disclosures**, turn on each state you advertise in, then press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho need it.
+- A state you don't turn on still gets quotes. It doesn't get that state's wording.
+- Save the states you're licensed in on the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].

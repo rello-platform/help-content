@@ -9,8 +9,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open your signature, go to the **Add to Email** step and press **Copy signature**. Then paste it into your mail
   app's signature settings. Do this on a computer, not a phone. Your rates update by themselves after that.
@@ -60,13 +60,13 @@ Open Mail, then **Settings**, then **Signatures**. Choose your account and press
 :::callout{kind="good-to-know"}
 - The **Add to Email** step has the same steps for each mail app. Press **Gmail**, **Outlook** or **Apple Mail** to see them.
 - Your rates, the way the rate line shows, and your banner update by themselves. You don't copy again for those.
-- Copy again after you change the wording, the design, a button, your name, phone, web address, address or job title, or when you add or remove a social network. The screen tells you: "Saved. Copy your signature again and paste it into your mail app to use the new wording."
+- Copy again after you change the wording, the design, the colors, a button, your name, business name, phone, web address, address or job title. Do the same when you add or remove a social network, or add a photo or logo for the first time. For most of these, the screen tells you: "Saved. Copy your signature again and paste it into your mail app to use the new wording."
 - If your rates go more than 4 days without an update, the rate line hides until they are current again.
 :::
 
 :::callout{kind="tip"}
 - To paste, press Ctrl+V. On a Mac, press Cmd+V.
-- Set up Gmail on a computer once. Replies from your phone then use that signature.
+- Set up your signature in Gmail on a computer. The Gmail phone app sends signatures as plain text.
 :::
 
 :::callout{kind="troubleshooting"}

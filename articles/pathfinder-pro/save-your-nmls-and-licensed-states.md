@@ -6,14 +6,15 @@
 # only the Get Started step and its coach line.
 # HA-366 (R-51): the visible legend is "Licensed states" (settings/compliance/ComplianceSettingsForm.tsx:395 @ 1fc4004b);
 # "Licensed US states" is only the group's aria-label (:408).
+# Checked again at c83804f2 (prompt 328): the state wording follows State advertising disclosures (Home Scout IdentityEditorClient.tsx:764-790), not the licensed states.
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings/compliance, /dashboard/setup/identity]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **Get Started**, open **Add your Licensing Info and Logo** to save your NMLS numbers and logo. Then open **Confirm
   your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
@@ -77,7 +78,8 @@ Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Your licensed states decide which state disclosure shows on a quote. Quotes work in every state either way.
+- Quotes work in every state, whichever states you tick.
+- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**.
 - Your personal NMLS number is needed before your Check Your Rate page can go live.
 - The **Compliance** page also has **Company compliance settings**. Only the company's owner account can change them.
 :::

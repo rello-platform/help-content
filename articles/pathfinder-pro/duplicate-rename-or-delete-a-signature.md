@@ -8,8 +8,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **Email Signature**, press **⋯** on a signature to **Duplicate** or **Delete** it. A copy gets the same name with
   a number, like "Jumbo 01". To rename one, open it with **Edit** and type in **Signature name**. Deleting one stops
@@ -64,7 +64,7 @@ Read the question. Press **Delete** to delete it, or **Keep it** to stop.
 :::callout{kind="good-to-know"}
 - A copy is named like the first one, plus a number. "Jumbo" becomes "Jumbo 01", then "Jumbo 02" and so on.
 - Any email that carries a deleted signature stops showing its photo, logo and rates.
-- The ★ **Copied to email** tag shows on a signature you have copied with **Copy**.
+- The ★ **Copied to email** tag shows on a signature you have copied with **Copy signature**.
 :::
 
 :::callout{kind="troubleshooting"}

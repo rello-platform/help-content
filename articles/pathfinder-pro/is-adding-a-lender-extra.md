@@ -12,8 +12,8 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   No. Asking us to add a lender is free today. On **My Rates**, press **Request a lender** and tell us which lender and
   where its rate sheets come from.

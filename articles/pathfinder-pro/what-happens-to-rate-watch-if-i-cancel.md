@@ -11,8 +11,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings?tab=billing, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends. Before you cancel, the
   **Billing** tab tells you how many of your borrowers are on it.

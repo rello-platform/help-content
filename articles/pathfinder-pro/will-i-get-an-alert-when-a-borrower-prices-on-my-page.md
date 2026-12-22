@@ -5,17 +5,19 @@
 # (the session officer's own quotes); lib/pipeline-quotes.ts:163-166 (newest first, createdAt desc). Same claim as main's
 # ★9 (find-the-borrowers-who-priced-a-loan-on-your-page.md :52). Whether the hub or Home Scout sends one is not read:
 # listed for the KA. Shown once the borrower gives name, email and phone: ★9 :50.
+# Checked again at c83804f2 (prompt 328): the app says "you get a text" (upgrade-sales/copy.ts:44) and asks for the number in Text alerts phone (settings/AlertPhoneField.tsx:89-90); the hub sends it, 8 to 8.
 title: Will I get an alert when a borrower prices on my page?
 type: faq
 topic: leads-pipeline
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/pipeline, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
-  {{app}} doesn't send you its own email or text about a new quote. When a borrower gives their name, email and phone
-  for their quote details, they show in **Pipeline** under **Quotes**, newest first.
+  You can get a text when a new borrower gives their name, email and phone for their quote details. Save your cell number
+  in **Text alerts phone**, in **Settings & Billing** on the **My Profile** tab. The borrower also shows in **Pipeline**
+  under **Quotes**, newest first.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
 shortLink: faq-quote-alert
@@ -23,6 +25,6 @@ shortLink: faq-quote-alert
 
 ## More
 
-- Check **Quotes** often.
+- Texts go out between 8 a.m. and 8 p.m. your time. A borrower who is already one of your leads may not send a text, so check **Quotes** often.
 - On Check Your Rate Team, each loan officer sees the quotes from their own page.
 - See [[find-the-borrowers-who-priced-a-loan-on-your-page]] for what each quote shows.

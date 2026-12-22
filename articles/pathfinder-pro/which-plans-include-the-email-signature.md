@@ -11,8 +11,8 @@ topic: email-signature
 plans: [all]
 routes: [/dashboard/email-signature, /dashboard/upgrade]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   {{plan:signature}} and {{plan:rates}}. Check Your Rate and Check Your Rate Team don't include it. On those plans,
   your menu shows **Email Signature** with a lock.

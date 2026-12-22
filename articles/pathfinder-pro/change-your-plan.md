@@ -13,8 +13,8 @@ topic: plan-billing
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/upgrade]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open the plans page and press **Switch to** the plan you want. You see the exact price, **Total** and **Due now**,
   before anything changes. Only your account's owner or an admin can change the plan.
@@ -40,7 +40,7 @@ shortLink: change-plan
 ## Steps
 
 :::step{title="Open the plans page" shot="pfp.upgrade.signature"}
-Press **Upgrade** at the top of the screen. If you don't see it, choose an item with a 🔒 in your menu, then press the button on its page.
+Press **Upgrade** at the top of the screen. If you don't see it, open **My Rates** from your menu and press **Compare plans** at the bottom.
 :::
 
 :::step{title="Find the plan you want" shot="pfp.upgrade.signature"}

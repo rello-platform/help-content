@@ -8,8 +8,8 @@ topic: rates
 plans: [rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Some loans need their own sample borrower, such as VA, jumbo or DSCR. On **My Rates**, open **Custom Assumptions**,
   pick the loan type, fill in **Assumptions for this rate** and press **Save**. Loan types without one use your default
@@ -75,7 +75,7 @@ Press **Proceed**. Your default is copied to every loan type it fits.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- The line under each loan type says which borrower it uses: your own for that loan, your default, or the standard one.
+- Press **Assumptions for this rate** to see which borrower a loan type uses. If it has none of its own, a note says if it uses your default or the standard one.
 - **Using your default assumptions** means your main sample borrower fits this loan.
 - **Your default doesn't fit this loan** means it uses the standard borrower instead. For example, a $400k loan doesn't fit a jumbo loan.
 - {{term:Standard assumptions}} are {{app}}'s sample borrower for a loan type you haven't set.

@@ -15,8 +15,8 @@ topic: plan-billing
 plans: [all]
 routes: [/dashboard/upgrade]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Four plans are on sale: Signature, Rates, Check Your Rate and Check Your Rate Team. Each plan opens its own screens.
   A screen that isn't on your plan shows a lock in the menu. Starter, Pro and Team say
@@ -42,7 +42,7 @@ Your name, your NMLS and today's rates in every email you send.
 
 - **Opens:** Home, Get Started, My Rates, Email Signature, Pipeline, and Settings & Billing.
 - **Locked:** Rate Widget. It comes with the {{plan:rates}} plan.
-- **You can add:** Check Your Rate, with a free 14-day trial the first time you add it. You can also add an {{term:Extra signature|extra signature}} for a loan officer who doesn't sign in. Each one is $5 a month.
+- **You can add:** Check Your Rate, with a free trial the first time you add it. The trial is usually 14 days, and the screen shows the day it ends. You can also add an {{term:Extra signature|extra signature}} for a loan officer who doesn't sign in. Each one is $5 a month.
 
 ## Rates
 

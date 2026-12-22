@@ -10,8 +10,8 @@ topic: account-settings
 plans: [all]
 routes: [/dashboard/setup/identity, /dashboard/rate-widget, /dashboard/setup, /dashboard/settings?tab=billing, /dashboard/upgrade]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Something on our side didn't finish setting up your account, so that part can't open yet. Press **Try again**. If you
   still see the message, contact us and we'll finish it for you.
@@ -31,11 +31,7 @@ shortLink: setup-not-finished
 
 ## What you see
 
-A page says **Your account didn't finish setting up**, with **Try again** and **Contact us**. You may also see:
-
-- On **Get started**, a step says **Didn't finish setting up. Open it to try again or contact us**.
-- In **Billing**, it says billing isn't available yet.
-- On the plans page, it says your plan can't be changed yet.
+A page says **Your account didn't finish setting up**, with **Try again** and **Contact us**. On **Get started**, a step may also say **Didn't finish setting up. Open it to try again or contact us**.
 
 ## Likely cause
 
@@ -54,7 +50,7 @@ If you still see the message, press **Contact us** and tell us which page shows 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- On {{plan:check-your-rate-team}}, your account's owner or an admin manages billing. If you're a loan officer and see the message on **Billing** or the plans page, tell your owner. Anyone can press **Contact us**.
+- On {{plan:check-your-rate-team}}, anyone who sees the message can press **Contact us**. You don't need to be the account's owner.
 - In the first 15 minutes after you buy, these pages say **Still being set up** instead. See [[still-being-set-up]].
-- Billing and plan changes open once setup finishes. See [[cancel-or-manage-your-billing]] and [[change-your-plan]].
+- You can still open **Billing** and the plans page while this part isn't finished. See [[cancel-or-manage-your-billing]] and [[change-your-plan]].
 :::

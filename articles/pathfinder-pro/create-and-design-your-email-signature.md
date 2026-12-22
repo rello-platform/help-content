@@ -6,8 +6,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open **Email Signature** and press **New signature**. It starts with your profile, your loans and design 01. Work
   through the six steps: Design, Style, Buttons, Wording, Banner and Add to Email. Every change saves on its own, so
@@ -85,7 +85,7 @@ Press **Next: Add to Email**, then press **Copy signature**. Paste it into your 
 - The **Preview** shows your signature as you work. On a small screen it sits below the settings.
 - Your rates update on their own. If your rates go more than 4 days without an update, the rate line hides until they're current again.
 - Your NMLS numbers always come from your settings. You can't change them in the signature.
-- Changed your design, buttons, wording, address or job title after you copied your signature? Copy it again and paste it into your mail app. Your rates, loans and banner change by themselves.
+- Changed your design, colors, buttons, wording, address or job title after you copied your signature? Copy it again and paste it into your mail app. Do the same when you add a photo or logo for the first time. Your rates, loans and banner change by themselves.
 - On the {{plan:check-your-rate}} plan on its own, **Email Signature** shows a lock. It comes with the {{plan:signature}} and {{plan:rates}} plans.
 :::
 

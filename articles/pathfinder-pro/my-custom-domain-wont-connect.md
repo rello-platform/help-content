@@ -13,8 +13,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Use a subdomain like rates.yourcompany.com, add the CNAME record exactly as Go Live shows it, and allow up to a few
   hours. **Securing your domain** means it's nearly done. **Not pointing at us any more** means the record changed.

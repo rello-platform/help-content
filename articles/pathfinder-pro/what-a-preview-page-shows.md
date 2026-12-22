@@ -35,8 +35,8 @@ routes:
   - /dashboard/exports
   - /dashboard/exports/[id]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "4841c1d5"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Some tools open as a preview: the real screen, filled with sample data. The banner at the top says the tool is part
   of Full PathfinderPro, which isn't in your plan. Where a button would be, it says

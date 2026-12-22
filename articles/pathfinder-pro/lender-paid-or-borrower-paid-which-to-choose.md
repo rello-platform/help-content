@@ -16,8 +16,8 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Lender-paid: the lender pays you, so the rate shown is higher and the borrower pays no fee to you. Borrower-paid: the
   rate stays at the lender's par, and your fee shows as points at closing. You choose for each lender. There is no

@@ -7,8 +7,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **Go Live**, find **Apply-now link** in the **Ready to quote** card. Type the link where borrowers apply with you and
   press **Save**. Your page uses it for borrowers who are ready to apply.
@@ -51,7 +51,7 @@ It says **Saved. Checking that it reached your page…**. When your page has it,
 :::callout{kind="good-to-know"}
 - Your apply-now link saves to your profile, not only to this page.
 - To change it later, press **Change** on the row.
-- Nothing on **Ready to quote** stops your page from going live.
+- Your page can go live without an apply-now link. It can't go live until your personal NMLS is saved.
 :::
 
 :::callout{kind="troubleshooting"}

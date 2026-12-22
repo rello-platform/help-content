@@ -6,8 +6,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   A banner is a short note at the bottom of your signature, such as an open house or a holiday hours note. On
   **Banner**, type your words, pick a color and set a start and end date. It shows in emails you already sent too, so

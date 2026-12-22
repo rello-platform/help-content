@@ -8,8 +8,8 @@ topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **My Rates**, find **Today's rates** and press **Copy as email table**. It copies a table of each loan with its
   rate, APR, points and the lender it came from. Paste it into any email.
@@ -66,18 +66,18 @@ Open your email and paste where you want the rates.
 :::callout{kind="good-to-know"}
 - The copy is plain text: one line per loan, with the loan, rate, APR, points and where it came from.
 - **From** names the lender that gave the best rate. **Market average** means no lender of yours priced that loan, so it shows the national average instead. Check those lines before you send.
-- **Contact for pricing** means no lender has a usable price for that loan today.
+- **Contact for pricing** means there is no rate we can show for that loan today. See [[a-rate-says-contact-for-pricing]].
 - The copy holds only the table. It doesn't add your name or any other wording.
 - These are today's rates. They change through the day, so copy them again before each email.
 :::
 
 :::callout{kind="tip"}
-- Want your rates in every email without copying? Your email signature shows them and keeps them current. See [[create-and-design-your-email-signature]].
+- Want your rates in every email without copying? On {{plan:signature}} and {{plan:rates}}, your email signature shows them and keeps them current. See [[create-and-design-your-email-signature]].
 :::
 
 :::callout{kind="troubleshooting"}
 ### I don't see Copy as email table.
-The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On {{plan:check-your-rate-team}}, a loan officer who isn't the owner can't add lenders: ask your account's owner which lenders the company has turned on.
+The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On {{plan:check-your-rate-team}}, a loan officer who isn't the owner sees **Your company's lenders** instead. If your owner unlocked lenders, press **Use this lender** on one. If they are locked, ask your owner which lenders are on.
 
 ### It says "Couldn't copy. Try again."
 Your browser didn't allow copying. Press the button again.

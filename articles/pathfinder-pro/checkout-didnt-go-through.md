@@ -12,8 +12,8 @@ type: faq
 topic: plan-billing
 plans: [all]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   If checkout stops with a message, you weren't charged for that try. Read the message: it says what to change. If an add-on isn't
   offered, continue without it. If you already have an account with that email, sign in instead.
@@ -45,7 +45,7 @@ You press **Continue to secure checkout**, and a message shows instead of the pa
 ## Fix it
 
 :::step{title="Read the message" shot="pfp.checkout.retry"}
-Read the message under the button. It says what to change, and whether anything was charged.
+Read the message. It shows under the button, or under **Your email** if the email needs a fix. It says what to change.
 :::
 
 :::step{title="Fix your email" shot="pfp.checkout.page"}
@@ -70,7 +70,7 @@ You don't check out yourself. Your account owner buys the plan, then adds you un
 
 :::callout{kind="good-to-know"}
 - When checkout works, you pay on a secure payment page, then come straight back signed in.
-- If you can't be signed in, we email you a sign-in link. It works once, for 10 minutes.
+- If you can't be signed in, we email you a sign-in link. If the link has expired, type your email on the sign-in page and press **Send me a sign-in link**.
 :::
 
 :::callout{kind="troubleshooting"}

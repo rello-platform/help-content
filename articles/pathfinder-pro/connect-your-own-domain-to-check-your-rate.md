@@ -7,8 +7,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   On **Go Live**, under **Use your own domain**, type a subdomain like rates.yourcompany.com and press **Add domain**.
   Then add one CNAME record where your domain's DNS is managed. Only your company's owner account can add a domain.

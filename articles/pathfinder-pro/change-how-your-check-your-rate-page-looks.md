@@ -11,8 +11,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=words, /dashboard/check-your-rate?tab=style]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open your page in the editor. Change the words on **Titles & Paragraph**. Change the logo, colors, fonts and header
   links on **Style**. Every change saves as you go and reaches your live page in about a minute.

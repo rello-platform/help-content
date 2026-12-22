@@ -8,8 +8,8 @@ topic: account-settings
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings?tab=billing, /plan-ended]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Open **Settings & Billing**, then the **Billing** tab. Under **Your data**, press **Download my data**. You get one ZIP
   file, with a spreadsheet for each kind of record. After your plan ends, you can still download it for 30 days.
@@ -61,7 +61,7 @@ Press **Download my data**.
 :::callout{kind="good-to-know"}
 - You can download your data at any time.
 - After your plan ends, you have 30 days to download it.
-- To start a plan again, press **Billing** on that page.
+- To start a plan again, press **Billing** on that page, then **Manage billing**. If you don't see a way to start one there, contact us.
 :::
 
 :::callout{kind="troubleshooting"}

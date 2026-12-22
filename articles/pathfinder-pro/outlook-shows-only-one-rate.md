@@ -8,8 +8,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Desktop Outlook for Windows shows only the first rate of a fading rate line. To show every loan, choose **Still row**
   under **How the rate line shows** on the Style step. You don't need to copy your signature again.

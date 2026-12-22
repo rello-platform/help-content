@@ -11,8 +11,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Not today. Every Check Your Rate page prices all the loans on its **Loans** step. A loan shows when your lenders price
   it for the visitor's answers, so a VA loan shows after a Yes to the military question.

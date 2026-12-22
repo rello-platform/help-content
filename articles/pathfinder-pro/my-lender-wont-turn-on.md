@@ -11,8 +11,8 @@ topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   A lender turns on only when two things are saved: your pay for that lender and a complete sample borrower. The line
   under the lender's name tells you which one is missing. Fix that, then press **Save and turn on**.

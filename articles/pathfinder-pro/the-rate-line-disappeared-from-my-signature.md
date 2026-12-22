@@ -10,8 +10,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature, /dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Your signature hides its rate line when your rates go more than 4 days without an update, or when your plan has
   ended. It comes back by itself once your rates are current. Check your lenders on My Rates, then your plan in Billing.

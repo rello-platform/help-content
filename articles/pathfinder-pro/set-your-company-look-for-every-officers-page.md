@@ -16,8 +16,26 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, Company look]
 shots:
   - id: pfp.settings.company-look
-  - id: pfp.cyr.style-colors
-video: coming-soon
+video:
+  src: set-your-company-look-for-every-officers-page.mp4
+  captions: set-your-company-look-for-every-officers-page.vtt
+  poster: set-your-company-look-for-every-officers-page.webp
+  chapters:
+    - id: open-billing
+      title: "Open Billing"
+      startSeconds: 0
+    - id: find-company-look
+      title: "Find Company look"
+      startSeconds: 18
+    - id: set-your-logo
+      title: "Set your logo"
+      startSeconds: 28
+    - id: set-colors-and-fonts
+      title: "Set colors and fonts"
+      startSeconds: 48
+    - id: save-it
+      title: "Save it"
+      startSeconds: 74
 related:
   - change-how-your-check-your-rate-page-looks
   - get-started-with-check-your-rate-team

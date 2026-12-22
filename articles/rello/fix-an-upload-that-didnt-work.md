@@ -18,11 +18,7 @@ quickAnswer: >-
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.upload.choose-file
-    standIn: true
-  - id: rallyroo.upload.plan
-    standIn: true
   - id: rallyroo.upload.needs-attention
-    standIn: true
 related:
   - upload-your-past-borrowers
   - a-homeowners-page-shows-no-value-or-a-number-is-missing
@@ -32,6 +28,9 @@ shortLink: fix-upload
 ## What you see
 
 A red message shows when you drop in your file, or the upload stops after you press **Execute**.
+
+<!-- Out again when Harvest Home's Execution Plan fits a phone (filed 2026-11-30); then take rallyroo.upload.plan at phone width too. -->
+On a phone, **Execute** is off the side of the screen, so you can't press it yet. Upload your file on a computer.
 
 ## Likely causes, in order
 

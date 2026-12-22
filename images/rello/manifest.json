@@ -74,7 +74,6 @@
       "shotAt": "2026-12-22T08:53:24.929Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.2215,
           "y": 0.5589,
@@ -82,7 +81,6 @@
           "h": 0.04
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.2215,
           "y": 0.8589,
@@ -90,7 +88,6 @@
           "h": 0.04
         },
         {
-          "n": 3,
           "kind": "box",
           "x": 0.6868,
           "y": 0.458,
@@ -110,7 +107,7 @@
       }
     },
     "rallyroo.booking-links.checklist": {
-      "alt": "The list at the top of Booking links that shows what the booking page still needs.",
+      "alt": "The list at the top of Booking Links that shows what the booking page still needs.",
       "shotAt": "2026-12-22T09:03:55.486Z",
       "markers": [
         {
@@ -133,11 +130,10 @@
       }
     },
     "rallyroo.booking-links.list": {
-      "alt": "The meeting types on Booking links. One is the default, another can be made the default, and the rest have Switch on beside them.",
+      "alt": "Booking Links, with Switch on beside a draft meeting type and Make default beside an active one.",
       "shotAt": "2026-12-22T09:04:01.196Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.2188,
           "y": 0.5792,
@@ -145,7 +141,6 @@
           "h": 0.0489
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.5563,
           "y": 0.5792,
@@ -415,10 +410,9 @@
     },
     "rallyroo.lead.contact-address": {
       "alt": "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
-      "shotAt": "2026-12-22T09:11:52.920Z",
+      "shotAt": "2026-12-22T13:21:13.514Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.1076,
           "y": 0.5261,
@@ -426,7 +420,6 @@
           "h": 0.0182
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.116,
           "y": 0.2766,
@@ -435,12 +428,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.lead.contact-address.desktop.0e7bab33.webp",
+        "file": "rallyroo.lead.contact-address.desktop.08d82e06.webp",
         "w": 2880,
         "h": 2200
       },
       "phone": {
-        "file": "rallyroo.lead.contact-address.phone.20d1cbc3.webp",
+        "file": "rallyroo.lead.contact-address.phone.1d76119e.webp",
         "w": 1170,
         "h": 3300
       }
@@ -473,7 +466,6 @@
       "shotAt": "2026-12-22T08:53:24.929Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.7399,
           "y": 0.4766,
@@ -481,7 +473,6 @@
           "h": 0.0489
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.8527,
           "y": 0.4766,
@@ -505,7 +496,6 @@
       "shotAt": "2026-12-22T08:53:24.929Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.1839,
           "y": 0.4766,
@@ -513,7 +503,6 @@
           "h": 0.0489
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.0938,
           "y": 0.5894,
@@ -552,7 +541,6 @@
       "shotAt": "2026-12-22T09:03:49.282Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.3618,
           "y": 0.5122,
@@ -560,7 +548,6 @@
           "h": 0.0511
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.3618,
           "y": 0.5811,
@@ -599,7 +586,6 @@
       "shotAt": "2026-12-22T08:55:32.292Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.1993,
           "y": 0.4013,
@@ -607,7 +593,6 @@
           "h": 0.0208
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.5319,
           "y": 0.5805,
@@ -615,7 +600,6 @@
           "h": 0.0396
         },
         {
-          "n": 3,
           "kind": "box",
           "x": 0.2111,
           "y": 0.6367,
@@ -623,7 +607,6 @@
           "h": 0.0875
         },
         {
-          "n": 4,
           "kind": "box",
           "x": 0.2111,
           "y": 0.8628,
@@ -631,7 +614,6 @@
           "h": 0.0438
         },
         {
-          "n": 5,
           "kind": "box",
           "x": 0.8092,
           "y": 0.0831,
@@ -651,24 +633,31 @@
       }
     },
     "rallyroo.profile.phone-check": {
-      "alt": "Phone on the Profile tab, with a saved mobile number and Send code under it.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "alt": "The Profile tab, with Save at the top of the card, a saved mobile number in Phone and Send code under it.",
+      "shotAt": "2026-12-22T13:48:16.361Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.1993,
+          "x": 0.8092,
           "y": 0.1084,
+          "w": 0.0443,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.1993,
+          "y": 0.4304,
           "w": 0.6542,
           "h": 0.2772
         }
       ],
       "desktop": {
-        "file": "rallyroo.profile.phone-check.desktop.8f871b0b.webp",
+        "file": "rallyroo.profile.phone-check.desktop.35607af3.webp",
         "w": 2880,
         "h": 1472
       },
       "phone": {
-        "file": "rallyroo.profile.phone-check.phone.2b3f282a.webp",
+        "file": "rallyroo.profile.phone-check.phone.d91486c4.webp",
         "w": 1170,
         "h": 2532
       }
@@ -678,7 +667,6 @@
       "shotAt": "2026-12-22T09:03:42.144Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.2083,
           "y": 0.4969,
@@ -686,7 +674,6 @@
           "h": 0.0598
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.2917,
           "y": 0.4969,
@@ -756,7 +743,6 @@
       "shotAt": "2026-12-22T11:47:26.491Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.3049,
           "y": 0.3358,
@@ -764,7 +750,6 @@
           "h": 0.0489
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.3049,
           "y": 0.4242,
@@ -772,7 +757,6 @@
           "h": 0.0489
         },
         {
-          "n": 3,
           "kind": "box",
           "x": 0.3049,
           "y": 0.5125,
@@ -780,7 +764,6 @@
           "h": 0.0489
         },
         {
-          "n": 4,
           "kind": "box",
           "x": 0.3049,
           "y": 0.7856,
@@ -788,7 +771,6 @@
           "h": 0.0489
         },
         {
-          "n": 5,
           "kind": "box",
           "x": 0.3049,
           "y": 0.8739,
@@ -877,8 +859,8 @@
       }
     },
     "rallyroo.today.why-these-five": {
-      "alt": "Today in Rallyroo, with the card that says why these five people are on the list.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "alt": "Today in Rallyroo, with the card that says why these five people are on the list and the first person to reach.",
+      "shotAt": "2026-12-22T13:21:00.270Z",
       "markers": [
         {
           "kind": "box",
@@ -894,9 +876,110 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.today.why-these-five.phone.6c114720.webp",
+        "file": "rallyroo.today.why-these-five.phone.b83c1e5b.webp",
+        "w": 1170,
+        "h": 3846
+      }
+    },
+    "rallyroo.upload.choose-file": {
+      "alt": "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
+      "shotAt": "2026-12-22T12:35:13.017Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.309,
+          "y": 0.2414,
+          "w": 0.1236,
+          "h": 0.0989
+        },
+        {
+          "kind": "box",
+          "x": 0.309,
+          "y": 0.3825,
+          "w": 0.3819,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.309,
+          "y": 0.4725,
+          "w": 0.3819,
+          "h": 0.1644
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.upload.choose-file.desktop.d920c3e0.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.upload.choose-file.phone.b65f2d17.webp",
         "w": 1170,
         "h": 2532
+      }
+    },
+    "rallyroo.upload.complete": {
+      "alt": "Import complete, with everyone on the list imported and the Back to Rallyroo button.",
+      "shotAt": "2026-12-22T12:35:27.766Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5439,
+          "y": 0.6764,
+          "w": 0.079,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.upload.complete.desktop.50ea6694.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.upload.complete.phone.cd3b8148.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.upload.needs-attention": {
+      "alt": "Import needs attention, with how many people are saved and the Retry button.",
+      "shotAt": "2026-12-22T12:35:22.662Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2931,
+          "y": 0.5258,
+          "w": 0.037,
+          "h": 0.0356
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.upload.needs-attention.desktop.1778289d.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.upload.needs-attention.phone.f5095f32.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.upload.plan": {
+      "alt": "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
+      "shotAt": "2026-12-22T12:53:09.970Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.6348,
+          "y": 0.9131,
+          "w": 0.084,
+          "h": 0.0356
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.upload.plan.desktop.f065f8fa.webp",
+        "w": 2880,
+        "h": 1800
       }
     }
   }

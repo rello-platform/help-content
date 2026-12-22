@@ -12,7 +12,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  It can come from Utah county records, moved forward with a home price index. A county value has a low, a high and a date.
+  It can come from Utah county records, brought up to date with a home price index. A county value has a low, a high and a date.
   It's an estimate, not an appraisal. We have county values for Utah homes only for now.
 shots:
   - id: rallyroo.homeowner-page.value
@@ -28,7 +28,7 @@ shortLink: home-value
 1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home.
 2. We start with the market value in that record.
 3. We adjust it, because county values can sit below or above real sale prices.
-4. We move it forward with a home price index. An index tracks how home prices in an area go up and down.
+4. We bring it up to date with a home price index. An index tracks how home prices in an area go up and down.
 
 ## What the page shows
 

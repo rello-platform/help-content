@@ -9,13 +9,24 @@
  * Targets are Rello's `data-guide` marks where a screen has one, then its `data-testid`, then role and name. The ones
  * with no stable mark say `no mark:` beside them: a renamed button breaks those pictures.
  *
- * Two pictures have a made-up answer, given inside the browser (the app never gets the request): the calendar list, which
- * Google would have to answer, and the sign-in link check. Each answer has the shape of the app's own type.
+ * The upload screens are Harvest Home's. Rello shows them at /apps/harvest-home, so the same demo takes them, with that
+ * app's own scripts/help-demo started beside it.
+ *
+ * Five pictures have a made-up answer, given inside the browser (the app never gets the request): the calendar list, which
+ * Google would have to answer; the texted code; the sign-in link check; and the start of an upload, twice, because a real
+ * start hands the work to a background service. Each answer has the shape of the app's own type.
  */
 import type { LocalShotList } from "../scripts/shoot-local.js";
 
 const BOTH: ("desktop" | "phone")[] = ["desktop", "phone"];
 const HOME_INSIGHT = "/leads?tab=home-insight";
+/**
+ * On a phone the plan's box is taller than the screen and doesn't scroll, so Execute can't be clicked there. The box starts
+ * on its first control, and going back past Close reaches Execute: the same keys at both widths.
+ */
+const PRESS_EXECUTE = [{ waitFor: "text=/^Execute \\d+ actions?$/" }, { press: "Shift+Tab" }, { press: "Shift+Tab" }, { press: "Enter" }];
+/** Where Rello's own Upload borrowers button sends people back to (harvestHomeUploadHref). */
+const UPLOAD_RETURN = encodeURIComponent("http://localhost:4390/leads?tab=home-insight");
 
 export default {
   app: "rello",
@@ -34,10 +45,11 @@ export default {
       persona: "owner",
       path: "/today",
       steps: [{ waitFor: "[data-testid='why-these-five']:visible" }],
-      alt: "Today in Rallyroo, with the card that says why these five people are on the list.",
+      alt: "Today in Rallyroo, with the card that says why these five people are on the list and the first person to reach.",
       markers: [{ kind: "box", target: "role=region[name=\"Why these five\"]" }],
       mask: [],
       widths: BOTH,
+      height: { phone: 1282 }, // down to the end of the first person's row, above the bar at the foot
     },
     {
       id: "rallyroo.leads.home-insight",
@@ -46,8 +58,8 @@ export default {
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
       alt: "The Home Insight tab on Leads, with Upload borrowers, Send page invites and the list of homeowners.",
       markers: [
-        { n: 1, kind: "box", target: "[data-guide='section:leads-home-insight-upload']" },
-        { n: 2, kind: "box", target: "[data-testid='hi-send-invites']" },
+        { kind: "box", target: "[data-guide='section:leads-home-insight-upload']" },
+        { kind: "box", target: "[data-testid='hi-send-invites']" },
       ],
       mask: [],
       widths: BOTH,
@@ -69,8 +81,8 @@ export default {
       steps: [{ click: "[data-testid='hi-view-activity']" }, { waitFor: "text=Booked a call with you >> visible=true >> nth=0" }],
       alt: "Page activity on the Home Insight tab, a list of what homeowners did and when.",
       markers: [
-        { n: 1, kind: "box", target: "[data-testid='hi-view-activity']" },
-        { n: 2, kind: "box", target: "[data-testid='hi-activity-view'] li:first-child" },
+        { kind: "box", target: "[data-testid='hi-view-activity']" },
+        { kind: "box", target: "[data-testid='hi-activity-view'] li:first-child" },
       ],
       mask: [],
       widths: BOTH,
@@ -89,8 +101,8 @@ export default {
       alt: "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
       markers: [
         // no mark: the address line, and the row of the email with the filled star
-        { n: 1, kind: "box", target: "div:has(> h3 + span.whitespace-nowrap) + p" },
-        { n: 2, kind: "box", target: "div:has(> button[aria-label='hollis.brandt@mail.example is the primary email'])" },
+        { kind: "box", target: "div:has(> h3 + span.whitespace-nowrap) + p" },
+        { kind: "box", target: "div:has(> button[aria-label='hollis@mail.example is the primary email'])" },
       ],
       mask: [],
       widths: BOTH,
@@ -124,9 +136,9 @@ export default {
       alt: "Scheduling settings on the Availability tab. The hours are a draft, and Confirm hours is beside them.",
       markers: [
         // no mark: Confirm hours, Time zone and Save settings
-        { n: 1, kind: "box", target: "#sched-tz" },
-        { n: 2, kind: "box", target: "role=button[name=\"Save settings\"]" },
-        { n: 3, kind: "box", target: "role=button[name=\"Confirm hours\"]" },
+        { kind: "box", target: "#sched-tz" },
+        { kind: "box", target: "role=button[name=\"Save settings\"]" },
+        { kind: "box", target: "role=button[name=\"Confirm hours\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -158,11 +170,11 @@ export default {
       path: "/settings/communication/booking-links",
       // Pressing a type's title does nothing in the app; here it brings both cards whole into view.
       steps: [{ waitFor: "button[aria-label='Switch on 10-Minute Call']" }, { click: "h4:text-is('Quick 15-Minute Call')" }],
-      alt: "The meeting types on Booking Links. One is the default, another can be made the default, and the rest have Switch on beside them.",
+      alt: "Booking Links, with Switch on beside a draft meeting type and Make default beside an active one.",
       markers: [
         // no mark: each type's own buttons
-        { n: 1, kind: "box", target: "button[aria-label='Switch on 10-Minute Call']" },
-        { n: 2, kind: "box", target: "button[aria-label='Make Quick 15-Minute Call your default meeting type']" },
+        { kind: "box", target: "button[aria-label='Switch on 10-Minute Call']" },
+        { kind: "box", target: "button[aria-label='Make Quick 15-Minute Call your default meeting type']" },
       ],
       mask: [],
       widths: BOTH,
@@ -229,8 +241,12 @@ export default {
       persona: "partway",
       path: "/settings/my-profile/profile",
       steps: [{ waitFor: "text=Send code" }],
-      alt: "Phone on the Profile tab, with a saved mobile number and Send code under it.",
-      markers: [{ kind: "box", target: "[data-guide='section:profile-phone']" }],
+      alt: "The Profile tab, with Save at the top of the card, a saved mobile number in Phone and Send code under it.",
+      markers: [
+        // no mark: this card's own Save (the page has another, for the web address)
+        { kind: "box", target: "div:has(+ div > [data-guide='section:profile-photo']) button" },
+        { kind: "box", target: "[data-guide='section:profile-phone']" },
+      ],
       mask: [],
       widths: BOTH,
       height: { desktop: 736 }, // above the page's own hint text, which names another company
@@ -252,8 +268,8 @@ export default {
       alt: "The 4-digit code box under the phone number, with a made-up code typed in and Verify next to it.",
       markers: [
         // no mark: the code box has an id, and Verify has only its name
-        { n: 1, kind: "box", target: "#phone-verify-code" },
-        { n: 2, kind: "box", target: "role=button[name=\"Verify\"]" },
+        { kind: "box", target: "#phone-verify-code" },
+        { kind: "box", target: "role=button[name=\"Verify\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -267,12 +283,12 @@ export default {
       alt: "The Business tab with Mortgage Loan Officer ticked, the company, both NMLS numbers and the state filled in.",
       markers: [
         // no mark: the license tick
-        { n: 1, kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
-        { n: 2, kind: "box", target: "[data-guide='field:license-company-nmls']" },
-        { n: 3, kind: "box", target: "[data-guide='field:license-personal-nmls']" },
+        { kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
+        { kind: "box", target: "[data-guide='field:license-company-nmls']" },
+        { kind: "box", target: "[data-guide='field:license-personal-nmls']" },
         // no mark: the box of states, and Save
-        { n: 4, kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
-        { n: 5, kind: "box", target: "role=button[name=\"Save\"]" },
+        { kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
+        { kind: "box", target: "role=button[name=\"Save\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -331,11 +347,11 @@ export default {
       ],
       alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
       markers: [
-        { n: 1, kind: "box", target: "#firstName" },
-        { n: 2, kind: "box", target: "#lastName" },
-        { n: 3, kind: "box", target: "#email" },
-        { n: 4, kind: "box", target: "#licenseNumber" },
-        { n: 5, kind: "box", target: "#licenseState" },
+        { kind: "box", target: "#firstName" },
+        { kind: "box", target: "#lastName" },
+        { kind: "box", target: "#email" },
+        { kind: "box", target: "#licenseNumber" },
+        { kind: "box", target: "#licenseState" },
       ],
       mask: [],
       widths: BOTH,
@@ -358,8 +374,8 @@ export default {
       steps: [{ fill: "#email", value: "maren@juniperbend.example" }],
       alt: "The Rallyroo sign-in page, with the Email address box and Send magic link.",
       markers: [
-        { n: 1, kind: "box", target: "#email" },
-        { n: 2, kind: "box", target: "button[type='submit']" },
+        { kind: "box", target: "#email" },
+        { kind: "box", target: "button[type='submit']" },
       ],
       mask: [],
       widths: BOTH,
@@ -382,6 +398,55 @@ export default {
       steps: [{ waitFor: "text=You're signed in!" }],
       alt: "The page that says You're signed in! before it takes you to your dashboard.",
       markers: [],
+      mask: [],
+      widths: BOTH,
+    },
+    // Harvest Home's upload screens. They open inside Rello, at the address Rello's Upload borrowers button uses.
+    {
+      id: "rallyroo.upload.choose-file",
+      persona: "owner",
+      path: `/apps/harvest-home/dashboard?uploadType=past_client&returnTo=${UPLOAD_RETURN}`,
+      steps: [{ waitFor: "#batch-relationship" }],
+      alt: "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
+      markers: [
+        { kind: "box", target: "button[aria-label='Past Client Book']" },
+        { kind: "box", target: "#batch-relationship" },
+        { kind: "box", target: "label:has(input[type='file'])" },
+      ],
+      mask: [],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.upload.plan",
+      persona: "owner",
+      path: "/apps/harvest-home/dashboard?resume=chelpdemouploadplan000001",
+      steps: [{ waitFor: "text=/^Execute \\d+ actions?$/" }],
+      alt: "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
+      markers: [{ kind: "box", target: "role=button[name=\"Execute 4 actions\"]" }],
+      mask: [],
+      // Desktop only: on a phone the app's own box runs past the screen and Execute with it (Harvest Home, filed 2026-11-30).
+      // Fixed there: both widths here, and the line about a computer comes out of the two upload guides.
+      widths: ["desktop"],
+    },
+    {
+      id: "rallyroo.upload.needs-attention",
+      persona: "owner",
+      path: "/apps/harvest-home/dashboard?resume=chelpdemouploadstop000001",
+      answer: { path: "/apps/harvest-home/api/byol/commit", body: { ok: true, queued: true, batchId: "chelpdemouploadstop000001", leadCount: 30, message: "Commit queued. Progress populates as leads are created." } },
+      steps: [...PRESS_EXECUTE, { waitFor: "text=Import needs attention" }],
+      alt: "Import needs attention, with how many people are saved and the Retry button.",
+      markers: [{ kind: "box", target: "role=button[name=\"Retry\"]" }],
+      mask: [],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.upload.complete",
+      persona: "owner",
+      path: `/apps/harvest-home/dashboard?resume=chelpdemouploaddone000001&returnTo=${UPLOAD_RETURN}`,
+      answer: { path: "/apps/harvest-home/api/byol/commit", body: { ok: true, queued: true, batchId: "chelpdemouploaddone000001", leadCount: 30, message: "Commit queued. Progress populates as leads are created." } },
+      steps: [...PRESS_EXECUTE, { waitFor: "text=Import complete" }],
+      alt: "Import complete, with everyone on the list imported and the Back to Rallyroo button.",
+      markers: [{ kind: "box", target: "role=link[name=\"Back to Rallyroo\"]" }],
       mask: [],
       widths: BOTH,
     },

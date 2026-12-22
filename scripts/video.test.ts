@@ -12,6 +12,7 @@ import { after, describe, it } from "node:test";
 import { mp4, sha8, VIDEO_LIMITS, VTT, WEBP } from "../test/mp4-fixture.js";
 import { buildApp, type AppBuild, type GitInfo } from "./build.js";
 import { loadApp } from "./load-content.js";
+import type { HelpInline } from "../src/types.js";
 
 const APP = "pathfinder-pro";
 const TODAY = "2026-12-09";
@@ -279,6 +280,33 @@ describe("prompt 370: steps grouped under ### headings are steps like any other"
   });
 });
 
+describe("HA-1350: a transcript counts on across every step the video covers, as the app's page does", () => {
+  const step = (title: string): string => `:::step{title="${title}"}\nPress **${title}**.\n:::`;
+  const plain = (c: HelpInline[]): string => c.map((i) => ("v" in i ? i.v : "c" in i ? plain(i.c) : "")).join("");
+  const numbers = (...parts: string[]): string[] => {
+    const b = build(repo(READY, undefined, "how-to", ["## Steps", ...parts].join("\n\n")));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    const steps = video?.status === "ready" ? video.transcript.flatMap((x) => (x.t === "p" && x.c[0]?.t === "strong" ? [plain(x.c)] : [])) : [];
+    return steps;
+  };
+  const A = [step("Open the page"), step("Press Save")];
+  const B = [step("Find the card"), step("Copy it")];
+  const C = [step("Go back"), step("Look again")];
+
+  it("two top-level blocks", () => {
+    assert.deepEqual(numbers(...A, "Then do the rest.", ...B), ["1. Open the page", "2. Press Save", "3. Find the card", "4. Copy it"]);
+  });
+
+  it("a group under a ### heading, then a top-level block", () => {
+    assert.deepEqual(numbers("### Set one", ...A, "## Then", ...B), ["1. Open the page", "2. Press Save", "3. Find the card", "4. Copy it"]);
+  });
+
+  it("top level, group, top level", () => {
+    assert.deepEqual(numbers(...A, "### Copy it to the rest", ...B, "## Last", ...C), ["1. Open the page", "2. Press Save", "3. Find the card", "4. Copy it", "5. Go back", "6. Look again"]);
+  });
+});
+
 describe("R-113: a video may cover one section of its article", () => {
   it("names the owner's section: the transcript is that section's steps only; the bundle's shape is unchanged", () => {
     const b = build(twoSections(sectioned("steps-for-the-owner")));
@@ -296,11 +324,12 @@ describe("R-113: a video may cover one section of its article", () => {
     assert.deepEqual(video?.status === "ready" ? video.transcript : null, MEMBER_STEP);
   });
 
-  it("no section: the whole article, as before R-113", () => {
+  it("no section: the whole article, counted straight on into its second section (HA-1350)", () => {
     const b = build(twoSections(READY));
     assert.deepEqual(b.issues, []);
     const video = b.bundle?.articles[0]?.video;
-    assert.deepEqual(video?.status === "ready" ? video.transcript : null, [...OWNER_STEPS, ...MEMBER_STEP]);
+    const third = { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "3. Find the company card" }] }] };
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, [...OWNER_STEPS, third, MEMBER_STEP[1]]);
   });
 
   it("an unknown section id is refused, naming the sections that hold steps", () => {

@@ -21,7 +21,29 @@ shots:
   - id: pfp.email-signature.list-more
   - id: pfp.email-signature.top-card
   - id: pfp.email-signature.delete-question
-video: coming-soon
+video:
+  src: duplicate-rename-or-delete-a-signature.mp4
+  captions: duplicate-rename-or-delete-a-signature.vtt
+  poster: duplicate-rename-or-delete-a-signature.webp
+  chapters:
+    - id: open-your-signatures
+      title: "Open your signatures"
+      startSeconds: 0
+    - id: duplicate-it
+      title: "Duplicate it"
+      startSeconds: 16
+    - id: open-it
+      title: "Open it"
+      startSeconds: 33
+    - id: type-the-new-name
+      title: "Type the new name"
+      startSeconds: 44
+    - id: start-the-delete
+      title: "Start the delete"
+      startSeconds: 60
+    - id: confirm-it
+      title: "Confirm it"
+      startSeconds: 74
 related:
   - create-and-design-your-email-signature
   - have-us-match-your-current-signature-design

@@ -28,6 +28,7 @@ import { roleNameProblems } from "./app-roles.js";
 import { bannedHits, brandHits, brandRules, type BrandPlace } from "./brand.js";
 import { stableStringify } from "./json.js";
 import { compileBody, compileInlineText, fold, substPlain, type BuildRule, type CompileContext } from "./markdown.js";
+import { outlinesClearOf } from "./outlines.js";
 import { READING, readingScore, wordsIn, type ProseUnit } from "./reading.js";
 import { buildSearch } from "./search.js";
 import { stepBlocks } from "./steps.js";
@@ -139,10 +140,9 @@ export function stepSections(body: HelpBlock[]): string[] {
 
 export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
   const out: HelpBlock[] = [];
+  // One count across every step the video covers, whatever blocks hold them: the app's page numbers them so (HA-1350).
   let n = 0;
   for (const block of stepBlocks(body)) {
-    // Groups under `###` headings count on, as the page and the captions number them; a top-level block starts at 1.
-    if (body.includes(block)) n = 0;
     block.items.forEach((s) => {
       n += 1;
       out.push({ t: "p", c: [{ t: "strong", c: [{ t: "text", v: `${n}. ${s.title}` }] }] });
@@ -294,7 +294,9 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       const markers = ref.markers ?? m?.markers ?? [];
       if (m) {
         const alt = emit(m.alt, input.manifestFile, `shots.${ref.id}.alt`);
-        images[ref.id] = { id: ref.id, alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers, standIn, shotAt: m.shotAt };
+        // The one place an outline is moved clear of what it marks; the manifest keeps the measured place.
+        const drawn = outlinesClearOf(markers, m.desktop);
+        images[ref.id] = { id: ref.id, alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers: drawn, standIn, shotAt: m.shotAt };
       } else {
         images[ref.id] = { id: ref.id, alt: null, desktop: null, markers, standIn: true, shotAt: null };
       }

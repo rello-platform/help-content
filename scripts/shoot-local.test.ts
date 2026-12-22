@@ -4,7 +4,7 @@
  * as they were.
  */
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -137,6 +137,7 @@ describe("a shot's made-up answer", () => {
     for (const method of ["GET", "PUT", "PATCH", "DELETE"]) assert.equal(given(method, `${origin}/api/check`), null, method);
     for (const url of [`${origin}/api/check?a=1`, `${origin}/api/check/more`, `${origin}/api/other`, "http://localhost:3000/api/check", "https://example.com/api/check"]) assert.equal(given("POST", url), null, url);
     assert.equal(given("POST", `${origin}/api/check`, LIST, {}), null, "a shot with none");
+    assert.equal(given("POST", `${origin}/apps/harvest-home/api/check`), null, "the same path under another app is another address");
   });
 
   test("is never given for a list that isn't local", () => {
@@ -148,7 +149,8 @@ describe("a shot's made-up answer", () => {
   test("must be one plain path and one object", () => {
     const errors = (answer: unknown) => localRunErrors({ ...LIST, shots: [{ answer }] });
     assert.deepEqual(errors(shot.answer), []);
-    for (const bad of [null, "Working", {}, { path: "/api/check" }, { body: {} }, { ...shot.answer, status: 500 }, { path: "/api/check", body: "Working" }, { path: "/api/check?a=1", body: {} }, { path: "https://example.com/api/check", body: {} }, { path: "/login", body: {} }]) {
+    assert.deepEqual(errors({ ...shot.answer, path: "/apps/harvest-home/api/check" }), [], "another app's screen, shown at /apps/<app>");
+    for (const bad of [null, "Working", {}, { path: "/api/check" }, { body: {} }, { ...shot.answer, status: 500 }, { path: "/api/check", body: "Working" }, { path: "/api/check?a=1", body: {} }, { path: "https://example.com/api/check", body: {} }, { path: "/login", body: {} }, { path: "/apps/harvest-home/login", body: {} }, { path: "/apps/api/check", body: {} }, { path: "/apps/../api/check", body: {} }, { path: "/apps/a/b/api/check", body: {} }, { path: "/other/harvest-home/api/check", body: {} }]) {
       assert.match(errors(bad).join("; "), /shots\[0\]\.answer: must be/, JSON.stringify(bad));
     }
   });
@@ -240,5 +242,24 @@ describe("an app's second list, drawn by another app (prompt 354)", () => {
     const parse = (from: string) => parseShootArgs(["--app", "rello", "--from", from, "--sessions", "/x"]);
     assert.deepEqual(parse("home-scout"), { ok: true, value: { app: "rello", sessions: "/x", from: "home-scout" } });
     assert.equal(parse("../x").ok, false);
+  });
+});
+
+describe("HA-1243: every picture's description, in every list this repo has", () => {
+  const root = join(import.meta.dirname, "..");
+  const files = readdirSync(join(root, "shots")).filter((f) => f.endsWith(".shots.ts"));
+  test("is the same in the manifest, which is what a reader's screen reader says", async () => {
+    let compared = 0;
+    for (const f of files) {
+      const { default: list } = (await import(join(root, "shots", f))) as { default: { app: string; shots: { id: string; alt: string }[] } };
+      const { shots } = JSON.parse(readFileSync(join(root, "images", list.app, "manifest.json"), "utf8")) as { shots: Record<string, { alt: string }> };
+      for (const s of list.shots) {
+        const entry = shots[s.id];
+        if (!entry) continue; // not taken yet: the build says so
+        assert.equal(entry.alt, s.alt, `${f}: ${s.id}`);
+        compared += 1;
+      }
+    }
+    assert.ok(compared > 100, `compared ${compared}`);
   });
 });

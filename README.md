@@ -55,7 +55,9 @@ same bytes. It refuses, naming `file:line` and the rule:
   a wrong-typed field is an `output` refusal naming the path (e.g. `body[4].items[0].body[1]`): a compiler bug,
   not a content fix;
 - a shot the body uses but the front matter doesn't list, or a listed shot that is neither in
-  `images/<app>/manifest.json` nor a `standIn`.
+  `images/<app>/manifest.json` nor a `standIn`;
+- a picture the front matter lists that no step (`shot="…"`) or `::figure` shows: a reader would never see it. The
+  content check names the file and the picture. Put it under its words or take it off the list.
 
 A step can carry "Take me there" (R-19): `:::step{title="…" goTo="/dashboard/rate-widget" guide="rate-widget-new"}`.
 `guide` is the app's `data-guide` key; the app leaves the link out when the key isn't on the page.
@@ -94,6 +96,9 @@ production or on a timer. Commit what it writes as a normal pull request.
   `images/<app>/manifest.json`. Nothing is drawn into the pixels. A target matching 0 or 2+ elements fails that shot,
   and so does a target that isn't visible (no size, `display: none`, `visibility: hidden`, or opacity 0 on it or an
   ancestor); its old pictures and manifest entry stay. The manifest holds one marker list per shot, measured at desktop.
+  The build draws each box a little outside the measured place (`src/build/outlines.ts`), so its border doesn't cover the
+  words it marks; the manifest keeps the measured place. A mark has a number (`n`) only when each guide that shows it calls
+  it "number 2" in its words; the content check refuses any other, because a number's badge covers words.
 - **Masks.** Every `[data-help-mask]` element (`rate`, `date`, `count`, `time`; R-27) and every selector in the shot's
   `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
@@ -151,10 +156,15 @@ Four things only a local list may use:
 
 - `answer: { path, body }`: the page's own POST to that path gets this made-up answer inside the browser, and the app
   never receives it. Each use is printed as `ANSWERED`. Give it the shape of the app's own type.
+  The path starts with `/api/`, or with `/apps/<other app>/api/` for another app's screen shown inside this one.
 - `{ upload: "<selector>", file: "shots/fixtures/….png" }`: a step that picks a made-up picture.
 - `{ place: "<selector>", top: { desktop: 560, phone: 480 } }`: a step that scrolls the element's top to that many px below the
-  top of the view, for a page with a sticky header. It fails when the page can't scroll there or something covers it.
+  top of the view, for a page with a sticky header. It fails when the page can't scroll there or something
+  covers it, even a cover that lets clicks through.
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
+
+Every run, of either kind, puts each shot's `alt` from the list in the manifest, printed as `WORDS` when it changed and
+the picture wasn't retaken. `scripts/shoot-local.test.ts` fails when the two differ.
 
 ## Record a help video (R-111)
 

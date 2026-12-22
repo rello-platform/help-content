@@ -18,7 +18,6 @@ quickAnswer: >-
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.upload.choose-file
-  - id: rallyroo.upload.plan
   - id: rallyroo.upload.needs-attention
 related:
   - upload-your-past-borrowers

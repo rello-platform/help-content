@@ -394,6 +394,49 @@ describe("pictures, markers and the manifest", () => {
     });
   });
 
+  describe("prompt 401 (HA-1471, HA-1472): the covers of each picture are remembered, not guessed from its colours", () => {
+    const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
+    const said = (run: { lines: string[] }) => run.lines.filter((l) => l.startsWith("PICTURE ")).map((l) => l.replace(/^PICTURE \S+ /, "").replace(/: images\/.*/, ""));
+    const files = () => [manifest().shots[SHOT]?.desktop.file, manifest().shots[SHOT]?.phone?.file];
+    const covers = () => join(dir(), "covers.json");
+
+    for (const [what, path, before, after] of [
+      ["put over a pale figure", "/pale", [], ["#value"]],
+      ["moved to the other half of a pale figure", "/pale", ["#left"], ["#right"]],
+      ["taken off a figure under a dialog's backdrop", "/dimmed", ["#figure"], []],
+    ] as const) {
+      test(`a cover ${what} is written, though the pictures hardly differ`, async () => {
+        assert.equal((await at(path, [...after])).code, 0);
+        const wanted = files(); // what a first picture with these covers is
+        rmSync(join(dir(), "manifest.json"));
+        for (const f of pictures()) rmSync(join(dir(), f));
+        assert.equal((await at(path, [...before])).code, 0);
+        assert.notDeepEqual(files(), wanted);
+        const run = await at(path, [...after]);
+        assert.equal(run.code, 0, run.lines.join("\n"));
+        for (const l of said(run)) assert.match(l, /: written \((under )?[\d.]+ % changed, a cover changed\)$/);
+        assert.deepEqual(files(), wanted, "the picture kept isn't the covered one");
+      });
+    }
+
+    test("words on a flat patch of the cover's own colour are no cover: a small change is kept", async () => {
+      assert.equal((await at("/grey")).code, 0);
+      const before = files();
+      const run = await at("/grey?words");
+      for (const l of said(run)) assert.match(l, /: kept, 0\.\d+ % changed$/);
+      assert.deepEqual(files(), before);
+    });
+
+    for (const [what, lose] of [["with nothing remembered", () => rmSync(covers(), { force: true })], ["whose memory can't be read", () => writeFileSync(covers(), "{ not json")]] as const) {
+      test(`a picture ${what} is written once, then kept`, async () => {
+        assert.equal((await at("/pale", ["#value"])).code, 0);
+        lose();
+        assert.deepEqual(said(await at("/pale", ["#value"])), ["desktop: written (0 % changed, its covers weren't known)", "phone: written (0 % changed, its covers weren't known)"]);
+        assert.deepEqual(said(await at("/pale", ["#value"])), ["desktop: kept, 0 % changed", "phone: kept, 0 % changed"]);
+      });
+    }
+  });
+
   describe("prompt 401 (HA-1470): a picture is thrown away when something came after the look", () => {
     const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
     for (const [what, path, mask, why] of [

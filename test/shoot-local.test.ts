@@ -20,6 +20,7 @@ const NOW = new Date("2026-12-22T12:00:00Z");
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local</title><style>
 body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@media(min-width:450px){#wide{display:block}}#foot{margin-top:900px}#bar{position:sticky;top:0;height:60px;background:#fff}body.long,body[class^=through]{padding-bottom:900px}
 [class^=through] #bar{pointer-events:none}.through-clear #bar,.through-before #bar{background:none}.through-faded #bar{opacity:0}.through-before #bar::before{content:"";position:absolute;inset:0;background:#fff}
+.through-border #bar,.through-shadow #bar,.through-gradient #bar,.through-ring #bar{background:none;box-sizing:border-box}.through-border #bar{border:30px solid #fff}.through-shadow #bar{box-shadow:inset 0 0 0 30px #fff}.through-ring #bar{border:2px solid #000;box-shadow:inset 0 0 0 3px #000}.through-gradient #bar{background-image:linear-gradient(transparent,rgba(255,255,255,0))}
 </style></head><body><div id="bar"></div><p id="who">{{WHO}}</p><button type="button" aria-label="Add window">Add</button><button class="twin" type="button">Copy</button><button class="twin" type="button">Copy</button>
 <button id="check" type="button">Check connection</button><p id="said"></p><button id="save" type="button">Save</button><p id="saved"></p>
 <button id="pick" type="button">Choose a photo</button><input id="file" type="file" hidden><p id="picked"></p><p id="wide">Computers only</p>
@@ -265,10 +266,10 @@ describe("what a local shot may point at", () => {
     assert.match((await at(10)).failed[0]?.reason ?? "", /#foot is covered at 10 px/);
     assert.match((await at(10, "/")).failed[0]?.reason ?? "", /can't scroll it to 10/);
   });
-  test("a bar that lets clicks through still covers it (HA-1291); one that paints nothing doesn't", async () => {
+  test("a bar that lets clicks through still covers it (HA-1291); one that paints nothing there doesn't (HA-1384)", async () => {
     const at = (kind: string) => shoot(list({}, [shot({ path: `/#through-${kind}`, markers: [{ n: 1, kind: "box", target: "#foot" }], steps: [{ place: "#foot", top: { desktop: 10, phone: 10 } }] })]));
-    for (const kind of ["solid", "before"]) assert.match((await at(kind)).failed[0]?.reason ?? "", /#foot is covered at 10 px/, kind);
-    for (const kind of ["clear", "faded"]) assert.equal((await at(kind)).code, 0, kind);
+    for (const kind of ["solid", "before", "border", "shadow"]) assert.match((await at(kind)).failed[0]?.reason ?? "", /#foot is covered at 10 px/, kind);
+    for (const kind of ["clear", "faded", "gradient", "ring"]) assert.equal((await at(kind)).code, 0, kind);
   });
   test("a made-up picture is picked from shots/, and one that isn't there fails", async () => {
     mkdirSync(join(root, "shots"), { recursive: true });

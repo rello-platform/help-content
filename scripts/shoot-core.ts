@@ -21,8 +21,9 @@
  *   4. Pictures are WebP quality 80 (Chromium's own encoder), 2× for desktop and 3× for phone, named
  *      `<shotId>.<width>.<sha8>.webp`. Each is compared with the committed one (pixelmatch, threshold 0.1): over 2 %
  *      of pixels changed writes the new picture and lists it in needs-a-look.json; 2 % or less keeps the old file,
- *      unless a marker moved (then the picture is rewritten so picture and markers agree, and it is not listed) or a
- *      cover changed (prompt 365: a figure covered, or uncovered, is written however small the change; not listed).
+ *      unless a marker moved (then the picture is rewritten so picture and markers agree, and it is not listed) or its
+ *      covers aren't the ones remembered for the old file in covers.json (prompt 365, 401: written however small the
+ *      change; not listed).
  *      The run says of each picture "written" or "kept, N % changed".
  *   5. A shot that fails (a marker target matching 0 or 2+ elements, a step that times out) keeps its old pictures
  *      and manifest entry. Files the manifest no longer names are deleted.
@@ -639,44 +640,47 @@ export class Codec {
   }
 }
 
-/** Where a capture's covers are, in the picture's own pixels, and their colour. */
-interface Covers {
-  boxes: { left: number; top: number; right: number; bottom: number }[];
-  rgb: readonly number[];
+/** The share of pixels that differ between the committed picture and the new one (pixelmatch at DIFF_THRESHOLD); 1 when the sizes differ. */
+function changedShare(old: Decoded, now: Decoded): number {
+  if (old.w !== now.w || old.h !== now.h) return 1;
+  return pixelmatch(old.rgba, now.rgba, undefined, now.w, now.h, { threshold: DIFF_THRESHOLD }) / (now.w * now.h);
 }
 
-/** WebP moves a flat colour by a level or two; a pixel this close to the cover colour on every channel is a cover's. */
-const COVER_COLOR_NEAR = 12;
-/** A cover is a flat patch: this many pixels of its colour on every side. The soft edge of a letter, or a border, isn't. */
-const COVER_PATCH = 4;
+// ─── The covers of each picture (prompt 401) ─────────────────────────────────────────────────────────────────────
+
+/** Where a picture's covers are, as [left, top, right, bottom] in its own pixels, and their colour. */
+interface Covers {
+  color: string;
+  boxes: number[][];
+}
 
 /**
- * What changed between the committed picture and the new one. `share`: the pixels that differ (pixelmatch at
- * DIFF_THRESHOLD); 1 when the sizes differ. `cover` (prompt 365): one of them is under a cover of the new picture, or was
- * in a flat patch of the cover colour in the old one, so a figure was covered or uncovered. The share alone can't tell: covering three rates
- * changed 0.12 % of a picture, so the one with the open rates was kept.
+ * `images/<app>/covers.json`: the covers of every picture the manifest names, by picture file. A picture can't be asked where
+ * it was covered: a pale figure hardly differs from its cover, and a grey panel looks like one (HA-1471, HA-1472). Only the
+ * picture tool reads or writes it; the build and publish-ci don't, so no reader gets it.
  */
-function changes(old: Decoded, now: Decoded, covers: Covers): { share: number; cover: boolean } {
-  if (old.w !== now.w || old.h !== now.h) return { share: 1, cover: true };
-  const diff = new Uint8Array(now.rgba.length);
-  const share = pixelmatch(old.rgba, now.rgba, diff, now.w, now.h, { threshold: DIFF_THRESHOLD, diffMask: true }) / (now.w * now.h);
-  const wasCovered = (x: number, y: number): boolean => {
-    for (let v = y - COVER_PATCH; v <= y + COVER_PATCH; v++) {
-      for (let u = x - COVER_PATCH; u <= x + COVER_PATCH; u++) {
-        if (u < 0 || v < 0 || u >= old.w || v >= old.h) continue; // a cover may run to the picture's edge
-        if (!covers.rgb.every((c, k) => Math.abs((old.rgba[(v * old.w + u) * 4 + k] ?? 0) - c) <= COVER_COLOR_NEAR)) return false;
-      }
-    }
-    return true;
-  };
-  let cover = false;
-  for (let i = 0; i < now.w * now.h && !cover; i++) {
-    if (diff[i * 4 + 3] === 0) continue;
-    const x = i % now.w;
-    const y = Math.floor(i / now.w);
-    cover = covers.boxes.some((b) => x >= b.left && x < b.right && y >= b.top && y < b.bottom) || wasCovered(x, y);
+const coversPath = (dir: string): string => join(dir, "covers.json");
+
+/** What is remembered. A file that can't be read, or an entry that isn't one, is a picture whose covers aren't known: it is written once. */
+function readCoversFile(dir: string, log: (line: string) => void): Record<string, Covers> {
+  if (!existsSync(coversPath(dir))) return {};
+  try {
+    const raw = JSON.parse(readFileSync(coversPath(dir), "utf8")) as unknown;
+    if (!isObj(raw)) throw new Error("it is not an object");
+    return raw as unknown as Record<string, Covers>;
+  } catch (err) {
+    log(`NOTE covers.json can't be read (${message(err)}): every picture of this run is written once`);
+    return {};
   }
-  return { share, cover };
+}
+
+const sameCovers = (a: Covers | undefined, b: Covers): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+function writeCoversFile(dir: string, covers: Record<string, Covers>, named: ReadonlySet<string>): void {
+  const lines = Object.keys(covers).filter((f) => named.has(f)).sort().map((f) => `  ${JSON.stringify(f)}: ${JSON.stringify(covers[f])}`);
+  const tmp = `${coversPath(dir)}.tmp-${process.pid}`;
+  writeFileSync(tmp, `{\n${lines.join(",\n")}\n}\n`);
+  renameSync(tmp, coversPath(dir));
 }
 
 // ─── The manifest ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -812,8 +816,9 @@ interface WidthResult {
   picture: Decoded & { webp: Buffer };
   /** Against the committed picture; null when there is none. */
   changed: number | null;
-  /** Prompt 365: a cover is among what changed. */
-  coverChanged: boolean;
+  covers: Covers;
+  /** Prompt 365, 401: the committed picture's covers are others, or aren't known; null when they are the same. */
+  coverChanged: "a cover changed" | "its covers weren't known" | null;
 }
 
 interface ShotResult {
@@ -830,6 +835,8 @@ interface ShotContext {
   list: HelpShotList;
   dir: string;
   previous: ManifestEntry | undefined;
+  /** covers.json as it was before the run. */
+  remembered: Record<string, Covers>;
   aborted: string[];
   allowed: string[];
   extraGets: string[];
@@ -1580,26 +1587,19 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
   return maskColor;
 }
 
-/** The covers in the page and `frames` as painted now (a box inside a frame is measured from the page's own corner). */
-async function readCovers(page: Page, frames: readonly Frame[], color: string, scale: number): Promise<Covers> {
-  const boxes: Covers["boxes"] = [];
+/** The covers in the page and `frames` as painted now, as far as `size` (the picture) shows them. */
+async function readCovers(page: Page, frames: readonly Frame[], color: string, scale: number, size: { width: number; height: number }): Promise<Covers> {
+  const boxes: number[][] = [];
   for (const doc of [page.mainFrame(), ...frames]) {
     for (const el of await doc.locator(MASKED).elementHandles()) {
-      const b = await el.boundingBox();
+      const b = await el.boundingBox(); // from the page's own corner, in a frame too
       await el.dispose();
-      if (b) boxes.push({ left: Math.floor(b.x * scale), top: Math.floor(b.y * scale), right: Math.ceil((b.x + b.width) * scale), bottom: Math.ceil((b.y + b.height) * scale) });
+      if (!b) continue;
+      const box = [Math.max(0, Math.floor(b.x * scale)), Math.max(0, Math.floor(b.y * scale)), Math.min(size.width * scale, Math.ceil((b.x + b.width) * scale)), Math.min(size.height * scale, Math.ceil((b.y + b.height) * scale))] as const;
+      if (box[0] < box[2] && box[1] < box[3]) boxes.push([...box]);
     }
   }
-  // The browser reads the colour, however the token writes it.
-  const rgb = await page.evaluate((c) => {
-    const g = document.createElement("canvas").getContext("2d");
-    if (!g) return [];
-    g.fillStyle = c;
-    g.fillRect(0, 0, 1, 1);
-    return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
-  }, color);
-  if (rgb.length !== 3) throw new ShotFailure(`the cover colour ${color} can't be read, so a changed cover can't be told`);
-  return { boxes, rgb };
+  return { color, boxes };
 }
 
 async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, listed: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[]; covers: Covers }> {
@@ -1684,7 +1684,7 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
       stayOn("the last step");
       return page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
     });
-    const covers = await readCovers(page, maskedFrames, color, SHOT_SCALE[width]);
+    const covers = await readCovers(page, maskedFrames, color, SHOT_SCALE[width], size);
     return { png, markers, covers };
   } finally {
     await context.close().catch((err: unknown) => console.error(`[shoot] closing the browser context for ${shot.id} ${width} failed: ${message(err)}`));
@@ -1704,13 +1704,13 @@ async function shootOne(ctx: ShotContext & Pick<FenceContext, "session">, shot: 
     }
     const before = ctx.previous?.[width];
     let changed: number | null = null;
-    let coverChanged = false;
+    let coverChanged: WidthResult["coverChanged"] = null;
     if (before && existsSync(join(ctx.dir, before.file))) {
-      const c = changes(await ctx.codec.decode(readFileSync(join(ctx.dir, before.file))), picture, captured.covers);
-      changed = c.share;
-      coverChanged = c.cover;
+      changed = changedShare(await ctx.codec.decode(readFileSync(join(ctx.dir, before.file))), picture);
+      const were = ctx.remembered[before.file];
+      if (!sameCovers(were, captured.covers)) coverChanged = were === undefined ? "its covers weren't known" : "a cover changed";
     }
-    widths.push({ width, picture, changed, coverChanged });
+    widths.push({ width, picture, covers: captured.covers, changed, coverChanged });
   }
   return { shot, markers, widths };
 }
@@ -1781,6 +1781,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     return run;
   }
 
+  const remembered = readCoversFile(dir, log);
   let browser: Browser;
   try {
     browser = await (opts.launch ?? (() => chromium.launch()))();
@@ -1792,7 +1793,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   try {
     const codec = await Codec.open(browser);
     for (const shot of runnable) {
-      const ctx: ShotContext & Pick<FenceContext, "session"> = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, extraGets: run.extraGets, log, settleTimeoutMs, root, session: sessions.get(list.personas[shot.persona] ?? "") ?? null };
+      const ctx: ShotContext & Pick<FenceContext, "session"> = { browser, codec, origin, list, dir, previous: previous.value[shot.id], remembered, aborted: run.aborted, allowed: run.allowed, extraGets: run.extraGets, log, settleTimeoutMs, root, session: sessions.get(list.personas[shot.persona] ?? "") ?? null };
       try {
         results.push(await shootOne(ctx, shot));
       } catch (err) {
@@ -1831,7 +1832,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
         run.diffs[`${id}.${w.width}`] = w.changed === null ? null : round4(w.changed);
         const kept = before?.[w.width];
         const listed = w.changed === null || w.changed > CHANGED_A_LOT;
-        const why = [...(w.coverChanged ? ["a cover changed"] : []), ...(w.width === "desktop" && moved ? ["a marker moved"] : [])];
+        const why = [...(w.coverChanged ? [w.coverChanged] : []), ...(w.width === "desktop" && moved ? ["a marker moved"] : [])];
         if (kept && !listed && why.length === 0) {
           variants[w.width] = kept;
           keptCount += 1;
@@ -1841,6 +1842,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
         const file = `${id}.${w.width}.${createHash("sha256").update(w.picture.webp).digest("hex").slice(0, 8)}.webp`;
         if (!existsSync(join(dir, file))) writeFileSync(join(dir, file), w.picture.webp);
         variants[w.width] = { file, w: w.picture.w, h: w.picture.h };
+        remembered[file] = w.covers;
         wrote = true;
         if (w.width === "desktop") desktopWritten = true;
         const what = w.changed === null ? "new" : [`${percent(w.changed)} % changed`, ...(listed ? [] : why)].join(", ");
@@ -1869,6 +1871,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     writeManifest(dir, next);
     writeNeedsALook(root, list.app, run.needsALook);
     const named = new Set(Object.values(next).flatMap((e) => [e.desktop.file, ...(e.phone ? [e.phone.file] : [])]));
+    writeCoversFile(dir, remembered, named);
     for (const f of readdirSync(dir).sort()) {
       if (!f.endsWith(".webp") || named.has(f)) continue;
       unlinkSync(join(dir, f));

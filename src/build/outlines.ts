@@ -36,6 +36,13 @@ interface Box {
 
 const round5 = (v: number): number => Math.round(v * 100000) / 100000;
 
+/**
+ * Guide pixels: sides nearer than this share one edge (HA-1382). 0.2 + 0.1 is a hair more than 0.3, and the manifest's four
+ * places can put a tenth of a pixel between two things that touch.
+ */
+const SAME_EDGE = 0.1;
+const gapOf = (v: number): number => (Math.abs(v) <= SAME_EDGE ? 0 : v);
+
 /** Gives two facing sides, `gap` apart, no more than half of what is left after the slit. */
 function share(a: Side, b: Side, gap: number): void {
   const each = Math.max(0, (gap - OUTLINE_SLIT) / 2);
@@ -63,8 +70,8 @@ export function outlinesClearOf(markers: readonly HelpMarker[], picture: Pick<He
       if (!b) continue;
       const [l, r] = a.left.at <= b.left.at ? [a, b] : [b, a];
       const [t, d] = a.top.at <= b.top.at ? [a, b] : [b, a];
-      const across = r.left.at - l.right.at;
-      const down = d.top.at - t.bottom.at;
+      const across = gapOf(r.left.at - l.right.at);
+      const down = gapOf(d.top.at - t.bottom.at);
       // Apart on one axis is apart: the wider gap is the one to keep. Neither: they overlap already.
       if (across >= down && across >= 0) share(l.right, r.left, across);
       else if (down >= 0) share(t.bottom, d.top, down);

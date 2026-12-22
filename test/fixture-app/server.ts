@@ -76,6 +76,10 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /frame-fills  the iframe "Late", there and empty from the start, gets its rate;
  *   /frame-plain  an iframe is added with nothing to mask in it;
  *   /mask-remade  the page draws #figure again, so the new one was never covered.
+ * Prompt 401 (HA-1471, HA-1472), covers the pictures' colours tell nothing about:
+ *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
+ *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
+ *   /dimmed  a figure under a dialog's grey backdrop.
  */
 const ONCE_MASKED = (js: string): string => `<script>
 new MutationObserver(function (rs, me) {
@@ -120,6 +124,9 @@ new IntersectionObserver(function (es, io) {
   "/frame-plain": `${WAIT_HEAD}<main>Your page</main>${lateFrame("Hello")}</body></html>`,
   "/frame-fills": `${WAIT_HEAD}<main>Your page</main><iframe title="Late" style="${LATE_PLACE}"></iframe>${ONCE_MASKED(`document.querySelector("iframe").contentDocument.body.innerHTML = "${LATE_RATE}";`)}</body></html>`,
   "/mask-remade": `${WAIT_HEAD}<main><p id="figure">6.125%</p></main>${ONCE_MASKED('var p = document.createElement("p"); p.id = "figure"; p.textContent = "6.125%"; document.getElementById("figure").replaceWith(p);')}</body></html>`,
+  "/pale": `${WAIT_HEAD}<main><div id="value" style="display:flex;width:128px;height:48px;font:bold 28px/48px sans-serif;color:#dadada"><span id="left" style="width:64px">6.2</span><span id="right" style="width:64px">50%</span></div></main></body></html>`,
+  "/grey": `${WAIT_HEAD}<main><div style="width:200px;height:60px;background:#E5E7EB"><span id="words"></span></div></main><script>if (location.search) document.getElementById("words").textContent = "Saved";</script></body></html>`,
+  "/dimmed": `${WAIT_HEAD}<main><p><span id="figure">6.1%</span></p></main><div style="position:fixed;inset:0;background:rgba(17,24,39,.5)"></div></body></html>`,
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 

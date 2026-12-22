@@ -31,6 +31,12 @@
 - The picture tool and the recorder look at the frames again after each picture, and throw it away when one came, went, was
   replaced or holds an open figure. Before, a frame that came after the first look showed its rate, and could replace a
   covered picture (prompt 401, HA-1470, HA-1520).
+- Where a picture was covered is remembered in `images/<app>/covers.json`, not guessed from its colours, so a cover put on,
+  taken off or moved is always noticed, over pale words too (HA-1471, HA-1472). Each picture is written once at its next
+  shoot. Readers get none of it.
+- A picture's number counts when only its digit is bold, and the start of a phone number doesn't (HA-1380, HA-1383). Two
+  marks that share an edge no longer overlap (HA-1382). The `place` step looks at what is painted over its target, so a wide
+  border or an inset shadow is a cover and a clear gradient isn't (HA-1384).
 - The picture tool always writes a picture whose covers changed. Before, a change of 2 % or less kept the old file, so a
   picture with an open figure stayed after the figure was covered. It says of each picture "written" or "kept, N % changed".
 

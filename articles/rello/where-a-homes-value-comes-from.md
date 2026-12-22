@@ -1,0 +1,58 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 32. Checked at Property Engine 6003380e: lib/valuation/county-indexed.ts:6-8 (the county's market
+# value, the Tax Commission ratio, the FHFA index move, the date, the range), lib/property-facts/county-value.ts:4-15 (one county
+# record, Box Elder left out, the uploaded value never shown). Prompt 340: never "nationwide" or "updated monthly".
+title: Where a home's value comes from
+type: explainer
+topic: homeowner-pages
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/leads?tab=home-insight]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  It comes from Utah county records, moved forward with a home price index. It has a low, a high and a date. It's an estimate,
+  not an appraisal. We have values for Utah homes only for now.
+shots:
+  - id: rallyroo.homeowner-page.value
+    standIn: true
+related:
+  - a-homeowners-page-shows-no-value-or-a-number-is-missing
+  - what-your-homeowner-sees-and-the-monthly-email
+  - upload-your-past-borrowers
+shortLink: home-value
+---
+
+## How we work it out
+
+1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home.
+2. We start with the market value in that record.
+3. We adjust it, because county values can sit below or above real sale prices.
+4. We move it forward with a home price index. An index tracks how home prices in an area go up and down.
+
+## What the page shows
+
+- **The value**, as one number.
+- **The low and the high.** The real price likely falls between them. This is the {{term:value range}}.
+- **The date.** This is the day the value is for, not the day you're looking. See {{term:as-of date}}.
+
+## What it isn't
+
+It isn't an appraisal. No one visited the home, so the value doesn't know about a new kitchen or an old roof. Don't use it for a loan decision.
+
+## When there's no value
+
+We have no county value when:
+
+- the home isn't in Utah
+- we don't have its county or its parcel number
+- the county and parcel number don't lead to one record
+- the county's record has no value we can use
+- the home is in Box Elder County
+
+If your file has a column for the home's value, that number can show instead, with no low and no high. Leave home values out of your file. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+
+## If a homeowner says it's too high or too low
+
+Tell them it's an estimate from county records, and point to the low and the high. For a real number, they need an appraisal or an agent who knows the area.

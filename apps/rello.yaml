@@ -59,6 +59,7 @@ roles:
 screens:
   - /apps
   - /broker
+  - /configurations/brand
   - /leads
   - /login
   - /mlo

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (prompt 340: Rallyroo's help, part 2)
+
+- Fourteen more guides: photo, logo, texts, booking hours, meeting types, calendar and trusted pros; loan corrections, a
+  homeowner who can't get in, one who refinanced elsewhere, sponsored agents, home values, common questions,
+  and an upload that didn't work. Every picture is still to come (`standIn: true`).
+- Rallyroo lists one more page: `/configurations/brand`.
+
 ## Unreleased (prompt 333, R-120, R-121: Rallyroo's help, part 1)
 
 - New app `rello` (Rallyroo Help): ten guides, five topics, ten words to know. Every plan is off sale, and every

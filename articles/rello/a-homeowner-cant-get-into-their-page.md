@@ -1,0 +1,77 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 28. Checked at The Home Scout 1faa1ddb: app/(owner)/[agentSlug]/home/auth/page.tsx:27-61 (every
+# message), :150-233 (the form), app/api/homeowner/auth/magic-link/route.ts:137-164 (the page answers the same for an address we
+# don't have), lib/auth/homeowner-session.ts:25-26 (24 hours, 30 days). Rello 7a14fc7d InvitesView.tsx, dashboard-words.ts.
+# KA 340: don't say Sent proves it went; don't say an unsubscribed person gets nothing. No email parts (KA 0621Z).
+title: A homeowner can't get into their page
+type: troubleshooting
+topic: homeowner-pages
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/leads?tab=home-insight]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  Send them a new link. A link works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
+  invites**. Press **Resend** on their row. They can also ask for a new link on the sign-in page.
+path: [Leads, Home Insight, Send page invites]
+shots:
+  - id: rallyroo.leads.invites
+    standIn: true
+  - id: rallyroo.homeowner-page.sign-in
+    standIn: true
+  - id: rallyroo.lead.record
+    standIn: true
+related:
+  - send-your-homeowners-their-pages
+  - what-your-homeowner-sees-and-the-monthly-email
+shortLink: cant-get-in
+---
+
+## What you see
+
+A homeowner tells you their link doesn't work, or they can't sign in. The page may say **Your sign-in link expired**.
+
+## Likely causes, in order
+
+1. The link is more than 24 hours old, or they've used it already.
+2. They're using a different email address from the one you have.
+3. The email went to their spam folder.
+4. They used only part of the link.
+
+## Fix it
+
+:::step{title="Check their email address" shot="rallyroo.lead.record"}
+<!-- No goTo: each lead's record has its own address. -->
+Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, press **Add**, type the right one and press **Add** again. Then press the star beside it. We send the link to the address whose star is filled in.
+:::
+
+:::step{title="Send a new link" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+On the **Home Insight** tab, press **Send page invites**. Find their row and press **Resend**. If they aren't in the list, open them in **Leads** and press **Resend** on the **Homeowner Hub** card.
+:::
+
+:::step{title="Ask them to look for it" shot="rallyroo.homeowner-page.sign-in"}
+Ask them to check their inbox and their spam folder. They should press the link in the newest email, within 24 hours.
+:::
+
+:::step{title="Or have them ask for one" shot="rallyroo.homeowner-page.sign-in"}
+<!-- No goTo: this is the homeowner's own page. -->
+On the sign-in page, they type their email in **Email address** and press **Send sign-in link**. It has to be the address you have for them.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- There is no password.
+- Once they're in, they stay signed in on that device for 30 days. After that, or on a new device, they need a new link.
+- The sign-in page doesn't tell them when we don't know their email address. If no link comes, check the address with them.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says "This link is for a different agent".
+Send them a new link and ask them to use that.
+
+### It says "That link doesn't look right".
+Part of the link is missing. Ask them to press it in the email instead of copying it.
+:::

@@ -1,0 +1,63 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 31 ("Manage the agents you sponsor": there is nothing in the app that ends a sponsorship, so the
+# title says what the screens do). Checked at Rello 7a14fc7d: realtor-prospects/RealtorProspectsContent.tsx (Active, Converted,
+# Dropped, search), lib/realtor-prospects/purpose-labels.ts:75-101, dashboard-words.ts whoseFilter and whose, homeowners.ts:236-250.
+title: See the agents you sponsor and their clients
+type: how-to
+topic: agents
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/team?tab=realtor-prospects, /leads?tab=home-insight]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  Go to **Team**, open **Realtor Prospects** and press **Converted** to see the agents you sponsor. To see their clients, go to
+  **Leads**, open **Home Insight** and press **Agents’ clients**.
+path: [Team, Realtor Prospects, Converted]
+shots:
+  - id: rallyroo.team.realtor-prospects-converted
+    standIn: true
+  - id: rallyroo.leads.agents-clients
+    standIn: true
+video: coming-soon
+related:
+  - sponsor-an-agent
+shortLink: your-agents
+---
+
+## Steps
+
+:::step{title="See your agents" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
+Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Converted**. These are the agents you {{term:sponsor}}.
+:::
+
+:::step{title="Find one agent" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
+Type a name or an email in **Search by name or email**. Press the agent to open their record.
+:::
+
+:::step{title="See their clients" shot="rallyroo.leads.agents-clients" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Agents’ clients**. The **Whose** column shows each client's agent.
+:::
+
+## What the filters mean
+
+- **All**: every homeowner page in your account.
+- **My borrowers**: the past borrowers you uploaded.
+- **Agents’ clients**: people your agents brought in.
+- **Bought**: people from a list you bought.
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
+- To stop sponsoring an agent, message us. There's no button for it.
+:::
+
+:::callout{kind="troubleshooting"}
+### An agent isn't under Converted.
+Press **Active** and look there. If they're on that list, open their record and press **Sponsor**. See [[sponsor-an-agent]].
+
+### It says "No homeowners match."
+None of your agents has added a client yet, or your search found no one. Clear the search box and look again.
+:::

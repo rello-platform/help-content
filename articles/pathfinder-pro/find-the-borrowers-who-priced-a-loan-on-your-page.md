@@ -8,6 +8,7 @@
 # HA-1081 (audit 32): the list holds 200, newest first (lib/pipeline-quotes.ts:24, :163-166).
 # Second read (328 amended), PathfinderPro 2c7e09bb: check-your-rate f22c7230 details-handler.js:147, :230-257, :379-381;
 # PipelineQuotesPanel.tsx:117-140, :229; api/pipeline/quotes/route.ts:24-32.
+# AUDIT 40 HA-1250: Text alerts phone shows only when gatewayOrigin is true (api/settings/alert-phone/route.ts:100).
 title: Find the borrowers who priced a loan on your page
 type: how-to
 topic: leads-pipeline
@@ -70,7 +71,7 @@ Call, text or email the borrower with the details on the card.
 :::callout{kind="good-to-know"}
 - A borrower shows here once they give their name, email and phone to get their quote details.
 - If a borrower asks again, you may see a second card for them.
-- You can get an email when a borrower asks for their details, and a text to your **Text alerts phone**, or to the **Phone** on your profile if you haven't saved one. Both are in **Settings & Billing**, on the **My Profile** tab. Not every quote sends an alert, so check **Quotes** often.
+- You can get an email and a text when a borrower asks for their details. The text can go to your **Text alerts phone**, if you have that box and saved a number in it. If not, it can go to the **Phone** on your profile. Look in **Settings & Billing**, on the **My Profile** tab. Not every quote sends an alert, so check **Quotes** often.
 - Borrowers from your page also show under **In-Flight**. To see only them, choose **Check Your Rate quotes** in the **Any source** menu.
 :::
 

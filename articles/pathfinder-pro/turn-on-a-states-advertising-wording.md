@@ -5,6 +5,7 @@
 # = everyone; more than one = the reader's own state). The email signature has its own Legal wording (PathfinderPro signature-rules.ts:598-).
 # Check Your Rate quotes print none of it: Home Scout sends it (api/public/scenario/route.ts:336-347), but its card (find-your-rate/scenario-card.ts,
 # recommendation-card-html.ts:148) and check-your-rate f22c7230 (0 files name stateBlock) never read it. Filed as DISCOVERED-HS; if fixed, change this guide.
+# AUDIT 40 HA-1251: Full has no Get Started page (PathfinderPro gateway/route-map.ts:191-196); its editor is Home Scout's Licensing & contact (gateway/identity-editor-link.ts:9-16, Home Scout AdminShell.tsx:51).
 title: Turn on a state's advertising wording
 type: how-to
 topic: account-settings
@@ -14,9 +15,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Get Started**, then **Add your Licensing Info and Logo**. Under **State advertising disclosures**, tick the
-  state and fill in what it asks for. When its line starts with **Ready**, press **Save changes**. Only Illinois, Texas,
-  New York, Utah and Idaho are listed.
+  On Signature, Rates, Check Your Rate and Check Your Rate Team, open **Get Started**, then **Add your Licensing Info and
+  Logo**. On Full PathfinderPro, open **Licensing & contact** in Home Scout. Under **State advertising disclosures**,
+  tick the state and fill in what it asks for. When its line starts with **Ready**, press **Save changes**.
 path: [Your name, Get Started, Add your Licensing Info and Logo, State advertising disclosures]
 video: coming-soon
 related:
@@ -37,11 +38,11 @@ shortLink: state-wording
 ## Steps
 
 :::step{title="Open your licensing page" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Scroll to **State advertising disclosures**.
+On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
 :::
 
 :::step{title="Tick the state" goTo="/dashboard/setup/identity" guide="section:identity"}
-Tick each state where you advertise to borrowers. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
+Tick each state where you advertise to borrowers. Only Illinois, Texas, New York, Utah and Idaho are listed. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
 :::
 
 :::step{title="Fill in what it asks for" goTo="/dashboard/setup/identity" guide="section:identity"}

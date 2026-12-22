@@ -8,6 +8,7 @@
 # compliance/gate.ts:120-124), so a Team member saves their own; nothing owner-only.
 # Checked again at c83804f2 (prompt 328): the state wording follows State advertising disclosures (Home Scout IdentityEditorClient.tsx:764-790), not the licensed states.
 # Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb IdentityEditorClient.tsx:598-637 (a state that still needs a detail shows no wording).
+# AUDIT 40 HA-1251: Full has no Get Started page (PathfinderPro gateway/route-map.ts:191-196); its editor is Home Scout's Licensing & contact (gateway/identity-editor-link.ts:9-16, Home Scout AdminShell.tsx:51).
 title: Can I show rates in states I'm not licensed in?
 type: faq
 topic: rates
@@ -28,6 +29,6 @@ shortLink: faq-states
 
 ## More
 
-- To add a state's wording, go to **Get Started** and open **Add your Licensing Info and Logo**. Under **State advertising disclosures**, turn on each state you advertise in. Fill in anything the state's line says it needs. When the line starts with **Ready**, press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho need it. See [[turn-on-a-states-advertising-wording]].
+- To add a state's wording on {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} or {{plan:check-your-rate-team}}, go to **Get Started** and open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Under **State advertising disclosures**, turn on each state you advertise in. Fill in anything the state's line says it needs. When the line starts with **Ready**, press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho are listed. See [[turn-on-a-states-advertising-wording]].
 - A state you don't turn on still gets quotes.
 - Save the states you're licensed in on the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].

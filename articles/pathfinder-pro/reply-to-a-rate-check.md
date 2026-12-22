@@ -6,6 +6,7 @@
 # Open the borrower opens Pre-Approval, a sample on these plans (route-map.ts:117, pre-approval/page.tsx:159), so it is explained, not a step.
 # "Reply" joined HOW_TO_VERBS (src/schema.ts:85) in this PR. The build refuses ?tab=rate_checks (its path rule has no
 # underscore), so only the first step has a "take me there", to Pipeline.
+# AUDIT 40 HA-1252: "Quote link sent" reads pricingOutcome alone (gateway/rate-check/texts-copy.ts:259-265), written before the text goes (Rello rate-check/professional-sms.ts:893-901).
 title: Reply to a rate check
 type: how-to
 topic: leads-pipeline
@@ -38,7 +39,7 @@ Click your name in the top right corner and choose **Pipeline (Quotes)**. On Sig
 :::
 
 :::step{title="Find one that needs you"}
-Look for **New** under **Status**. Under **What went back**, **Handed to you** means the agent got no rate, and it says why. **Quote link sent** means they got one.
+Look for **New** under **Status**. Under **What went back**, **Handed to you** means the agent got no rate, and it says why. **Quote link sent** means we found a rate. It doesn't confirm the agent got the text.
 :::
 
 :::step{title="Open it and read the texts"}
@@ -46,7 +47,7 @@ Press **Open**. **Scenario** shows the loan the agent asked about. A detail mark
 :::
 
 :::step{title="Send your answer"}
-Under **Handle it**, type your answer in **Reply from here** and press **Send**. The agent gets your exact words. You can also press **Call** or **Text from my phone**.
+Under **Handle it**, type your answer in **Reply from here** and press **Send**. We send your exact words. You can also press **Call** or **Text from my phone**.
 :::
 
 :::step{title="Close it when you're done"}

@@ -6,6 +6,7 @@
 # Team: borrowers' estimates read the company's rows (Home Scout lib/fee-sheet/estimate-door.ts sends no agentId).
 # The screen says "No state can publish a total until these are entered" with nothing saved; standard fees still give one (APP WORDING).
 # Title: "Enter" isn't in HOW_TO_VERBS (src/schema.ts:85), so it starts with "Add".
+# AUDIT 40 HA-1253, HA-1255: states listed = licensed or already holding a row (lib/fees/market-fees.ts:258-278); the borrower's list of missing fees is one of four no-total states (check-your-rate src/ui/closing-costs.js:91-125).
 title: Add your closing costs
 type: how-to
 topic: check-your-rate
@@ -31,7 +32,7 @@ shortLink: closing-costs
 - You need Check Your Rate: as your plan, as {{plan:check-your-rate-team}}, or added to Signature or Rates.
 - Have every fee ready before you save the first one. After your first saved fee, no standard fee fills a gap. In some states you can lose the total even with every fee entered. A cost you can't enter, such as recording, may have no price there yet.
 - On {{plan:check-your-rate-team}}, the account owner does this. Borrowers see the owner's fees on every loan officer's page.
-- Save your licensed states first. The page lists a state only after someone in your company is licensed there. See [[save-your-nmls-and-licensed-states]].
+- Save your licensed states first. The page lists each state where someone in your company is licensed. You also see states with fees already saved. See [[save-your-nmls-and-licensed-states]].
 :::
 
 ## Steps
@@ -83,11 +84,11 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 - **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one that isn't on your list.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
 - Does a fee change by loan type? Press **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and press **Add**. It saves right away.
-- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, press **Remove** on it too. One saved fee left behind keeps standard fees off.
+- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, press **Remove** on it too. One saved fee left behind keeps standard fees off. If every box is blank and standard fees haven't come back, message us.
 :::
 
 :::callout{kind="troubleshooting"}
-### Borrowers see no total.
+### Borrowers see no total, and a list of missing fees.
 A fee is missing. Look for **Incomplete** under your company fees and under that state. If both say **Complete**, a cost you don't enter, such as recording, may have no price in that state yet. If it lasts, message us with the state.
 
 ### It says "No states yet."

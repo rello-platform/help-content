@@ -3,6 +3,8 @@
 # settings/AlertPhoneField.tsx:60-130 (the box, Save, Clear, the errors). The saved line names the hub, so it isn't quoted.
 # Which number a text goes to: Rello lib/agents/officer-alert-phone.ts (the alert phone, else the public phone).
 # Not to the number agents text for a rate check: Rello lib/rate-check/professional-sms.ts:677-682.
+# AUDIT 40 HA-1250, HA-1251: the box shows only when the company's gatewayOrigin is true (api/settings/alert-phone/route.ts:100, AlertPhoneSection.tsx:54-77);
+# without a private number the text can go to the public phone (Rello officer-alert-phone.ts:46-51). Full's menu says Settings (gateway/route-map.ts:478-490).
 title: Set the phone we text when a borrower acts
 type: how-to
 topic: account-settings
@@ -12,8 +14,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Settings & Billing**, then the **My Profile** tab. Type your cell number in **Text alerts phone** and press
-  **Save**. We can text you there when a borrower acts. Borrowers don't see this number.
+  Open **Settings & Billing**, then the **My Profile** tab. If you see **Text alerts phone**, type your cell number there
+  and press **Save**. We can text you there when a borrower acts. Borrowers don't see this number.
 path: [Your name, Settings & Billing, My Profile, Text alerts phone]
 video: coming-soon
 related:
@@ -26,11 +28,11 @@ shortLink: text-alerts
 ## Steps
 
 :::step{title="Open My Profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing**. Choose the **My Profile** tab.
+Click your name in the top right corner and choose **Settings & Billing**. On {{term:Full PathfinderPro}}, choose **Settings** instead. Choose the **My Profile** tab.
 :::
 
 :::step{title="Type your cell number" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Find **Text alerts phone**. Type a US cell number with its area code.
+If you see **Text alerts phone**, type a US cell number with its area code. Some accounts don't have this box. If yours doesn't, check that **Phone** on the same tab is right. We can text that number.
 :::
 
 :::step{title="Save it" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
@@ -40,7 +42,7 @@ Press **Save**, under the box. This box doesn't save by itself. When it works, a
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Each loan officer with a login sets their own number.
+- Each loan officer with a login sets their own number, if they see the box.
 - The box can look empty when you come back, even with a number saved. To be sure, type the number and press **Save** again.
 - To change the number, type the new one and press **Save**. To take it away, press **Clear**.
 - With no number here, we can text the **Phone** on your profile instead.

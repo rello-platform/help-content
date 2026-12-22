@@ -2,6 +2,7 @@
 # Prompt 356, the ninth guide: no live guide covers My Profile (only the Text alerts phone box is named, in two).
 # Read at PathfinderPro 6d75a9ae: settings/page.tsx ProfileTab (the fields), :175-200 (saves half a second after the last change),
 # :340-355 (Saving..., Saved, Save failed), the "Phone not changed." note; brokerage/company-identity-wire.ts:39-56 (the owner-only line).
+# AUDIT 40 HA-1250, HA-1251: Text alerts phone only when gatewayOrigin is true (api/settings/alert-phone/route.ts:100); Full's menu says Settings (gateway/route-map.ts:478-490).
 title: Update your profile
 type: how-to
 topic: account-settings
@@ -12,7 +13,7 @@ lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
   Open **Settings & Billing**, then the **My Profile** tab. Change what you need, such as your name, title or phone. It
-  saves by itself a moment after you stop typing. Only **Text alerts phone** has its own **Save** button.
+  saves by itself a moment after you stop typing. Only **Text alerts phone**, if you see it, has its own **Save** button.
 path: [Your name, Settings & Billing, My Profile]
 video: coming-soon
 related:
@@ -25,7 +26,7 @@ shortLink: my-profile
 ## Steps
 
 :::step{title="Open My Profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing**. Choose the **My Profile** tab.
+Click your name in the top right corner and choose **Settings & Billing**. On {{term:Full PathfinderPro}}, choose **Settings** instead. Choose the **My Profile** tab.
 :::
 
 :::step{title="Change your details" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
@@ -39,7 +40,7 @@ Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- **Text alerts phone** doesn't save by itself. See [[set-your-text-alerts-phone]].
+- **Text alerts phone** doesn't save by itself. Some accounts don't have this box. See [[set-your-text-alerts-phone]].
 - **Brokerage License** is your company's NMLS number. Only the account owner can change it.
 - To save your NMLS numbers, logo and licensed states for your setup steps, see [[save-your-nmls-and-licensed-states]].
 - A new name here doesn't change the legal wording on a signature you've already made. See [[change-the-legal-wording-on-your-signature]].

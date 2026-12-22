@@ -5,6 +5,7 @@
 # address, the look, the widgets, Save). First save shows every widget: lib/hosted-rates/editor.ts:179-180; a later widget joins hidden.
 # One widget's page: rate-designer/AddToWebsiteStep.tsx:477-548, hosted-rates/ShareableRatesPage.tsx. Preview, Copy URL, Text it to me:
 # HostedRatesShareActions.tsx. Address rules and "This page has moved.": lib/hosted-rates/rules.ts, resolve.ts, save.ts:1-24.
+# AUDIT 40 HA-1254: the name's shape (Home Scout lib/hosted-rates/rules.ts:80-89); which plans keep the pages (PathfinderPro gateway/hosted-rates-plan.ts:38-51).
 title: Make and share a page of your live rates
 type: how-to
 topic: rates
@@ -37,7 +38,7 @@ Click your name in the top right corner and choose **Rate Widget**. Press **+ Ra
 :::
 
 :::step{title="Choose your address" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Your rates page address**, keep the name in the box or type your own. Use 3 to 63 lowercase letters, numbers or hyphens. Wait for **✓ That name is free.** If you already use the name, it says **✓ That name is yours.** Your address ends in .currentrates.app.
+Under **Your rates page address**, keep the name in the box or type your own. Use 3 to 63 lowercase letters, numbers or hyphens. Start and end with a letter or a number. Wait for **✓ That name is free.** If you already use the name, it says **✓ That name is yours.** Your address ends in .currentrates.app.
 :::
 
 :::step{title="Set the look" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -79,7 +80,7 @@ Press **Copy URL**, or **Preview** to look first.
 - A widget you make later starts hidden on your main page. Open **+ Rates Page**, tick it and press **Save**.
 - **Changing an address:** someone who opens your old link sees "This page has moved." and a link to your main page. For your main address, that lasts 12 months. Send people the new link.
 - **To turn off one widget's page,** open **Shareable rates page** and press the switch beside **Page is on**.
-- Your pages stop showing if you leave the {{plan:rates}} plan.
+- Your pages stop showing if your plan ends, or if you switch to {{plan:signature}}, {{plan:check-your-rate}} or {{plan:check-your-rate-team}}.
 :::
 
 :::callout{kind="troubleshooting"}

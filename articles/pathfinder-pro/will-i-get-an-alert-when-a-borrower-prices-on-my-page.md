@@ -7,7 +7,8 @@
 # listed for the KA. Shown once the borrower gives name, email and phone: ★9 :50.
 # Checked again at c83804f2 (prompt 328): the app says "you get a text" (upgrade-sales/copy.ts:44) and asks for the number in Text alerts phone (settings/AlertPhoneField.tsx:89-90); the hub sends it.
 # "Send me the details" posts to Home Scout's contact door with no `kind`, so it sends signal.tool.contact-form.submitted, not
-# text-quote.submitted (Home Scout api/embed/contact/submit/route.ts:228-231, :480 @ 1faa1ddb). No hours: they are the account's setting.
+# text-quote.submitted (Home Scout api/embed/contact/submit/route.ts:228-231, :480 @ 1faa1ddb). The hub's contact-form entry
+# is email and text (Rello cta-treatment-config.ts:324-346 @ 9920c58f; KA yes, 261222). No hours: they are the account's setting.
 title: Will I get an alert when a borrower prices on my page?
 type: faq
 topic: leads-pipeline
@@ -17,8 +18,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "c83804f2"
 quickAnswer: >-
-  Yes, you can get a text when a borrower asks for their quote details. Save your cell number in **Text alerts
-  phone**, in **Settings & Billing** on the **My Profile** tab. Not every quote sends a text, so check **Quotes** often.
+  Yes, you can get an email and a text when a borrower asks for their quote details. For the text, save your cell number
+  in **Text alerts phone**, in **Settings & Billing** on the **My Profile** tab. Not every quote sends an alert, so check
+  **Quotes** often.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
 shortLink: faq-quote-alert
@@ -26,7 +28,7 @@ shortLink: faq-quote-alert
 
 ## More
 
-- Not every quote sends a text, so check **Quotes** often.
+- Not every quote sends an alert, so check **Quotes** often.
 - A text that would come at night waits until morning.
 - Every borrower who gives their name, email and phone shows in **Pipeline** under **Quotes**, newest first.
 - On Check Your Rate Team, each loan officer sees the quotes from their own page.

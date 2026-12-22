@@ -2,6 +2,7 @@
 # FACTS-PFP-HELP-261209 H-9 (§2B card 5, Custom Assumptions). Labels checked at PathfinderPro origin/main 3648dc36.
 # "Pick lender" is left out on purpose: FACTS §2B asks the PFP owner to confirm what it changes before an article says.
 # The category tab names come from @rello-platform/rate-types, not PFP, so the article doesn't quote them.
+# HA-1080 (audit 32): the warning's own words, RateTypeCoverageSection.tsx:461-463.
 title: Give a loan type its own sample borrower
 type: how-to
 topic: rates
@@ -69,7 +70,7 @@ Press **Match all to Default**. A warning names any loan types your default does
 :::
 
 :::step{title="Confirm" shot="pfp.my-rates.match-all-confirm" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Press **Proceed**. Your default is copied to every loan type it fits.
+Press **Proceed**. Your default is copied to every loan type it fits. If one of them already had its own values, they are overwritten.
 :::
 
 ## More about this

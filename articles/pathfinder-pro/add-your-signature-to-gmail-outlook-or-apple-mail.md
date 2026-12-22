@@ -3,6 +3,7 @@
 # checked at PathfinderPro origin/main 3648dc36 (CopyPanel.tsx:62-99). The mail-app steps have no picture (R-69 C):
 # PathfinderPro can't shoot another company's app, so the step text carries them.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
 title: Add your signature to Gmail, Outlook or Apple Mail
 type: how-to
 topic: email-signature
@@ -83,5 +84,5 @@ Gmail keeps a copy of pictures for a few minutes, so a change can take a little 
 The signature is selected for you instead. Press Ctrl+C, or Cmd+C on a Mac, to copy it. Then paste it into your mail app.
 
 ### It says my NMLS number is missing.
-Nothing was copied. Add your NMLS numbers in your licensing settings, then press **Copy signature** again.
+Nothing was copied. Add your NMLS numbers in your licensing settings, then press the copy button again.
 :::

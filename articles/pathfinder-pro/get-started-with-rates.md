@@ -2,6 +2,7 @@
 # FACTS-PFP-HELP-261209 ★2 (§1.3, §1.4). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 # Checked again at c83804f2 (prompt 328): eight steps, eleven with Check Your Rate added (setup-progress.ts:205-212). Lenders need a saved sample borrower (lender-activation-gate.ts:33-83). The website step reads a saved widget (setup-progress.ts:519-533).
+# HA-1080 (audit 32): Match all to Default only opens the warning; Proceed copies (RateTypeCoverageSection.tsx:242-275, :448-475).
 title: Get started with Rates
 type: getting-started
 topic: rates
@@ -88,7 +89,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**, to use your sample borrower for every loan type it fits.
+Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**. Read the warning, then press **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}

@@ -1,5 +1,6 @@
 ---
 # FACTS-PFP-HELP-261209 H-1 (§2A). Labels checked at PathfinderPro origin/main 3648dc36.
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
 title: Create and design your email signature
 type: how-to
 topic: email-signature
@@ -75,7 +76,7 @@ Press **Next: Banner**. A banner is a short note at the bottom of your signature
 :::
 
 :::step{title="Copy it into your email" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Add to Email**, then press **Copy signature**. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Press **Next: Add to Email**, then press **Copy signature**, or **Copy again** if you've copied it before. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this

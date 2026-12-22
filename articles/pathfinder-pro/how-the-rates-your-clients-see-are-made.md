@@ -4,6 +4,8 @@
 # Left out until the PFP owner confirms (FACTS §2B): whether "Pick lender" narrows the public rate, and the state and
 # unit-count note. The APR fee amount is left out: fee setup is a Full PathfinderPro screen.
 # Checked again at c83804f2 (prompt 328): the reprice line is out (KA, 261222); see what-late-….
+# HA-1079, HA-1082, HA-1083 (audit 32): shop-rate-type-admission.ts:36-37 (no sheet APR: passed over), effective-rates.ts:2614-2625
+# (picked, no APR), heloc-advertised.ts:181-199 (a line's own words), cross-lender-best.ts:866-893 (lender-paid nearest zero; borrower-paid par, then added).
 title: How the rates your clients see are made
 type: explainer
 topic: rates
@@ -58,7 +60,12 @@ Each lender adds or takes off {{term:points}} for the credit score, the down pay
 
 ## 5. One rate is picked for each lender
 
-For each lender, the rate shown is the one whose final price is closest to zero points. Any cost or credit left over shows as points.
+How you're paid decides which of a lender's rates is picked:
+
+- {{term:Lender-paid}}: the rate whose final price, with your pay added, is closest to zero points.
+- {{term:Borrower-paid}}: the lender's {{term:par}} rate. Then the lender's price changes and your fee are added as points.
+
+Any cost or credit left over shows as points.
 
 ## 6. The best lender wins
 
@@ -66,7 +73,14 @@ Every lender you turned on competes on every loan type. The winner has the lowes
 
 ## 7. The APR is worked out
 
-The {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply. A loan with no APR doesn't show a rate. It shows "Contact for pricing" instead.
+For a regular loan, the {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply.
+
+We don't show your own rate without its APR:
+
+- If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average.
+- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" instead.
+
+A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
 
 ## 8. When none of your lenders price a loan
 
@@ -78,7 +92,9 @@ Your own screens fill in the national {{term:Market average|market average}} for
 
 ## 10. What your clients read under a rate
 
-Under each rate, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. When your company name is saved, it ends with "This estimate is from" and your company's name.
+For a regular loan, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. When your company name is saved, it ends with "This estimate is from" and your company's name.
+
+A home equity line has its own words. They name the credit line and its fees.
 
 ## 11. Every state
 
@@ -91,7 +107,7 @@ No state filter applies. Your lenders are licensed in all states, so your rates 
 
 :::callout{kind="troubleshooting"}
 ### A rate says "Contact for pricing."
-There is no rate we can show for that loan right now. Often a lender has no pay set. Or your sample borrower puts less than 20% down on a conventional loan, so we can't work out the APR. Check your pay and your sample borrower's down payment. See [[a-rate-says-contact-for-pricing]].
+There is no rate we can show for that loan right now. Often a lender has no pay set. Or the borrower for a conventional loan puts less than 20% down, so we can't work out the APR. Check your pay, then the down payment for that loan type. See [[a-rate-says-contact-for-pricing]].
 
 ### A rate says "Market average."
 No lender you turned on priced that loan type. Turn on more lenders, or give that loan type its own borrower under Custom Assumptions.

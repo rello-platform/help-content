@@ -3,6 +3,7 @@
 # 1fc4004b: ES/CopyPanel.tsx:122-124, :154, :467, :520-548 ("Save your changes first, then copy.", gaps line, manual
 # copy line, "Try again"), signature/install-html.ts:69, :92-93 (gap labels), ES/refusal.ts:5 and
 # SignatureEditor.tsx:735, :980 (the refusal sentence and its Go to button), identity-editor-link.ts:36-41.
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
 title: My signature won't copy
 type: troubleshooting
 topic: email-signature
@@ -13,7 +14,7 @@ lastChecked: "2026-12-22"
 checkedAt: "c83804f2"
 quickAnswer: >-
   Read the line under the Copy button. It names what stopped the copy: a change that didn't save, a missing NMLS
-  number, or your browser. Fix that, then press **Copy signature** again.
+  number, or your browser. Fix that, then press the button again.
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
@@ -57,7 +58,7 @@ If your browser blocked the copy, the signature below the button is already sele
 :::
 
 :::step{title="Copy again" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Copy signature** again. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Press **Copy signature**, or **Copy again** if you've copied it before. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this

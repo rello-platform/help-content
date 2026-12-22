@@ -9,6 +9,7 @@
 # and PageAddressField.tsx:127 ("Save", the web address), check-your-rate/ApplyLinkField.tsx:161-163 ("Save", apply-now link).
 # R-47: a Check Your Rate Team member's sample borrower saves to their own login (MyRatesSimple.tsx:56-59: only the
 # lender cards are the owner's).
+# HA-1077 (audit 32): the three drafts in the page editor, AddressBox.tsx:176, ApplyLinkField.tsx:161, PageAddressField.tsx:113.
 title: Do I need to press Save?
 type: faq
 topic: account-settings
@@ -18,8 +19,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "c83804f2"
 quickAnswer: >-
-  Not on Email Signature or in the Check Your Rate page editor. They save each change by themselves. Forms with their
-  own button, like **Save borrower** on My Rates and **Save your licensing**, save only when you press it.
+  Not on Email Signature, which saves each change by itself. Most of the Check Your Rate page editor does too. But your
+  web address, your apply-now link and an extra page's address each have their own **Save** button. So do other forms,
+  like **Save borrower** on My Rates. They save only when you press it.
 related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates
@@ -30,5 +32,5 @@ shortLink: faq-save
 ## More
 
 - On Email Signature, the top of the editor says **All changes saved** once your change is in. See [[create-and-design-your-email-signature]].
-- In the Check Your Rate page editor, your web address and your **Apply-now link** each have their own **Save** button.
+- In the Check Your Rate page editor, press **Save** after you type a web address, an **Apply-now link** or an extra page's address. If you leave without pressing it, the change is lost.
 - On Check Your Rate Team, a loan officer saves their own sample borrower the same way.

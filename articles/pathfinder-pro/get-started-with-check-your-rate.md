@@ -2,6 +2,8 @@
 # FACTS-PFP-HELP-261209 ★3 (§1.3, §1.4, §2C). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 # Checked again at c83804f2 (prompt 328): nine steps since Enter your closing costs joined (setup-progress.ts:213-221, step-ids.ts:45-59); it is not required (:67-74). No "›" on the list (get-started.test.tsx:374).
+# HA-1077 (audit 32): AddressBox.tsx:176, ApplyLinkField.tsx:161 and PageAddressField.tsx:113 keep a draft until Save.
+# HA-1080: Match all to Default only opens the warning; Proceed copies (RateTypeCoverageSection.tsx:242-275, :448-475).
 title: Get started with Check Your Rate
 type: getting-started
 topic: check-your-rate
@@ -87,7 +89,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**.
+Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**. Read the warning, then press **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
@@ -117,7 +119,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
 - **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing.
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
-- Every change saves as you go. There is no Save button in the page editor.
+- Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 

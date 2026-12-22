@@ -12,6 +12,7 @@
 # Checked again at c83804f2 (prompt 328): the reprice words are out (KA, 261222). Only the retired per-tenant path sets
 # that state (rate-sheets/ingest.ts:2820); the platform path has no writer (rate-sheet-freshness-aging.ts:54-62). The id
 # and address stay as they are.
+# HA-1079 (audit 32): the picked rate's APR (effective-rates.ts:2614-2625); a Market average row shows a rate with no APR.
 title: What "Late", "Market average" and "Contact for pricing" mean
 type: explainer
 topic: rates
@@ -58,7 +59,7 @@ Late is only a warning. The lender's last sheet keeps pricing your rates for up 
 
 {{app}} won't show a rate it can't stand behind. Common reasons:
 
-- The loan has no {{term:APR}}. No APR means no rate.
+- We picked a lender's rate, but we can't work out its {{term:APR}}. We don't show your own rate without one.
 - A lender has no pay saved.
 - The loan is a fixed second mortgage, or a home equity line {{app}} can't show the full disclosure for.
 

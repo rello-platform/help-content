@@ -5,6 +5,7 @@
 # Open. Where a new-lead alert comes from is not stated (FACTS §2C: PathfinderPro sends none; owner to confirm).
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 # Checked again at c83804f2 (prompt 328): the text to the officer: upgrade-sales/copy.ts:44, settings/AlertPhoneField.tsx:89-90; Check Your Rate quotes is a choice in the Any source filter (PipelineClient.tsx:679-695).
+# HA-1081 (audit 32): the list holds 200, newest first (lib/pipeline-quotes.ts:24, :163-166).
 title: Find the borrowers who priced a loan on your page
 type: how-to
 topic: leads-pipeline
@@ -49,7 +50,7 @@ Click your name in the top right corner. Choose **Pipeline (Quotes)**. On the {{
 :::
 
 :::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
-Press **Quotes**. Your newest quote is at the top.
+Press **Quotes**. Your newest quote is at the top. The tab lists your 200 most recent quotes.
 :::
 
 :::step{title="Read the quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="section:test-quote"}

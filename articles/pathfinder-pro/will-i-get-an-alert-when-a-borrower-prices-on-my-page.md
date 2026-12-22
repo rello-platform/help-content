@@ -9,6 +9,8 @@
 # "Send me the details" posts to Home Scout's contact door with no `kind`, so it sends signal.tool.contact-form.submitted, not
 # text-quote.submitted (Home Scout api/embed/contact/submit/route.ts:228-231, :480 @ 1faa1ddb). The hub's contact-form entry
 # is email and text (Rello cta-treatment-config.ts:324-346 @ 9920c58f; KA yes, 261222). No hours: they are the account's setting.
+# HA-1081 (audit 32): the list holds 200 (lib/pipeline-quotes.ts:24, :163-166); a text waits for the account's own quiet hours, or isn't sent (Rello
+# hotCtaAlert.ts:1100-1116, :1198-1273 @ 9920c58f).
 title: Will I get an alert when a borrower prices on my page?
 type: faq
 topic: leads-pipeline
@@ -29,7 +31,7 @@ shortLink: faq-quote-alert
 ## More
 
 - Not every quote sends an alert, so check **Quotes** often.
-- A text that would come at night waits until morning.
-- Every borrower who gives their name, email and phone shows in **Pipeline** under **Quotes**, newest first.
+- A text may wait until your quiet hours end.
+- A borrower who gives their name, email and phone shows in **Pipeline** under **Quotes**. It lists your 200 most recent quotes, newest first.
 - On Check Your Rate Team, each loan officer sees the quotes from their own page.
 - See [[find-the-borrowers-who-priced-a-loan-on-your-page]] for what each quote shows.

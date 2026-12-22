@@ -183,12 +183,10 @@ describe("record: masks inside an iframe with scripts off (maskFrames)", () => {
   });
 });
 
-describe("record: prompt 401 (HA-1470): a video frame is thrown away when something came after the look", () => {
+describe("record: prompt 401 (HA-1470): what comes after the look is in no video frame", () => {
   for (const [what, path, mask, why] of [
     ["a frame that comes with a figure", "/frame-comes", [], /iframe "Late" holds 1 data-help-mask element/],
     ["a figure that comes in a frame that was there", "/frame-fills", [], /iframe "Late" holds 1 data-help-mask element/],
-    ["a frame that comes with nothing to mask", "/frame-plain", [], /iframe "Late" came or was replaced/],
-    ["a masked thing the page draws again", "/mask-remade", ["#figure"], /the page drew #figure again/],
   ] as const) {
     // One frame long, so no later look can find it.
     test(`${what}: the step fails and leaves no frame`, async () => {

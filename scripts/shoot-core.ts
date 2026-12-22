@@ -1461,22 +1461,14 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
  * Prompt 365: a figure is never captured open because nobody named its frame. Every frame of the page that is not one of
  * `masked` is looked into, frames inside frames included; one that holds a [data-help-mask] fails the capture and is
  * named, and so does one that can't be read (not known to be empty). A frame that has gone by then shows nothing.
- *
- * HA-1470: looked into before the masks go on, and `again` after the picture. The first look leaves a watch in each frame, so
- * the second also finds a frame that came or got a new document in between, and a figure that came and went.
  */
-async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[], again = false): Promise<void> {
+async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promise<void> {
   for (const f of page.frames()) {
     if (f === page.mainFrame() || masked.includes(f)) continue;
     let name = `the frame at ${f.url()}`;
     let held = 0;
-    let since: string | null = null;
     try {
-      const el = await f.frameElement();
-      const title = await el.getAttribute("title");
-      await el.dispose();
-      name = title ? `the iframe "${title}"` : `an iframe with no title (${f.url()})`;
-      since = again ? await f.evaluate(readWatch, { key: WATCH_KEY, sel: MASK_EVERY_KIND }) : await f.evaluate(leaveWatch, WATCH_KEY);
+      name = await nameOf(page, f);
       held = await f.locator(MASK_EVERY_KIND).count();
     } catch (err) {
       if (f.isDetached()) continue;
@@ -1487,62 +1479,112 @@ async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[], again 
         `${name} holds ${held} data-help-mask element${held === 1 ? "" : "s"} that would show unmasked: name the frame in the shot (a step with "frame": its title) or, for a video, in the scene's maskFrames`,
       );
     }
-    if (since !== null) throw new ShotFailure(`${name} ${since} while the picture was taken, so the picture may show what nobody covered`);
   }
 }
 
 const WATCH_KEY = "__helpShotWatch";
 type Watched = Record<string, { seen: MutationRecord[]; eye: MutationObserver } | undefined>;
 
-/** Runs in a frame: from now on, remember what is added and what is marked data-help-mask. */
-function leaveWatch(key: string): null {
-  const w = window as unknown as Watched;
-  w[key]?.eye.disconnect();
+/**
+ * Runs in the page and in every frame once the covers are on: from now on, remember every node and every word that changes. A
+ * frame with scripts off is told of no change, so each document also watches the frames it can reach; one that can't be reached
+ * and has scripts off can only change by being loaded again.
+ */
+function leaveWatch(key: string): void {
   const seen: MutationRecord[] = [];
   const eye = new MutationObserver((rs) => void seen.push(...rs));
-  eye.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-help-mask"] });
-  w[key] = { seen, eye };
+  const docs = [document];
+  for (const doc of docs) {
+    eye.observe(doc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-help-mask"] });
+    for (const f of doc.querySelectorAll("iframe")) if (f.contentDocument) docs.push(f.contentDocument);
+  }
+  (window as unknown as Watched)[key] = { seen, eye };
+}
+
+/** Runs where leaveWatch ran: where something changed since, by tag and the nearest id or data-help, never by its words; null when nothing did. */
+function readWatch(key: string): string | null {
+  const watch = (window as unknown as Watched)[key];
+  if (!watch) return "it came or was loaded again";
+  const changed = [...watch.seen, ...watch.eye.takeRecords()];
+  watch.eye.disconnect();
+  const places = changed.map((r) => {
+    const at = r.target.nodeType === Node.ELEMENT_NODE ? (r.target as Element) : r.target.parentElement;
+    const near = at?.closest("[id], [data-help]");
+    const named = near ? `<${near.tagName.toLowerCase()} ${near.id ? `id="${near.id}"` : `data-help="${near.getAttribute("data-help") ?? ""}"`}>` : null;
+    const place = !at ? "something since taken away" : near === at ? named : `<${at.tagName.toLowerCase()}>${named ? ` in ${named}` : ""}`;
+    return `${r.type === "characterData" ? "words" : r.type === "childList" ? "something added or removed" : "a data-help-mask mark"} in ${place ?? ""}`;
+  });
+  return places.length > 0 ? [...new Set(places)].slice(0, 3).join(", ") : null;
+}
+
+/** Runs in the page and every frame: takes the covers off again. */
+function uncover({ ids, attr }: { ids: string[]; attr: string }): void {
+  for (const id of ids) document.getElementById(id)?.remove();
+  document.querySelectorAll(`[${attr}]`).forEach((e) => e.removeAttribute(attr));
+}
+
+/** How a message names the page or one of its frames. */
+async function nameOf(page: Page, f: Frame): Promise<string> {
+  if (f === page.mainFrame()) return "the page";
+  const el = await f.frameElement();
+  const title = await el.getAttribute("title");
+  await el.dispose();
+  return title ? `the iframe "${title}"` : `an iframe with no title (${f.url()})`;
+}
+
+/** Why a picture just taken can't be kept, or null. The watches are read last: what the other looks no longer find has left a record. */
+async function changedUnder(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
+  await refuseUnmaskedFrames(page, frames);
+  for (const doc of [page.mainFrame(), ...frames]) {
+    if (!(await masksPainted(doc))) return `${await nameOf(page, doc)}: it was loaded again`;
+    for (const selector of shot.mask) {
+      const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);
+      if (open > 0) return `${await nameOf(page, doc)}: ${selector} was drawn again`;
+    }
+  }
+  for (const f of page.frames().reverse()) { // a frame before the page round it, to name the right one
+    const what = await f.evaluate(readWatch, WATCH_KEY);
+    if (what !== null) return `${await nameOf(page, f)}: ${what}`;
+  }
   return null;
 }
 
-/** Runs in a frame: what happened since leaveWatch, or null. A new document has no watch. */
-function readWatch({ key, sel }: { key: string; sel: string }): string | null {
-  const watch = (window as unknown as Watched)[key];
-  if (!watch) return "came or was replaced";
-  const figure = [...watch.seen, ...watch.eye.takeRecords()].some((r) => r.type === "attributes" || [...r.addedNodes].some((n) => n instanceof Element && (n.matches(sel) || n.querySelector(sel) !== null)));
-  return figure ? "held a data-help-mask element for a moment" : null;
-}
+/** R-142: how often a picture is taken before the page is said never to stand still. */
+const PICTURE_TRIES = 3;
 
 /**
- * HA-1470: the masks, the picture, then a second look, for the pictures and every frame of a video. The page can change after
- * the first look: `take`'s picture is thrown away and the capture fails when a frame came, went or was replaced, when a frame
- * that isn't masked holds a figure, or when the page drew again something the masks had covered.
+ * R-142: the masks, the picture, then a look at what happened under it, for the pictures and every frame of a video. The picture
+ * is kept only when, from the covers to that look, no node came or went and no words changed in the page or in any frame, no
+ * frame came, went or was loaded again, and nothing is open. It isn't asked what changed. Otherwise the picture is thrown away,
+ * the covers come off and it is taken again, PICTURE_TRIES times in all; then the capture fails and says what kept changing.
+ * The watches start when the covers are on, so nothing the tool adds is ever among the changes.
+ *
+ * `ready` gets the page ready for each picture (`again` after the first) and gives the frames to mask; `take` takes it.
  */
-export async function captureMasked(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[], take: () => Promise<Buffer>): Promise<{ png: Buffer; color: string }> {
-  const moved: string[] = [];
-  const came = (f: Frame): void => void moved.push(`a frame came (${f.url() || "empty"})`);
-  const went = (f: Frame): void => void moved.push(`a frame went (${f.url() || "empty"})`);
-  page.on("frameattached", came);
-  page.on("framedetached", went);
-  try {
-    const color = await paintMasks(list, page, shot, frames);
-    const png = await take();
-    await refuseUnmaskedFrames(page, frames, true);
-    for (const doc of [page.mainFrame(), ...frames]) {
-      const where = doc === page.mainFrame() ? "the page" : `the frame ${doc.url()}`;
-      // A document that can't answer has gone, and so has its mask style.
-      if (!(await masksPainted(doc).catch(() => false))) throw new ShotFailure(`${where} was loaded again between the mask and the picture`);
-      for (const selector of shot.mask) {
-        const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);
-        if (open > 0) throw new ShotFailure(`${where} drew ${selector} again between the mask and the picture, so it may show uncovered`);
-      }
+export async function captureMasked(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, ready: (again: boolean) => Promise<Frame[]>, take: () => Promise<Buffer>): Promise<{ png: Buffer; color: string; frames: Frame[] }> {
+  const why = new Set<string>();
+  for (let n = 1; n <= PICTURE_TRIES; n++) {
+    const frames = await ready(n > 1);
+    const moved: string[] = [];
+    const came = (f: Frame): void => void moved.push(`a frame came (${f.url() || "empty"})`);
+    const went = (f: Frame): void => void moved.push(`a frame went (${f.url() || "empty"})`);
+    page.on("frameattached", came);
+    page.on("framedetached", went);
+    try {
+      const color = await paintMasks(list, page, shot, frames);
+      // A frame that can't be watched has no watch to read, which throws the picture away.
+      for (const f of page.frames()) await f.evaluate(leaveWatch, WATCH_KEY).catch((err: unknown) => console.error(`[shoot] watching the frame at ${f.url()} failed: ${message(err)}`));
+      const png = await take();
+      const changed = await changedUnder(page, shot, frames).catch((err: unknown) => message(err));
+      if (changed === null && moved.length === 0) return { png, color, frames };
+      for (const w of [...(changed === null ? [] : [changed]), ...moved]) why.add(w);
+    } finally {
+      page.off("frameattached", came);
+      page.off("framedetached", went);
     }
-    if (moved.length > 0) throw new ShotFailure(`${moved.join(", ")} while the picture was taken, so the picture may show what nobody covered`);
-    return { png, color };
-  } finally {
-    page.off("frameattached", came);
-    page.off("framedetached", went);
+    for (const f of page.frames()) await f.evaluate(uncover, { ids: [MASK_STYLE_ID, MASK_FILTER_ID], attr: SHOT_MASK_ATTR }).catch((err: unknown) => console.error(`[shoot] uncovering the frame at ${f.url()} failed: ${message(err)}`));
   }
+  throw new ShotFailure(`the page changed under each of ${PICTURE_TRIES} pictures, so none is kept. What changed: ${[...why].join("; ")}`);
 }
 
 /**
@@ -1666,21 +1708,26 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
         throw new ShotFailure(message(err));
       });
     }
-    // R-49: a marker target below the fold is scrolled into view (and the page settles again after the scroll).
-    if (await bringMarkersIntoView(page, shot, size, width === "desktop" || local)) {
-      await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view", frames);
-    }
-    await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
-    // Prompt 345: a local shot's targets must be on the phone picture too, so they are looked for there and not kept.
-    const found = width === "desktop" || local ? await readMarkers(page, shot, size) : [];
-    const markers = width === "desktop" ? found : [];
-    await refuseOutlinesOverLabels(page, shot, markers, size);
     const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
-    const maskedFrames = await frames();
-    const { png, color } = await captureMasked(ctx.list, page, shot, maskedFrames, () => {
+    let markers: HelpMarker[] = [];
+    // Again for every picture: what changed under the last one may have moved a target.
+    const ready = async (again: boolean): Promise<Frame[]> => {
+      if (again) await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "a change under the picture", frames);
+      // R-49: a marker target below the fold is scrolled into view (and the page settles again after the scroll).
+      if (await bringMarkersIntoView(page, shot, size, width === "desktop" || local)) {
+        await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view", frames);
+      }
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
+      // Prompt 345: a local shot's targets must be on the phone picture too, so they are looked for there and not kept.
+      const found = width === "desktop" || local ? await readMarkers(page, shot, size) : [];
+      markers = width === "desktop" ? found : [];
+      await refuseOutlinesOverLabels(page, shot, markers, size);
+      return frames();
+    };
+    const { png, color, frames: maskedFrames } = await captureMasked(ctx.list, page, shot, ready, () => {
       stayOn("the last step");
       return page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
     });

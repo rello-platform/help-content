@@ -437,13 +437,11 @@ describe("pictures, markers and the manifest", () => {
     }
   });
 
-  describe("prompt 401 (HA-1470): a picture is thrown away when something came after the look", () => {
+  describe("prompt 401 (HA-1470): what comes after the look is in no picture", () => {
     const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
     for (const [what, path, mask, why] of [
       ["a frame that comes with a figure", "/frame-comes", [], /iframe "Late" holds 1 data-help-mask element/],
       ["a figure that comes in a frame that was there", "/frame-fills", [], /iframe "Late" holds 1 data-help-mask element/],
-      ["a frame that comes with nothing to mask", "/frame-plain", [], /iframe "Late" came or was replaced/],
-      ["a masked thing the page draws again", "/mask-remade", ["#figure"], /the page drew #figure again/],
     ] as const) {
       test(`${what}: no picture is written and the shot fails`, async () => {
         const run = await at(path, [...mask]);
@@ -452,6 +450,14 @@ describe("pictures, markers and the manifest", () => {
         assert.deepEqual(pictures(), []);
       });
     }
+
+    test("a frame that comes with nothing to mask, and a masked thing the page draws again: the next picture is right", async () => {
+      assert.equal((await at("/frame-plain")).code, 0);
+      assert.equal((await at("/mask-remade", ["#figure"])).code, 0);
+      const covered = pictures();
+      assert.equal((await at("/mask-remade?other", ["#figure"])).code, 0);
+      assert.deepEqual(pictures(), covered, "two rates make two pictures, so the rate shows");
+    });
 
     test("HA-1520: a late frame over a rate that used to be covered: the covered picture stays and the run fails", async () => {
       assert.equal((await at("/frame-before")).code, 0);

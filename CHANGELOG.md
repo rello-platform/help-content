@@ -28,9 +28,9 @@
   The Home Scout, and 2 are held.
 - The picture tool and the video recorder refuse a picture when an iframe they don't mask holds a `data-help-mask` element
   or can't be read, and name the iframe. Before, the figure showed and nothing was said (prompt 365).
-- The picture tool and the recorder look at the frames again after each picture, and throw it away when one came, went, was
-  replaced or holds an open figure. Before, a frame that came after the first look showed its rate, and could replace a
-  covered picture (prompt 401, HA-1470, HA-1520).
+- The picture tool and the recorder keep a picture only when nothing in the page or in any frame came, went or changed its words
+  while it was taken. They take it up to 3 times, then fail and say where the page kept changing. Before, a figure that came
+  after the masks could be in a picture, and could replace a covered one (prompt 401, R-142: HA-1470, 1520, 1540, 1541).
 - Where a picture was covered is remembered in `images/<app>/covers.json`, not guessed from its colours, so a cover put on,
   taken off or moved is always noticed, over pale words too (HA-1471, HA-1472). Each picture is written once at its next
   shoot. Readers get none of it.

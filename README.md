@@ -108,9 +108,12 @@ production or on a timer. Commit what it writes as a normal pull request.
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
   A masked canvas, picture, video, frame, SVG or form control is filled the same colour by an SVG filter, so its own
   painted content can't change the picture either.
-- **A second look after the picture** (prompt 401). The picture is thrown away and the shot, or the video's step, fails when a
-  frame came, went or was replaced while it was taken, when an iframe nobody masks holds a figure, or when the page drew a
-  masked thing again. The old picture stays. Run it again; if it fails twice the page never holds still there.
+- **Only a page that stands still is kept** (prompt 401, R-142). From the moment the masks are on until a look after the picture,
+  any node added or removed and any words changed, in the page or in any frame, throw the picture away; so does a frame that
+  comes, goes or is loaded again, and any figure left open. The masks then go on afresh and it is taken again, 3 times in
+  all. After that the shot, or the video's step, fails and says where the page kept changing, and the old picture stays.
+  A CSS animation, a caret or a spinner that only turns is no change. A value inside a component's own shadow root is neither
+  masked nor watched.
 - **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
   `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
 - **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).
@@ -122,6 +125,10 @@ production or on a timer. Commit what it writes as a normal pull request.
     change (prompt 365). It isn't listed either. Where each picture was covered is remembered in `images/<app>/covers.json`,
     by picture file (prompt 401): commit it with the pictures. A picture it doesn't know is written once. Only the picture tool
     reads it; it isn't in a bundle and isn't published.
+  - **If your branch has new pictures** (`covers.json`): 1. Merge main, then take your pictures again with the tool; each is
+    written once, because where the old one was covered isn't known. 2. Commit `images/<app>/covers.json` with the pictures and
+    the manifest. If it clashes in a merge, keep every line of both sides. 3. If you can't take them again now, change nothing:
+    a picture `covers.json` doesn't know is written at its next shoot.
   - The run prints one line per picture, `PICTURE <shotId> <width>: written (<why>)` or `: kept, N % changed`, and counts
     both in its last line.
   - The list holds this run's entries only. Files the manifest no longer names are deleted. On a full run, manifest

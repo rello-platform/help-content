@@ -418,6 +418,9 @@ async function centre(target: Locator): Promise<{ x: number; y: number }> {
   return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
 }
 
+/** R-142: a page that changed under a frame gets this long to finish before the frame is taken again. */
+const AFTER_CHANGE_MS = 200;
+
 async function placePointer(page: Page, at: { x: number; y: number }): Promise<void> {
   await page.evaluate(
     ([id, svg, x, y]) => {
@@ -654,11 +657,14 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         capture: async () => {
           // Before every frame: the picture runner's masks and hide list, in the page, the shot's frames and the scene's
           // named iframes.
-          const named = await framesTitled(page, sc.maskFrames ?? []);
-          const { png } = await captureMasked(opts.list, page, shot, [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)], async () => {
-            await placePointer(page, r.at);
-            return page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
-          });
+          let named: { title: string; frame: Frame }[] = [];
+          const ready = async (again: boolean): Promise<Frame[]> => {
+            if (again) await page.waitForTimeout(AFTER_CHANGE_MS);
+            named = await framesTitled(page, sc.maskFrames ?? []);
+            await placePointer(page, r.at); // before the covers: it adds a node the first time
+            return [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)];
+          };
+          const { png } = await captureMasked(opts.list, page, shot, ready, () => page.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
           for (const { title } of named) painted.add(title);
           const file = `f-${String(++n).padStart(4, "0")}.png`;
           writeFileSync(join(dir, file), png);

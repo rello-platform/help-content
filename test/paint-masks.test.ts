@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContext, type Frame, type Page } from "playwright";
-import { captureMasked, paintMasks, ShotFailure } from "../scripts/shoot-core.js";
+import { captureMasked, Codec, paintMasks, ShotFailure } from "../scripts/shoot-core.js";
 
 const TITLE = "Your signature, as it will look in an email";
 const srcdoc = (rate: string) =>
@@ -130,49 +130,156 @@ describe("prompt 365: a frame that holds a mask but isn't one the picture masks"
   });
 });
 
-describe("prompt 401 (HA-1470): what changes while the picture is taken", () => {
-  const FIGURE = "<p data-help-mask='rate'>6.250%</p>";
-  /** A page with one empty iframe; `during` runs in it just before the picture, `after` just after. */
-  const take = async (during: string, after = "", frames: Frame[] = [], mask: string[] = []) =>
-    captureMasked({ hide: [] }, page, { mask }, frames, async () => {
-      await page.evaluate(during);
-      const png = await page.screenshot({ type: "png" });
-      if (after !== "") await page.evaluate(after);
-      return png;
-    });
+describe("prompt 401 (R-142): what changes under a picture throws it away, and the next one is kept", () => {
   const INNER = `document.querySelector("iframe").contentDocument.body`;
   const ADD = `new Promise((done) => { const f = document.createElement("iframe"); f.id = "new"; f.onload = done; f.srcdoc = "<p>Hello</p>"; document.body.append(f); })`;
-  const start = () => page.setContent(`<p id="own">Your page</p><iframe title="Quiet"></iframe>`);
+  const load = (srcdoc: string) => `new Promise((done) => { const f = document.querySelector("iframe"); f.onload = done; f.srcdoc = ${srcdoc}; })`;
+  const start = () => page.setContent(`<p id="own">Your page</p><div data-help="menu"><b>Rates</b></div><iframe title="Quiet"></iframe>`);
+  /** Takes a picture with `during` run just before it and `then` just after, round the first `times`; gives how many were taken. */
+  const take = async (during: () => Promise<unknown>, then: () => Promise<unknown> = async () => undefined, o: { times?: number; frames?: Frame[]; mask?: string[] } = {}): Promise<number> => {
+    let n = 0;
+    await captureMasked({ hide: [] }, page, { mask: o.mask ?? [] }, async () => o.frames ?? [], async () => {
+      n += 1;
+      if (n > (o.times ?? 1)) return page.screenshot({ type: "png" });
+      await during();
+      const png = await page.screenshot({ type: "png" });
+      await then();
+      return png;
+    });
+    return n;
+  };
+  const js = (code: string) => (): Promise<unknown> => page.evaluate(code);
 
-  for (const [what, during, after, why] of [
-    ["a frame that came and went", ADD, `document.getElementById("new").remove()`, /a frame came .*a frame went/],
-    ["a frame that went", `document.querySelector("iframe").remove()`, "", /a frame went/],
-    ["a frame with a new document", `new Promise((done) => { const f = document.querySelector("iframe"); f.onload = done; f.srcdoc = "<p>Hello</p>"; })`, "", /the iframe "Quiet" came or was replaced/],
-    ["a figure that came and went", `${INNER}.innerHTML = "<div>${FIGURE}</div>"`, `${INNER}.innerHTML = ""`, /the iframe "Quiet" held a data-help-mask element for a moment/],
-    ["words that were a figure for a moment", `${INNER}.innerHTML = "<p>6.250%</p>"; ${INNER}.firstChild.setAttribute("data-help-mask", "rate")`, `${INNER}.firstChild.removeAttribute("data-help-mask")`, /held a data-help-mask element for a moment/],
-    ["the mask rules taken away", `document.getElementById("help-shot-mask-style").remove()`, "", /the page was loaded again/],
+  for (const [what, during, then] of [
+    ["a frame that came and went", ADD, `document.getElementById("new").remove()`],
+    ["a frame that went", `document.querySelector("iframe").remove()`, "0"],
+    ["a frame with a new document", load(`"<p>Hello</p>"`), "0"],
+    ["a node that came and went", `${INNER}.innerHTML = "<div><p>Hello</p></div>"`, `${INNER}.querySelector("p").remove()`],
+    ["words that changed and changed back", `document.getElementById("own").firstChild.data = "6.250%"`, `document.getElementById("own").firstChild.data = "Your page"`],
+    ["a mark taken off and put back", `document.getElementById("own").setAttribute("data-help-mask", "rate")`, `document.getElementById("own").removeAttribute("data-help-mask")`],
+    ["the mask rules taken away", `document.getElementById("help-shot-mask-style").remove()`, "0"],
   ] as const) {
-    test(`${what}: the picture is thrown away`, { timeout: 15_000 }, async () => {
+    test(what, { timeout: 15_000 }, async () => {
       await start();
-      await assert.rejects(take(during, after), (err: unknown) => {
+      assert.equal(await take(js(during), js(then)), 2);
+    });
+  }
+
+  test("control: on a page that stands still the first picture is kept", { timeout: 15_000 }, async () => {
+    await start();
+    assert.equal(await take(js("0")), 1);
+  });
+
+  test("in a frame with scripts off that the page can reach, and in one inside it", { timeout: 15_000 }, async () => {
+    const inner = `<iframe sandbox='allow-same-origin' srcdoc='<p>Hello</p>'></iframe>`;
+    await page.setContent(`<iframe title="Outer" sandbox="allow-same-origin" srcdoc="<p>Hello</p>${inner}"></iframe>`);
+    await page.frameLocator("iframe").frameLocator("iframe").locator("p").waitFor();
+    for (const doc of [`document.querySelector("iframe").contentDocument`, `document.querySelector("iframe").contentDocument.querySelector("iframe").contentDocument`]) {
+      const words = (to: string) => js(`${doc}.querySelector("p").firstChild.data = "${to}"`);
+      assert.equal(await take(words("6.250%"), words("Hello")), 2, doc);
+    }
+  });
+
+  test("a masked frame that is loaded again; the new picture has its covers", { timeout: 15_000 }, async () => {
+    const frame = await previewFrame("6.250%");
+    const covered = async () => assert.deepEqual(await frame.locator("[data-help-mask]").evaluateAll((els) => els.map((e) => getComputedStyle(e).color)), ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+    assert.equal(await take(js(load(`f.srcdoc.replace("Megan", "Morgan")`)), undefined, { frames: [frame] }), 2);
+    await covered();
+  });
+
+  test("a page that never stands still fails after 3, and says where, not what", { timeout: 15_000 }, async () => {
+    for (const [during, why] of [
+      [`document.getElementById("own").textContent = "6.250%"`, /^the page changed under each of 3 pictures, so none is kept\. What changed: the page: something added or removed in <p id="own">$/],
+      [`document.querySelector("b").firstChild.data = "6.250%"`, /: the page: words in <b> in <div data-help="menu">$/],
+      [`${INNER}.innerHTML = "<p>6.250%</p>"`, /: the iframe "Quiet": something added or removed in <body>$/],
+      [ADD, /: an iframe with no title \(about:srcdoc\): it came or was loaded again; a frame came/],
+    ] as const) {
+      await start();
+      await assert.rejects(take(js(during), undefined, { times: 9 }), (err: unknown) => {
         assert.ok(err instanceof ShotFailure, String(err));
         assert.match(err.message, why);
         return true;
       });
-    });
-  }
-
-  test("a masked frame that is loaded again is refused by its address", { timeout: 15_000 }, async () => {
-    const frame = await previewFrame("6.250%");
-    const again = `new Promise((done) => { const f = document.querySelector("iframe"); f.onload = done; f.srcdoc = f.srcdoc.replace("Megan", "Morgan"); })`;
-    await assert.rejects(take(again, "", [frame]), /the frame about:srcdoc was loaded again between the mask and the picture/);
+    }
   });
 
-  test("control: words that change in a frame, and a figure the page itself adds (the rules cover it), are no reason", { timeout: 15_000 }, async () => {
-    const pictureOf = async (rate: string): Promise<Buffer> => {
-      await start();
-      return (await take(`${INNER}.innerHTML = "<p>Hello</p>"; document.getElementById("own").innerHTML = "<b data-help-mask='rate'>${rate}</b>"`)).png;
+  test("the watch and the covers leave nothing listening on the page", { timeout: 15_000 }, async () => {
+    await start();
+    const before = [page.listenerCount("frameattached"), page.listenerCount("framedetached")];
+    await take(js(`document.getElementById("own").remove()`));
+    assert.deepEqual([page.listenerCount("frameattached"), page.listenerCount("framedetached")], before);
+  });
+});
+
+/**
+ * Any order of comings and goings, judged by the pixels alone: a figure is solid magenta until a cover takes its colours, so a
+ * kept picture with magenta in it shows a figure. A failure prints its seed; put it in FIRST with RUNS = 1 to see it again.
+ */
+describe("prompt 401 (R-142): in random order", () => {
+  const FIRST = 1;
+  const RUNS = 300;
+  const PAGE = `<!doctype html><style>body{margin:0;font:14px sans-serif}iframe{border:0;width:140px;height:60px}</style><p id="own">Your page</p><div id="spot"></div><iframe title="Named"></iframe><iframe title="Quiet"></iframe><script>
+var place = { page: function () { return document.getElementById("spot"); }, Named: function () { return document.querySelector("[title=Named]").contentDocument.body; }, Quiet: function () { return document.querySelector("[title=Quiet]").contentDocument.body; } };
+function act(what, where) {
+  var at = place[where](), last = at.querySelector(".box:last-of-type");
+  if (what === "rate" || what === "figure") at.insertAdjacentHTML("beforeend", "<div class='box'><b " + (what === "rate" ? "data-help-mask='rate'" : "class='figure'") + " style='background:#f0f;color:#f0f'>6.125%</b></div>");
+  else if (what === "remove figure") { if (last && last.firstChild) last.firstChild.remove(); }
+  else if (what === "remove box") { if (last) last.remove(); }
+  else document.getElementById("own").firstChild.data = what;
+}
+</script>`;
+  /** mulberry32: the same numbers from the same seed. */
+  const numbers = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  test(`${RUNS} orders of add, remove, change and wait: no picture that shows a figure is kept`, { timeout: 240_000 }, async () => {
+    const codec = await Codec.open(browser);
+    const shows = async (png: Buffer): Promise<boolean> => {
+      const { rgba } = await codec.encode(png);
+      for (let i = 0; i < rgba.length; i += 4) if ((rgba[i] ?? 0) > 200 && (rgba[i + 1] ?? 255) < 90 && (rgba[i + 2] ?? 0) > 200) return true;
+      return false;
     };
-    assert.ok((await pictureOf("6.250%")).equals(await pictureOf("7.875%")), "a rate shows");
+    const told = { kept: 0, thrown: 0, open: 0 };
+    for (let seed = FIRST; seed < FIRST + RUNS; seed++) {
+      const next = numbers(seed);
+      const one = <T,>(of: readonly T[]): T => of[Math.floor(next() * of.length)] as T;
+      const steps = Array.from({ length: 1 + Math.floor(next() * 6) }, () => {
+        const where = one(["page", "Named", "Quiet"] as const);
+        // A shot's own mask names nothing in a frame it doesn't name, so only a data-help-mask figure goes there.
+        const what = one(["rate", where === "Quiet" ? "rate" : "figure", "remove figure", "remove figure", "remove box", "6.125%", "Your page"] as const);
+        return { when: one(["ready", "before", "after", "wait"] as const), what, where, ms: Math.floor(next() * 60) };
+      });
+      const busy = 1 + Math.floor(next() * 3); // how many pictures it goes on under
+      await page.setContent(PAGE);
+      const named = await (await page.locator("[title=Named]").elementHandle())?.contentFrame();
+      assert.ok(named);
+      let n = 0;
+      const act = (when: string) => page.evaluate((now) => { for (const s of now) { const go = (window as unknown as { act: (a: string, b: string) => void }).act; if (s.when === "wait") setTimeout(go, s.ms, s.what, s.where); else go(s.what, s.where); } }, n > busy ? [] : steps.filter((s) => s.when === when || (when === "ready" && s.when === "wait")));
+      const shot = await captureMasked({ hide: [] }, page, { mask: [".figure"] }, async () => {
+        n += 1;
+        await act("ready");
+        return [named];
+      }, async () => {
+        await act("before");
+        const png = await page.screenshot({ type: "png" });
+        await act("after");
+        if (await shows(png)) told.open += 1;
+        return png;
+      }).catch((err: unknown) => {
+        assert.ok(err instanceof ShotFailure, `seed ${seed}: ${String(err)}`);
+        return null;
+      });
+      if (shot === null) told.thrown += 1;
+      else {
+        told.kept += 1;
+        assert.equal(await shows(shot.png), false, `seed ${seed}: a kept picture shows a figure. Steps: ${JSON.stringify(steps)}, busy under ${busy}`);
+      }
+    }
+    console.log(`# random order: ${told.kept} kept, ${told.thrown} given up, ${told.open} pictures taken with a figure showing`);
+    assert.ok(told.kept > RUNS / 10 && told.open > RUNS / 10, `the orders reach too little: ${JSON.stringify(told)}`);
   });
 });

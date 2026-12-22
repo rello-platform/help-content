@@ -75,7 +75,11 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /frame-comes  an iframe "Late" with an open rate is added, where /frame-before has the same rate in the page, covered;
  *   /frame-fills  the iframe "Late", there and empty from the start, gets its rate;
  *   /frame-plain  an iframe is added with nothing to mask in it;
- *   /mask-remade  the page draws #figure again, so the new one was never covered.
+ *   /mask-remade  the page draws #figure again, so the new one was never covered (`?other`: another rate).
+ * Prompt 401 (R-142), for test/still-page.test.ts:
+ *   /still   words of the page's own and an empty iframe "Quiet" where /frame-before has its covered rate; nothing moves;
+ *   /moving  what moves on a page that stands still: a field with the caret in it, a CSS animation, a spinner turned by CSS and
+ *            one turned by script. Typing in the field counts its characters.
  * Prompt 401 (HA-1471, HA-1472), covers the pictures' colours tell nothing about:
  *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
  *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
@@ -123,7 +127,15 @@ new IntersectionObserver(function (es, io) {
   "/frame-comes": `${WAIT_HEAD}<main>Your page</main>${lateFrame(LATE_RATE)}</body></html>`,
   "/frame-plain": `${WAIT_HEAD}<main>Your page</main>${lateFrame("Hello")}</body></html>`,
   "/frame-fills": `${WAIT_HEAD}<main>Your page</main><iframe title="Late" style="${LATE_PLACE}"></iframe>${ONCE_MASKED(`document.querySelector("iframe").contentDocument.body.innerHTML = "${LATE_RATE}";`)}</body></html>`,
-  "/mask-remade": `${WAIT_HEAD}<main><p id="figure">6.125%</p></main>${ONCE_MASKED('var p = document.createElement("p"); p.id = "figure"; p.textContent = "6.125%"; document.getElementById("figure").replaceWith(p);')}</body></html>`,
+  "/mask-remade": `${WAIT_HEAD}<main><p id="figure"></p></main><script>var rate = location.search ? "7.875%" : "6.125%"; document.getElementById("figure").textContent = rate;</script>${ONCE_MASKED('var p = document.createElement("p"); p.id = "figure"; p.textContent = rate; document.getElementById("figure").replaceWith(p);')}</body></html>`,
+  "/still": `${WAIT_HEAD}<main><p id="own">Your page</p></main><iframe title="Quiet" style="${LATE_PLACE}"></iframe></body></html>`,
+  "/moving": `${WAIT_HEAD}<style>@keyframes turn{to{transform:rotate(1turn)}}@keyframes glow{50%{opacity:.4}}.turn{width:24px;height:24px;border:4px solid #1d4ed8;border-top-color:transparent;border-radius:50%}</style>
+<main><input id="field" autofocus style="height:44px"><p id="count">0 characters</p><p style="animation:glow .7s infinite">Saved</p><div class="turn" style="animation:turn .6s linear infinite"></div><div class="turn" id="by-script"></div></main><script>
+var field = document.getElementById("field"), wheel = document.getElementById("by-script"), a = 0;
+field.oninput = function () { document.getElementById("count").textContent = field.value.length + " characters"; };
+(function turn() { a += 6; wheel.style.transform = "rotate(" + a + "deg)"; requestAnimationFrame(turn); })();
+field.focus();
+</script></body></html>`,
   "/pale": `${WAIT_HEAD}<main><div id="value" style="display:flex;width:128px;height:48px;font:bold 28px/48px sans-serif;color:#dadada"><span id="left" style="width:64px">6.2</span><span id="right" style="width:64px">50%</span></div></main></body></html>`,
   "/grey": `${WAIT_HEAD}<main><div style="width:200px;height:60px;background:#E5E7EB"><span id="words"></span></div></main><script>if (location.search) document.getElementById("words").textContent = "Saved";</script></body></html>`,
   "/dimmed": `${WAIT_HEAD}<main><p><span id="figure">6.1%</span></p></main><div style="position:fixed;inset:0;background:rgba(17,24,39,.5)"></div></body></html>`,

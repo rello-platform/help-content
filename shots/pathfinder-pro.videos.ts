@@ -4183,7 +4183,7 @@ export default {
       ],
     },
     {
-      // Prompt 387: megan-cyr-texting with the two made-up rate checks PathfinderPro seeds (personas.ts HELP_DEMO_RATE_CHECKS): R8, New and handed
+      // Prompt 387: megan-cyr-rate-checks with the two made-up rate checks PathfinderPro seeds (personas.ts HELP_DEMO_RATE_CHECKS): R8, New and handed
       // over, from a named agent; R7, with its quote link sent, from a phone number. Send and Close are answered by the demo for those two only:
       // nothing is texted, and the row keeps its state after Close, so the video ends on the dialog's own "Closed." line.
       article: "reply-to-a-rate-check",
@@ -4191,7 +4191,7 @@ export default {
       scenes: [
         {
           step: 1,
-          persona: "cyrTexting",
+          persona: "cyrRateChecks",
           path: "/dashboard/scenarios",
           mask: RATE_CHECK_MASKS,
           writes: "local",
@@ -4207,7 +4207,7 @@ export default {
         },
         {
           step: 2,
-          persona: "cyrTexting",
+          persona: "cyrRateChecks",
           path: "/dashboard/scenarios",
           mask: RATE_CHECK_MASKS,
           writes: "local",
@@ -4222,7 +4222,7 @@ export default {
         },
         {
           step: 3,
-          persona: "cyrTexting",
+          persona: "cyrRateChecks",
           path: "/dashboard/scenarios",
           mask: RATE_CHECK_MASKS,
           writes: "local",
@@ -4240,7 +4240,7 @@ export default {
         },
         {
           step: 4,
-          persona: "cyrTexting",
+          persona: "cyrRateChecks",
           path: "/dashboard/scenarios",
           mask: RATE_CHECK_MASKS,
           writes: "local",
@@ -4258,7 +4258,7 @@ export default {
         },
         {
           step: 5,
-          persona: "cyrTexting",
+          persona: "cyrRateChecks",
           path: "/dashboard/scenarios",
           mask: RATE_CHECK_MASKS,
           writes: "local",

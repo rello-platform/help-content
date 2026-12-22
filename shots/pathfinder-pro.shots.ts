@@ -116,6 +116,8 @@ export default {
     planEnded: "megan-plan-ended",
     cyrTwoPages: "megan-cyr-two-pages",
     cyrTexting: "megan-cyr-texting",
+    // Prompt 410: real estate agents already text her number; megan-cyr-texting above still waits for the carriers.
+    cyrRateChecks: "megan-cyr-rate-checks",
     signatureOfficers: "megan-signature-officers",
     ratesLenderRequest: "megan-rates-lender-request",
   },

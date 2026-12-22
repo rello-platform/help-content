@@ -71,7 +71,14 @@
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
-import type { HelpShotList } from "../src/types.js";
+import type { HelpShotList, HelpShotStep } from "../src/types.js";
+
+/**
+ * Prompt 387: the signature editor's Preview is a frame that draws a rate line (rate, APR, points). The runner covers a frame's
+ * figures only when a step names the frame, so every picture of the editor ends with this wait: it also makes sure the line is
+ * drawn before the cover goes on.
+ */
+const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
 
 export default {
   app: "pathfinder-pro",
@@ -523,7 +530,7 @@ export default {
       id: "pfp.email-signature.top-card",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { waitFor: "[data-help='email-signature-top-card']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { waitFor: "[data-help='email-signature-top-card']" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor's top card, with Signature name.",
       markers: [{ kind: "box", target: "[data-help='email-signature-top-card']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -533,7 +540,7 @@ export default {
       id: "pfp.email-signature.design",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-designs']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-designs']" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Design, with the design tiles 01 to 10.",
       markers: [{ kind: "box", target: "[data-help='email-signature-designs']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -546,7 +553,7 @@ export default {
       id: "pfp.email-signature.match-my-design",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-match-my-design']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-design']" }, { waitFor: "[data-help='email-signature-match-my-design']" }, PREVIEW_RATE_LINE],
       alt: "The Match my design card on the Design step, with its button and its price.",
       markers: [{ kind: "box", target: "[data-help='email-signature-match-my-design']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -596,7 +603,7 @@ export default {
       id: "pfp.email-signature.buttons",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-buttons']" }, { waitFor: "[data-help='email-signature-buttons']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-buttons']" }, { waitFor: "[data-help='email-signature-buttons']" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Buttons, with Button 1 and Button 2.",
       markers: [{ kind: "box", target: "[data-help='email-signature-buttons']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -609,7 +616,7 @@ export default {
       id: "pfp.email-signature.wording",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Wording.",
       markers: [{ kind: "box", target: "[data-help='email-signature-wording']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -624,7 +631,7 @@ export default {
       id: "pfp.email-signature.banner",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-banner']" }, { waitFor: "[data-help='email-signature-banner']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-banner']" }, { waitFor: "[data-help='email-signature-banner']" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Banner: Banner wording, Banner color, Banner link and When it shows.",
       markers: [{ kind: "box", target: "[data-help='email-signature-banner']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -637,11 +644,13 @@ export default {
       // HA-1020 / R-110 point 1: a first copy, so the button must read Copy signature. The seed marks megan-signature's only
       // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
       // keeps the committed picture instead of writing a copied one.
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Add to Email, with the Copy signature button.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // Prompt 387: the target ends at 895 px at 1440 wide, 5 px above the foot of a 900 px view, which leaves its outline no room; 980 adds the runner's 80.
+      height: { desktop: 980 },
     },
     {
       id: "pfp.email-signature.copy-panel",
@@ -650,11 +659,13 @@ export default {
       // HA-1020 / R-110 point 1: a first copy, so the button must read Copy signature. The seed marks megan-signature's only
       // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
       // keeps the committed picture instead of writing a copied one.
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }, PREVIEW_RATE_LINE],
       alt: "The Add to Email step: the Copy signature button and the line under it.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // Prompt 387: the target ends at 895 px at 1440 wide, 5 px above the foot of a 900 px view, which leaves its outline no room; 980 adds the runner's 80.
+      height: { desktop: 980 },
     },
     {
       id: "pfp.email-signature.list-more",
@@ -1134,6 +1145,7 @@ export default {
         { click: "[data-help='email-signature-tab-design']" },
         { click: "[data-help='email-signature-match-my-design-open']" },
         { waitFor: "[data-help='email-signature-match-my-design-form']" },
+        PREVIEW_RATE_LINE,
       ],
       alt: "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
       markers: [{ kind: "box", target: "[data-help='email-signature-match-my-design-form']" }],
@@ -1184,11 +1196,13 @@ export default {
       persona: "signature",
       path: "/dashboard/email-signature",
       // R-91 h: the seed sets copiedAt on megan-signature's signature, so Add to Email says Copy again.
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy again')" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy again')" }, PREVIEW_RATE_LINE],
       alt: "The email signature editor on Add to Email for a signature you copied before: the button says Copy again.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
+      // Prompt 387: the target ends at 895 px at 1440 wide, 5 px above the foot of a 900 px view, which leaves its outline no room; 980 adds the runner's 80.
+      height: { desktop: 980 },
     },
 
     // Fifth shoot (prompt 252): PathfinderPro #1283's states (579b79d0), each on its persona's seeded company.

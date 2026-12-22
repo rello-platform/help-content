@@ -69,6 +69,8 @@ const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is(
 /** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
 const APPLY_LINK_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", DOMAIN_CHECK_MASK];
 
+/** Prompt 387 (make-and-share-a-rates-page): the widget's figures, Home's two rates, and the code box, which prints the demo's own address there. */
+const RATES_PAGE_MASKS = [...WIDGET_MASKS, "[data-home-rate] dd", "[data-share-row='Copy the code for your website'] code"];
 /**
  * Prompt 387 (reply-to-a-rate-check): every date and time is a <time>, and Pipeline opens on In-Flight, whose figures are masked as in
  * QUOTES_MASKS. The rate checks' own table is left out of that rule: it holds loan amounts and the Open buttons, and no rate.
@@ -437,13 +439,23 @@ export default {
           mask: MASKS,
           writes: "local",
           actions: [
+            // KA ruling 261222-1912: recorded after step 6, on the same account, once its lender is on and has the made-up sheet
+            // (run/cyr-rates.ts), so there is a loan type to open and a Proceed to press. The step's own words say to come back here.
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/rates?setup-step=rate-assumptions']", say: true },
-            // A brand-new account has no lender on yet, so Custom Assumptions lists no loan type to open and save (the
-            // made-up rate sheet is loaded for the Rates persona only). The step points at what the page shows (a1-284).
-            { scrollTo: "[data-help='my-rates-custom-assumptions']" },
-            { point: "[data-help='my-rates-custom-assumptions']", say: true },
-            { point: "[data-help='my-rates-set-default-open']", say: true },
+            { scrollTo: "[data-help='my-rates-custom-assumptions']", say: true },
+            { click: "[data-help='my-rates-custom-assumptions'] button[aria-label='Expand assumptions for 30-Year Fixed']", say: true },
+            { type: "760", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='740']" },
+            { type: "400000", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='$0']" },
+            { type: "80", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='80']" },
+            // DTI 36: the made-up sheet's profile (rate-sheets-core.ts); without it the sheet prices nothing.
+            { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
+            { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
+            { scrollTo: "[data-help='my-rates-set-default-open']" },
+            { click: "[data-help='my-rates-set-default-open']", say: true },
+            { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
+            { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
+            { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
           ],
         },
         {
@@ -2919,7 +2931,7 @@ export default {
     },
     {
       // Prompt 387, Growth 2: megan-signature with no signature at all (fresh.ts --reset-signature), so step 2 makes Default 1. No photo or logo is
-      // uploaded. Its link and words are made up. Not recorded yet: run it once on the demo and read every frame before it is published.
+      // stored. Its link and words are made up. Not recorded yet: run it once on the demo and read every frame before it is published.
       article: "create-and-design-your-email-signature",
       quiet: QUIET,
       scenes: [
@@ -2986,11 +2998,15 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-testid='step-next-design']", say: true },
             { waitFor: "[data-help='email-signature-images']" },
-            // KA rulings 261222-1819 and -1824: nothing is uploaded. The Logo box shows the logo from settings and "Change image" only on a
+            // KA rulings 261222-1819, -1824 and -1912: Megan's own photo is picked so its window opens; Save is pointed at and Cancel
+            // pressed, so nothing is sent (ImageUpload.tsx posts only from the window's Save). The Logo box shows the logo from settings and "Change image" only on a
             // demo started with --home-scout (https), so record this guide with --https.
             { point: "[data-testid='signature-preview']", say: true },
-            { point: "[data-testid='choose-photo'] button", say: true },
-            { hold: 1, say: true },
+            { upload: "shots/fixtures/demo-megan-photo.jpg", into: "[data-testid='choose-photo'] button", say: true },
+            { waitFor: "[role='dialog'][aria-label='Move and zoom your headshot']" },
+            { point: "[role='dialog'][aria-label='Move and zoom your headshot'] button:text-is('Save')", say: true },
+            { hold: 0.6 },
+            { click: "[role='dialog'][aria-label='Move and zoom your headshot'] button:text-is('Cancel')" },
             { waitFor: "[data-testid='upload-logo'] img" },
             { point: "[data-testid='upload-logo'] img", say: true },
             { point: "[data-testid='upload-logo'] button:has-text('Change image')", say: true },
@@ -4001,12 +4017,11 @@ export default {
       ],
     },
     {
-      // Prompt 387: megan-rates with its seeded widget ("Website rates") and no rates page yet. The guide's first part, the main page: its second
-      // part passes the code box of Add to Website, which prints the demo's own address in this run. Start the demo with --local-embeds
-      // (PathfinderPro run-local.sh), so Live preview frames the local Home Scout and WIDGET_MASKS reach its rates: a page on any other address
-      // is refused, and shows an empty box. Preview and Text it to me are only pointed at (one leaves for the public page, one opens a text).
+      // Prompt 387: megan-rates with its seeded widget ("Website rates") and no rates page yet. Start the demo with --local-embeds
+      // (PathfinderPro run-local.sh), so Live preview frames the local Home Scout and WIDGET_MASKS reach its rates: a page on any other
+      // address is refused, and shows an empty box. Add to Website's code box prints the demo's own address in that run, so step 7 on
+      // covers the box. Preview and Text it to me are only pointed at (one leaves for the public page, one opens a text).
       article: "make-and-share-a-rates-page",
-      section: "steps",
       quiet: QUIET,
       scenes: [
         {
@@ -4014,7 +4029,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -4031,7 +4046,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4049,7 +4064,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4068,7 +4083,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4085,7 +4100,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4101,7 +4116,7 @@ export default {
           persona: "rates",
           path: "/dashboard/scenarios",
           extraOrigin: HS,
-          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          mask: RATES_PAGE_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4110,6 +4125,58 @@ export default {
             { frame: DESIGNER, click: { role: "button", name: "Copy URL" }, say: true },
             { frame: DESIGNER, point: { role: "button", name: "Copied ✓" }, poster: true },
             { frame: DESIGNER, point: { role: "link", name: "Text it to me" }, say: true },
+            { hold: 1.5 },
+          ],
+        },
+        {
+          step: 7,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: RATES_PAGE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 1, say: true },
+            { frame: DESIGNER, scrollTo: { role: "button", name: "Edit" } },
+            { frame: DESIGNER, click: { role: "button", name: "Edit" }, say: true },
+            { frame: DESIGNER, click: { role: "button", name: "Add to Website" } },
+            { frame: DESIGNER, scrollTo: { text: "Shareable rates page" } },
+            { frame: DESIGNER, click: { text: "Shareable rates page" }, say: true },
+          ],
+        },
+        {
+          step: 8,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: RATES_PAGE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, type: "va", into: { role: "textbox", name: "Page address" }, say: true },
+            // The box saves when it is left: a press on plain words beside it.
+            { frame: DESIGNER, click: { text: "Page is off" } },
+            { frame: DESIGNER, point: { text: "Page is on" }, say: true },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 9,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: RATES_PAGE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, scrollTo: { role: "button", name: "Copy URL" }, align: "end" },
+            { frame: DESIGNER, click: { role: "button", name: "Copy URL" }, say: true },
+            { frame: DESIGNER, point: { role: "button", name: "Copied ✓" } },
+            { frame: DESIGNER, point: { role: "link", name: "Preview" } },
             { hold: 1.5 },
           ],
         },
@@ -4207,7 +4274,7 @@ export default {
     },
     {
       // Prompt 387: megan-cyr, a linked officer, so My Profile has the box. The number is a made-up 555-01xx one; the demo answers its Save as Rello
-      // does (demo-answers.ts demoAlertPhoneCall) and stores nothing. The app's own saved line names the hub, as every reader's does.
+      // does (demo-answers.ts demoAlertPhoneCall) and stores nothing. The app's own saved line says "Saved in Rallyroo" (PLATFORM_BRAND.name).
       article: "set-your-text-alerts-phone",
       quiet: QUIET,
       scenes: [

@@ -25,7 +25,29 @@ shots:
   - id: pfp.upgrade.signature
   - id: pfp.upgrade.plan-preview
   - id: pfp.upgrade.plan-confirm
-video: coming-soon
+video:
+  src: change-your-plan.mp4
+  captions: change-your-plan.vtt
+  poster: change-your-plan.webp
+  chapters:
+    - id: open-the-plans-page
+      title: "Open the plans page"
+      startSeconds: 0
+    - id: find-the-plan-you-want
+      title: "Find the plan you want"
+      startSeconds: 19
+    - id: add-a-discount-code
+      title: "Add a discount code"
+      startSeconds: 39
+    - id: see-the-price
+      title: "See the price"
+      startSeconds: 53
+    - id: agree-to-the-terms
+      title: "Agree to the terms"
+      startSeconds: 73
+    - id: confirm-the-change
+      title: "Confirm the change"
+      startSeconds: 91
 related:
   - cancel-or-manage-your-billing
   - start-a-check-your-rate-free-trial-on-signature-or-rates

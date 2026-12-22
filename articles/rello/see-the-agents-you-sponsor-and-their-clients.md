@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Team, Realtor Prospects, Converted]
 shots:
   - id: rallyroo.team.realtor-prospects-converted
-    standIn: true
   - id: rallyroo.leads.agents-clients
-    standIn: true
 video: coming-soon
 related:
   - sponsor-an-agent

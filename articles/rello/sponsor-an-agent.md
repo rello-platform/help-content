@@ -18,11 +18,8 @@ quickAnswer: >-
 path: [Team, Realtor Prospects, Add Realtor Prospect]
 shots:
   - id: rallyroo.team.realtor-prospects
-    standIn: true
   - id: rallyroo.realtor-prospect.new
-    standIn: true
   - id: rallyroo.realtor-prospect.sponsor
-    standIn: true
 video: coming-soon
 related:
   - see-whos-looking-and-what-to-do-next
@@ -53,7 +50,7 @@ Type their first name, last name and email. Then add their **License number** an
 On their record, press **Sponsor**. The next page may say "This isn't on your plan." That's only the agent's own page. To check that it worked, open **Team**, then **Realtor Prospects**, and press **Converted**. The agent is on that list.
 :::
 
-:::step{title="Tell them to check their email" shot="rallyroo.realtor-prospect.sponsor"}
+:::step{title="Tell them to check their email"}
 We email them a link to sign in. See [[sign-in-with-an-email-link]] for what they'll see.
 :::
 

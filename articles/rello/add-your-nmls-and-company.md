@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Settings, My Profile, Business]
 shots:
   - id: rallyroo.profile.business
-    standIn: true
 video: coming-soon
 related:
   - sign-in-with-an-email-link

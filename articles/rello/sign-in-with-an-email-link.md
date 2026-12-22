@@ -16,11 +16,8 @@ quickAnswer: >-
 path: [Sign-in page, Send magic link]
 shots:
   - id: rallyroo.login.email
-    standIn: true
   - id: rallyroo.login.check-email
-    standIn: true
   - id: rallyroo.login.verified
-    standIn: true
 video: coming-soon
 related:
   - add-your-nmls-and-company

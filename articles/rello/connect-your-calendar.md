@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Settings, My Profile, Connected Accounts]
 shots:
   - id: rallyroo.connected-accounts.calendars
-    standIn: true
   - id: rallyroo.connected-accounts.calendar-choices
-    standIn: true
 video: coming-soon
 related:
   - set-your-booking-hours
@@ -52,7 +50,7 @@ Under **Blocks my time**, tick each calendar we should check. Under **New bookin
 :::callout{kind="good-to-know"}
 - The button on a homeowner's page asks for a call and sets no time, so it doesn't check your calendar.
 - You can connect one Google account and one Outlook account. To add the other kind, press **+ Google** or **+ Outlook**. A second Google account takes the place of the first.
-- If you've pressed **Start scheduling setup** and you disconnect your calendar, your booking page offers no times. Connect it again. Or open **Calendar**, then its **Settings** tab, then **Booking links**. Press **No calendar check**, then **Yes, take bookings with no calendar check**.
+- If you've pressed **Start scheduling setup** and you disconnect your calendar, your booking page offers no times. Connect it again. Or open **Calendar**, then its **Settings** tab, then **Booking Links**. Press **No calendar check**, then **Yes, take bookings with no calendar check**.
 :::
 
 :::callout{kind="troubleshooting"}

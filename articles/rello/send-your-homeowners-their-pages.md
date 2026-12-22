@@ -19,7 +19,6 @@ quickAnswer: >-
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.leads.invites
     standIn: true
 video: coming-soon

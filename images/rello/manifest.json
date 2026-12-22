@@ -1,0 +1,903 @@
+{
+  "shots": {
+    "rallyroo.apps.trusted-pros": {
+      "alt": "The Apps page, with the app that holds your trusted pros marked.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1042,
+          "y": 0.4433,
+          "w": 0.2741,
+          "h": 0.1778
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.apps.trusted-pros.desktop.45b8ae69.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.apps.trusted-pros.phone.70c314e8.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.availability.add-window": {
+      "alt": "The window for adding hours, with Day of week, Start time, End time and the Add button.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3396,
+          "y": 0.36,
+          "w": 0.3208,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.availability.add-window.desktop.a04291de.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.availability.add-window.phone.5526a3e0.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.availability.hours": {
+      "alt": "The Availability tab, with the Add window button and the scheduling settings.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.779,
+          "y": 0.4353,
+          "w": 0.0807,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.availability.hours.desktop.e034a537.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.availability.hours.phone.c2991bcb.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.availability.settings": {
+      "alt": "Scheduling settings on the Availability tab. The hours are a draft, and Confirm hours is beside them.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2215,
+          "y": 0.5589,
+          "w": 0.6097,
+          "h": 0.04
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.2215,
+          "y": 0.8589,
+          "w": 0.0839,
+          "h": 0.04
+        },
+        {
+          "n": 3,
+          "kind": "box",
+          "x": 0.6868,
+          "y": 0.458,
+          "w": 0.0876,
+          "h": 0.04
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.availability.settings.desktop.df5efc71.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "rallyroo.availability.settings.phone.a78a94ad.webp",
+        "w": 1170,
+        "h": 2880
+      }
+    },
+    "rallyroo.booking-links.checklist": {
+      "alt": "The list at the top of Booking links that shows what the booking page still needs.",
+      "shotAt": "2026-12-22T09:03:55.486Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2215,
+          "y": 0.5808,
+          "w": 0.6097,
+          "h": 0.3378
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.booking-links.checklist.desktop.2d771930.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.booking-links.checklist.phone.6095f439.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.booking-links.list": {
+      "alt": "The meeting types on Booking links. One is the default, another can be made the default, and the rest have Switch on beside them.",
+      "shotAt": "2026-12-22T09:04:01.196Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2188,
+          "y": 0.5792,
+          "w": 0.0561,
+          "h": 0.0489
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.5563,
+          "y": 0.5792,
+          "w": 0.0685,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.booking-links.list.desktop.cf4f455a.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.booking-links.list.phone.88e33eff.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.brand.logo": {
+      "alt": "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to press.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8664,
+          "y": 0.5146,
+          "w": 0.0857,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.brand.logo.desktop.9ee4389e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.brand.logo.phone.3dd773ea.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.brand.logo-empty": {
+      "alt": "Brand Identity with no logo yet, and Upload primary logo under Primary logo.",
+      "shotAt": "2026-12-22T09:04:49.553Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1104,
+          "y": 0.653,
+          "w": 0.1858,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.brand.logo-empty.desktop.b554685f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.brand.logo-empty.phone.e1f8acdd.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.connected-accounts.calendar-choices": {
+      "alt": "A connected calendar that says Working, with the list of calendars, Blocks my time, New bookings go here and Save calendar choices.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2938,
+          "y": 0.5108,
+          "w": 0.4653,
+          "h": 0.2494
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.connected-accounts.calendar-choices.desktop.2b0cde39.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.connected-accounts.calendar-choices.phone.5b67dd2d.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.connected-accounts.calendars": {
+      "alt": "Calendar Sync on Connected Accounts, with Connect Google Calendar and Connect Outlook Calendar.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2708,
+          "y": 0.1997,
+          "w": 0.5111,
+          "h": 0.2878
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.connected-accounts.calendars.desktop.297b13e3.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.connected-accounts.calendars.phone.457f3cdd.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.homeowner-page.book-a-call": {
+      "alt": "A question on a homeowner's page, Want to talk something through with Maren?, open after they asked for a call. It says Call requested, and that they'll be in touch to confirm a time.",
+      "shotAt": "2026-12-22T11:40:19.116Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3487,
+          "y": 0.1665,
+          "w": 0.4645,
+          "h": 0.08
+        },
+        {
+          "kind": "box",
+          "x": 0.3653,
+          "y": 0.2698,
+          "w": 0.1725,
+          "h": 0.4783
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.homeowner-page.book-a-call.desktop.60ead33e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.homeowner-page.book-a-call.phone.c4762150.webp",
+        "w": 1170,
+        "h": 3240
+      }
+    },
+    "rallyroo.homeowner-page.loan": {
+      "alt": "The mortgage details on a homeowner's page, with the Loan info not correct? link.",
+      "shotAt": "2026-12-22T11:40:19.116Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5094,
+          "y": 0.7495,
+          "w": 0.1,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.homeowner-page.loan.desktop.7360fdc5.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.homeowner-page.loan.phone.c31a5954.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.homeowner-page.loan-fix": {
+      "alt": "The window that opens from Loan info not correct?, with boxes for the balance, rate, monthly payment and lender, and the Save button.",
+      "shotAt": "2026-12-22T11:40:19.116Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.3325,
+          "w": 0.2764,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.4236,
+          "w": 0.2764,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.5147,
+          "w": 0.2764,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.6058,
+          "w": 0.2764,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.7303,
+          "w": 0.0436,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.homeowner-page.loan-fix.desktop.f00f77b0.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.homeowner-page.loan-fix.phone.75f09061.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.homeowner-page.sign-in": {
+      "alt": "The sign-in page for a homeowner's page, with a box for their email address and the Send sign-in link button.",
+      "shotAt": "2026-12-22T11:40:19.116Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.35,
+          "y": 0.4022,
+          "w": 0.3,
+          "h": 0.0556
+        },
+        {
+          "kind": "box",
+          "x": 0.35,
+          "y": 0.48,
+          "w": 0.3,
+          "h": 0.0533
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.homeowner-page.sign-in.desktop.89dee172.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.homeowner-page.sign-in.phone.758dd04d.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.homeowner-page.value": {
+      "alt": "The top of a homeowner's page. Under What it's worth are the home's value, a low and a high, and the date the value is for.",
+      "shotAt": "2026-12-22T11:40:19.116Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5468,
+          "y": 0.5126,
+          "w": 0.1148,
+          "h": 0.1345
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.homeowner-page.value.desktop.eaa3f803.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.homeowner-page.value.phone.43d6aa71.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.lead.contact-address": {
+      "alt": "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
+      "shotAt": "2026-12-22T09:11:52.920Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1076,
+          "y": 0.5261,
+          "w": 0.8375,
+          "h": 0.0182
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.116,
+          "y": 0.2766,
+          "w": 0.7597,
+          "h": 0.0191
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.lead.contact-address.desktop.0e7bab33.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "rallyroo.lead.contact-address.phone.20d1cbc3.webp",
+        "w": 1170,
+        "h": 3300
+      }
+    },
+    "rallyroo.leads.agents-clients": {
+      "alt": "The Home Insight tab with Agents’ clients pressed. The Whose column names each client's agent.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2652,
+          "y": 0.5433,
+          "w": 0.092,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.agents-clients.desktop.3af7f208.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.agents-clients.phone.b3f7e5e8.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.leads.home-insight": {
+      "alt": "The Home Insight tab on Leads, with Upload borrowers, Send page invites and the list of homeowners.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.7399,
+          "y": 0.4766,
+          "w": 0.1073,
+          "h": 0.0489
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.8527,
+          "y": 0.4766,
+          "w": 0.107,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.home-insight.desktop.8cf8adea.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.home-insight.phone.24c9ad98.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.leads.page-activity": {
+      "alt": "Page activity on the Home Insight tab, a list of what homeowners did and when.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1839,
+          "y": 0.4766,
+          "w": 0.0827,
+          "h": 0.0489
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.0938,
+          "y": 0.5894,
+          "w": 0.8653,
+          "h": 0.0533
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.page-activity.desktop.45c02d7c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.page-activity.phone.be2e1c8b.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.login.check-email": {
+      "alt": "The page that says Check your email after you ask for a sign-in link.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [],
+      "desktop": {
+        "file": "rallyroo.login.check-email.desktop.c33dcea3.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.login.check-email.phone.f5261162.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.login.email": {
+      "alt": "The Rallyroo sign-in page, with the Email address box and Send magic link.",
+      "shotAt": "2026-12-22T09:03:49.282Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.5122,
+          "w": 0.2764,
+          "h": 0.0511
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.3618,
+          "y": 0.5811,
+          "w": 0.2764,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.login.email.desktop.ec6a052c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.login.email.phone.17ebe0c2.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.login.verified": {
+      "alt": "The page that says You're signed in! before it takes you to your dashboard.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [],
+      "desktop": {
+        "file": "rallyroo.login.verified.desktop.196881e6.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.login.verified.phone.e1984087.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.profile.business": {
+      "alt": "The Business tab with Mortgage Loan Officer ticked, the company, both NMLS numbers and the state filled in.",
+      "shotAt": "2026-12-22T08:55:32.292Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.1993,
+          "y": 0.4013,
+          "w": 0.0139,
+          "h": 0.0208
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.5319,
+          "y": 0.5805,
+          "w": 0.3097,
+          "h": 0.0396
+        },
+        {
+          "n": 3,
+          "kind": "box",
+          "x": 0.2111,
+          "y": 0.6367,
+          "w": 0.6306,
+          "h": 0.0875
+        },
+        {
+          "n": 4,
+          "kind": "box",
+          "x": 0.2111,
+          "y": 0.8628,
+          "w": 0.6306,
+          "h": 0.0438
+        },
+        {
+          "n": 5,
+          "kind": "box",
+          "x": 0.8092,
+          "y": 0.0831,
+          "w": 0.0443,
+          "h": 0.0375
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.business.desktop.c84681f5.webp",
+        "w": 2880,
+        "h": 1920
+      },
+      "phone": {
+        "file": "rallyroo.profile.business.phone.b8cf8525.webp",
+        "w": 1170,
+        "h": 3720
+      }
+    },
+    "rallyroo.profile.phone-check": {
+      "alt": "Phone on the Profile tab, with a saved mobile number and Send code under it.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1993,
+          "y": 0.1084,
+          "w": 0.6542,
+          "h": 0.2772
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.phone-check.desktop.8f871b0b.webp",
+        "w": 2880,
+        "h": 1472
+      },
+      "phone": {
+        "file": "rallyroo.profile.phone-check.phone.2b3f282a.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.profile.phone-code": {
+      "alt": "The 4-digit code box under the phone number, with a made-up code typed in and Verify next to it.",
+      "shotAt": "2026-12-22T09:03:42.144Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.2083,
+          "y": 0.4969,
+          "w": 0.0778,
+          "h": 0.0598
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.2917,
+          "y": 0.4969,
+          "w": 0.0401,
+          "h": 0.0598
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.phone-code.desktop.20cf8b5b.webp",
+        "w": 2880,
+        "h": 1472
+      },
+      "phone": {
+        "file": "rallyroo.profile.phone-code.phone.e6098f83.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.profile.photo": {
+      "alt": "Profile Photo on the Profile tab, with the box where you choose or drop a photo.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1993,
+          "y": 0.0886,
+          "w": 0.6542,
+          "h": 0.1878
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.photo.desktop.9b4e0930.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.profile.photo.phone.17ac7413.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.profile.photo-crop": {
+      "alt": "The Crop image window with a drawn portrait in it, the Zoom slider, Cancel and Save.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5049,
+          "y": 0.6628,
+          "w": 0.134,
+          "h": 0.0467
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.photo-crop.desktop.8fd96d0a.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.profile.photo-crop.phone.8299e781.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.realtor-prospect.new": {
+      "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
+      "shotAt": "2026-12-22T11:47:26.491Z",
+      "markers": [
+        {
+          "n": 1,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.3358,
+          "w": 0.4431,
+          "h": 0.0489
+        },
+        {
+          "n": 2,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.4242,
+          "w": 0.4431,
+          "h": 0.0489
+        },
+        {
+          "n": 3,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.5125,
+          "w": 0.4431,
+          "h": 0.0489
+        },
+        {
+          "n": 4,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.7856,
+          "w": 0.4431,
+          "h": 0.0489
+        },
+        {
+          "n": 5,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.8739,
+          "w": 0.4431,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.realtor-prospect.sponsor": {
+      "alt": "An agent's record with the Sponsor button.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3736,
+          "y": 0.2906,
+          "w": 0.0589,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.realtor-prospect.sponsor.desktop.87d06f5f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.realtor-prospect.sponsor.phone.0eb6404f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.team.realtor-prospects": {
+      "alt": "Realtor Prospects on the Team page, with Add Realtor Prospect.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8192,
+          "y": 0.3702,
+          "w": 0.1239,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.team.realtor-prospects.desktop.5fd81574.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.team.realtor-prospects.phone.2baba2cf.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.team.realtor-prospects-converted": {
+      "alt": "Realtor Prospects with Converted pressed, showing the agent you sponsor.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1587,
+          "y": 0.4511,
+          "w": 0.0628,
+          "h": 0.04
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.team.realtor-prospects-converted.desktop.95335a59.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.team.realtor-prospects-converted.phone.05598ca8.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.today.why-these-five": {
+      "alt": "Today in Rallyroo, with the card that says why these five people are on the list.",
+      "shotAt": "2026-12-22T08:53:24.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.7819,
+          "y": 0.3116,
+          "w": 0.1778,
+          "h": 0.3231
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.today.why-these-five.desktop.ec17bd9d.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.today.why-these-five.phone.6c114720.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    }
+  }
+}

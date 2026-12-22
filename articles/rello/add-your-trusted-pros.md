@@ -17,7 +17,6 @@ quickAnswer: >-
 path: [Apps, Service Providers, Add provider]
 shots:
   - id: rallyroo.apps.trusted-pros
-    standIn: true
   - id: rallyroo.trusted-pros.list
     standIn: true
   - id: rallyroo.trusted-pros.add

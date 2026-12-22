@@ -18,11 +18,8 @@ quickAnswer: >-
 path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.today.why-these-five
-    standIn: true
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.leads.page-activity
-    standIn: true
 video: coming-soon
 related:
   - see-what-happens-when-a-homeowner-books-you

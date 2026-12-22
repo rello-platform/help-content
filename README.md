@@ -147,11 +147,13 @@ a browser opens, the run is refused unless the demo's answer at `127.0.0.1:<answ
 refusal too. Every person's sign-in file must be there, in date and good for localhost only. Such a list can't name a
 second origin or let a write out, and the page must stay on `http://localhost:<port>` like any other shoot.
 
-Three things only a local list may use:
+Four things only a local list may use:
 
 - `answer: { path, body }`: the page's own POST to that path gets this made-up answer inside the browser, and the app
   never receives it. Each use is printed as `ANSWERED`. Give it the shape of the app's own type.
 - `{ upload: "<selector>", file: "shots/fixtures/….png" }`: a step that picks a made-up picture.
+- `{ place: "<selector>", top: { desktop: 560, phone: 480 } }`: a step that scrolls the element's top to that many px below the
+  top of the view, for a page with a sticky header. It fails when the page can't scroll there or something covers it.
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
 
 ## Record a help video (R-111)

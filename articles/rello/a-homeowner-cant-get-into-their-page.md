@@ -20,7 +20,6 @@ shots:
   - id: rallyroo.leads.invites
     standIn: true
   - id: rallyroo.homeowner-page.sign-in
-    standIn: true
   - id: rallyroo.lead.contact-address
 related:
   - send-your-homeowners-their-pages

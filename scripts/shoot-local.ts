@@ -23,7 +23,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BrowserContextOptions, Page } from "playwright";
-import type { HelpShot, HelpShotList, HelpShotStep } from "../src/types.js";
+import type { HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import type { Checked, Probe } from "./shoot-core.js";
 
 export interface LocalRun {
@@ -37,12 +37,17 @@ export interface UploadStep {
   upload: string;
   file: string;
 }
+/** Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header. */
+export interface PlaceStep {
+  place: string;
+  top: Record<HelpShotWidthName, number>;
+}
 /** The one POST a shot answers by itself, and what the page is told. The app never receives it. */
 export interface MadeUpAnswer {
   path: string;
   body: Record<string, unknown>;
 }
-export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep)[]; answer?: MadeUpAnswer };
+export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer };
 /** What `shots/<app>.shots.ts` satisfies when the app is shot from a local run. */
 export type LocalShotList = Omit<HelpShotList, "shots"> & { localRun: LocalRun; shots: LocalShot[] };
 export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageState"]>, string>;
@@ -124,6 +129,14 @@ export function uploadStepOk(step: unknown): boolean {
   return typeof step.upload === "string" && step.upload.trim() !== "" && typeof step.file === "string" && UPLOAD_FILE.test(step.file);
 }
 
+/** A step that places an element in the view, or null when it is any other step. */
+export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "place" in step ? (step as unknown as PlaceStep) : null);
+export function placeStepOk(step: unknown): boolean {
+  if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
+  const { top } = step;
+  return isObj(top) && Object.keys(top).sort().join(",") === "desktop,phone" && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+}
+
 /** The demo's answer to the mode probe, checked. `branch` is what the mode line prints as `db=`. */
 export function checkLocalProbe(url: string, status: number, body: unknown, run: { app: string; port: number }): Probe {
   const no = (why: string): Probe => ({ ok: false, reason: `the local run's mode probe GET ${url} ${why}` });
@@ -170,4 +183,17 @@ export async function pickFile(page: Page, step: UploadStep, root: string): Prom
   // Awaited together, so a press that fails doesn't leave the wait to reject on its own later.
   const [picker] = await Promise.all([chooser, page.locator(step.upload).click()]);
   await picker.setFiles(file);
+}
+
+/** Puts the element where the step says, and fails when the page can't scroll there or something covers its middle. */
+export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWidthName): Promise<void> {
+  const wanted = step.top[width];
+  const r = await page.locator(step.place).evaluate((el, y) => {
+    window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
+    const box = el.getBoundingClientRect();
+    const over = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)) };
+  }, wanted);
+  if (Math.abs(r.top - wanted) > 1) throw new Error(`${step.place} is ${r.top} px from the top; the page can't scroll it to ${wanted}`);
+  if (!r.seen) throw new Error(`${step.place} is covered at ${wanted} px from the top, or out of the view`);
 }

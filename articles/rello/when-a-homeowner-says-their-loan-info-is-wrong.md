@@ -16,9 +16,7 @@ quickAnswer: >-
   You see **Updated their loan** in **Page activity**. Ask what changed when you call.
 shots:
   - id: rallyroo.homeowner-page.loan
-    standIn: true
   - id: rallyroo.homeowner-page.loan-fix
-    standIn: true
   - id: rallyroo.leads.page-activity
 related:
   - a-homeowner-refinanced-with-someone-else

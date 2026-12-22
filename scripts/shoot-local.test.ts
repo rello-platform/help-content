@@ -70,6 +70,17 @@ describe("validateShotList: a list that names a local run", () => {
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
   });
 
+  test("a step may say where something goes in the view, and only in a local list", () => {
+    const step = { place: "#link", top: { desktop: 560, phone: 480 } };
+    assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
+    for (const bad of [{ ...step, top: { desktop: 560 } }, { ...step, top: { desktop: 560, phone: -1 } }, { ...step, top: 560 }, { ...step, place: "" }, { ...step, click: "#x" }]) {
+      assert.match(errorsFor((l) => (l.shots[0].steps = [bad])), /steps\[0\]: must be \{ place/, JSON.stringify(bad));
+    }
+    const other = clone(pfp) as Loose;
+    other.shots[0].steps = [step];
+    assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
+  });
+
   test("a role name is a persona only in a local list", () => {
     const other = clone(pfp) as Loose;
     other.personas.owner = "A";

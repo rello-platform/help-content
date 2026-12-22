@@ -16,7 +16,11 @@ import type { LocalShotList } from "../scripts/shoot-local.js";
 
 const BOTH: ("desktop" | "phone")[] = ["desktop", "phone"];
 const PAGE = "/demo-mlo/home";
+/** The bar at the top of the page stays there: 78 px on a computer, 135 on a phone. What a step names goes below it. */
 const DRAWN = { waitFor: "section[aria-label='Your home at a glance']" };
+
+const TALK = "button[aria-expanded]:has-text('Want to talk something through with Maren?')";
+const LOAN = { place: "[data-hub-loan-correction]", top: { desktop: 675, phone: 640 } };
 
 export default {
   app: "rello",
@@ -48,7 +52,7 @@ export default {
       id: "rallyroo.homeowner-page.value",
       persona: "homeowner",
       path: PAGE,
-      steps: [DRAWN],
+      steps: [DRAWN, { place: "section[aria-label='Your home at a glance'] h2", top: { desktop: 345, phone: 200 } }],
       alt: "The top of a homeowner's page. Under What it's worth are the home's value, a low and a high, and the date the value is for.",
       // no mark: the first of the two figures beside the drawing of the home (the second is Your equity)
       markers: [{ kind: "box", target: "section[aria-label='Your home at a glance'] div.flex-wrap > div:first-child" }],
@@ -59,7 +63,7 @@ export default {
       id: "rallyroo.homeowner-page.loan",
       persona: "homeowner",
       path: PAGE,
-      steps: [DRAWN],
+      steps: [DRAWN, LOAN],
       alt: "The mortgage details on a homeowner's page, with the Loan info not correct? link.",
       markers: [{ kind: "box", target: "[data-hub-loan-correction]" }],
       mask: [],
@@ -69,7 +73,7 @@ export default {
       id: "rallyroo.homeowner-page.loan-fix",
       persona: "homeowner",
       path: PAGE,
-      steps: [{ click: "[data-hub-loan-correction]" }, { waitFor: "[role='dialog'] input[name='balance']" }],
+      steps: [DRAWN, LOAN, { click: "[data-hub-loan-correction]" }, { waitFor: "[role='dialog'] input[name='balance']" }],
       alt: "The window that opens from Loan info not correct?, with boxes for the balance, rate, monthly payment and lender, and the Save button.",
       markers: [
         { n: 1, kind: "box", target: "[role='dialog'] div:has(> input[name='balance'])" },
@@ -85,13 +89,15 @@ export default {
       id: "rallyroo.homeowner-page.book-a-call",
       persona: "homeowner",
       path: PAGE,
-      // The row's heading and the button inside it say the same words. The button gives way to the answer once it is pressed.
-      steps: [{ click: "button[aria-expanded]:has-text('Book a call with Maren')" }, { click: "[data-hub-booking-host]" }, { waitFor: "[data-hub-booking-done]" }],
+      // The answer takes the place of the Book a call with Maren button they pressed.
+      steps: [DRAWN, { click: TALK }, { click: 'role=button[name="Book a call with Maren"]' }, { waitFor: "[data-hub-booking-done]" }, { place: TALK, top: { desktop: 150, phone: 150 } }],
+      // On a phone the answer is below what happens next, so its picture is taller than the rest.
+      height: { phone: 1080 },
       answer: { path: "/api/homeowner-hub/book-a-call", body: { ok: true } },
-      alt: "The Book a call with Maren question on a homeowner's page, after they asked for a call. It says Call requested, and that they'll be in touch to confirm a time.",
+      alt: "A question on a homeowner's page, Want to talk something through with Maren?, open after they asked for a call. It says Call requested, and that they'll be in touch to confirm a time.",
       markers: [
         { n: 1, kind: "box", target: "button[aria-expanded='true']" },
-        { n: 2, kind: "box", target: "[data-hub-booking-done]" },
+        { n: 2, kind: "box", target: "[data-hub-booking-done] div:has(> h2)" },
       ],
       mask: [],
       widths: BOTH,

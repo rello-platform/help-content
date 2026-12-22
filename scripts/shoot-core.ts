@@ -39,7 +39,7 @@ import { chromium, type APIResponse, type Browser, type BrowserContext, type Fra
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
-import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
+import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -345,6 +345,8 @@ function checkStep(step: unknown, path: string, errors: string[], local = false)
   if (!isObj(step)) return void errors.push(shape);
   // Prompt 345: a local run's shot may pick a made-up picture from shots/ (the crop window opens on one).
   if (local && uploadStep(step)) return void (uploadStepOk(step) ? null : errors.push(`${path}: must be { upload: <the control>, file: "shots/….png|jpg" }`));
+  // Prompt 354: and may say where in the view something goes, so that a sticky header doesn't cover it.
+  if (local && placeStep(step)) return void (placeStepOk(step) ? null : errors.push(`${path}: must be { place: <the element>, top: { desktop: <px>, phone: <px> } }`));
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
@@ -1421,8 +1423,10 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
     await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`, frames);
     for (const [j, step] of shot.steps.entries()) {
       const pick = uploadStep(step);
+      const put = placeStep(step);
       try {
         if (pick) await pickFile(page, pick, ctx.root);
+        else if (put) await placeInView(page, put, width);
         // R-95 A-2: a step inside a frame, at a target found by its text or its role and name.
         else if (isFrameStep(step)) {
           const target = frameTarget(page, step);

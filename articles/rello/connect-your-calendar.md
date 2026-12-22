@@ -36,11 +36,11 @@ Open **Settings** in the menu, then **My Profile**, then **Connected Accounts**.
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-If your calendar is already listed, go to the next step. If not, press **Connect Google Calendar** or **Connect Outlook Calendar**. Sign in and allow what it asks for.
+If your calendar is already listed, go to the next step. If no calendar is listed, press **Connect Google Calendar** or **Connect Outlook Calendar**. If only the other kind is listed, press **+ Google** or **+ Outlook**. Sign in and allow what it asks for.
 :::
 
 :::step{title="Press Check connection" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-On your calendar's row, press **Check connection**. It should say **Working**, and a list of your calendars opens.
+On your calendar's row, press **Check connection** or **Check again**. It should say **Working**, and a list of your calendars opens.
 :::
 
 :::step{title="Choose your calendars" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
@@ -60,5 +60,5 @@ Under **Blocks my time**, tick each calendar we should check. Under **New bookin
 Press **Reconnect**, sign in again and allow everything it asks for.
 
 ### My booking page offers no times.
-If we can't read a calendar you ticked, we offer no times until we can. Press **Check connection** on your calendar's row.
+If we can't read a calendar you ticked, we offer no times until we can. A ticked calendar that you've deleted doesn't stop them. Press **Check connection** or **Check again** on your calendar's row.
 :::

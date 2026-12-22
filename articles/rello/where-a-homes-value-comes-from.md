@@ -1,7 +1,7 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 32. Checked at Property Engine 6003380e: lib/valuation/county-indexed.ts:6-8 (the county's market
 # value, the Tax Commission ratio, the FHFA index move, the date, the range), lib/property-facts/county-value.ts:4-15 (one county
-# record, Box Elder left out, the uploaded value never shown). Prompt 340: never "nationwide" or "updated monthly".
+# record, Box Elder left out, the uploaded value shown only when there is none). Prompt 340: never "nationwide" or "updated monthly".
 title: Where a home's value comes from
 type: explainer
 topic: homeowner-pages

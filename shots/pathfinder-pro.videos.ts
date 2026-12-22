@@ -69,6 +69,12 @@ const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is(
 /** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
 const APPLY_LINK_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", DOMAIN_CHECK_MASK];
 
+/**
+ * Prompt 387 (reply-to-a-rate-check): every date and time is a <time>, and Pipeline opens on In-Flight, whose figures are masked as in
+ * QUOTES_MASKS. The rate checks' own table is left out of that rule: it holds loan amounts and the Open buttons, and no rate.
+ */
+const RATE_CHECK_MASKS = [...MASKS, "time", "[data-home-rate] dd", "table:not([data-testid='rate-check-table']) td.text-right"];
+
 export default {
   app: "pathfinder-pro",
   videos: [
@@ -3990,6 +3996,270 @@ export default {
             { hold: 1, say: true },
             { hold: 1, say: true },
             { hold: 2 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 387: megan-rates with its seeded widget ("Website rates") and no rates page yet. The guide's first part, the main page: its second
+      // part passes the code box of Add to Website, which prints the demo's own address in this run. Start the demo with --local-embeds
+      // (PathfinderPro run-local.sh), so Live preview frames the local Home Scout and WIDGET_MASKS reach its rates: a page on any other address
+      // is refused, and shows an empty box. Preview and Text it to me are only pointed at (one leaves for the public page, one opens a text).
+      article: "make-and-share-a-rates-page",
+      section: "steps",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/rate-widget']" },
+            { waitFor: "iframe[title='Rate widget designer']" },
+            { frame: DESIGNER, click: { role: "button", name: "+ Rates Page" }, say: true },
+            { frame: DESIGNER, point: { role: "heading", name: "Your main rates page" }, say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, point: { role: "textbox", name: "Your rates page address" }, say: true },
+            { frame: DESIGNER, type: "canyon-ridge-rates", into: { role: "textbox", name: "Your rates page address" }, say: true },
+            { hold: 1, say: true },
+            { frame: DESIGNER, point: { text: "✓ That name is free." }, say: true },
+            { hold: 1, say: true },
+            { frame: DESIGNER, point: { text: ".currentrates.app" }, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, scrollTo: { text: "Font" } },
+            { frame: DESIGNER, point: { text: "Font" }, say: true },
+            { frame: DESIGNER, type: "Today's rates", into: { role: "textbox", name: "Title" }, say: true },
+            { frame: DESIGNER, type: "Updated every day", into: { role: "textbox", name: "Subtitle" } },
+            { frame: DESIGNER, scrollTo: { text: "Live preview" } },
+            { frame: DESIGNER, point: { text: "Live preview" }, say: true },
+            { hold: 1.5 },
+          ],
+        },
+        {
+          step: 4,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, scrollTo: { text: "Rates on this page, in order" } },
+            { frame: DESIGNER, point: { role: "checkbox", name: "Show Website rates on the main page" }, say: true },
+            { frame: DESIGNER, point: { role: "button", name: "Move Website rates down" }, say: true },
+            { hold: 1, say: true },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, scrollTo: { role: "button", name: "Save" }, align: "end" },
+            { frame: DESIGNER, click: { role: "button", name: "Save" }, say: true },
+            { frame: DESIGNER, point: { text: "Saved." } },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "rates",
+          path: "/dashboard/scenarios",
+          extraOrigin: HS,
+          mask: [...WIDGET_MASKS, "[data-home-rate] dd"],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { frame: DESIGNER, point: { role: "link", name: "Preview" }, say: true },
+            { frame: DESIGNER, click: { role: "button", name: "Copy URL" }, say: true },
+            { frame: DESIGNER, point: { role: "button", name: "Copied ✓" }, poster: true },
+            { frame: DESIGNER, point: { role: "link", name: "Text it to me" }, say: true },
+            { hold: 1.5 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 387: megan-cyr-texting with the two made-up rate checks PathfinderPro seeds (personas.ts HELP_DEMO_RATE_CHECKS): R8, New and handed
+      // over, from a named agent; R7, with its quote link sent, from a phone number. Send and Close are answered by the demo for those two only:
+      // nothing is texted, and the row keeps its state after Close, so the video ends on the dialog's own "Closed." line.
+      article: "reply-to-a-rate-check",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyrTexting",
+          path: "/dashboard/scenarios",
+          mask: RATE_CHECK_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href^='/dashboard/pipeline']" },
+            { waitFor: "#pipeline-tab-rate_checks" },
+            { click: "#pipeline-tab-rate_checks", say: true },
+            { waitFor: "[data-testid='rate-check-table']" },
+            { point: "[data-testid='rate-check-table']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyrTexting",
+          path: "/dashboard/scenarios",
+          mask: RATE_CHECK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='rate-check-table'] [data-chip='new'] >> nth=0", say: true },
+            { point: "[data-testid='rate-check-table'] td:has-text('Handed to you') >> nth=0", say: true },
+            { point: "[data-testid='rate-check-table'] td:has-text('Quote link sent') >> nth=0", say: true },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyrTexting",
+          path: "/dashboard/scenarios",
+          mask: RATE_CHECK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='rate-check-table'] button[aria-label^='Open rate check R8']", say: true },
+            { waitFor: "[data-testid='rate-check-dialog']" },
+            { point: "[data-testid='rate-check-dialog'] section[aria-label='Scenario'] h3", say: true },
+            { point: "[data-testid='rate-check-dialog'] section[aria-label='Scenario'] [data-origin]:not([data-origin='stated']) >> nth=0", say: true },
+            { scrollTo: "[data-testid='rate-check-dialog'] section[aria-label='The texts']" },
+            { point: "[data-testid='rate-check-dialog'] section[aria-label='The texts'] h3", say: true },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyrTexting",
+          path: "/dashboard/scenarios",
+          mask: RATE_CHECK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-testid='rate-check-dialog'] section[aria-label='Handle it']" },
+            { type: "Thanks, I have this. Can you send me your buyer's name?", into: "[data-testid='rate-check-dialog'] textarea", say: true },
+            { click: "[data-testid='rate-check-dialog'] button:text-is('Send')", say: true },
+            { waitFor: "[data-testid='rate-check-dialog'] :text-is('Sent to Tamsin Quillhaven.')" },
+            { hold: 1 },
+            { scrollTo: "[data-testid='rate-check-dialog'] a[href^='sms:']" },
+            { point: "[data-testid='rate-check-dialog'] a[href^='sms:']", say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyrTexting",
+          path: "/dashboard/scenarios",
+          mask: RATE_CHECK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='rate-check-dialog'] button:text-is('Close this rate check')", say: true },
+            { point: "[data-testid='rate-check-dialog'] :text-is(\"Closed. The agent's next RATE CHECK text starts a new rate check.\")", say: true, poster: true },
+            { hold: 1.5 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 387: megan-cyr, a linked officer, so My Profile has the box. The number is a made-up 555-01xx one; the demo answers its Save as Rello
+      // does (demo-answers.ts demoAlertPhoneCall) and stores nothing. The app's own saved line names the hub, as every reader's does.
+      article: "set-your-text-alerts-phone",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/settings']" },
+            { waitFor: "[role='tab']:text-is('My Profile')" },
+            { click: "[role='tab']:text-is('My Profile')", say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { waitFor: "input[autocomplete='tel']" },
+            { scrollTo: "input[autocomplete='tel']" },
+            { type: "8015550142", into: "input[autocomplete='tel']", say: true },
+            { hold: 1, say: true },
+            { point: "label:text-is('Phone')", say: true },
+            { hold: 0.6, say: true },
+            { hold: 0.6, say: true },
+            { hold: 0.6, say: true },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "div.space-y-2:has(input[autocomplete='tel']) > div > button:text-is('Save')", say: true },
+            { waitFor: "div.space-y-2:has(input[autocomplete='tel']) > div[role='status'] p" },
+            { hold: 0.6, say: true },
+            { point: "div.space-y-2:has(input[autocomplete='tel']) > div[role='status'] p", say: true, poster: true },
+            { hold: 1.5 },
           ],
         },
       ],

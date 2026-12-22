@@ -31,9 +31,15 @@ after(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
+/** Rallyroo's five roles, typed here so a change to the build's list shows red. */
+const RALLYROO_ROLES = ["lo-owner", "lo-invited", "sponsored-agent", "agent-owner", "broker-owner"];
+function roleLines(keys: string[]): string {
+  return keys.map((k) => `  - key: ${k}\n`).join("");
+}
+
 const APP_FILES: Record<string, string> = {
   "pathfinder-pro": "app: pathfinder-pro\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n  signature:\n    name: Signature\n    onSale: true\n",
-  rello: "app: rello\nname: Rallyroo\nhelpTitle: Rallyroo Help\nplans:\n  core:\n    name: Core\n    onSale: true\n",
+  rello: `app: rello\nname: Rallyroo\nhelpTitle: Rallyroo Help\nplans:\n  core:\n    name: Core\n    onSale: true\nroles:\n${roleLines(RALLYROO_ROLES)}`,
   "home-ready": "app: home-ready\nname: HomeReady\nhelpTitle: HomeReady Help\nplans:\n  basic:\n    name: Basic\n    onSale: true\n",
 };
 
@@ -245,6 +251,39 @@ describe("roles in the bundle (R-121): the app file's alsoReads is applied once,
     const b = bundleFor("[lo-invited]");
     assert.equal(b.bundle, null);
     assert.match(b.issues.map((i) => `${i.line} ${i.message}`).join("\n"), /^6 roles\[0\]: "lo-invited" is not a role/m);
+  });
+});
+
+describe("role names (HA-1138): the build refuses an app file whose roles aren't the ones its app has", () => {
+  const head = (APP_FILES.rello ?? "").split("roles:\n")[0] ?? "";
+  const rallyroo = (keys: string[], roles?: string) =>
+    build({ app: "rello", appFile: `${head}roles:\n${roleLines(keys)}`, articles: { "save-your-widget": article({ body: "Open the page and press Save.", plans: "[core]", roles }) } });
+  const at = (b: AppBuild) => b.issues.map((i) => `${i.file}:${i.line} ${i.rule} ${i.message}`).join("\n");
+
+  it("accepts Rallyroo's five", () => {
+    assert.deepEqual(onlyArticle(accepted(rallyroo(RALLYROO_ROLES, "[lo-owner]"))).roles, ["lo-owner"]);
+  });
+
+  it("refuses a misspelled role at its line, though no article names it, and says which role is missing", () => {
+    const b = rallyroo([...RALLYROO_ROLES.slice(0, 4), "broker-owenr"], "[lo-owner]");
+    assert.equal(b.bundle, null);
+    assert.equal(b.bundleJson, null);
+    assert.match(at(b), /^apps\/rello\.yaml:13 schema .*"broker-owenr" is not a role in Rallyroo/m);
+    assert.match(at(b), /^apps\/rello\.yaml:\d+ schema .*"broker-owner" is missing/m);
+  });
+
+  it("refuses a role left out, one too many, and an app file with no roles at all", () => {
+    assert.match(at(rallyroo(RALLYROO_ROLES.slice(1))), /"lo-owner" is missing/);
+    assert.match(at(rallyroo([...RALLYROO_ROLES, "assistant"])), /"assistant" is not a role in Rallyroo/);
+    const none = build({ app: "rello", appFile: head, articles: { "save-your-widget": article({ body: "Open the page and press Save.", plans: "[core]" }) } });
+    assert.equal(none.bundle, null);
+    assert.equal(none.issues.length, RALLYROO_ROLES.length);
+  });
+
+  it("leaves an app with no list free to declare its own", () => {
+    const appFile = `${APP_FILES["pathfinder-pro"]}roles:\n  - key: any-word\n`;
+    accepted(buildBody("Open the page and press Save.", { appFile }));
+    accepted(buildBody("Open the page and press Save."));
   });
 });
 

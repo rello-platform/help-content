@@ -97,7 +97,8 @@ export function articlesForPath(bundle, pathname, search) {
 /** Why `route` can't be used in this app, or null. The tab is not checked: only the page file is known. Internal: not exported from the package. */
 export function unlistedScreen(route, app) {
     const page = route.split("?")[0] ?? route;
-    if (app.screens.length === 0 || app.screens.includes(page))
+    const screens = app.screens ?? [];
+    if (screens.length === 0 || screens.includes(page))
         return null;
     return `"${page}" is not a page listed under screens in apps/${app.app}.yaml`;
 }

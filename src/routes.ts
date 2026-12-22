@@ -111,6 +111,7 @@ export function articlesForPath(bundle: Pick<HelpBundle, "articles" | "routes">,
 /** Why `route` can't be used in this app, or null. The tab is not checked: only the page file is known. Internal: not exported from the package. */
 export function unlistedScreen(route: string, app: Pick<HelpAppConfig, "app" | "screens">): string | null {
   const page = route.split("?")[0] ?? route;
-  if (app.screens.length === 0 || app.screens.includes(page)) return null;
+  const screens = app.screens ?? [];
+  if (screens.length === 0 || screens.includes(page)) return null;
   return `"${page}" is not a page listed under screens in apps/${app.app}.yaml`;
 }

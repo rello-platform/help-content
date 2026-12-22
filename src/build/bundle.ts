@@ -24,6 +24,7 @@ import {
   type HelpTopic,
   type HelpVideo,
 } from "../types.js";
+import { roleNameProblems } from "./app-roles.js";
 import { bannedHits, brandHits, brandRules, type BrandPlace } from "./brand.js";
 import { stableStringify } from "./json.js";
 import { compileBody, compileInlineText, fold, substPlain, type BuildRule, type CompileContext } from "./markdown.js";
@@ -205,6 +206,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
   // Names and plans are visible (the panel title, plan pills).
   const appFile = `apps/${app}.yaml`;
   const brandFile = "PLATFORM_BRAND (@rello-platform/slugs)";
+  for (const p of roleNameProblems(library.app)) issues.push({ file: appFile, line: null, path: p.path, rule: "schema", message: `${p.path}: ${p.message}` });
   names.app = emit(library.app.name, appFile, "name");
   names.helpTitle = emit(library.app.helpTitle, appFile, "helpTitle");
   names.supportName = emit(HELP_SUPPORT.supportName, brandFile, "HELP_SUPPORT.supportName");
@@ -315,7 +317,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       type: fm.type,
       topic: fm.topic,
       plans: fm.plans,
-      ...(fm.roles.length > 0 ? { roles: readersOf(library.app.roles, fm.roles) } : {}),
+      ...(fm.roles && fm.roles.length > 0 ? { roles: readersOf(library.app.roles ?? [], fm.roles) } : {}),
       routes: fm.routes,
       audience: fm.audience,
       lastChecked: fm.lastChecked,

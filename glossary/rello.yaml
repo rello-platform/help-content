@@ -13,7 +13,7 @@ terms:
   - term: Equity
     meaning: "What's left of a home's value after paying off the loan."
   - term: Homeowner page
-    meaning: "A private web page about one home: its value, equity and loan, with your name on it."
+    meaning: "A web page about one home: its value, equity and loan, with your name on it."
     aliases: [homeowner pages]
     seeAlso: what-your-homeowner-sees-and-the-monthly-email
   - term: Meeting type

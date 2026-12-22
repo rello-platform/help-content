@@ -19,7 +19,26 @@ shots:
   - id: pfp.cyr.editor-words
   - id: pfp.cyr.page-address
   - id: pfp.cyr.page-on
-video: coming-soon
+video:
+  src: add-another-check-your-rate-page.mp4
+  captions: add-another-check-your-rate-page.vtt
+  poster: add-another-check-your-rate-page.webp
+  chapters:
+    - id: open-your-list-of-pages
+      title: "Open your list of pages"
+      startSeconds: 0
+    - id: make-the-new-page
+      title: "Make the new page"
+      startSeconds: 17
+    - id: set-it-up
+      title: "Set it up"
+      startSeconds: 39
+    - id: give-it-a-page-address
+      title: "Give it a page address"
+      startSeconds: 61
+    - id: switch-it-on
+      title: "Switch it on"
+      startSeconds: 85
 related:
   - change-how-your-check-your-rate-page-looks
   - put-your-check-your-rate-page-live-and-share-it

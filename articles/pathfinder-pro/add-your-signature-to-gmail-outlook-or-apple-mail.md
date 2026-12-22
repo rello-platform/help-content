@@ -34,13 +34,13 @@ video:
       startSeconds: 18
     - id: paste-it-into-gmail
       title: "Paste it into Gmail"
-      startSeconds: 41
+      startSeconds: 40
     - id: or-paste-it-into-outlook
       title: "Or paste it into Outlook"
-      startSeconds: 71
+      startSeconds: 70
     - id: or-paste-it-into-apple-mail
       title: "Or paste it into Apple Mail"
-      startSeconds: 97
+      startSeconds: 96
 related:
   - get-started-with-signature
   - get-started-with-rates

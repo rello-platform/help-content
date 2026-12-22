@@ -140,10 +140,9 @@ export function stepSections(body: HelpBlock[]): string[] {
 
 export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
   const out: HelpBlock[] = [];
+  // One count across every step the video covers, whatever blocks hold them: the app's page numbers them so (HA-1350).
   let n = 0;
   for (const block of stepBlocks(body)) {
-    // Groups under `###` headings count on, as the page and the captions number them; a top-level block starts at 1.
-    if (body.includes(block)) n = 0;
     block.items.forEach((s) => {
       n += 1;
       out.push({ t: "p", c: [{ t: "strong", c: [{ t: "text", v: `${n}. ${s.title}` }] }] });

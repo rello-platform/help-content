@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
-import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 import videoPlans from "../shots/pathfinder-pro.videos.js";
 
@@ -189,6 +189,36 @@ describe("record: captions are the article's step words (R-88)", () => {
     assert.deepEqual(words('Press Copy. You see "Copied. Paste it into your mail app." The button now reads Copy again.'), ["Press Copy.", 'You see "Copied. Paste it into your mail app."', "The button now reads Copy again."]);
     assert.deepEqual(words("You see “Saved. All done.” Press Close."), ["You see “Saved. All done.”", "Press Close."]);
     assert.deepEqual(words('If you see "Paid. Nothing is due.", go on. "Next" is ready.'), ['If you see "Paid. Nothing is due.", go on.', '"Next" is ready.']);
+  });
+  test("HA-1351: a quotation mark that never closes, or an inch mark, joins nothing", () => {
+    const step = (text: string) => ({ ...article, body: [{ t: "steps", items: [{ title: "Copy it", body: [p(text)] }] }] }) as unknown as HelpArticle;
+    const words = (text: string) => stepWords(step(text))?.[0]?.sentences;
+    assert.deepEqual(words('You see "Copied. Paste it. Press Save.'), ['You see "Copied.', "Paste it.", "Press Save."]);
+    assert.deepEqual(words("You see “Copied. Paste it. Press Save."), ["You see “Copied.", "Paste it.", "Press Save."]);
+    assert.deepEqual(words('Use 5". Press Save. Next.'), ['Use 5".', "Press Save.", "Next."]);
+    assert.deepEqual(words('Pick the 5" size. Press Save.'), ['Pick the 5" size.', "Press Save."]);
+    // A stray mark doesn't undo the marks that do close, before it or after it.
+    assert.deepEqual(words('Use 5" paper. You see "Saved. All done." Press Close.'), ['Use 5" paper.', 'You see "Saved. All done."', "Press Close."]);
+    assert.deepEqual(words('You see "Saved. All done." Then "Next. Press Close.'), ['You see "Saved. All done."', 'Then "Next.', "Press Close."]);
+    // A digit just before the mark that closes a quotation is no inch mark.
+    assert.deepEqual(words('You see "Step 1. Done 5". Press Close.'), ['You see "Step 1. Done 5".', "Press Close."]);
+  });
+  test("HA-1351: strayQuotes names each step with such a mark, and none that closes", () => {
+    const steps = ['Use 5" paper. Press Save.', 'You see "Saved. All done."', "You see “Copied. Press Save."].map((t, i) => ({ title: `Step ${i + 1}`, body: [p(t)] }));
+    assert.deepEqual(strayQuotes({ ...article, body: [{ t: "steps", items: steps }] } as unknown as HelpArticle), [
+      { step: 1, near: 'Use 5" paper. Press Save.' },
+      { step: 3, near: "You see “Copied. Press Save." },
+    ]);
+    assert.deepEqual(strayQuotes(article), []);
+  });
+  test("HA-1351: the recorder names the guide and the step before it records, and still records", async () => {
+    const stray = { ...article, body: [{ t: "steps", items: [{ title: "Open the menu", body: [p("Click your name.")] }, { title: "Find Save changes", body: [p('Use 5" paper. Press Save.')] }] }] } as unknown as HelpArticle;
+    const run = await record({ bundle: { ...bundle, articles: [stray] } as HelpBundle });
+    assert.equal(run.code, 0, run.lines.join("\n"));
+    const at = run.lines.findIndex((l) => l === `NOTE ${SLUG} step 2: a quotation mark that never closes, or an inch mark, in: Use 5" paper. Press Save. (its captions are split as if the mark weren't there)`);
+    assert.ok(at !== -1, run.lines.join("\n"));
+    assert.ok(at < run.lines.findIndex((l) => l.startsWith("RECORDED ")), "named before the first scene");
+    assert.equal((await record()).lines.some((l) => l.startsWith("NOTE ")), false, "a guide with no such mark gets no note");
   });
   test("a caption stays up long enough to read, never under 2.2 s", () => {
     assert.equal(readingMs("Short."), 2200);

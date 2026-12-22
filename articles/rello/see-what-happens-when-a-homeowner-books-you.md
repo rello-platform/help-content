@@ -22,7 +22,6 @@ path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.booking-links.list
   - id: rallyroo.homeowner-page.book-a-call
-    standIn: true
   - id: rallyroo.leads.home-insight
   - id: rallyroo.leads.page-activity
 video: coming-soon

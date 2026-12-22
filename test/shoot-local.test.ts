@@ -18,8 +18,8 @@ import type { HelpShotList } from "../src/types.js";
 const SHOT = "fixture.page";
 const NOW = new Date("2026-12-22T12:00:00Z");
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local</title><style>
-body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@media(min-width:450px){#wide{display:block}}#foot{margin-top:900px}
-</style></head><body><p id="who">{{WHO}}</p><button type="button" aria-label="Add window">Add</button><button class="twin" type="button">Copy</button><button class="twin" type="button">Copy</button>
+body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@media(min-width:450px){#wide{display:block}}#foot{margin-top:900px}#bar{position:sticky;top:0;height:60px;background:#fff}body.long{padding-bottom:900px}
+</style></head><body><div id="bar"></div><p id="who">{{WHO}}</p><button type="button" aria-label="Add window">Add</button><button class="twin" type="button">Copy</button><button class="twin" type="button">Copy</button>
 <button id="check" type="button">Check connection</button><p id="said"></p><button id="save" type="button">Save</button><p id="saved"></p>
 <button id="pick" type="button">Choose a photo</button><input id="file" type="file" hidden><p id="picked"></p><p id="wide">Computers only</p>
 <a id="away" href="http://127.0.0.1:{{ANSWERS}}/elsewhere">Elsewhere</a><p id="foot">The foot</p>
@@ -27,6 +27,7 @@ body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@me
 var el=function(i){return document.getElementById(i)};
 el("check").onclick=function(){fetch("/api/check",{method:"POST"}).then(function(r){return r.json()}).then(function(b){el("said").textContent=b.word}).catch(function(){el("said").textContent="refused"})};
 el("save").onclick=function(){fetch("/api/save",{method:"POST"}).then(function(){el("saved").textContent="saved"}).catch(function(){el("saved").textContent="refused"})};
+if(location.hash==="#long")document.body.className="long";
 if(location.search)fetch("/api/unread"+location.search);
 el("pick").onclick=function(){el("file").click()};
 el("file").onchange=function(){el("picked").textContent=el("file").files[0].name};
@@ -240,6 +241,14 @@ describe("what a local shot may point at", () => {
     const run = await shoot(list({}, [target("#foot")]));
     assert.equal(run.code, 0, run.lines.join("\n"));
   });
+  test("a step puts an element clear of a sticky bar; covered, or where the page can't scroll, it fails", async () => {
+    const at = (px: number, path = "/#long") => shoot(list({}, [shot({ path, markers: [{ n: 1, kind: "box", target: "#foot" }], steps: [{ place: "#foot", top: { desktop: px, phone: px } }] })]));
+    assert.equal((await at(210)).code, 0);
+    const m = JSON.parse(readFileSync(join(root, "images", "fixture", "manifest.json"), "utf8")) as { shots: Record<string, { markers: { y: number }[] }> };
+    assert.ok(Math.abs(m.shots[SHOT]!.markers[0]!.y * 420 - 210) < 2, String(m.shots[SHOT]!.markers[0]!.y)); // the marker is where it was put
+    assert.match((await at(10)).failed[0]?.reason ?? "", /#foot is covered at 10 px/);
+    assert.match((await at(10, "/")).failed[0]?.reason ?? "", /can't scroll it to 10/);
+  });
   test("a made-up picture is picked from shots/, and one that isn't there fails", async () => {
     mkdirSync(join(root, "shots"), { recursive: true });
     writeFileSync(join(root, "shots/face.png"), "not really a picture");
@@ -247,5 +256,34 @@ describe("what a local shot may point at", () => {
     const run = await shoot(list({}, [pick("shots/face.png")]));
     assert.equal(run.code, 0, run.lines.join("\n"));
     assert.match((await shoot(list({}, [pick("shots/gone.png")]))).failed[0]?.reason ?? "", /shots\/gone\.png is not in the repo/);
+  });
+});
+
+describe("a list another app draws (prompt 354)", () => {
+  const second = (over: Partial<LocalShotList> = {}) => list({ localRun: { answerPort: demo.port, servedBy: "home-scout" }, ...over });
+  const says = (database: string) => void (demo.answer.body = { helpShoot: { kind: "local", database, nodeEnv: "development", appPort: app.port } });
+
+  test("is shot only from that app's own demo", async () => {
+    const refused = await shoot(second()); // the demo here says it is the list's own app's
+    assert.match(refused.refused ?? "", /does not name the database home_scout_help_demo/);
+    assert.deepEqual(app.seen, []);
+    says("home_scout_help_demo");
+    assert.equal((await shoot(second())).code, 0);
+    assert.match((await shoot()).refused ?? "", /does not name the database fixture_help_demo/);
+  });
+
+  test("leaves the other list's pictures and entries alone, and a list left out of otherShots would lose them", async () => {
+    assert.equal((await shoot()).code, 0);
+    const dir = join(root, "images", "fixture");
+    const manifest = () => JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as { shots: Record<string, { desktop: { file: string } }> };
+    const first = manifest().shots[SHOT]!;
+    says("home_scout_help_demo");
+    const other = second({ shots: [shot({ id: "fixture.other" })] });
+    assert.deepEqual((await shoot(other, { otherShots: [SHOT] })).deleted, []);
+    assert.deepEqual(manifest().shots[SHOT], first);
+    assert.ok(existsSync(join(dir, first.desktop.file)));
+    assert.deepEqual(Object.keys(manifest().shots).sort(), ["fixture.other", SHOT].sort());
+    await shoot(other); // the control: nobody says the first list is there
+    assert.deepEqual(Object.keys(manifest().shots), ["fixture.other"]);
   });
 });

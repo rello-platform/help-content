@@ -16,7 +16,6 @@ quickAnswer: >-
   It's an estimate, not an appraisal. We have county values for Utah homes only for now.
 shots:
   - id: rallyroo.homeowner-page.value
-    standIn: true
 related:
   - a-homeowners-page-shows-no-value-or-a-number-is-missing
   - what-your-homeowner-sees-and-the-monthly-email
@@ -36,6 +35,8 @@ shortLink: home-value
 - **The value**, as one number.
 - **The low and the high.** They show how far off the value could be. This is the {{term:value range}}.
 - **The date.** This is the day the value is for, not the day you're looking. See {{term:as-of date}}.
+
+::figure{image="rallyroo.homeowner-page.value"}
 
 ## What it isn't
 

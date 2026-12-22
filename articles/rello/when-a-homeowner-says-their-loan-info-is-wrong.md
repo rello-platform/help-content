@@ -16,9 +16,7 @@ quickAnswer: >-
   You see **Updated their loan** in **Page activity**. Ask what changed when you call.
 shots:
   - id: rallyroo.homeowner-page.loan
-    standIn: true
   - id: rallyroo.homeowner-page.loan-fix
-    standIn: true
   - id: rallyroo.leads.page-activity
 related:
   - a-homeowner-refinanced-with-someone-else
@@ -34,6 +32,10 @@ Ask them to open their page and find their mortgage details. Then:
 1. Press **Loan info not correct?**
 2. Fill in what they know: **Balance**, **Rate (%)**, **Monthly payment** or **Lender**. They can leave the rest blank.
 3. Press **Save**.
+
+::figure{image="rallyroo.homeowner-page.loan"}
+
+::figure{image="rallyroo.homeowner-page.loan-fix"}
 
 A saved change can take a short while to show. The monthly payment isn't shown on their page or on yours.
 

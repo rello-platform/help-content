@@ -39,7 +39,7 @@ import { chromium, type APIResponse, type Browser, type BrowserContext, type Fra
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
-import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, readSession, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
+import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -193,6 +193,8 @@ export interface ShootOptions {
   https?: boolean;
   /** Prompt 345, a list with `localRun` only: the folder the local demo writes its sign-in files to. */
   sessions?: string;
+  /** Prompt 354: the shot ids of the app's other lists. A full run leaves their manifest entries and pictures alone. */
+  otherShots?: readonly string[];
   /** Shot id → slugs of the articles that use it, for needs-a-look.json. */
   articleUses?: Record<string, string[]>;
   fetch?: typeof fetch;
@@ -238,6 +240,8 @@ export interface ShootArgs {
   https?: boolean;
   /** Prompt 345: `--sessions <folder>`, for a list with `localRun`. */
   sessions?: string;
+  /** Prompt 354: `--from <other app>`, the app's second list, `shots/<app>.<other app>.shots.ts`. */
+  from?: string;
 }
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -265,7 +269,7 @@ const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
 
 // ─── Arguments and the shot list ─────────────────────────────────────────────────────────────────────────────────
 
-const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only", "--db-branch": "dbBranch", "--branch-expires": "branchExpires", "--sessions": "sessions" };
+const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only", "--db-branch": "dbBranch", "--branch-expires": "branchExpires", "--sessions": "sessions", "--from": "from" };
 
 export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
   const errors: string[] = [];
@@ -295,6 +299,7 @@ export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
   }
   if (seen.app === undefined) errors.push("--app <app> is required");
   else if (!APP_PATTERN.test(seen.app)) errors.push(`--app ${JSON.stringify(seen.app)} is not an app slug`);
+  if (seen.from !== undefined && !APP_PATTERN.test(seen.from)) errors.push(`--from ${JSON.stringify(seen.from)} is not an app slug`);
   if (seen.only !== undefined && !SHOT_ID_PATTERN.test(seen.only)) errors.push(`--only ${JSON.stringify(seen.only)} is not a shot id`);
   if (seen.dbBranch !== undefined && !BRANCH_PATTERN.test(seen.dbBranch)) errors.push(`--db-branch ${JSON.stringify(seen.dbBranch)} is not a Neon branch id (br-…)`);
   let branchExpires: string | undefined;
@@ -313,6 +318,7 @@ export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
       ...(branchExpires !== undefined ? { branchExpires } : {}),
       ...(https ? { https: true } : {}),
       ...(seen.sessions !== undefined ? { sessions: seen.sessions } : {}),
+      ...(seen.from !== undefined ? { from: seen.from } : {}),
     },
   };
 }
@@ -339,6 +345,8 @@ function checkStep(step: unknown, path: string, errors: string[], local = false)
   if (!isObj(step)) return void errors.push(shape);
   // Prompt 345: a local run's shot may pick a made-up picture from shots/ (the crop window opens on one).
   if (local && uploadStep(step)) return void (uploadStepOk(step) ? null : errors.push(`${path}: must be { upload: <the control>, file: "shots/….png|jpg" }`));
+  // Prompt 354: and may say where in the view something goes, so that a sticky header doesn't cover it.
+  if (local && placeStep(step)) return void (placeStepOk(step) ? null : errors.push(`${path}: must be { place: <the element>, top: { desktop: <px>, phone: <px> } }`));
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
@@ -1415,8 +1423,10 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
     await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`, frames);
     for (const [j, step] of shot.steps.entries()) {
       const pick = uploadStep(step);
+      const put = placeStep(step);
       try {
         if (pick) await pickFile(page, pick, ctx.root);
+        else if (put) await placeInView(page, put, width);
         // R-95 A-2: a step inside a frame, at a target found by its text or its role and name.
         else if (isFrameStep(step)) {
           const target = frameTarget(page, step);
@@ -1527,7 +1537,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     return refuse(localRun ? "this list names a local run: --sessions <folder> must say where the demo writes its sign-in files" : "--sessions is for a list that names a local run", origin);
   }
   const probe = localRun
-    ? await probeMode(localProbeUrl({ modeProbePath: "", localRun }), list.modeProbePath, opts.fetch ?? fetch, undefined, (url, status, body) => checkLocalProbe(url, status, body, { app: list.app, port: list.port }))
+    ? await probeMode(localProbeUrl({ modeProbePath: "", localRun }), list.modeProbePath, opts.fetch ?? fetch, undefined, (url, status, body) => checkLocalProbe(url, status, body, { app: servedBy({ app: list.app, localRun }), port: list.port }))
     : await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
   if (!probe.ok) return refuse(probe.reason, origin);
   const sessions = new Map<string, SessionState | null>();
@@ -1590,7 +1600,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
     const next: Record<string, ManifestEntry> = { ...previous.value };
     if (opts.only === undefined) {
       for (const id of Object.keys(next)) {
-        if (list.shots.some((s) => s.id === id)) continue;
+        if (list.shots.some((s) => s.id === id) || opts.otherShots?.includes(id)) continue;
         delete next[id];
         log(`DROPPED ${id}: no longer in the shot list`);
       }

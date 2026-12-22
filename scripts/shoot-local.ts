@@ -14,29 +14,40 @@
  *   - A marker may name its target by role and name (`role=button[name="Add window"]`) where the app ships no mark, and
  *     every marker target must be on the phone picture too, not only on the desktop one.
  *
+ *   - Some of an app's screens are drawn by another app (a homeowner's page is Home Scout's). Those are a list of their own,
+ *     `shots/<app>.<other app>.shots.ts`, run with `--from <other app>`: `servedBy` names the app whose demo runs, and the
+ *     pictures still go to `images/<app>/` beside the rest (prompt 354).
+ *
  * The list's extra keys are typed here and not in src/types.ts: apps import that file, and this is none of their business.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BrowserContextOptions, Page } from "playwright";
-import type { HelpShot, HelpShotList, HelpShotStep } from "../src/types.js";
+import type { HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import type { Checked, Probe } from "./shoot-core.js";
 
 export interface LocalRun {
   /** The port, on 127.0.0.1, where the demo's own process answers `modeProbePath`. */
   answerPort: number;
+  /** The app whose demo draws these screens, when it isn't the list's own app. Its database is the one asked for. */
+  servedBy?: string;
 }
 /** Presses the control that opens the file picker and picks a made-up picture from this repo's shots/ folder. */
 export interface UploadStep {
   upload: string;
   file: string;
 }
+/** Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header. */
+export interface PlaceStep {
+  place: string;
+  top: Record<HelpShotWidthName, number>;
+}
 /** The one POST a shot answers by itself, and what the page is told. The app never receives it. */
 export interface MadeUpAnswer {
   path: string;
   body: Record<string, unknown>;
 }
-export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep)[]; answer?: MadeUpAnswer };
+export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer };
 /** What `shots/<app>.shots.ts` satisfies when the app is shot from a local run. */
 export type LocalShotList = Omit<HelpShotList, "shots"> & { localRun: LocalRun; shots: LocalShot[] };
 export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageState"]>, string>;
@@ -45,6 +56,7 @@ export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageSta
 export const SIGNED_OUT = "signed-out";
 /** The demo's own role names ("A", "A-new"), or any other plain word: never something that could be a path. */
 export const LOCAL_PERSONA = /^[A-Za-z0-9]+(?:-[a-z0-9]+)*$/;
+const APP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ANSWER_PATH = /^\/api\/[A-Za-z0-9_\-/]*[A-Za-z0-9_\-]$/;
 const ROLE_TARGET = /^role=[a-z]+\[name="[^"]+"\]$/;
 const TARGET_ATTR = "data-help-shot-target";
@@ -52,6 +64,8 @@ const UPLOAD_FILE = /^shots\/[a-z0-9][a-z0-9\-/]*\.(?:png|jpe?g)$/;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 export const localDatabase = (app: string): string => `${app.replace(/-/g, "_")}_help_demo`;
+/** The app whose demo a local list is shot from. */
+export const servedBy = (list: { app: string; localRun?: LocalRun }): string => list.localRun?.servedBy ?? list.app;
 export const localRunOf = (list: unknown): LocalRun | null => (isObj(list) && list.localRun !== undefined ? (list.localRun as LocalRun) : null);
 export const localProbeUrl = (list: { modeProbePath: string; localRun: LocalRun }): string => `http://127.0.0.1:${list.localRun.answerPort}${list.modeProbePath}`;
 
@@ -59,12 +73,13 @@ export const localProbeUrl = (list: { modeProbePath: string; localRun: LocalRun 
 export function localRunErrors(list: Record<string, unknown>): string[] {
   const run = list.localRun;
   if (run === undefined) return [];
-  if (!isObj(run)) return ["localRun: must be { answerPort }, or left out"];
+  if (!isObj(run)) return ["localRun: must be { answerPort, servedBy? }, or left out"];
   const errors = Object.keys(run)
-    .filter((k) => k !== "answerPort")
+    .filter((k) => k !== "answerPort" && k !== "servedBy")
     .map((k) => `localRun: unknown key ${JSON.stringify(k)}`);
   const p = run.answerPort;
   if (typeof p !== "number" || !Number.isInteger(p) || p < 1 || p > 65_535 || p === list.port) errors.push("localRun.answerPort: must be a port of its own, not the app's");
+  if (run.servedBy !== undefined && (typeof run.servedBy !== "string" || !APP_SLUG.test(run.servedBy) || run.servedBy === list.app)) errors.push("localRun.servedBy: must be another app's slug, or left out");
   if (list.baseUrl !== "http://localhost") errors.push("localRun: baseUrl must be exactly http://localhost (the session file is good for that name only)");
   if (list.signInPath !== null) errors.push("localRun: signInPath must be null (a persona signs in from its session file)");
   for (const key of ["extraOrigins", "allowPost"]) if (list[key] !== undefined) errors.push(`localRun: ${key} must be left out (a local run has one origin and lets no write out)`);
@@ -114,6 +129,14 @@ export function uploadStepOk(step: unknown): boolean {
   return typeof step.upload === "string" && step.upload.trim() !== "" && typeof step.file === "string" && UPLOAD_FILE.test(step.file);
 }
 
+/** A step that places an element in the view, or null when it is any other step. */
+export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "place" in step ? (step as unknown as PlaceStep) : null);
+export function placeStepOk(step: unknown): boolean {
+  if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
+  const { top } = step;
+  return isObj(top) && Object.keys(top).sort().join(",") === "desktop,phone" && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+}
+
 /** The demo's answer to the mode probe, checked. `branch` is what the mode line prints as `db=`. */
 export function checkLocalProbe(url: string, status: number, body: unknown, run: { app: string; port: number }): Probe {
   const no = (why: string): Probe => ({ ok: false, reason: `the local run's mode probe GET ${url} ${why}` });
@@ -136,7 +159,7 @@ export function readSession(dir: string, persona: string, now: Date): Checked<Se
   const no = (why: string): Checked<SessionState | null> => ({ ok: false, errors: [`${name}: ${why}`] });
   if (!LOCAL_PERSONA.test(persona)) return no("not a persona");
   const file = join(dir, name);
-  if (!existsSync(file)) return no("there is no sign-in file for this person; the demo writes one (Rello: demo.sh session --role …)");
+  if (!existsSync(file)) return no("there is no sign-in file for this person; the demo writes one (its demo.sh session)");
   let state: unknown;
   try {
     state = JSON.parse(readFileSync(file, "utf8"));
@@ -160,4 +183,17 @@ export async function pickFile(page: Page, step: UploadStep, root: string): Prom
   // Awaited together, so a press that fails doesn't leave the wait to reject on its own later.
   const [picker] = await Promise.all([chooser, page.locator(step.upload).click()]);
   await picker.setFiles(file);
+}
+
+/** Puts the element where the step says, and fails when the page can't scroll there or something covers its middle. */
+export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWidthName): Promise<void> {
+  const wanted = step.top[width];
+  const r = await page.locator(step.place).evaluate((el, y) => {
+    window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
+    const box = el.getBoundingClientRect();
+    const over = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)) };
+  }, wanted);
+  if (Math.abs(r.top - wanted) > 1) throw new Error(`${step.place} is ${r.top} px from the top; the page can't scroll it to ${wanted}`);
+  if (!r.seen) throw new Error(`${step.place} is covered at ${wanted} px from the top, or out of the view`);
 }

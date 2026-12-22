@@ -23,7 +23,6 @@ shots:
   - id: rallyroo.profile.business
   - id: rallyroo.lead.contact-address
   - id: rallyroo.homeowner-page.loan
-    standIn: true
 related:
   - add-your-nmls-and-company
   - what-your-homeowner-sees-and-the-monthly-email

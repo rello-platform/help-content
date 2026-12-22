@@ -20,7 +20,6 @@ shots:
   - id: rallyroo.leads.invites
     standIn: true
   - id: rallyroo.homeowner-page.sign-in
-    standIn: true
   - id: rallyroo.lead.contact-address
 related:
   - send-your-homeowners-their-pages
@@ -50,7 +49,7 @@ Open the homeowner in **Leads** and read the email address. Ask if it's the one 
 On the **Home Insight** tab, press **Send page invites**. Find their row and press **Send** or **Resend**. If they aren't in the list, open them in **Leads** and press **Send Hub Link** or **Resend** on the **Homeowner Hub** card.
 :::
 
-:::step{title="Ask them to look for it" shot="rallyroo.homeowner-page.sign-in"}
+:::step{title="Ask them to look for it"}
 Ask them to check their inbox and their spam folder. The email's subject starts with "Your home dashboard link". They should open the newest one and press the button in it, within 24 hours.
 :::
 

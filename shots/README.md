@@ -9,3 +9,7 @@ a target taller than the view fails by name. Such a shot may set its own viewpor
 
 `rello.shots.ts` is a LOCAL list (README.md "Shoot an app from its own local demo"). Its targets with no stable mark in
 Rello are named in the list with a comment, `no mark:`.
+
+`rello.home-scout.shots.ts` holds the screens of a homeowner's page, which The Home Scout draws. It is shot from that
+app's own local demo with `--from home-scout`; its pictures go to `images/rello/` with the rest. A run of one list
+leaves the other's pictures alone.

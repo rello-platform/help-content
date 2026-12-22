@@ -2,21 +2,95 @@
   "app": "rello",
   "shots": [
     {
-      "id": "rallyroo.realtor-prospect.new",
+      "id": "rallyroo.homeowner-page.book-a-call",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
+      "file": "rallyroo.homeowner-page.book-a-call.desktop.60ead33e.webp",
       "articles": [
-        "sponsor-an-agent"
+        "see-what-happens-when-a-homeowner-books-you"
       ]
     },
     {
-      "id": "rallyroo.realtor-prospect.new",
+      "id": "rallyroo.homeowner-page.book-a-call",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
+      "file": "rallyroo.homeowner-page.book-a-call.phone.c4762150.webp",
       "articles": [
-        "sponsor-an-agent"
+        "see-what-happens-when-a-homeowner-books-you"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.loan",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.loan.desktop.7360fdc5.webp",
+      "articles": [
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing",
+        "when-a-homeowner-says-their-loan-info-is-wrong"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.loan",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.loan.phone.c31a5954.webp",
+      "articles": [
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing",
+        "when-a-homeowner-says-their-loan-info-is-wrong"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.loan-fix",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.loan-fix.desktop.f00f77b0.webp",
+      "articles": [
+        "when-a-homeowner-says-their-loan-info-is-wrong"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.loan-fix",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.loan-fix.phone.75f09061.webp",
+      "articles": [
+        "when-a-homeowner-says-their-loan-info-is-wrong"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.sign-in",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.sign-in.desktop.89dee172.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.sign-in",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.sign-in.phone.758dd04d.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.value",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.value.desktop.eaa3f803.webp",
+      "articles": [
+        "where-a-homes-value-comes-from"
+      ]
+    },
+    {
+      "id": "rallyroo.homeowner-page.value",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.homeowner-page.value.phone.43d6aa71.webp",
+      "articles": [
+        "where-a-homes-value-comes-from"
       ]
     }
   ]

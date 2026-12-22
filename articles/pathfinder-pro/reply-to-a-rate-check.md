@@ -16,9 +16,10 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Pipeline (Quotes)** and choose the **Rate Checks** tab. Press **Open** on one marked **New**. Type your answer under
+  Open **Pipeline (Quotes)**, or **Pipeline** on Signature, Rates and Full PathfinderPro, and choose the **Rate Checks**
+  tab. Press **Open** on one marked **New**. Type your answer under
   **Reply from here** and press **Send**. It goes to the agent as a text from the number they texted.
-path: [Your name, Pipeline (Quotes), Rate Checks]
+path: [Pipeline, Rate Checks]
 video: coming-soon
 related:
   - turn-on-rate-check-by-text
@@ -35,7 +36,7 @@ shortLink: rate-check-reply
 ## Steps
 
 :::step{title="Open Rate Checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
-Click your name in the top right corner and choose **Pipeline (Quotes)**. On Signature or Rates, it's called **Pipeline**. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
+Click your name in the top right corner and choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
 :::
 
 :::step{title="Find one that needs you"}

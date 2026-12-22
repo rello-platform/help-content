@@ -90,7 +90,7 @@ For a regular loan, the {{term:APR}} adds in any points shown with the rate, sta
 We don't show your own rate without its APR:
 
 - If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average, or the loan is left out.
-- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** and in your widget. Your email signature leaves that loan out.
+- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** (**Rates** on {{term:Full PathfinderPro}}) and in your widget. Your email signature leaves that loan out.
 
 A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
 

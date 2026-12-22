@@ -19,9 +19,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **Get Started**, open **Add your Licensing Info and Logo** to save your NMLS numbers and logo. Then open **Confirm
-  your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
-path: [Your name, Get Started, Confirm your licensed states]
+  On **Get Started** (**Setup guide** on Full PathfinderPro), open **Add your Licensing Info and Logo** to save your
+  NMLS numbers and logo. Then open **Confirm your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
+path: [Confirm your licensed states, Compliance, Save your licensing]
 shots:
   - id: pfp.setup.identity
   - id: pfp.settings.compliance
@@ -60,11 +60,11 @@ shortLink: nmls
 ## Steps
 
 :::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Add your personal NMLS number, your company NMLS number and your logo, then press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can change the company NMLS number.
+Click your name in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number, your company NMLS number and your logo, then press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can change the company NMLS number.
 :::
 
 :::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Back on **Get Started**, open **Confirm your licensed states**. The **Compliance** page opens.
+Back on **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}), open **Confirm your licensed states**. The **Compliance** page opens.
 :::
 
 :::step{title="Type your NMLS ID" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
@@ -90,7 +90,7 @@ Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 
 :::callout{kind="troubleshooting"}
 ### I can't find Compliance in Settings.
-It isn't there. Open it from **Get Started**, on the **Confirm your licensed states** row.
+It isn't there. Open it from **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}), on the **Confirm your licensed states** row.
 
 ### It says my licensing wasn't saved.
 Press **Save your licensing** again.

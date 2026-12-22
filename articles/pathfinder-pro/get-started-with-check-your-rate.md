@@ -83,7 +83,7 @@ shortLink: start-cyr
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
@@ -115,7 +115,7 @@ Open **Check Your Rate** from the menu. If you see your list of pages, press **E
 :::
 
 :::step{title="Send yourself a test quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
-Open your page and price a loan the way a borrower would. Ask for the details. Then open **Pipeline (Quotes)** from the menu and look under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
+Open your page and price a loan the way a borrower would. Ask for the details. Then open **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}, from the menu and look under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
 :::
 
 ## More about this

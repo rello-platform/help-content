@@ -29,7 +29,7 @@ shortLink: closing-costs
 ---
 
 :::callout{kind="before-you-start"}
-- You need Check Your Rate: as your plan, as {{plan:check-your-rate-team}}, or added to Signature or Rates.
+- This guide is for accounts with Check Your Rate: as your plan, as {{plan:check-your-rate-team}}, or added to Signature, Rates or {{term:Full PathfinderPro}}.
 - Have every fee ready before you save the first one. After your first saved fee, no standard fee fills a gap. In some states you can lose the total even with every fee entered. A cost you can't enter, such as recording, may have no price there yet.
 - On {{plan:check-your-rate-team}}, the account owner does this. Borrowers see the owner's fees on every loan officer's page.
 - Save your licensed states first. The page lists each state where someone in your company is licensed. You also see states with fees already saved. See [[save-your-nmls-and-licensed-states]].

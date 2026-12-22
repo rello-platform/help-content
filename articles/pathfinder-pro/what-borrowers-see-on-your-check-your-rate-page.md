@@ -69,11 +69,11 @@ A quote can show more than one option, such as a lower cost now or a lower month
 
 Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and press **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
 
-Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo**, don't change that. See [[turn-on-a-states-advertising-wording]].
+Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo** (**Licensing & contact** in Home Scout on {{term:Full PathfinderPro}}), don't change that. See [[turn-on-a-states-advertising-wording]].
 
 ## When they ask for the details
 
-To get the details, the borrower gives a name, email and phone. The quote then lands in **Pipeline (Quotes)**, under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
+To get the details, the borrower gives a name, email and phone. The quote then lands in **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}, under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
 
 ::figure{image="pfp.pipeline.quotes" caption="A borrower's quote in Pipeline, under Quotes."}
 

@@ -21,7 +21,7 @@ quickAnswer: >-
   When a borrower asks for their quote details on your Check Your Rate page, they show in **Pipeline** under
   **Quotes**, newest first. Each card shows how to reach them, the loan they priced and the rates for the
   loan type they chose.
-path: [Your name, Pipeline (Quotes), Quotes]
+path: [Pipeline, Quotes]
 shots:
   - id: pfp.pipeline.quotes
 video:
@@ -51,7 +51,7 @@ shortLink: quotes
 ## Steps
 
 :::step{title="Open Pipeline" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline" guide="tab:quotes"}
-Click your name in the top right corner. Choose **Pipeline (Quotes)**. On the {{plan:signature}} and {{plan:rates}} plans it is named **Pipeline**.
+Click your name in the top right corner. Choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}.
 :::
 
 :::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}

@@ -5,6 +5,7 @@
 # = everyone; more than one = the reader's own state). The email signature has its own Legal wording (PathfinderPro signature-rules.ts:598-).
 # Check Your Rate quotes print none of it: Home Scout sends it (api/public/scenario/route.ts:336-347), but its card (find-your-rate/scenario-card.ts,
 # recommendation-card-html.ts:148) and check-your-rate f22c7230 (0 files name stateBlock) never read it. Filed as DISCOVERED-HS; if fixed, change this guide.
+# No goTo on any step: Full can read this guide, and /dashboard/setup/identity sends Full to Upgrade (route-map.ts:191). The button can't differ by plan (help/client/take-me-there.ts).
 # AUDIT 40 HA-1251: Full has no Get Started page (PathfinderPro gateway/route-map.ts:191-196); its editor is Home Scout's Licensing & contact (gateway/identity-editor-link.ts:9-16, Home Scout AdminShell.tsx:51).
 title: Turn on a state's advertising wording
 type: how-to
@@ -37,23 +38,23 @@ shortLink: state-wording
 
 ## Steps
 
-:::step{title="Open your licensing page" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Open your licensing page"}
 On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
 :::
 
-:::step{title="Tick the state" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Tick the state"}
 Tick each state where you advertise to borrowers. Only Illinois, Texas, New York, Utah and Idaho are listed. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
 :::
 
-:::step{title="Fill in what it asks for" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Fill in what it asks for"}
 Read the line under the state. If it says the state **needs** something, fill that in. Boxes marked optional can stay blank.
 :::
 
-:::step{title="Read the wording" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Read the wording"}
 Press **See the wording**. It shows the words with your details in them. A part in [brackets] is still missing. You can't change the legal words, only your details.
 :::
 
-:::step{title="Save" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Save"}
 When the state's line starts with **Ready**, press **Save changes**.
 :::
 

@@ -35,7 +35,7 @@ Click your name in the top right corner and choose **Settings & Billing** (**Set
 :::step{title="Type your cell number" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
 If you see **Text alerts phone**, type a US cell number with its area code.
 
-Some accounts don't have this box. If yours doesn't, check that **Phone** on the same tab is right. We can text that number. Borrowers can see it too. **Phone** saves by itself. Skip the next step.
+Some accounts don't have this box. If yours doesn't, check that **Phone** on the same tab is right. We can text that number. Borrowers can see it too. **Phone** saves by itself. If you don't have the box, skip the next step.
 :::
 
 :::step{title="Save it" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}

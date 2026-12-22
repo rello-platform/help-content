@@ -75,7 +75,7 @@ On the **Profile** tab, choose a photo of you and crop it. Then press **Save**.
 :::
 
 :::step{title="Add your logo" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
-In **Team Settings**, open **Brand**. Add your logo under **Primary logo** and press **Save changes**. It sits at the top of every homeowner page.
+In **Team Settings**, open **Brand & Tenant**, then **Brand & White-Label**. Add your logo under **Primary logo** and press **Save changes**. It sits at the top of every homeowner page.
 :::
 
 :::step{title="Get texts when a homeowner books" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}

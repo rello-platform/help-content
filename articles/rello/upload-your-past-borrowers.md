@@ -24,11 +24,8 @@ path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.leads.home-insight
   - id: rallyroo.upload.choose-file
-    standIn: true
   - id: rallyroo.upload.plan
-    standIn: true
   - id: rallyroo.upload.complete
-    standIn: true
 video: coming-soon
 related:
   - send-your-homeowners-their-pages
@@ -38,6 +35,8 @@ shortLink: upload-borrowers
 ---
 
 :::callout{kind="before-you-start"}
+<!-- Out again when Harvest Home's Execution Plan fits a phone (filed 2026-11-30); then take rallyroo.upload.plan at phone width too. -->
+- Use a computer. On a phone, you can't press **Execute** yet.
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.

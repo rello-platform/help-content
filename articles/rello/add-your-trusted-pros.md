@@ -1,7 +1,8 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 26. Checked at The Oven 51f85c40: components/service-providers/ServiceProvidersManager.tsx (every
 # word). The Home Scout 1faa1ddb components/homeowner-hub/ServiceProviders.tsx (Who to call: six trades, More, the empty trade).
-# WAITS FOR THE OTHER APP'S NAME (otherBrandsAllowed): the sentences marked NAME below read better with it.
+# The Oven's name, and the words around it: Rallyroo KA, 261222-1521Z point 3. Rello's Setup guide says the same way in
+# (src/lib/home-insight/dashboard-words.ts:48 at 34c4c349).
 title: Add your trusted pros
 type: how-to
 topic: get-set-up
@@ -12,8 +13,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  In the menu, press **Apps**. Open the app the Setup guide names in **Add your trusted pros**, then **Service Providers**.
-  Press **Add provider** and fill in a name, a category and a phone number. They show on your homeowner pages.
+  In the menu, press **Apps**. Open **The Oven**, then **Service Providers**. Press **Add provider** and fill in a name, a
+  category and a phone number. They show on your homeowner pages.
 path: [Apps, Service Providers, Add provider]
 shots:
   - id: rallyroo.apps.trusted-pros
@@ -33,8 +34,7 @@ Your {{term:trusted pros}} are local people you'd send a homeowner to, like a pl
 ## Steps
 
 :::step{title="Open Service Providers" shot="rallyroo.apps.trusted-pros" goTo="/apps" guide="section:apps-the-oven"}
-<!-- NAME: "In the menu, press Apps. Open <the app>, then Service Providers." -->
-In the menu, press **Apps**. Open the app the Setup guide names in **Add your trusted pros**. Then open **Service Providers**.
+In the menu, press **Apps**. Open **The Oven**. Then open **Service Providers**.
 :::
 
 :::step{title="Press Add provider" shot="rallyroo.trusted-pros.list"}

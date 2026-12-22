@@ -71,13 +71,13 @@ If the balance or rate is missing, the homeowner can add it. On their page, they
 :::
 
 :::step{title="Wait, if it says can't check right now" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-We couldn't read the number this time. The last one we had stays on the page, with the date we last checked. Look again later.
+We couldn't read the number this time. Look again later.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A home's value comes from county records. The page shows it with a low, a high and an {{term:as-of date}}.
+- A home's value can come from county records, with an {{term:as-of date}}. It may also show a low and a high.
 - When we don't have the loan balance, we can't show the equity.
 - Don't add a home value to your file. We use county records for it.
 - For your next upload, include the county and parcel number, and the loan amount, interest rate, closing date and loan term. See [[upload-your-past-borrowers]].

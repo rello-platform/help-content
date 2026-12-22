@@ -61,10 +61,7 @@ Drag your file onto **Drop your CSV here**, or click there to pick it.
 :::
 
 :::step{title="Read the Execution Plan" shot="rallyroo.upload.plan"}
-The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. Look for two kinds of rows:
-
-- A row that costs money shows the most it can cost. It looks up missing phone numbers and emails.
-- Some rows put people in line for emails or calls.
+The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. A row that costs money shows a cost. It looks up missing phone numbers and emails.
 :::
 
 :::step{title="Start it" shot="rallyroo.upload.plan"}
@@ -98,5 +95,5 @@ Your file needs column names in the first row and at least one person under them
 We couldn't find a name, email or phone column. Check the names in your first row. An .xlsx file can also give this message. Save it as .csv and try again.
 
 ### It says some columns were not recognized.
-Those columns are left out. Everyone in the file still comes in. To keep a column, press **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.
+Those columns are left out. To keep a column, press **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.
 :::

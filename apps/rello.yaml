@@ -46,6 +46,7 @@ plans:
     onSale: false
 # Who a guide may be written for: Rello src/lib/home-insight/guide-steps.ts:44 GUIDE_ROLES, in its order. A guide that
 # names no role is for everyone. A broker-owner reads every guide a lo-owner reads: said here once, never in a guide.
+# The build refuses any names but these five (src/build/app-roles.ts).
 roles:
   - key: lo-owner
   - key: lo-invited

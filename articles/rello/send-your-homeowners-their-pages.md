@@ -14,8 +14,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "9920c58f"
 quickAnswer: >-
-  Go to **Leads**, open **Home Insight** and press **Send page invites**. Press **Send** beside a homeowner. They get an
-  email with a link to their own page. Once they've used it, **Page** says "Signed in".
+  Go to **Leads**, open **Home Insight** and press **Send page invites**. Press **Send** beside a homeowner to ask us to
+  email them a link to their own page. Once they've used it, **Page** says "Signed in".
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.home-insight
@@ -42,11 +42,11 @@ Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send pag
 :::
 
 :::step{title="Find the homeowner" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Each row is one person. **Invite sent** shows when you last sent their page. **Page** shows if they've signed in.
+Each row is one person. **Page** shows if they've signed in.
 :::
 
 :::step{title="Press Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Press **Send** on their row. It says **Sending…**, then **Sent**. The homeowner gets an email with a link that opens their own page.
+Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. When **Page** says "Signed in", they've opened their page.
 :::
 
 :::step{title="Check back in a few days" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}

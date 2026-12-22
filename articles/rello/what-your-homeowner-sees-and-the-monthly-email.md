@@ -16,8 +16,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "9920c58f"
 quickAnswer: >-
-  Each homeowner has a private page with their home's value, equity, loan and nearby sales, under your name. To see a
-  page yourself, open a homeowner in **Leads** and press **Preview Hub**.
+  Each homeowner has a page with their home's value, equity, loan and nearby sales, under your name. To see a page
+  yourself, open a homeowner in **Leads** and press **Preview Hub**.
 related:
   - send-your-homeowners-their-pages
   - a-homeowners-page-shows-no-value-or-a-number-is-missing
@@ -37,10 +37,10 @@ Below that, the page greets them by first name.
 
 ## Their home and their loan
 
-- **Estimated value.** It comes from county records, with a low, a high and the date it's from. We have values for Utah homes only for now.
+- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have values for Utah homes only for now.
 - **Your equity.** What's left after paying off the loan.
-- **Mortgage summary.** Their rate, balance, term and lender, when we have them. If something is wrong, they press **Loan info not correct?** and fix it.
-- **You could save by refinancing.** This shows only when today's rates look better than theirs.
+- **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they press **Loan info not correct?** and fix it.
+- **You could save by refinancing.** This shows when we can work out a monthly saving.
 
 If we don't have a number, we leave it out. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
@@ -59,6 +59,6 @@ A part with nothing to show may be left out, so two pages can look different.
 There is no password. Your invite has a link that opens their page. Later, they can go to the page, type their email and press **Send sign-in link**. Each link works once and lasts 24 hours.
 
 :::callout{kind="good-to-know"}
-- Each page is private. A homeowner sees only their own home.
+- A homeowner sees only their own home.
 - The button to book a call shows only when you have a {{term:meeting type}} switched on. See [[see-what-happens-when-a-homeowner-books-you]].
 :::

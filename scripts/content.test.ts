@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { APP_READER_ROLES } from "../src/build/app-roles.js";
 import { listApps, loadApp, pathKeys, splitFrontMatter, todayUtc } from "./load-content.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,15 +61,16 @@ describe("the repo's content", () => {
     // src/lib/auth/dashboard-path.ts @ Rello 9920c58fa; /dashboard answers 404.
     const lib = loadApp(ROOT, "rello", todayUtc()).library;
     assert.ok(lib);
-    assert.ok(lib.app.screens.includes("/mlo") && lib.app.screens.includes("/broker"));
-    assert.equal(lib.app.screens.includes("/dashboard"), false);
+    const screens = lib.app.screens ?? [];
+    assert.ok(screens.includes("/mlo") && screens.includes("/broker"));
+    assert.equal(screens.includes("/dashboard"), false);
     assert.deepEqual(lib.articles.filter((a) => a.frontMatter.routes.includes("/mlo") !== a.frontMatter.routes.includes("/broker")).map((a) => a.slug), []);
   });
 
   it("declares Rallyroo's five roles as Rello's GUIDE_ROLES has them, and a broker-owner reads what a lo-owner reads", () => {
-    // src/lib/home-insight/guide-steps.ts:44 @ Rello 9920c58fa, in its order.
+    // The build's own list (HA-1138), so this test and the build can't hold two.
     const roles = loadApp(ROOT, "rello", todayUtc()).library?.app.roles ?? [];
-    assert.deepEqual(roles.map((r) => r.key), ["lo-owner", "lo-invited", "sponsored-agent", "agent-owner", "broker-owner"]);
+    assert.deepEqual(roles.map((r) => r.key), APP_READER_ROLES.rello);
     assert.deepEqual(roles.filter((r) => r.alsoReads.length > 0), [{ key: "broker-owner", alsoReads: ["lo-owner"] }]);
   });
 

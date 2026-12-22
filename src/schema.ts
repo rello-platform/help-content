@@ -737,9 +737,9 @@ export function validateFrontMatter(raw: unknown, file: string, ctx: FrontMatter
       if (plans.length > 1) out.add("plans", "[all] stands alone");
     } else if (list) {
       for (const e of list) {
-        if (!(e.value in ctx.app.plans)) out.add(join("plans", e.index), `"${e.value}" is not a plan in apps/${ctx.app.app}.yaml`);
+        if (!Object.hasOwn(ctx.app.plans, e.value)) out.add(join("plans", e.index), `"${e.value}" is not a plan in apps/${ctx.app.app}.yaml`);
       }
-      const known = plans.filter((k) => k in ctx.app.plans);
+      const known = plans.filter((k) => Object.hasOwn(ctx.app.plans, k));
       // R-121: with no plan of the app on sale yet, there is no on-sale plan to add.
       if (hasPlanOnSale(ctx.app.plans) && known.length > 0 && known.length === plans.length && !known.some((k) => ctx.app.plans[k]?.onSale)) {
         out.add("plans", "lists only plans that are not on sale; add the on-sale plan the same screen serves (R-11)");
@@ -752,7 +752,7 @@ export function validateFrontMatter(raw: unknown, file: string, ctx: FrontMatter
   const roles = values(roleEntries);
   if (Array.isArray(raw.roles) && raw.roles.length === 0) out.add("roles", "must list at least one role; leave roles out for everyone");
   for (const e of roleEntries) {
-    const role = ctx.app.roles.find((r) => r.key === e.value);
+    const role = ctx.app.roles?.find((r) => r.key === e.value);
     const covered = role?.alsoReads.find((k) => roles.includes(k));
     if (!role) out.add(join("roles", e.index), `"${e.value}" is not a role in apps/${ctx.app.app}.yaml`);
     else if (covered !== undefined) out.add(join("roles", e.index), `"${e.value}" already reads what "${covered}" reads (alsoReads in apps/${ctx.app.app}.yaml); list "${covered}" alone`);

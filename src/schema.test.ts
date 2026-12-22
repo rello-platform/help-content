@@ -34,6 +34,14 @@ const APP_FILE = {
 
 const APP: HelpAppConfig = { ...APP_FILE, roles: [], screens: [] };
 
+/** The shape v0.7.1 published: a caller that builds its own config has neither key (HA-1139). */
+const OLD_SHAPE: HelpAppConfig = APP_FILE;
+const OLD_FRONT: HelpArticleFrontMatter = {
+  title: "Put your rates on your website", type: "how-to", topic: "rates", plans: ["rates"], routes: ["/dashboard/rate-widget"],
+  audience: "everyone", lastChecked: "2026-12-09", checkedAt: "f2fc9ff5cb", quickAnswer: "Open Rate Widget.", path: [], shots: [],
+  video: "coming-soon", related: [], shortLink: null,
+};
+
 const CTX: FrontMatterContext = { app: APP, topicKeys: new Set(["rates", "plan-billing"]), today: "2026-12-09" };
 
 /** A valid how-to front matter; each test changes one thing. */
@@ -113,6 +121,26 @@ describe("front matter: the P-1 refusals", () => {
     refused(frontIssues({ plans: ["starter"] }), "plans[0]", /not a plan/);
     assert.deepEqual(frontIssues({ plans: ["all"] }), []);
   });
+
+  it("refuses a plan named like something every object has (HA-1141): only the app file's own keys are plans", () => {
+    for (const name of ["constructor", "valueOf", "toString", "hasOwnProperty"]) {
+      refused(frontIssues({ plans: [name] }), "plans[0]", /is not a plan/);
+      refused(frontIssues({ plans: ["rates", name] }), "plans[1]", /is not a plan/);
+      assert.equal(frontIssues({ plans: [name] }).length, 1, "it is not a plan, so nothing is said about its sale");
+    }
+  });
+
+  it("validates a config in v0.7.1's shape, with no roles and no screens, as v0.7.1 did (HA-1139)", () => {
+    const front = (over: Record<string, unknown>) => validateFrontMatter(fm(over), "articles/pathfinder-pro/x.md", { ...CTX, app: OLD_SHAPE });
+    const plain = front({});
+    assert.ok(plain.ok, JSON.stringify(plain.ok ? [] : plain.issues));
+    const anyPage = front({ routes: ["/anything", "/dashboard/settings?tab=billing"] });
+    assert.ok(anyPage.ok, "no screens listed = no page is checked");
+    const role = front({ roles: ["lo-owner"] });
+    refused(role.ok ? [] : role.issues, "roles[0]", /not a role/);
+    const lib = library([{ slug: "rate-widget" }], { app: OLD_SHAPE });
+    assert.deepEqual(validateLibrary({ ...lib, articles: [{ file: "articles/pathfinder-pro/rate-widget.md", slug: "rate-widget", frontMatter: OLD_FRONT }] }), []);
+  });
 });
 
 // ─── R-121 point 1: an app whose plans are all still off sale ────────────────────────────────────────────────────
@@ -148,6 +176,7 @@ describe("on sale: an app with no plan on sale yet passes, an app with one is ch
 
   it("still refuses an unknown plan, no plan and a plan with no onSale in an app with none on sale", () => {
     refused(plansOf(PRE_SALE, ["starter"]), "plans[0]", /not a plan/);
+    refused(plansOf(PRE_SALE, ["constructor"]), "plans[0]", /not a plan/);
     refused(plansOf(PRE_SALE, []), "plans", /at least one plan/);
     const none = config({});
     refused(none.ok ? [] : none.issues, "plans", /at least one plan/);

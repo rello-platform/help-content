@@ -58,7 +58,7 @@ Press **Page activity**. It lists the newest 50 things homeowners did in the las
 | **booked** | They have a call with you on your {{app}} calendar in the next 7 days. | Get ready for the call. |
 | **checking** | They opened their page in the last 7 days. | Call and ask what they're wondering about. |
 | **refi target** | Their rate is above today's market. | Check the numbers, then offer to go over them. |
-| **equity** | Their {{term:equity}} passed a new mark this month. | Tell them, and ask if they have plans for the house. |
+| **equity** | Their {{term:equity}} passed a mark. | Tell them, and ask if they have plans for the house. |
 | **loan updated** | They changed their loan details on their page. | Check the new numbers before you call. |
 | **refinanced elsewhere** | They told us they have a new loan with someone else. | Don't pitch. Check in. They're still your client. |
 | **walk-away** | They looked at what they'd walk away with if they sold. | Ask if they're thinking of moving. |
@@ -84,7 +84,7 @@ When someone asks for a call on their page, they don't get a tag for it on **Tod
 
 :::callout{kind="troubleshooting"}
 ### It says "No page activity in the last 30 days."
-None of your homeowners has done anything on their page this month. Check that you've sent the pages. See [[send-your-homeowners-their-pages]].
+Nothing was recorded on your homeowners' pages in the last 30 days. Check that you've sent the pages. See [[send-your-homeowners-their-pages]].
 
 ### It says "Page activity couldn't be loaded."
 Press **Try again**.

@@ -37,7 +37,7 @@ shortLink: booked-call
 ---
 
 :::callout{kind="before-you-start"}
-- The button shows only when you have a {{term:meeting type}} switched on. Without one, your homeowner still sees **Text** and **Call**.
+- The button shows only when you have a {{term:meeting type}} switched on. Without one, your homeowner still sees **Text** and **Call** if you've saved your phone number.
 - To get a text, save your mobile number and check it. See [[get-started-with-home-insight]].
 :::
 

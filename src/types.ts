@@ -498,10 +498,10 @@ export interface HelpAppConfig {
   /** Names this app's text may contain besides its own (R-8). */
   otherBrandsAllowed: string[];
   plans: Record<string, { name: string; onSale: boolean }>;
-  /** R-121: who an article may be written for. Empty when the app declares none (PathfinderPro). */
-  roles: HelpRole[];
-  /** The app's page paths an article or a step's goTo may name, without a tab. Empty = the app lists none, unchecked. */
-  screens: string[];
+  /** R-121: who an article may be written for. Left out or empty = the app declares none (PathfinderPro). */
+  roles?: HelpRole[];
+  /** The app's page paths an article or a step's goTo may name, without a tab. Left out or empty = none listed, unchecked. */
+  screens?: string[];
 }
 
 export interface HelpShotRef {
@@ -528,8 +528,8 @@ export interface HelpArticleFrontMatter {
   type: HelpArticleType;
   topic: string;
   plans: string[];
-  /** Role keys the app file declares; empty (the key left out) = everyone (R-121). */
-  roles: string[];
+  /** Role keys the app file declares; left out or empty = everyone (R-121). */
+  roles?: string[];
   routes: string[];
   audience: HelpAudience;
   lastChecked: string;

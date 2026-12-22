@@ -24,7 +24,35 @@ shots:
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.set-default
   - id: pfp.my-rates.match-all-confirm
-video: coming-soon
+video:
+  src: give-a-loan-type-its-own-sample-borrower.mp4
+  captions: give-a-loan-type-its-own-sample-borrower.vtt
+  poster: give-a-loan-type-its-own-sample-borrower.webp
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+    - id: find-custom-assumptions
+      title: "Find Custom Assumptions"
+      startSeconds: 15
+    - id: pick-the-loan-type
+      title: "Pick the loan type"
+      startSeconds: 26
+    - id: open-its-assumptions
+      title: "Open its assumptions"
+      startSeconds: 42
+    - id: fill-it-in-and-save
+      title: "Fill it in and save"
+      startSeconds: 64
+    - id: open-set-default
+      title: "Open Set Default"
+      startSeconds: 95
+    - id: match-all-to-it
+      title: "Match all to it"
+      startSeconds: 112
+    - id: confirm
+      title: "Confirm"
+      startSeconds: 129
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made

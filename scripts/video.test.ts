@@ -231,6 +231,54 @@ function buildRefused(dir: string, message: RegExp): void {
   assert.ok(b.issues.some((i) => message.test(i.message)), `build: expected ~ ${message}; got ${JSON.stringify(b.issues)}`);
 }
 
+/** Prompt 370: a guide whose steps sit in two groups under `###` headings (each compiles to a `qa` block). */
+const GROUPED = [
+  "## Steps",
+  "",
+  "### Set one loan type",
+  "",
+  ':::step{title="Open the page"}',
+  "Open **My Rates** from the menu.",
+  ":::",
+  "",
+  ':::step{title="Press Save"}',
+  "Press **Save borrower**.",
+  ":::",
+  "",
+  "### Copy it to the rest",
+  "",
+  ':::step{title="Find the company card"}',
+  "Find **Your company's lenders**.",
+  ":::",
+  "",
+  "## More about this",
+  "",
+  "Nothing to press here.",
+].join("\n");
+
+describe("prompt 370: steps grouped under ### headings are steps like any other", () => {
+  const grouped = (video: string): string => repo(video, undefined, "how-to", GROUPED);
+  const counted = [...OWNER_STEPS, { t: "p", c: [{ t: "strong", c: [{ t: "text", v: "3. Find the company card" }] }] }, MEMBER_STEP[1]];
+
+  it("the transcript holds both groups, numbered straight through as the page numbers them", () => {
+    const b = build(grouped(READY));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, counted);
+  });
+
+  it("a video may name the ## section that holds the groups", () => {
+    const b = build(grouped(sectioned("steps")));
+    assert.deepEqual(b.issues, []);
+    const video = b.bundle?.articles[0]?.video;
+    assert.deepEqual(video?.status === "ready" ? video.transcript : null, counted);
+  });
+
+  it("a section with no steps is refused, naming the section that holds the groups", () => {
+    buildRefused(grouped(sectioned("more-about-this")), /holds no steps; a video's section is the id of a ## heading that holds steps: steps \(R-113\)/);
+  });
+});
+
 describe("R-113: a video may cover one section of its article", () => {
   it("names the owner's section: the transcript is that section's steps only; the bundle's shape is unchanged", () => {
     const b = build(twoSections(sectioned("steps-for-the-owner")));

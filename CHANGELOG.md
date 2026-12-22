@@ -2,7 +2,7 @@
 
 ## Unreleased (prompt 333, R-120, R-121: Rallyroo's help, part 1)
 
-- New app `rello` (Rallyroo Help): ten guides, five topics, eleven words to know. Every plan is off sale, and every
+- New app `rello` (Rallyroo Help): ten guides, five topics, ten words to know. Every plan is off sale, and every
   picture is still to come (`standIn: true`).
 - An app file may declare reader `roles`, and an article may name the ones it is for. `alsoReads` says once that a
   broker-owner reads what a lo-owner reads. The bundle's `article.roles` is left out when an article is for everyone.

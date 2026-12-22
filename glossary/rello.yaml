@@ -20,9 +20,6 @@ terms:
     meaning: "A kind of call people can book with you, like a 15-minute chat. One must be switched on."
     aliases: [meeting types]
     seeAlso: see-what-happens-when-a-homeowner-books-you
-  - term: Monthly home email
-    meaning: "An email to a homeowner about their home. They choose how often it comes, or stop it, on their page."
-    seeAlso: what-your-homeowner-sees-and-the-monthly-email
   - term: NMLS number
     meaning: "The license number of a loan officer or a mortgage company, from the national mortgage licensing system."
     aliases: [NMLS, "NMLS #"]

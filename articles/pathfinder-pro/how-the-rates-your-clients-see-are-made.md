@@ -3,14 +3,15 @@
 # points is unchanged between f2fc9ff5 and 3648dc36 (git diff over src/lib/rate-sheets, src/lib/fees, src/trigger).
 # Left out until the PFP owner confirms (FACTS §2B): whether "Pick lender" narrows the public rate, and the state and
 # unit-count note. The APR fee amount is left out: fee setup is a Full PathfinderPro screen.
+# Checked again at c83804f2 (prompt 328): the reprice line is out (KA, 261222); see what-late-….
 title: How the rates your clients see are made
 type: explainer
 topic: rates
 plans: [all]
 routes: [/dashboard/rates, /dashboard/rate-widget, /dashboard/email-signature, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
   Your rates come from the wholesale lenders you turn on. {{app}} collects their rate sheets for you each day. Each
   sheet is priced for your sample borrower, with the lender's price changes and your pay. The lender with the lowest
@@ -71,10 +72,9 @@ The {{term:APR}} adds in standard loan fees, 15 days of prepaid interest, and mo
 
 Your own screens fill in the national {{term:Market average|market average}} for common loan types, marked "Market average." Other loan types, such as DSCR, are left out. It is never your rate, and your website widget never shows it as yours.
 
-## 9. Late sheets and mid-day changes
+## 9. Late sheets
 
-- When a lender changes prices during the day, you see "Lender posted a reprice" for up to 30 minutes. The rate still shows.
-- {{term:Late}} means no new sheet came by the end of the next business day. It is only a warning. Rates keep showing until the 7-day limit.
+{{term:Late}} means no new sheet came by the end of the next business day. It is only a warning. Rates keep showing until the 7-day limit.
 
 ## 10. What your clients read under a rate
 

@@ -15,14 +15,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TODAY = "2026-12-09";
 
 /**
- * FACTS-PFP-HELP-261209 §4.5's 30 glossary terms, by name. The live glossary must hold every one; it may hold more
- * (R-41: a subset check, so adding a term never edits this test).
+ * FACTS-PFP-HELP-261209 §4.5's 30 glossary terms, by name, less "Reprice": the live app can't show those words (HELP
+ * PAGES KA, prompt 328 amendment of 2026-12-22). The live glossary must hold every one; it may hold more (R-41: a
+ * subset check, so adding a term never edits this test).
  */
 const FACTS_TERMS = [
   "APR", "Borrower-paid (BPC)", "Check Your Rate", "Company look", "Contact for pricing", "Custom Assumptions",
   "Default Assumptions", "Extra signature", "Late", "Lender-paid (LPC)", "LLPA (price adjustment)", "Lock period", "LTV",
   "Main page", "Market average", "Markup", "NMLS", "Page on", "Par", "Points", "Rate Check by Text", "Rate sheet",
-  "Rate Watch", "Rate Widget", "Ready to quote", "Reprice", "Setup Guide", "Standard lender", "Standard assumptions",
+  "Rate Watch", "Rate Widget", "Ready to quote", "Setup Guide", "Standard lender", "Standard assumptions",
   "Web address",
 ] as const;
 
@@ -44,10 +45,10 @@ describe("the repo's content", () => {
     assert.ok(c.library);
   });
 
-  it("holds all 30 of FACTS-PFP §4.5's glossary terms by name, M1's 6 topics in order, and every article on disk", () => {
+  it("holds 29 of FACTS-PFP §4.5's 30 glossary terms by name (all but Reprice), M1's 6 topics in order, and every article on disk", () => {
     const lib = loadApp(ROOT, "pathfinder-pro", todayUtc()).library;
     assert.ok(lib);
-    assert.equal(FACTS_TERMS.length, 30);
+    assert.equal(FACTS_TERMS.length, 29);
     const names = new Set(lib.glossary.terms.map((t) => t.term));
     assert.deepEqual(FACTS_TERMS.filter((t) => !names.has(t)), [], "FACTS §4.5 terms missing from glossary/pathfinder-pro.yaml");
     assert.deepEqual(

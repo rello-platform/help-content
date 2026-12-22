@@ -9,17 +9,19 @@
 # TeamLendersCard and TodaysRatesTable (MyRatesSimple.tsx:126, 136); member edits only when Unlocked (TeamLendersCard.tsx:315).
 # HA-443 (R-55): "Rates in" = fresh with no valid time, or received_time_unknown (pricing exists, its receipt time doesn't):
 # board2-shared.tsx:66-67, 76-77; tenant-lender-freshness.ts:35-39, 75-81 @ 1fc4004b.
-title: What "Late", "Lender posted a reprice", "Market average" and "Contact for pricing" mean
+# Checked again at c83804f2 (prompt 328): the reprice words are out (KA, 261222). Only the retired per-tenant path sets
+# that state (rate-sheets/ingest.ts:2820); the platform path has no writer (rate-sheet-freshness-aging.ts:54-62). The id
+# and address stay as they are.
+title: What "Late", "Market average" and "Contact for pricing" mean
 type: explainer
 topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "c83804f2"
 quickAnswer: >-
-  Late is a warning: no new rate sheet came in, but your rates still show. "Lender posted a reprice" means the lender
-  changed prices today, and the rate still shows. "Market average" fills in when no lender of yours prices a common loan type.
+  Late is a warning: no new rate sheet came in, but your rates still show. "Market average" fills in when no lender of yours prices a common loan type.
   "Contact for pricing" means there is no usable price right now.
 shots:
   - id: pfp.my-rates.lenders
@@ -48,7 +50,6 @@ Late is only a warning. The lender's last sheet keeps pricing your rates for up 
 
 ::figure{image="pfp.my-rates.todays-rates" caption="Today's rates on My Rates. The From column names the lender, or says Market average."}
 
-- **"Lender posted a reprice":** the lender changed its prices during the day, and the new sheet is on its way. The rate still shows. This note lasts up to 30 minutes.
 - **"Market average"** in **From**: no lender you turned on priced this loan type. Loan types with no national average, such as DSCR, are left out of the table. The row shows the national {{term:Market average|market average}} instead. It is never your rate, and your website widget never shows it as yours. Its APR and points show "—".
 - **"Contact for pricing"** in **Rate**: there is no usable price for this loan type right now. No rate shows for it.
 - **"Set comp for"** and a lender's name in **From**: that lender has no pay saved. Save its pay to show a rate.

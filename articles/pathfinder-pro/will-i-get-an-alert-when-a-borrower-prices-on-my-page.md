@@ -15,9 +15,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "c83804f2"
 quickAnswer: >-
-  You can get a text when a new borrower gives their name, email and phone for their quote details. Save your cell number
-  in **Text alerts phone**, in **Settings & Billing** on the **My Profile** tab. The borrower also shows in **Pipeline**
-  under **Quotes**, newest first.
+  Yes, you can get a text when a borrower gives their name, email and phone. Save your cell number in **Text alerts
+  phone**, in **Settings & Billing** on the **My Profile** tab. Not every quote sends a text, so check **Quotes** often.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
 shortLink: faq-quote-alert
@@ -25,6 +24,8 @@ shortLink: faq-quote-alert
 
 ## More
 
-- Texts go out between 8 a.m. and 8 p.m. your time. A borrower who is already one of your leads may not send a text, so check **Quotes** often.
+- Not every quote sends a text, so check **Quotes** often. A borrower who is already one of your leads may not send one.
+- A text comes between 8 a.m. and 8 p.m. in your time zone.
+- Every borrower who gives their details shows in **Pipeline** under **Quotes**, newest first.
 - On Check Your Rate Team, each loan officer sees the quotes from their own page.
 - See [[find-the-borrowers-who-priced-a-loan-on-your-page]] for what each quote shows.

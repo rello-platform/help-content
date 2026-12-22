@@ -9,7 +9,7 @@
 # Second read (328 amended), PathfinderPro 2c7e09bb: officer-default-assumption.ts:164-171 (blank box), effective-rates.ts:2150-2204 (line), cross-lender-best.ts:714-737
 # (who competes), Home Scout 1faa1ddb rate-widget-points.ts:6-9 (widget points), check-your-rate f22c7230
 # HA-1093: rate-widget-points.ts:6-9, signature/quotes.js:112-128, find-your-rate/recommendation.ts:326-362 (what each place shows);
-# api/embed/rates/route.ts:615-624 (the signature uses the widget's card); quotes.js:116 (no APR: left out); rate-widget-layouts.tsx:376-406 (Assumptions).
+# api/embed/rates/route.ts:615-624 (the signature uses the widget's card); quotes.js:116 (no APR: left out).
 # src/signature/quotes.js:16, :122-124 (4 days) and src/browser/app.js:1870-1876 (the page's own words).
 title: How the rates your clients see are made
 type: explainer
@@ -104,7 +104,7 @@ Your own screens fill in the national {{term:Market average|market average}} for
 
 ## 10. What your clients read under a rate
 
-For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and the borrower it is priced for. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. In your widget, the words at the bottom can also name your company. Clients there press **Assumptions** to read these words. If you turn off **Show "See assumptions" under the rates**, they don't show.
+For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and the borrower it is priced for. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. In your widget, the words at the bottom can also name your company.
 
 A home equity line has its own words. They name the credit line and its fees. Your Check Your Rate page has its own words too, based on the borrower's answers.
 

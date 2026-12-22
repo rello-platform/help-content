@@ -114,6 +114,8 @@ export default {
     planEnded: "megan-plan-ended",
     cyrTwoPages: "megan-cyr-two-pages",
     cyrTexting: "megan-cyr-texting",
+    // Prompt 410: real estate agents already text her number; megan-cyr-texting above still waits for the carriers.
+    cyrRateChecks: "megan-cyr-rate-checks",
     signatureOfficers: "megan-signature-officers",
     ratesLenderRequest: "megan-rates-lender-request",
   },
@@ -1357,10 +1359,10 @@ export default {
       widths: ["desktop", "phone"],
       height: { phone: 1220 },
     },
-    // 361: Rate Checks in the Pipeline. Four made-up rate checks, all with 555-01xx numbers.
+    // 361: Rate Checks in the Pipeline. Six made-up rate checks, all with 555-01xx numbers.
     {
       id: "pfp.pipeline.rate-checks",
-      persona: "cyrTexting",
+      persona: "cyrRateChecks",
       path: "/dashboard/pipeline?tab=rate_checks",
       steps: [{ waitFor: "[data-testid='rate-check-usage']" }],
       alt: "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
@@ -1373,7 +1375,7 @@ export default {
     // on screen.
     {
       id: "pfp.pipeline.rate-check-open",
-      persona: "cyrTexting",
+      persona: "cyrRateChecks",
       path: "/dashboard/pipeline?tab=rate_checks",
       steps: [{ waitFor: "[data-testid='rate-check-usage']" }, { click: "button[aria-label^='Open rate check R12 ']:visible" }, { waitFor: "[data-testid='rate-check-dialog']" }, { fill: "[data-testid='rate-check-dialog'] textarea", value: "Hi Avery, I'm working on this one. Can your buyer talk today?" }],
       alt: "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",

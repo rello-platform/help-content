@@ -25,6 +25,9 @@
  *   5. A shot that fails (a marker target matching 0 or 2+ elements, a step that times out) keeps its old pictures
  *      and manifest entry. Files the manifest no longer names are deleted.
  *
+ * A list that names `localRun` (prompt 345) is shot from a local demo run instead of a demo branch: scripts/shoot-local.ts
+ * holds what differs (who answers the probe, how a persona signs in). Every refusal above holds for it too.
+ *
  * It never creates or deletes a database branch, never signs in to production, and never runs on a timer: the
  * branch id is only printed. Its output is a normal pull request to this repo (R-30).
  */
@@ -36,6 +39,7 @@ import { chromium, type APIResponse, type Browser, type BrowserContext, type Fra
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
+import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, readSession, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -187,6 +191,8 @@ export interface ShootOptions {
    * https://<host>:<port>, and only then are the shots that name the extra origin shot.
    */
   https?: boolean;
+  /** Prompt 345, a list with `localRun` only: the folder the local demo writes its sign-in files to. */
+  sessions?: string;
   /** Shot id → slugs of the articles that use it, for needs-a-look.json. */
   articleUses?: Record<string, string[]>;
   fetch?: typeof fetch;
@@ -230,6 +236,8 @@ export interface ShootArgs {
   branchExpires?: string;
   /** R-95 A-2: `--https` (no value). */
   https?: boolean;
+  /** Prompt 345: `--sessions <folder>`, for a list with `localRun`. */
+  sessions?: string;
 }
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -257,7 +265,7 @@ const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
 
 // ─── Arguments and the shot list ─────────────────────────────────────────────────────────────────────────────────
 
-const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only", "--db-branch": "dbBranch", "--branch-expires": "branchExpires" };
+const FLAGS: Record<string, keyof ShootArgs> = { "--app": "app", "--only": "only", "--db-branch": "dbBranch", "--branch-expires": "branchExpires", "--sessions": "sessions" };
 
 export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
   const errors: string[] = [];
@@ -304,6 +312,7 @@ export function parseShootArgs(argv: string[]): Checked<ShootArgs> {
       ...(seen.dbBranch !== undefined ? { dbBranch: seen.dbBranch } : {}),
       ...(branchExpires !== undefined ? { branchExpires } : {}),
       ...(https ? { https: true } : {}),
+      ...(seen.sessions !== undefined ? { sessions: seen.sessions } : {}),
     },
   };
 }
@@ -325,9 +334,11 @@ function frameTargetOk(t: unknown): t is HelpFrameTarget {
   return false;
 }
 
-function checkStep(step: unknown, path: string, errors: string[]): void {
+function checkStep(step: unknown, path: string, errors: string[], local = false): void {
   const shape = `${path}: must be { click } | { waitFor } | { fill, value } | { select, value } | { press }, each a non-empty string`;
   if (!isObj(step)) return void errors.push(shape);
+  // Prompt 345: a local run's shot may pick a made-up picture from shots/ (the crop window opens on one).
+  if (local && uploadStep(step)) return void (uploadStepOk(step) ? null : errors.push(`${path}: must be { upload: <the control>, file: "shots/….png|jpg" }`));
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
@@ -350,7 +361,9 @@ function checkStep(step: unknown, path: string, errors: string[]): void {
 export function validateShotList(raw: unknown, app: string): Checked<HelpShotList> {
   const errors: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ["the shot list must be an object (export default { … } satisfies HelpShotList)"] };
-  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots", "allowPost", "hide", "extraOrigins"], "(list)", errors);
+  onlyKeys(raw, ["app", "baseUrl", "port", "modeProbePath", "signInPath", "widths", "personas", "shots", "allowPost", "hide", "extraOrigins", "localRun"], "(list)", errors);
+  const local = raw.localRun !== undefined;
+  errors.push(...localRunErrors(raw));
   // R-95 A-2 (R-101): one extra local https origin, named by the shots that frame it.
   errors.push(...extraOriginErrors(raw, Array.isArray(raw.shots) ? raw.shots : []));
   // R-89: the POST paths the runner lets through. Plain dev-only paths, exact, so a list can't open the app's writes.
@@ -389,14 +402,14 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
   }
   const personas = raw.personas;
   if (!isObj(personas) || Object.keys(personas).length === 0) errors.push("personas: must map at least one persona key to its sign-in value");
-  else for (const [k, v] of Object.entries(personas)) if (typeof v !== "string" || !PERSONA_PATTERN.test(v)) errors.push(`personas.${k}: must be a lowercase-hyphen persona value`);
+  else for (const [k, v] of Object.entries(personas)) if (typeof v !== "string" || !(local ? LOCAL_PERSONA : PERSONA_PATTERN).test(v)) errors.push(`personas.${k}: must be a lowercase-hyphen persona value`);
   if (!Array.isArray(raw.shots) || raw.shots.length === 0) errors.push("shots: must be a list of at least one shot");
   else {
     const ids = new Set<string>();
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
       if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest?, extraOrigin? }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin", "hide"], p, errors);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin", "hide", ...(local ? ["answer"] : [])], p, errors);
       // R-103: the shot's own hide list, checked as the list's is.
       if (s.hide !== undefined) {
         if (!Array.isArray(s.hide) || s.hide.length === 0) errors.push(`${p}.hide: must be a list of CSS selectors, or left out`);
@@ -429,7 +442,7 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
       if (typeof s.persona !== "string" || !isObj(personas) || !(s.persona in personas)) errors.push(`${p}.persona: ${JSON.stringify(s.persona)} is not a key of personas`);
       if (typeof s.path !== "string" || !s.path.startsWith("/") || s.path.startsWith("//")) errors.push(`${p}.path: must be an app path`);
       if (!Array.isArray(s.steps)) errors.push(`${p}.steps: must be a list (empty when the screen needs none)`);
-      else s.steps.forEach((step: unknown, j: number) => checkStep(step, `${p}.steps[${j}]`, errors));
+      else s.steps.forEach((step: unknown, j: number) => checkStep(step, `${p}.steps[${j}]`, errors, local));
       if (!nonEmpty(s.alt)) errors.push(`${p}.alt: alt text is required`);
       if (!Array.isArray(s.markers)) errors.push(`${p}.markers: must be a list (empty when the shot has none)`);
       else
@@ -483,7 +496,13 @@ export function checkBase(list: Pick<HelpShotList, "baseUrl" | "port">, opts: { 
 
 export type Probe = { ok: true; branch: string; persona: string | null } | { ok: false; reason: string };
 
-export async function probeMode(origin: string, path: string, fetchFn: typeof fetch, dbBranch: string | undefined): Promise<Probe> {
+export async function probeMode(
+  origin: string,
+  path: string,
+  fetchFn: typeof fetch,
+  dbBranch: string | undefined,
+  check: (url: string, status: number, body: unknown) => Probe = (url, status, body) => checkProbe(url, status, body, dbBranch),
+): Promise<Probe> {
   const url = `${origin}${path}`;
   const controller = new AbortController();
   // HA-160: one deadline over the whole answer, headers AND body; a stalled body is a refusal, never a wait.
@@ -519,7 +538,7 @@ export async function probeMode(origin: string, path: string, fetchFn: typeof fe
       const closing = res.body?.cancel().catch((err: unknown) => console.error(`[shoot] closing the mode probe's ${res.status} answer failed: ${message(err)}`));
       if ((await Promise.race([closing, deadline])) === "late") console.error(`[shoot] closing the mode probe's ${res.status} answer did not finish within the deadline`);
     }
-    return checkProbe(url, res.status, body, dbBranch);
+    return check(url, res.status, body);
   } finally {
     clearTimeout(timer);
   }
@@ -765,6 +784,7 @@ interface ShotContext {
   allowed: string[];
   extraGets: string[];
   log: (line: string) => void;
+  root: string;
 }
 
 /** The page's requests still in flight (R-49), kept by the listeners captureWidth attaches before the first navigation. */
@@ -1001,6 +1021,8 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
   localWrites?: { except: readonly string[] };
   /** R-112 (video scenes only; the recorder passes LOCAL_COPIES): reads answered from the shot's local extra origin (localCopyUrl). */
   localCopies?: readonly LocalCopy[];
+  /** Prompt 345: the persona's sign-in, for a list with `localRun`. */
+  session?: SessionState | null;
   /**
    * Prompt 310 (video scenes only): the bytes of every file the recorder's own `upload` action picked, by file name (a PNG
    * or JPEG from this repo's shots/ folder). Playwright shows a route the multipart body of a picked file with the file's
@@ -1158,6 +1180,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
     }
   };
   const context = await ctx.browser.newContext({
+    ...(ctx.session ? { storageState: ctx.session } : {}),
     viewport: size,
     deviceScaleFactor: scale,
     isMobile: width === "phone",
@@ -1256,6 +1279,14 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
           await route.abort("blockedbyclient");
           return;
         }
+        // Prompt 345: a local shot's one made-up answer. The page gets it here; the app is not asked.
+        const answered = madeUpAnswer(ctx.list, shot, req.method(), req.url(), probed);
+        if (answered !== null) {
+          ctx.log(`ANSWERED ${req.method()} ${req.url()} (${shot.id} ${width}): in the browser, from the shot list; the app was not asked`);
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answered) });
+          inFlight.delete(req); // as for a local write: a fulfilled POST may never report that it finished
+          return;
+        }
         // The two non-GETs let out: the list's dev-only POSTs (R-89) and the one PATCH or POST this shot names (R-97, R-99; `shot` is
         // the shot being captured, so no other shot gets it). Sent once, never redirected: a 3xx is aborted, not followed.
         const named =
@@ -1304,6 +1335,10 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
     page.on("request", (r) => inFlight.add(r));
     page.on("requestfinished", (r) => inFlight.delete(r));
     page.on("requestfailed", (r) => inFlight.delete(r));
+    // Prompt 345: Chromium never reports an unread `no-store` answer as finished, and Rallyroo asks for things a plan
+    // refuses (403) without reading why. In a local shoot a refusal is finished once answered; a good answer is still
+    // waited for to its end, because the page may be about to draw it.
+    if (localRunOf(ctx.list)) page.on("response", (r) => void (r.status() >= 400 && inFlight.delete(r.request())));
     // HA-161: after each navigation and each step the page must still be on the probed origin.
     const stayOn = (after: string): void => {
       const now = page.url();
@@ -1356,7 +1391,9 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
   }
 }
 
-async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
+async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, listed: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[] }> {
+  let shot = listed;
+  const local = localRunOf(ctx.list) !== null;
   const size = shotSize(ctx.list, shot, width);
   const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, width, size, SHOT_SCALE[width]);
   try {
@@ -1377,9 +1414,11 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
     const frames = (): Promise<Frame[]> => shotFrames(page, shot);
     await waitForSettled(page, inFlight, ctx.settleTimeoutMs, `GET ${shot.path}`, frames);
     for (const [j, step] of shot.steps.entries()) {
+      const pick = uploadStep(step);
       try {
+        if (pick) await pickFile(page, pick, ctx.root);
         // R-95 A-2: a step inside a frame, at a target found by its text or its role and name.
-        if (isFrameStep(step)) {
+        else if (isFrameStep(step)) {
           const target = frameTarget(page, step);
           if ("click" in step) await target.click();
           else await target.waitFor({ state: "visible" });
@@ -1409,13 +1448,20 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
       stayOn(`step ${j + 1} ${JSON.stringify(step)}`);
     }
     if (shot.steps.length > 0) await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "the last step", frames);
+    if (local) {
+      shot = await markRoleTargets(page, shot).catch((err: unknown) => {
+        throw new ShotFailure(message(err));
+      });
+    }
     // R-49: a marker target below the fold is scrolled into view (and the page settles again after the scroll).
-    if (await bringMarkersIntoView(page, shot, size, width === "desktop")) {
+    if (await bringMarkersIntoView(page, shot, size, width === "desktop" || local)) {
       await waitForSettled(page, inFlight, ctx.settleTimeoutMs, "scrolling the marker targets into view", frames);
     }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Markers are measured on the desktop picture only: the manifest holds one marker list per shot.
-    const markers = width === "desktop" ? await readMarkers(page, shot, size) : [];
+    // Prompt 345: a local shot's targets must be on the phone picture too, so they are looked for there and not kept.
+    const found = width === "desktop" || local ? await readMarkers(page, shot, size) : [];
+    const markers = width === "desktop" ? found : [];
     const kinds = await page.locator(MASK_EVERY_KIND).evaluateAll((els) => els.map((e) => e.getAttribute("data-help-mask") ?? ""));
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
@@ -1428,7 +1474,7 @@ async function captureWidth(ctx: ShotContext, shot: HelpShot, width: HelpShotWid
   }
 }
 
-async function shootOne(ctx: ShotContext, shot: HelpShot): Promise<ShotResult> {
+async function shootOne(ctx: ShotContext & Pick<FenceContext, "session">, shot: HelpShot): Promise<ShotResult> {
   let markers: HelpMarker[] = [];
   const widths: WidthResult[] = [];
   for (const width of WIDTH_NAMES.filter((w) => shot.widths.includes(w))) {
@@ -1467,24 +1513,39 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   if (!base.ok) return refuse(base.errors.join("; "), list.baseUrl);
   const origin = base.value;
   // R-95 A-2: checked here too, for a list that reaches the runner without validateShotList.
-  const extraErrors = extraOriginErrors(list as unknown as Record<string, unknown>, list.shots);
+  const extraErrors = [...extraOriginErrors(list as unknown as Record<string, unknown>, list.shots), ...localRunErrors(list as unknown as Record<string, unknown>)];
   if (extraErrors.length > 0) return refuse(extraErrors.join("; "), origin);
   const shots = opts.only === undefined ? list.shots : list.shots.filter((s) => s.id === opts.only);
   if (shots.length === 0) return refuse(`--only ${opts.only ?? ""} is not in the shot list (${list.shots.map((s) => s.id).join(", ")})`, origin);
   const dir = join(root, "images", list.app);
   const previous = readManifest(dir);
   if (!previous.ok) return refuse(previous.errors.join("; "), origin);
-  const probe = await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
+  // Prompt 345: a local run is asked on 127.0.0.1 at its own answer port, and signs each persona in from a file.
+  const localRun = localRunOf(list);
+  if (localRun && (opts.dbBranch !== undefined || opts.branchExpires !== undefined || opts.https === true)) return refuse("--db-branch, --branch-expires and --https are for an app on a demo branch; this list names a local run", origin);
+  if (localRun ? opts.sessions === undefined : opts.sessions !== undefined) {
+    return refuse(localRun ? "this list names a local run: --sessions <folder> must say where the demo writes its sign-in files" : "--sessions is for a list that names a local run", origin);
+  }
+  const probe = localRun
+    ? await probeMode(localProbeUrl({ modeProbePath: "", localRun }), list.modeProbePath, opts.fetch ?? fetch, undefined, (url, status, body) => checkLocalProbe(url, status, body, { app: list.app, port: list.port }))
+    : await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
   if (!probe.ok) return refuse(probe.reason, origin);
+  const sessions = new Map<string, SessionState | null>();
+  if (localRun) {
+    const wanted = [...new Set(shots.map((s) => list.personas[s.persona] ?? ""))].map((persona) => [persona, readSession(opts.sessions ?? "", persona, now())] as const);
+    const bad = wanted.flatMap(([, r]) => (r.ok ? [] : r.errors));
+    if (bad.length > 0) return refuse(bad.join("; "), origin);
+    for (const [persona, r] of wanted) if (r.ok) sessions.set(persona, r.value);
+  }
 
-  run.modeLine = `SHOOT app=${list.app} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=demo-branch`;
+  run.modeLine = `SHOOT app=${list.app} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=${localRun ? "local-demo" : "demo-branch"}`;
   log(run.modeLine);
 
   // signInPath null: the app signed itself in as one persona for the whole run (R-15 G-5); other personas wait.
   const runnable: HelpShot[] = [];
   for (const shot of shots) {
     const value = list.personas[shot.persona];
-    if (list.signInPath === null && value !== probe.persona) {
+    if (!localRun && list.signInPath === null && value !== probe.persona) {
       const reason = `persona ${shot.persona} (${value ?? "?"}) is not this run's: the app is signed in as ${probe.persona ?? "no demo persona"}`;
       run.skipped.push({ id: shot.id, reason });
       log(`SKIPPED ${shot.id}: ${reason}`);
@@ -1511,7 +1572,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   try {
     const codec = await Codec.open(browser);
     for (const shot of runnable) {
-      const ctx: ShotContext = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, extraGets: run.extraGets, log, settleTimeoutMs };
+      const ctx: ShotContext & Pick<FenceContext, "session"> = { browser, codec, origin, list, dir, previous: previous.value[shot.id], aborted: run.aborted, allowed: run.allowed, extraGets: run.extraGets, log, settleTimeoutMs, root, session: sessions.get(list.personas[shot.persona] ?? "") ?? null };
       try {
         results.push(await shootOne(ctx, shot));
       } catch (err) {

@@ -115,6 +115,33 @@ browser (Workers Builds and publish.yml stay browser-free). `npm run test:shoot`
 (`npx playwright install --only-shell chromium`, about 200 MB under `~/Library/Caches/ms-playwright`). Then it runs
 the browser tests against `test/fixture-app/`.
 
+### Shoot an app from its own local demo (Rallyroo)
+
+Rallyroo's app ships no picture route and no demo sign-in, on purpose. Its own repo starts the demo and writes the
+sign-in files, and the picture tool asks that demo which run it is:
+
+```
+# in a clone of Rello with no .env file, once a day (Rello: scripts/help-demo/README.md)
+scripts/help-demo/demo.sh db && scripts/help-demo/demo.sh seed && scripts/help-demo/demo.sh start --role A
+# here
+npm run shoot -- --app rello --sessions <that clone>/node_modules/.cache/help-demo
+# back there
+scripts/help-demo/demo.sh stop
+```
+
+A list with `localRun: { answerPort }` is this kind (scripts/shoot-local.ts; the list `satisfies LocalShotList`). Before
+a browser opens, the run is refused unless the demo's answer at `127.0.0.1:<answerPort>` names the database
+`<app>_help_demo` (from the app's slug, so no list can name another), development mode and the app's port. No answer is a
+refusal too. Every person's sign-in file must be there, in date and good for localhost only. Such a list can't name a
+second origin or let a write out, and the page must stay on `http://localhost:<port>` like any other shoot.
+
+Three things only a local list may use:
+
+- `answer: { path, body }`: the page's own POST to that path gets this made-up answer inside the browser, and the app
+  never receives it. Each use is printed as `ANSWERED`. Give it the shape of the app's own type.
+- `{ upload: "<selector>", file: "shots/fixtures/….png" }`: a step that picks a made-up picture.
+- a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
+
 ## Record a help video (R-111)
 
 A how-to or getting-started article may have a video. Its files live in the repo under `videos/<app>/` (lowercase,

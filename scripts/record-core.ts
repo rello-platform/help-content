@@ -24,6 +24,7 @@ import { basename, join } from "node:path";
 import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
+import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
 import { checkBase, Codec, frameSelector, LOCAL_COPIES, masksPainted, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
@@ -248,8 +249,7 @@ export function stepWords(article: { body: HelpBlock[] }, section?: string): { t
   const body = sectionBody(article.body, section);
   if (body === null) return null;
   const out: { title: string; sentences: string[] }[] = [];
-  for (const block of body) {
-    if (block.t !== "steps") continue;
+  for (const block of stepBlocks(body)) {
     for (const s of block.items) {
       const text = s.body
         .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))

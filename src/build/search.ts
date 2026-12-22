@@ -10,6 +10,7 @@
 import MiniSearch from "minisearch";
 import type { HelpArticle, HelpBlock, HelpGlossaryTerm, HelpInline, HelpSearchOptions, HelpSynonymsFile } from "../types.js";
 import { wordPattern } from "./brand.js";
+import { stepBlocks } from "./steps.js";
 
 export const SEARCH_OPTIONS: HelpSearchOptions = {
   idField: "slug",
@@ -61,7 +62,7 @@ export function blocksText(blocks: HelpBlock[], withStepTitles = true): string {
 }
 
 function stepTitles(blocks: HelpBlock[]): string[] {
-  return blocks.flatMap((b) => (b.t === "steps" ? b.items.map((s) => s.title) : []));
+  return stepBlocks(blocks).flatMap((b) => b.items.map((s) => s.title));
 }
 
 export function buildSearch(articles: HelpArticle[], synonyms: HelpSynonymsFile[], glossary: HelpGlossaryTerm[]): { index: unknown; options: HelpSearchOptions } {

@@ -109,6 +109,16 @@ beforeEach(() => {
 });
 afterEach(() => errors.mock.restore());
 
+describe("buildSearch: step titles (prompt 370)", () => {
+  const steps = { t: "steps" as const, items: [{ title: "Press Proceed", body: [{ t: "p" as const, c: [{ t: "text" as const, v: "Now." }] }] }] };
+  const indexed = (body: HelpArticle["body"]): string => JSON.stringify(buildSearch([{ ...art("copy-it", "Copy it"), body }], [], []));
+  it("a step under a ### heading is indexed by its title, as a top-level step is", () => {
+    assert.match(indexed([steps]), /"proceed"/);
+    assert.match(indexed([{ t: "qa", q: [{ t: "text", v: "Copy" }], a: [steps] }]), /"proceed"/);
+    assert.doesNotMatch(indexed([{ t: "p", c: [{ t: "text", v: "Now." }] }]), /"proceed"/);
+  });
+});
+
 describe("createHelpSearch", () => {
   // In before(), never at registration: if the fixture build refused, a throw here would silently drop all 9 tests
   // (DISCOVERED-HELP-CONTENT-DESCRIBE-THROW-DROPS-TESTS-EXIT-0); from before() it fails them, exit 1.

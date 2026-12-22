@@ -190,6 +190,24 @@ describe("record: captions are the article's step words (R-88)", () => {
   });
 });
 
+describe("record: steps grouped under ### headings (prompt 370)", () => {
+  const group = (title: string, ...steps: string[]) => ({ t: "qa" as const, q: [{ t: "text" as const, v: title }], a: [{ t: "steps" as const, items: steps.map((x) => ({ title: x, body: [p(`${x} now.`)] })) }] });
+  const grouped = {
+    slug: "two-groups",
+    type: "how-to",
+    body: [{ t: "h2", id: "steps", c: [{ t: "text", v: "Steps" }] }, group("Set one", "Open it", "Save it"), group("Copy it", "Press Proceed"), { t: "h2", id: "more", c: [{ t: "text", v: "More" }] }, p("No steps.")],
+  } as unknown as HelpArticle;
+  test("stepWords reads both groups in order, and stepCounter counts them", () => {
+    assert.deepEqual(stepWords(grouped), [
+      { title: "Open it", sentences: ["Open it now."] },
+      { title: "Save it", sentences: ["Save it now."] },
+      { title: "Press Proceed", sentences: ["Press Proceed now."] },
+    ]);
+    assert.equal(stepCounter([grouped])("two-groups"), 3);
+    assert.equal(stepCounter([grouped])("two-groups", "steps"), 3);
+  });
+});
+
 describe("record: a video of one section (R-113)", () => {
   const h2 = (id: string) => ({ t: "h2" as const, id, c: [{ t: "text" as const, v: id }] });
   const two = {

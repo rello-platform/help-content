@@ -55,6 +55,11 @@ const SETUP_FEE_MASKS = [...MASKS, "[data-texting-setup-fee] strong"];
  * nothing else (measured on megan-cyr: 1 of the page's 3 `<time>`; the other two are Recent Calls' rows, below the fold).
  */
 const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
+/**
+ * Prompt 374: the Billing tab. rello-ui's Usage & spend card prints this month's name with no data-help-mask (the shots mask the same
+ * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
+ */
+const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p"];
 
 export default {
   app: "pathfinder-pro",
@@ -2352,6 +2357,96 @@ export default {
             { point: "[data-help='upgrade-plan-confirm'] button:has-text('Confirm the change')", say: true },
             { hold: 1, say: true },
             { hold: 1 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 374 no. 2: the Check Your Rate Team owner with no company look saved, on the throwaway branch. The logo address is made up
+      // (.example) and the page only keeps its text: nothing is fetched from it. The two fonts are native lists, which a recording can't show
+      // open; they are pointed at and left empty, as the step allows.
+      article: "set-your-company-look-for-every-officers-page",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyrTeamOwner",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { point: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
+            { waitFor: "[data-help='settings-company-look']" },
+            { point: "[role='tab']:text-is('Billing')", say: true },
+            { click: "[role='tab']:text-is('Billing')" },
+            { waitFor: "[data-help='settings-company-look']" },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyrTeamOwner",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='settings-company-look'] h3" },
+            { point: "[data-help='settings-company-look'] h3", say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyrTeamOwner",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "https://www.wasatchteam.example/logo.png", into: "[data-help='settings-company-look'] input#logo-address", say: true },
+            { hold: 1, say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyrTeamOwner",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "#1E3A8A", into: "[data-help='settings-company-look'] input#main-color", say: true },
+            { type: "#B45309", into: "[data-help='settings-company-look'] input#accent-color" },
+            { type: "#166534", into: "[data-help='settings-company-look'] input#button-color" },
+            { point: "[data-help='settings-company-look'] label:text-is('Heading font')", say: true },
+            { point: "[data-help='settings-company-look'] label:text-is('Body font')" },
+            { hold: 1, say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyrTeamOwner",
+          path: "/dashboard/scenarios",
+          mask: BILLING_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='settings-company-look'] button:has-text('Save company look')", say: true },
+            { click: "[data-help='settings-company-look'] button:has-text('Save company look')" },
+            { waitFor: "[data-testid='company-look-note']" },
+            // End shot and poster (Growth): Company look saved.
+            { point: "[data-testid='company-look-note']", say: true, poster: true },
+            { hold: 2 },
           ],
         },
       ],

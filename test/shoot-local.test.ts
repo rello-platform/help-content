@@ -148,6 +148,21 @@ describe("a local run is shot", () => {
   });
 });
 
+describe("HA-1243: a picture's description is the shot list's", () => {
+  const manifest = () => JSON.parse(readFileSync(join(root, "images/fixture/manifest.json"), "utf8")) as { shots: Record<string, { alt: string; shotAt: string; desktop: unknown }> };
+  test("new words reach the manifest when only another shot is taken, and nothing else of that picture changes", async () => {
+    const other = shot({ id: "fixture.other" });
+    assert.equal((await shoot(list({}, [shot(), other]))).code, 0);
+    const before = manifest().shots[SHOT]!;
+    const run = await shoot(list({}, [shot({ alt: "The page, in better words." }), other]), { only: "fixture.other" });
+    assert.deepEqual(run.shot, ["fixture.other"], run.lines.join("\n"));
+    assert.deepEqual(manifest().shots[SHOT], { ...before, alt: "The page, in better words." });
+    assert.equal(run.lines.filter((l) => l.startsWith("WORDS")).length, 1);
+    const failed = await shoot(list({}, [shot({ alt: "Words for a picture that wasn't taken.", markers: [{ n: 1, kind: "box", target: "#not-there" }] }), other]));
+    assert.deepEqual([failed.failed.map((f) => f.id), manifest().shots[SHOT]!.alt], [[SHOT], "The page, in better words."]);
+  });
+});
+
 describe("a local run is refused before the app is asked for anything", () => {
   const ok = () => ({ kind: "local", database: "fixture_help_demo", nodeEnv: "development", appPort: app.port });
   const cases: [string, () => { list?: HelpShotList; over?: Partial<ShootOptions> } | void, RegExp][] = [

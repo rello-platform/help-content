@@ -18,7 +18,6 @@ quickAnswer: >-
 path: [Your name, Get Started]
 shots:
   - id: pfp.setup.not-finished
-  - id: pfp.get-started.rates
 related:
   - still-being-set-up
   - get-started-with-signature

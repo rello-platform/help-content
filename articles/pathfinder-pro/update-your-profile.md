@@ -36,7 +36,7 @@ Type over anything that's wrong. You can change your name, title, phone, license
 :::
 
 :::step{title="Check that it saved" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave.
+Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave. If a line under the box says "This change will apply shortly.", your change is kept and goes through by itself.
 :::
 
 ## More about this

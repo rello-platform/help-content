@@ -70,7 +70,7 @@ Call, text or email the borrower with the details on the card.
 :::callout{kind="good-to-know"}
 - A borrower shows here once they give their name, email and phone to get their quote details.
 - If a borrower asks again, you may see a second card for them.
-- You can get an email when a borrower asks for their details, and a text if your cell is saved in **Text alerts phone** (**Settings & Billing**, **My Profile** tab), but not every quote sends an alert, so check **Quotes** often.
+- You can get an email when a borrower asks for their details, and a text to your **Text alerts phone**, or to the **Phone** on your profile if you haven't saved one. Both are in **Settings & Billing**, on the **My Profile** tab. Not every quote sends an alert, so check **Quotes** often.
 - Borrowers from your page also show under **In-Flight**. To see only them, choose **Check Your Rate quotes** in the **Any source** menu.
 :::
 

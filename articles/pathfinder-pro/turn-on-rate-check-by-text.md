@@ -99,7 +99,7 @@ Come back to this step to see where it stands. The words change as it moves alon
 :::callout{kind="good-to-know"}
 - It is optional. Check Your Rate works the same either way.
 - Agents can text RATE CHECK, RATE or REVIEW, then the price, down payment or loan amount, credit score and ZIP, in any order. Missing details are asked for by text.
-- Their texts show in **Pipeline**, under **Rate Checks**. To answer one, see [[reply-to-a-rate-check]].
+- Their texts show in your Pipeline, under **Rate Checks**. To answer one, see [[reply-to-a-rate-check]].
 - Your first rate checks each month are free. When you pay the setup yourself, the setup box shows how many.
 - When you pay the setup yourself, it is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
 - On {{plan:check-your-rate-team}}, the company pays each loan officer's setup: at checkout for each one it chooses, and later for each one it adds. The setup box says so, and nothing is charged to you there.

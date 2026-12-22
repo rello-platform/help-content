@@ -47,13 +47,13 @@ Press **Save**, under the box. This box doesn't save by itself. When it works, a
 - The box can look empty when you come back, even with a number saved. To be sure, type the number and press **Save** again.
 - To change the number, type the new one and press **Save**. To take it away, press **Clear**.
 - With no number here, we can text the **Phone** on your profile instead.
-- Not everything a borrower does sends a text. Check **Pipeline** often. See [[will-i-get-an-alert-when-a-borrower-prices-on-my-page]].
+- Not everything a borrower does sends a text. Check your quotes often. See [[will-i-get-an-alert-when-a-borrower-prices-on-my-page]].
 - Do agents text you for rates? Use your own cell here, not the number they text. Alerts can't go to that number.
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says "Enter a US mobile number with area code, like (801) 555-1234."
-The number isn't a full US number. Type all ten digits.
+The number isn't a US number we can use. Check each digit, and type all ten.
 
 ### It says it couldn't save.
 Press **Try again**.

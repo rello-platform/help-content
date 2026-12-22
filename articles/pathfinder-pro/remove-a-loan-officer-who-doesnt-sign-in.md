@@ -37,7 +37,7 @@ Send us the loan officer's first name, last name and email. Say you want them re
 :::
 
 :::step{title="Wait for our answer"}
-Don't press **Remove one** yet. Until they're removed, it refuses and nothing changes.
+Don't press **Remove one** yet. If every extra signature is in use, it refuses, and nothing changes until they're removed.
 :::
 
 :::step{title="Open Extras" shot="pfp.settings.people-signature" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
@@ -57,7 +57,7 @@ Ask the loan officer to delete the signature from their mail app. We can't take 
 :::callout{kind="good-to-know"}
 - You pay for the number on the extra signatures row. Removing the person doesn't lower it. **Remove one** does.
 - When the number goes down, the time you paid for and didn't use comes back as a credit on your bill.
-- Are you adding someone in their place? Tell us when you write. Adding a person under **People** buys one more extra signature.
+- Are you adding someone in their place? Tell us when you write. Adding a loan officer without a login under **People** buys one more extra signature.
 :::
 
 :::callout{kind="troubleshooting"}

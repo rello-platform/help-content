@@ -15,9 +15,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Pipeline** and choose the **Rate Checks** tab. Press **Open** on one marked **New**. Type your answer under
+  Open **Pipeline (Quotes)** and choose the **Rate Checks** tab. Press **Open** on one marked **New**. Type your answer under
   **Reply from here** and press **Send**. It goes to the agent as a text from the number they texted.
-path: [Your name, Pipeline, Rate Checks]
+path: [Your name, Pipeline (Quotes), Rate Checks]
 shots:
   - id: pfp.pipeline.rate-checks
     standIn: true
@@ -39,7 +39,7 @@ shortLink: rate-check-reply
 ## Steps
 
 :::step{title="Open Rate Checks" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
-Click your name in the top right corner and choose **Pipeline**. Choose the **Rate Checks** tab. You see your own rate checks, newest first.
+Click your name in the top right corner and choose **Pipeline (Quotes)**. On Signature or Rates, it's called **Pipeline**. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
 :::
 
 :::step{title="Find one that needs you" shot="pfp.pipeline.rate-checks"}
@@ -47,7 +47,7 @@ Look for **New** under **Status**. Under **What went back**, **Handed to you** m
 :::
 
 :::step{title="Open it and read the texts" shot="pfp.pipeline.rate-check-open"}
-Press **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows every message, oldest first.
+Press **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows the newest messages, oldest first. Texts you send from your own phone's messages to the agent don't show there.
 :::
 
 :::step{title="Send your answer" shot="pfp.pipeline.rate-check-open"}
@@ -62,13 +62,13 @@ Press **Close this rate check**. The agent's next RATE CHECK text starts a new o
 
 :::callout{kind="good-to-know"}
 - **From your phone:** when we text you about a rate check, reply to that text and your words go to the agent. If more than one is open, start with its code, like R7. To get these texts, see [[set-your-text-alerts-phone]].
-- **The agent's name:** if you see only a phone number, press **Save this agent's name** and type it. It then shows on that agent's rate checks.
-- The line above the list shows how many rate checks you've used this month, and how many are free.
+- **The agent's name:** if you see only a phone number, press **Save this agent's name**. Type their first and last name and press **Save name**. It then shows on that agent's rate checks.
+- The line above the list shows how many rate checks you've used this month, and how many are free. Once you pass the free ones, it shows how many are extra.
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says my reply is on its way.
-You don't need to send it again. It keeps trying, and it is never sent twice.
+Don't send it again right away. It can try a few more times, and it is never sent twice. When it goes, it shows in **The texts**. If it isn't there later, call the agent.
 
 ### It says my reply wasn't delivered.
 Read the reason. If the agent has opted out of texts from your number, call them instead.

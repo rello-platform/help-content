@@ -42,7 +42,7 @@ Click your name in the top right corner and choose **Rate Widget**. Press **+ Ra
 :::
 
 :::step{title="Choose your address" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Your rates page address**, keep the name in the box or type your own. Use 3 to 63 lowercase letters, numbers or hyphens. Wait for **✓ That name is free.** Your address ends in .currentrates.app.
+Under **Your rates page address**, keep the name in the box or type your own. Use 3 to 63 lowercase letters, numbers or hyphens. Wait for **✓ That name is free.** If you already use the name, it says **✓ That name is yours.** Your address ends in .currentrates.app.
 :::
 
 :::step{title="Set the look" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -50,7 +50,7 @@ Pick a **Font** and your **Colors**. Fill in **Title**, **Subtitle** and **Parag
 :::
 
 :::step{title="Choose the rates it shows" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If you have Check Your Rate, you can also tick **Show my Check Your Rate card**.
+Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Leave it ticked to show the card.
 :::
 
 :::step{title="Save it" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -95,5 +95,5 @@ It comes with the {{plan:rates}} plan. If you have that plan, reload the page. I
 Someone else uses that name. Add your city or your company to it.
 
 ### Preview and Copy URL are gray.
-Nothing is saved yet. On the main page, press **Save**. On a widget's page, save the main page's address first, then add a **Page address**.
+Nothing is saved yet, or the widget's page is off. On the main page, press **Save**. On a widget's page, save the main page's address first, then add a **Page address**. If it says **Page is off**, press the switch beside it.
 :::

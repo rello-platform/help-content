@@ -34,7 +34,7 @@ shortLink: state-wording
 - **Texas:** have the web address of your page with the Texas consumer complaint notice.
 - **New York:** know if you're a mortgage broker or a mortgage banker, and have an office address.
 - **Utah and Idaho:** have your company's registered legal name. It goes in **Legal entity name**, under **Licensing**.
-- **Illinois:** there's nothing more to fill in.
+- **Illinois:** there's usually nothing more to fill in.
 :::
 
 ## Steps
@@ -62,7 +62,8 @@ When the state's line starts with **Ready**, press **Save changes**.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- If one state is on, everyone who sees your website rates sees its wording. If more than one is on, each visitor can see only the wording for the state they're in.
+- **On your website rates:** if one state is on, visitors anywhere can see its wording. If more than one is on, a visitor can see only the wording for the state they're in.
+- **On your Check Your Rate page:** a quote can show the wording for the state the home is in, if you turned that state on.
 - This doesn't change where you can lend or which states get quotes.
 - Your email signature has its own legal wording. See [[change-the-legal-wording-on-your-signature]].
 - Each loan officer with a login does this for their own rates.

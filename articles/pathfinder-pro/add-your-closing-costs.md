@@ -36,7 +36,7 @@ shortLink: closing-costs
 
 :::callout{kind="before-you-start"}
 - You need Check Your Rate: as your plan, as {{plan:check-your-rate-team}}, or added to Signature or Rates.
-- Have every fee ready before you save the first one. After your first saved fee, no standard fee fills a gap.
+- Have every fee ready before you save the first one. After your first saved fee, no standard fee fills a gap. In some states you can lose the total even with every fee entered. A cost you can't enter, such as recording, may have no price there yet.
 - On {{plan:check-your-rate-team}}, the account owner does this. Borrowers see the owner's fees on every loan officer's page.
 - Save your licensed states first. The page lists a state only after someone in your company is licensed there. See [[save-your-nmls-and-licensed-states]].
 :::
@@ -55,7 +55,7 @@ Company fees are the same in every state. Fill in the four marked **(required fo
 - **Credit report.**
 - **Verification of Employment.** Type 0 if you don't charge it.
 
-For each fee, choose **$ flat** or **% of loan**. If you charge a fee on some files only, tick **Charged on some files only**. That fee shows with an asterisk and stays out of the total.
+For each fee, choose **$ flat** or **% of loan**. If you charge a fee on some files only, tick **Charged on some files only**. Borrowers see that fee in its own list, **Only if they apply to your loan**. It stays out of the total. **Verification of Employment** starts with this ticked, so untick it if you charge it on every loan.
 :::
 
 :::step{title="Fill in the other company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
@@ -86,11 +86,11 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 
 :::callout{kind="good-to-know"}
 - **Blank and 0 are different.** 0 means you don't charge the fee. Blank takes your figure away.
-- **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. That isn't so while nothing is saved.
-- **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one you haven't opened.
+- **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. In some states, standard fees do give a total. In others, a fee has no standard price, so there's no total until you enter your own.
+- **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one that isn't on your list.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
 - Does a fee change by loan type? Press **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and press **Add**. It saves right away.
-- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one.
+- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, press **Remove** on it too. One saved fee left behind keeps standard fees off.
 :::
 
 :::callout{kind="troubleshooting"}

@@ -459,7 +459,8 @@ describe("shots", () => {
       },
       files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
     };
-    const body = `${stepWith("pfp.rate-widget.list")}\n\n${stepWith("pfp.account-menu.open")}`;
+    // The mark is numbered, so the words call it by its number (prompt 365).
+    const body = `${stepWith("pfp.rate-widget.list")}\n\n${stepWith("pfp.account-menu.open")}\n\nLook for number 1.`;
     const shots = "shots:\n  - id: pfp.rate-widget.list\n  - id: pfp.account-menu.open\n    standIn: true";
     const bundle = accepted(build({ articles: { "save-your-widget": article({ body, shots }) }, manifest }));
     assert.deepEqual(bundle.images["pfp.rate-widget.list"], {
@@ -628,7 +629,8 @@ function withShot(entry: Record<string, unknown>, extra: Partial<FixtureOpts> = 
     },
     files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
   };
-  const body = ':::step{title="Open the page" shot="pfp.rate-widget.list"}\nPress **Save**.\n:::';
+  // Its words name the numbers a test's marks may carry: a number no words use is refused (prompt 365).
+  const body = ':::step{title="Open the page" shot="pfp.rate-widget.list"}\nPress **Save**. It is numbers 1 and 2.\n:::';
   const md = article({ body, shots: "shots:\n  - id: pfp.rate-widget.list" });
   return build({ articles: { "save-your-widget": md }, manifest, ...extra });
 }

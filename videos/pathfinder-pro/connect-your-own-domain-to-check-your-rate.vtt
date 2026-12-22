@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:05.730
+1. Open your main page
+
+2
+00:00:05.730 --> 00:00:12.800
+Click your name in the top right corner and choose Check Your Rate.
+
+3
+00:00:12.800 --> 00:00:20.000
+If you see your list of pages, press Edit on your main page.
+
+4
+00:00:21.300 --> 00:00:24.490
+2. Go to Go Live
+
+5
+00:00:24.490 --> 00:00:29.760
+Press the Go Live step.
+
+6
+00:00:29.760 --> 00:00:34.000
+Under Share it, find Use your own domain.
+
+7
+00:00:35.300 --> 00:00:40.900
+3. Add your domain
+
+8
+00:00:40.900 --> 00:00:45.080
+In Your domain, type your subdomain, like rates.yourcompany.com.
+
+9
+00:00:45.080 --> 00:00:51.000
+Press Add domain.
+
+10
+00:00:52.300 --> 00:00:56.330
+4. Add the CNAME record
+
+11
+00:00:56.330 --> 00:01:00.510
+Sign in where your domain's DNS is managed.
+
+12
+00:01:00.510 --> 00:01:09.840
+Add a record with Type CNAME, the Name shown on Go Live, and Target domains.pathfinder-pro.app.
+
+13
+00:01:09.840 --> 00:01:13.000
+Save it.
+
+14
+00:01:14.300 --> 00:01:17.340
+5. Wait for Live
+
+15
+00:01:17.340 --> 00:01:20.850
+Back on Go Live, watch the status.
+
+16
+00:01:20.850 --> 00:01:27.010
+It goes from Waiting for your DNS record to Securing your domain, then Live.
+
+17
+00:01:27.010 --> 00:01:30.050
+We check for you.
+
+18
+00:01:30.050 --> 00:01:35.000
+To check sooner, press Check now.

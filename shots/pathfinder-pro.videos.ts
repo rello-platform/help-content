@@ -1791,5 +1791,96 @@ export default {
         },
       ],
     },
+    {
+      // Prompt 370, Growth's order 12-22 no. 10: megan-cyr with her page live and no domain, on the throwaway branch. The domain typed is the
+      // guide's own example: the app refuses made-up endings such as .example. The local run holds no Cloudflare key, so it stays at
+      // "Waiting for your DNS record"; Check now is pointed at, never pressed. The record is on screen to the end, never shown as connected.
+      article: "connect-your-own-domain-to-check-your-rate",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "cyr",
+          path: "/dashboard/setup",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']" },
+            { point: "[role='menu'] a[href='/dashboard/check-your-rate']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']" },
+            { point: "[data-help='cyr-main-page-edit']", say: true },
+            { click: "[data-help='cyr-main-page-edit']" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-step-go-live']", say: true },
+            { click: "[data-help='cyr-step-go-live']" },
+            { scrollTo: "[data-help='cyr-domain']" },
+            // Headings and lines here run past their words, so the pointer rests on the card's own box, then on the status's mark.
+            { point: "#cyr-domain-hostname", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "rates.yourcompany.com", into: "#cyr-domain-hostname", say: true },
+            { point: "[data-help='cyr-domain'] button:has-text('Add domain')", say: true },
+            { click: "[data-help='cyr-domain'] button:has-text('Add domain')" },
+            { waitFor: "[data-help='cyr-domain'] dl" },
+            { hold: 1.5 },
+          ],
+        },
+        {
+          step: 4,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-help='cyr-domain']" },
+            { point: "[data-help='cyr-domain'] :text('Add this record where')", say: true },
+            // End shot and poster (Growth): the CNAME record to add.
+            { point: "[data-help='cyr-domain'] dl code:text-is('CNAME')", say: true, poster: true },
+            { point: "[data-help='cyr-domain'] dl code:text-is('rates')" },
+            { hold: 1 },
+            { point: "[data-help='cyr-domain'] dl code:text-is('domains.pathfinder-pro.app')" },
+            { hold: 1, say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "cyr",
+          path: "/dashboard/check-your-rate",
+          mask: GO_LIVE_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-domain'] p:has-text('Waiting for your DNS record') > span", say: true },
+            { hold: 0.5, say: true },
+            { point: "[data-help='cyr-domain'] :text('We check for you')", say: true },
+            { point: "[data-help='cyr-domain'] button:has-text('Check now')", say: true },
+            { hold: 1.5 },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies HelpVideoList;

@@ -20,7 +20,6 @@ quickAnswer: >-
   the sample borrower it is priced for.
 path: [Your name, My Rates, Today's rates]
 shots:
-  - id: pfp.my-rates.todays-rates
   - id: pfp.my-rates.lenders
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.assumptions-open

@@ -17,7 +17,6 @@ path: [Your name, Email Signature, Edit, Buttons]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.buttons
-  - id: pfp.email-signature.add-to-email
   - id: pfp.email-signature.copy-again
 video:
   src: add-a-call-text-or-booking-button.mp4

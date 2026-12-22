@@ -17,7 +17,6 @@ quickAnswer: >-
 shots:
   - id: rallyroo.homeowner-page.loan
   - id: rallyroo.homeowner-page.loan-fix
-  - id: rallyroo.leads.page-activity
 related:
   - a-homeowner-refinanced-with-someone-else
   - see-whos-looking-and-what-to-do-next

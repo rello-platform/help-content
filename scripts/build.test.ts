@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
 import { PLATFORM_BRAND } from "@rello-platform/slugs";
 import { COMPILER, emitBundle, type Compiler } from "../src/build/bundle.js";
-import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
+import { outlinesClearOf } from "../src/build/outlines.js";
+import type { HelpArticle, HelpBlock, HelpBundle, HelpInline, HelpMarker } from "../src/types.js";
 import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
 import { todayUtc } from "./load-content.js";
 
@@ -458,7 +459,8 @@ describe("shots", () => {
       },
       files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
     };
-    const body = `${stepWith("pfp.rate-widget.list")}\n\n${stepWith("pfp.account-menu.open")}`;
+    // The mark is numbered, so the words call it by its number (prompt 365).
+    const body = `${stepWith("pfp.rate-widget.list")}\n\n${stepWith("pfp.account-menu.open")}\n\nLook for number 1.`;
     const shots = "shots:\n  - id: pfp.rate-widget.list\n  - id: pfp.account-menu.open\n    standIn: true";
     const bundle = accepted(build({ articles: { "save-your-widget": article({ body, shots }) }, manifest }));
     assert.deepEqual(bundle.images["pfp.rate-widget.list"], {
@@ -627,7 +629,8 @@ function withShot(entry: Record<string, unknown>, extra: Partial<FixtureOpts> = 
     },
     files: { "pfp.rate-widget.list.desktop.abcd1234.webp": webp },
   };
-  const body = ':::step{title="Open the page" shot="pfp.rate-widget.list"}\nPress **Save**.\n:::';
+  // Its words name the numbers a test's marks may carry: a number no words use is refused (prompt 365).
+  const body = ':::step{title="Open the page" shot="pfp.rate-widget.list"}\nPress **Save**. It is numbers 1 and 2.\n:::';
   const md = article({ body, shots: "shots:\n  - id: pfp.rate-widget.list" });
   return build({ articles: { "save-your-widget": md }, manifest, ...extra });
 }
@@ -748,8 +751,11 @@ describe("HA-45: manifest markers pass the front-matter marker rules", () => {
   });
 
   it("carries valid manifest markers into the bundle (positive control)", () => {
-    const markers = [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }, { n: 2, kind: "box", x: 0.1, y: 0.1, w: 0.3, h: 0.2 }];
-    assert.deepEqual(accepted(withShot({ markers })).images["pfp.rate-widget.list"]?.markers, markers);
+    const markers: HelpMarker[] = [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }, { n: 2, kind: "box", x: 0.1, y: 0.1, w: 0.3, h: 0.2 }];
+    const image = accepted(withShot({ markers })).images["pfp.rate-widget.list"];
+    assert.ok(image?.desktop);
+    assert.deepEqual(image.markers, outlinesClearOf(markers, image.desktop)); // the box drawn clear of what it marks (prompt 365)
+    assert.deepEqual(image.markers.map((m) => [m.n, m.kind]), [[1, "circle"], [2, "box"]]);
   });
 });
 

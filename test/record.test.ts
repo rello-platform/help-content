@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
-import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoAction, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 import videoPlans from "../shots/pathfinder-pro.videos.js";
 
@@ -369,6 +369,52 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.deepEqual(run.recorded, [1]);
     assert.match(run.failed[0]?.reason ?? "", /clicking #save tried to write \(POST http:\/\/127\.0\.0\.1:\d+\/api\/save\), which the fence aborted; point at a control that saves/);
     assert.deepEqual(fixture.writes, []);
+  });
+  describe("HA-1461: a caption that tells the reader to press something starts before the press", () => {
+    // The step's words decide it, so the article is swapped for one whose second caption is under test.
+    const saying = (sentence: string): HelpBundle => {
+      const steps = { t: "steps", items: [{ title: "Your name", body: [p("The menu.")] }, { title: "The settings", body: [p(sentence)] }] };
+      return { articles: [{ slug: SLUG, type: "how-to", body: [steps] }] } as unknown as HelpBundle;
+    };
+    /** When the second caption of step 2 starts, with `act` as the action that carries it, and the picture on screen at that moment. */
+    const startOf = async (sentence: string, act: HelpVideoAction): Promise<{ at: number; shown: string; last: string }> => {
+      const videos = plan([scene(1, { writes: "local", actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ hold: 0.2, say: true }, act] })]);
+      const run = await record({ videos, bundle: saying(sentence) });
+      assert.equal(run.code, 0, JSON.stringify(run.failed));
+      const dir = join(work, SLUG, "scene-2");
+      const rec = JSON.parse(readFileSync(join(dir, "scene.json"), "utf8")) as { frames: { file: string; ms: number }[]; cues: { startMs: number; text: string }[] };
+      const cue = rec.cues[1];
+      assert.equal(cue?.text, sentence);
+      let t = 0;
+      // The caption goes up on the last picture drawn before it.
+      const shown = rec.frames.filter((f) => (t += f.ms) <= cue!.startMs || t - f.ms < cue!.startMs).at(-1)!.file;
+      const hash = (f: string) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex");
+      return { at: cue!.startMs, shown: hash(shown), last: hash(rec.frames.at(-1)!.file) };
+    };
+    const MENU = "[data-help='account-menu-button']";
+    for (const sentence of ["Click your name.", "Then press your name.", "Under your photo, choose your name.", "Point at it and open the menu."]) {
+      test(`"${sentence}" is up while the pointer is on the control, exactly as for a point`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: MENU, say: true });
+        const clicked = await startOf(sentence, { click: MENU, say: true });
+        assert.equal(clicked.at, pointed.at);
+        assert.equal(clicked.shown, pointed.shown, "the page as it was before the press");
+        assert.notEqual(clicked.last, clicked.shown, "and the press still happens, after it");
+      });
+    }
+    for (const sentence of ["The menu opens.", "When you press it, the menu opens."]) {
+      test(`control: "${sentence}" says what the press did, so it starts after it`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: MENU, say: true });
+        const clicked = await startOf(sentence, { click: MENU, say: true });
+        assert.ok(clicked.at > pointed.at, `${clicked.at} > ${pointed.at}`);
+        assert.equal(clicked.shown, clicked.last);
+      });
+    }
+    test("typing: \"Type your name.\" is up before the first letter", { timeout: 60_000 }, async () => {
+      const pointed = await startOf("Type your name.", { point: "#nickname", say: true });
+      const typed = await startOf("Type your name.", { type: "Megan", into: "#nickname", say: true });
+      assert.equal(typed.at, pointed.at);
+      assert.equal(typed.shown, pointed.shown);
+    });
   });
   test("R-112: a writes scene lets its click's POST reach the local app, listed in allowed", async () => {
     const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]) });

@@ -34,7 +34,11 @@ type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
 /** Marks the frame a scene ends an action on as the video's poster (exactly one per plan). */
 interface Marks {
-  /** Show the next caption of the step after this action, and hold for the time it takes to read. */
+  /**
+   * Show the next caption of the step with this action, and hold for the time it takes to read. It starts after the action,
+   * except on a click, a `type` or an `upload` whose caption tells the reader to do something ("Press Save."): that one
+   * starts with the pointer on the control, before the press, while the thing it names is on the screen (HA-1461).
+   */
   say?: true;
   poster?: true;
 }
@@ -340,6 +344,13 @@ export function strayQuotes(article: { body: HelpBlock[] }, section?: string): {
 /** How long a caption stays up: long enough to read at a steady pace, never under 2.2 s. */
 export const readingMs = (text: string): number => Math.max(2200, 700 + text.split(/\s+/).filter(Boolean).length * 330);
 
+/** What a caption asks of the reader's hands. "Check", "Wait" and "Look" are left out: they are about what a press did. */
+const HANDS = "open|click|press|choose|pick|tick|untick|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|go to|change|drag";
+/** The verb opens the caption (after its "3. "), or follows "then", "and" or a comma. "When you press it" is not an order. */
+const TELLS = new RegExp(`(?:^(?:\\d+\\. )?|\\b(?:then|and) |, )(?:${HANDS})\\b`, "i");
+/** HA-1461: whether a caption tells the reader to do something, so it has to be up before that is done. */
+export const tellsToAct = (caption: string): boolean => TELLS.test(caption);
+
 // ─── Recording one scene ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** The pointer drawn over the page: the person's mouse, which a capture doesn't show. Never takes a click. */
@@ -410,6 +421,14 @@ function say(run: SceneRun): void {
   if (text === undefined) return;
   run.cues.push({ startMs: run.t, endMs: run.t, text });
   hold(run, readingMs(text));
+}
+
+/** HA-1461: with the pointer on the control and nothing pressed yet, puts up the action's caption if it tells the reader to press. */
+async function sayBeforePress(run: SceneRun, a: { say?: true }): Promise<boolean> {
+  if (!a.say || run.pending[0] === undefined || !tellsToAct(run.pending[0])) return false;
+  await frame(run, 300);
+  say(run);
+  return true;
 }
 
 async function centre(target: Locator): Promise<{ x: number; y: number }> {
@@ -683,6 +702,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         await page.mouse.move(r.at.x, r.at.y);
         await frame(r, 900);
         for (const [k, a] of sc.actions.entries()) {
+          let said = false;
           try {
             if ("waitFor" in a) await page.locator(a.waitFor).waitFor({ state: "visible" });
             else if ("hold" in a) hold(r, a.hold * 1000);
@@ -690,6 +710,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               // R-112: click into the field, clear what is there, then type the made-up words a character at a time.
               const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
               await moveTo(r, await centre(field));
+              said = await sayBeforePress(r, a);
               await page.mouse.click(r.at.x, r.at.y);
               // A date field takes the part that was clicked: start at the month (prompt 377).
               // Read before typing: the page may swap the field for something else once it is filled (HA-1431).
@@ -721,6 +742,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               if (!existsSync(file)) throw new ShotFailure(`${a.upload} is not in the repo`);
               const control = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
               await moveTo(r, await centre(control));
+              said = await sayBeforePress(r, a);
               // A frame that has drawn its button but not yet wired it (Next dev still hydrating) drops the first
               // press; press once more, at the same spot, before calling the step failed.
               const press = async (waitMs: number) => {
@@ -744,6 +766,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               await frame(r, AFTER_CLICK_MS);
             } else if ("frame" in a && "click" in a) {
               await moveTo(r, await centre(frameLocator(page, a.frame, a.click)));
+              said = await sayBeforePress(r, a);
               await page.mouse.click(r.at.x, r.at.y);
               await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
               stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
@@ -753,6 +776,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               const sel = "click" in a ? a.click : (a as { point: string }).point;
               await moveTo(r, await centre(page.locator(sel)));
               if ("click" in a) {
+                said = await sayBeforePress(r, a);
                 const before = sceneAborted.length;
                 await page.mouse.click(r.at.x, r.at.y);
                 await settleAfterNav(page, () => settle(`clicking ${sel}`));
@@ -823,7 +847,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
             throw new ShotFailure(`action ${k + 1} ${JSON.stringify(a)} failed: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
           }
           if ("poster" in a && a.poster) r.poster = r.frames[r.frames.length - 1]?.file ?? null;
-          if ("say" in a && a.say) say(r);
+          if ("say" in a && a.say && !said) say(r);
         }
         while (r.pending.length > 0) say(r);
         const never = (sc.maskFrames ?? []).filter((title) => !painted.has(title));

@@ -215,6 +215,13 @@ describe("record: captions are the article's step words (R-88)", () => {
     assert.deepEqual(words(text("It says Saved. Checking it.")), ["It says Saved.", "Checking it."]);
     assert.deepEqual(words(text("Press "), ui("Save."), text(" Then press "), ui("Done"), text(".")), ["Press Save.", "Then press Done."]);
   });
+  test("HA-1430: a sentence that starts with a web address gets its own caption", () => {
+    const words = (t: string) => stepWords({ ...article, body: [{ t: "steps", items: [{ title: "Add it", body: [p(t)] }] }] } as unknown as HelpArticle)?.[0]?.sentences;
+    assert.deepEqual(words("For a booking link, type the address. https:// is added for you."), ["For a booking link, type the address.", "https:// is added for you."]);
+    assert.deepEqual(words("Type it. http://example.com opens."), ["Type it.", "http://example.com opens."]);
+    // Control: another small letter after a full stop starts no sentence.
+    assert.deepEqual(words("Ask for approx. https is safer."), ["Ask for approx. https is safer."]);
+  });
   test("HA-1351: strayQuotes names each step with such a mark, and none that closes", () => {
     const steps = ['Use 5" paper. Press Save.', 'You see "Saved. All done."', "You see “Copied. Press Save."].map((t, i) => ({ title: `Step ${i + 1}`, body: [p(t)] }));
     assert.deepEqual(strayQuotes({ ...article, body: [{ t: "steps", items: steps }] } as unknown as HelpArticle), [
@@ -417,6 +424,20 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     const bad = await typing("13222026");
     assert.equal(bad.code, 1);
     assert.match(bad.failed[0]?.reason ?? "", /the field reads "2026-12-22" after typing "13222026"/);
+  });
+  test("HA-1431: a date field the page swaps away once it is filled fails the step: its date can't be read", async () => {
+    const typing = (type: string) => record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type, into: "#ends-on", say: true }] })]) });
+    const swapped = await typing("12312037");
+    assert.equal(swapped.code, 1);
+    assert.match(swapped.failed[0]?.reason ?? "", /the date field can't be read after typing "12312037"/);
+    // Control: the same field with a date it keeps is read, and the step records.
+    const kept = await typing("12312035");
+    assert.equal(kept.code, 0, JSON.stringify(kept.failed));
+  });
+  test("HA-1432: a text field that reads like a date is compared as typed, never as month, day, year", async () => {
+    const typing = (type: string) => record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type, into: "#code", say: true }] })]) });
+    const ok = await typing("20261222");
+    assert.equal(ok.code, 0, JSON.stringify(ok.failed));
   });
   test("continues: the next step starts on the page as the last one left it, so a typed value not saved yet is still there", async () => {
     const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", continues: true, actions: [{ hold: 0.2, say: true }, { click: "#save" }] })]);

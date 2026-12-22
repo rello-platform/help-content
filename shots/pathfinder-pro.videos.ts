@@ -95,9 +95,9 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
-            // The company NMLS is already the seed's 2045871: typing a change to it is sent up to Rello, which a local run
+            // The company NMLS is already the seed's 9950201: typing a change to it is sent up to Rello, which a local run
             // can't reach, so it is pointed at, not retyped (BLOCKER in a1-284: PathfinderPro's Rello double).
-            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" } },
             { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
             { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
             { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
@@ -159,7 +159,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
-            { type: "1987452", into: "#ind-nmls" },
+            { type: "9900201", into: "#ind-nmls" },
             { click: "input[aria-label='License Utah']", say: true },
             { scrollTo: "button:has-text('Save your licensing')" },
             { click: "button:has-text('Save your licensing')", say: true },
@@ -222,8 +222,8 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
-            // As in the Signature video: the company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
-            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" } },
             { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
             { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
             { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
@@ -308,7 +308,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
-            { type: "1987452", into: "#ind-nmls" },
+            { type: "9900201", into: "#ind-nmls" },
             { click: "input[aria-label='License Utah']", say: true },
             { scrollTo: "button:has-text('Save your licensing')" },
             { click: "button:has-text('Save your licensing')", say: true },
@@ -392,8 +392,8 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
-            // As in the Signature video: the company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
-            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
+            // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" } },
             { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" }, say: true },
             { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
             { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
@@ -470,7 +470,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='get-started-list'] a[href^='/dashboard/settings/compliance']", say: true },
-            { type: "1987452", into: "#ind-nmls" },
+            { type: "9900201", into: "#ind-nmls" },
             { click: "input[aria-label='License Utah']", say: true },
             { scrollTo: "button:has-text('Save your licensing')" },
             { click: "button:has-text('Save your licensing')", say: true },
@@ -543,8 +543,8 @@ export default {
             { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             { frame: IDENTITY, point: { role: "textbox", name: "Your NMLS number" }, say: true },
-            { frame: IDENTITY, type: "1987452", into: { role: "textbox", name: "Your NMLS number" } },
-            // The company NMLS is the seed's 2045871, pointed at, not retyped (KA ruling 286 item 1).
+            { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" } },
+            // The company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
             { frame: IDENTITY, point: { role: "textbox", name: "Company NMLS number" } },
             { frame: IDENTITY, scrollTo: { role: "button", name: "Choose a logo" } },
             { frame: IDENTITY, upload: "shots/fixtures/demo-company-logo.png", into: { role: "button", name: "Choose a logo" } },
@@ -577,7 +577,7 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { type: "1987452", into: "#ind-nmls", say: true },
+            { type: "9900201", into: "#ind-nmls", say: true },
           ],
         },
         {

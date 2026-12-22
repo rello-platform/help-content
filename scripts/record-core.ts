@@ -289,13 +289,14 @@ function quoteMarks(text: string): { pairs: [number, number][]; strays: number[]
  * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
  * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
  * A stray mark joins nothing: the text is split as if it weren't there (HA-1351). Prompt 377: so does what the screen says
- * in bold (`labels`: `It says **Saved. Checking that it reached your page…**.` was cut after "Saved.").
+ * in bold (`labels`: `It says **Saved. Checking that it reached your page…**.` was cut after "Saved."). HA-1430: a sentence
+ * may start with a web address ("https:// is added for you.").
  */
 function sentencesOf(text: string, labels: [number, number][]): string[] {
   const pairs = [...quoteMarks(text).pairs, ...labels];
   const out: string[] = [];
   let from = 0;
-  for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/g)) {
+  for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(]|https?:\/\/)/g)) {
     if (pairs.some(([a, b]) => a < m.index && m.index < b)) continue;
     out.push(text.slice(from, m.index));
     from = m.index + m[0].length;
@@ -691,7 +692,9 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               await moveTo(r, await centre(field));
               await page.mouse.click(r.at.x, r.at.y);
               // A date field takes the part that was clicked: start at the month (prompt 377).
-              if ((await field.getAttribute("type")) === "date") for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
+              // Read before typing: the page may swap the field for something else once it is filled (HA-1431).
+              const isDate = (await field.getAttribute("type")) === "date";
+              if (isDate) for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
               await frame(r, 250);
               if ((await field.inputValue().catch(() => "")) !== "") {
                 await field.selectText();
@@ -703,10 +706,13 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                 await frame(r, TYPE_MS);
               }
               const typed = await field.inputValue().catch(() => null);
-              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones. A date is typed
-              // month, day, year and read back year first ("12222026" → "2026-12-22", prompt 377).
+              if (isDate && typed === null) throw new ShotFailure(`the date field can't be read after typing ${JSON.stringify(a.type)}, so the date it holds isn't known`);
+              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones. A date field is
+              // typed month, day, year and read back year first ("12222026" → "2026-12-22", prompt 377); no other field is
+              // reordered (HA-1432).
               const digits = (x: string): string => x.replace(/\D/g, "");
-              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed.replace(/^(\d{4})-(\d{2}-\d{2})$/, "$2-$1")) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
+              const asTyped = (x: string): string => (isDate ? x.replace(/^(\d{4})-(\d{2}-\d{2})$/, "$2-$1") : x);
+              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(asTyped(typed)) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
               await settle(`typing into ${"frame" in a ? JSON.stringify(a.into) : a.into}`);
               await frame(r, 300);
             } else if ("upload" in a) {

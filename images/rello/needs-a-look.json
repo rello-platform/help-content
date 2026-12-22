@@ -2,95 +2,119 @@
   "app": "rello",
   "shots": [
     {
-      "id": "rallyroo.homeowner-page.book-a-call",
+      "id": "rallyroo.lead.contact-address",
+      "width": "desktop",
+      "changed": 0.0018,
+      "file": "rallyroo.lead.contact-address.desktop.08d82e06.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.contact-address",
+      "width": "phone",
+      "changed": 0.0413,
+      "file": "rallyroo.lead.contact-address.phone.1d76119e.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    },
+    {
+      "id": "rallyroo.profile.phone-check",
+      "width": "desktop",
+      "changed": 0.0403,
+      "file": "rallyroo.profile.phone-check.desktop.35607af3.webp",
+      "articles": [
+        "get-started-with-home-insight",
+        "get-texts-when-a-homeowner-books"
+      ]
+    },
+    {
+      "id": "rallyroo.profile.phone-check",
+      "width": "phone",
+      "changed": 0.0916,
+      "file": "rallyroo.profile.phone-check.phone.d91486c4.webp",
+      "articles": [
+        "get-started-with-home-insight",
+        "get-texts-when-a-homeowner-books"
+      ]
+    },
+    {
+      "id": "rallyroo.today.why-these-five",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.today.why-these-five.phone.b83c1e5b.webp",
+      "articles": [
+        "a-homeowner-refinanced-with-someone-else",
+        "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.upload.choose-file",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.homeowner-page.book-a-call.desktop.60ead33e.webp",
+      "file": "rallyroo.upload.choose-file.desktop.d920c3e0.webp",
       "articles": [
-        "see-what-happens-when-a-homeowner-books-you"
+        "fix-an-upload-that-didnt-work",
+        "upload-your-past-borrowers"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.book-a-call",
+      "id": "rallyroo.upload.choose-file",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.homeowner-page.book-a-call.phone.c4762150.webp",
+      "file": "rallyroo.upload.choose-file.phone.b65f2d17.webp",
       "articles": [
-        "see-what-happens-when-a-homeowner-books-you"
+        "fix-an-upload-that-didnt-work",
+        "upload-your-past-borrowers"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.loan",
+      "id": "rallyroo.upload.complete",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.homeowner-page.loan.desktop.7360fdc5.webp",
+      "file": "rallyroo.upload.complete.desktop.50ea6694.webp",
       "articles": [
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing",
-        "when-a-homeowner-says-their-loan-info-is-wrong"
+        "upload-your-past-borrowers"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.loan",
+      "id": "rallyroo.upload.complete",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.homeowner-page.loan.phone.c31a5954.webp",
+      "file": "rallyroo.upload.complete.phone.cd3b8148.webp",
       "articles": [
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing",
-        "when-a-homeowner-says-their-loan-info-is-wrong"
+        "upload-your-past-borrowers"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.loan-fix",
+      "id": "rallyroo.upload.needs-attention",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.homeowner-page.loan-fix.desktop.f00f77b0.webp",
+      "file": "rallyroo.upload.needs-attention.desktop.1778289d.webp",
       "articles": [
-        "when-a-homeowner-says-their-loan-info-is-wrong"
+        "fix-an-upload-that-didnt-work"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.loan-fix",
+      "id": "rallyroo.upload.needs-attention",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.homeowner-page.loan-fix.phone.75f09061.webp",
+      "file": "rallyroo.upload.needs-attention.phone.f5095f32.webp",
       "articles": [
-        "when-a-homeowner-says-their-loan-info-is-wrong"
+        "fix-an-upload-that-didnt-work"
       ]
     },
     {
-      "id": "rallyroo.homeowner-page.sign-in",
+      "id": "rallyroo.upload.plan",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.homeowner-page.sign-in.desktop.89dee172.webp",
+      "file": "rallyroo.upload.plan.desktop.f065f8fa.webp",
       "articles": [
-        "a-homeowner-cant-get-into-their-page"
-      ]
-    },
-    {
-      "id": "rallyroo.homeowner-page.sign-in",
-      "width": "phone",
-      "changed": null,
-      "file": "rallyroo.homeowner-page.sign-in.phone.758dd04d.webp",
-      "articles": [
-        "a-homeowner-cant-get-into-their-page"
-      ]
-    },
-    {
-      "id": "rallyroo.homeowner-page.value",
-      "width": "desktop",
-      "changed": null,
-      "file": "rallyroo.homeowner-page.value.desktop.eaa3f803.webp",
-      "articles": [
-        "where-a-homes-value-comes-from"
-      ]
-    },
-    {
-      "id": "rallyroo.homeowner-page.value",
-      "width": "phone",
-      "changed": null,
-      "file": "rallyroo.homeowner-page.value.phone.43d6aa71.webp",
-      "articles": [
-        "where-a-homes-value-comes-from"
+        "fix-an-upload-that-didnt-work",
+        "upload-your-past-borrowers"
       ]
     }
   ]

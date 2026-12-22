@@ -241,6 +241,25 @@ function inlineText(c: HelpInline[]): string {
   return c.map((i) => ("v" in i ? i.v : "c" in i ? inlineText(i.c) : "")).join("");
 }
 
+/** Prompt 377: around what the screen says (a `ui` label) while a step's text is put together; never in a caption. */
+const UI_OPEN = "\uE000";
+const UI_CLOSE = "\uE001";
+function markedText(c: HelpInline[]): string {
+  return c.map((i) => (i.t === "ui" ? `${UI_OPEN}${i.v}${UI_CLOSE}` : "v" in i ? i.v : "c" in i ? markedText(i.c) : "")).join("");
+}
+/** The text without those marks, and where each label starts and ends in it. */
+function readMarks(marked: string): { text: string; labels: [number, number][] } {
+  const labels: [number, number][] = [];
+  let text = "";
+  let from = 0;
+  for (const ch of marked) {
+    if (ch === UI_OPEN) from = text.length;
+    else if (ch === UI_CLOSE) labels.push([from, text.length]);
+    else text += ch;
+  }
+  return { text, labels };
+}
+
 /**
  * The double quotation marks of a step's text: each opening mark with the mark that closes it, and the strays, which
  * open or close nothing (one that never closes, or an inch mark: 5"). A straight mark opens at the start of a word and
@@ -269,10 +288,11 @@ function quoteMarks(text: string): { pairs: [number, number][]; strays: number[]
 /**
  * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
  * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
- * A stray mark joins nothing: the text is split as if it weren't there (HA-1351).
+ * A stray mark joins nothing: the text is split as if it weren't there (HA-1351). Prompt 377: so does what the screen says
+ * in bold (`labels`: `It says **Saved. Checking that it reached your page…**.` was cut after "Saved.").
  */
-function sentencesOf(text: string): string[] {
-  const { pairs } = quoteMarks(text);
+function sentencesOf(text: string, labels: [number, number][]): string[] {
+  const pairs = [...quoteMarks(text).pairs, ...labels];
   const out: string[] = [];
   let from = 0;
   for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/g)) {
@@ -281,22 +301,23 @@ function sentencesOf(text: string): string[] {
     from = m.index + m[0].length;
   }
   out.push(text.slice(from));
-  return out.filter((s) => s !== "");
+  // An ellipsis at the end of a label takes no second full stop.
+  return out.filter((s) => s !== "").map((s) => s.replace(/…\.$/, "…"));
 }
 
 /** Each step's title and its body as one line of text (pictures left out); null when there is no such section. */
-function stepTexts(article: { body: HelpBlock[] }, section?: string): { title: string; text: string }[] | null {
+function stepTexts(article: { body: HelpBlock[] }, section?: string): { title: string; text: string; labels: [number, number][] }[] | null {
   const body = sectionBody(article.body, section);
   if (body === null) return null;
-  const out: { title: string; text: string }[] = [];
+  const out: { title: string; text: string; labels: [number, number][] }[] = [];
   for (const block of stepBlocks(body)) {
     for (const s of block.items) {
-      const text = s.body
-        .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))
+      const marked = s.body
+        .map((b) => (b.t === "p" ? markedText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(markedText).join(" ") : ""))
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
-      out.push({ title: s.title, text });
+      out.push({ title: s.title, ...readMarks(marked) });
     }
   }
   return out;
@@ -307,7 +328,7 @@ function stepTexts(article: { body: HelpBlock[] }, section?: string): { title: s
  * out). null when the article has no section with that id.
  */
 export function stepWords(article: { body: HelpBlock[] }, section?: string): { title: string; sentences: string[] }[] | null {
-  return stepTexts(article, section)?.map((s) => ({ title: s.title, sentences: sentencesOf(s.text) })) ?? null;
+  return stepTexts(article, section)?.map((s) => ({ title: s.title, sentences: sentencesOf(s.text, s.labels) })) ?? null;
 }
 
 /** HA-1351: every stray quotation mark in the steps' words, by step number (from 1), with the words around it. */
@@ -669,6 +690,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
               await moveTo(r, await centre(field));
               await page.mouse.click(r.at.x, r.at.y);
+              // A date field takes the part that was clicked: start at the month (prompt 377).
+              if ((await field.getAttribute("type")) === "date") for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
               await frame(r, 250);
               if ((await field.inputValue().catch(() => "")) !== "") {
                 await field.selectText();
@@ -680,9 +703,10 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                 await frame(r, TYPE_MS);
               }
               const typed = await field.inputValue().catch(() => null);
-              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones.
+              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones. A date is typed
+              // month, day, year and read back year first ("12222026" → "2026-12-22", prompt 377).
               const digits = (x: string): string => x.replace(/\D/g, "");
-              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
+              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed.replace(/^(\d{4})-(\d{2}-\d{2})$/, "$2-$1")) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
               await settle(`typing into ${"frame" in a ? JSON.stringify(a.into) : a.into}`);
               await frame(r, 300);
             } else if ("upload" in a) {

@@ -21,7 +21,26 @@ shots:
   - id: pfp.cyr.go-live-address
   - id: pfp.cyr.page-on
   - id: pfp.cyr.share-it
-video: coming-soon
+video:
+  src: put-your-check-your-rate-page-live-and-share-it.mp4
+  captions: put-your-check-your-rate-page-live-and-share-it.vtt
+  poster: put-your-check-your-rate-page-live-and-share-it.webp
+  chapters:
+    - id: open-your-page
+      title: "Open your page"
+      startSeconds: 0
+    - id: go-to-go-live
+      title: "Go to Go Live"
+      startSeconds: 20
+    - id: pick-your-web-address
+      title: "Pick your web address"
+      startSeconds: 29
+    - id: switch-your-page-on
+      title: "Switch your page on"
+      startSeconds: 51
+    - id: share-it
+      title: "Share it"
+      startSeconds: 64
 related:
   - get-started-with-check-your-rate
   - find-the-borrowers-who-priced-a-loan-on-your-page

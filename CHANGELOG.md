@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (prompt 370: PathfinderPro videos, batch 1)
+
+- Steps grouped under `###` headings are now counted, transcribed and found by search, through one helper
+  (`src/build/steps.ts`). It changes two guides: `give-a-loan-type-its-own-sample-borrower` (8 steps) and
+  `duplicate-rename-or-delete-a-signature` (6). Every other guide builds to what it did before.
+
 ## Unreleased (prompt 345: Rallyroo's real pictures, part 1)
 
 - The picture tool shoots an app from its own local demo: a list with `localRun`, and `--sessions <folder>`

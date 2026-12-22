@@ -75,7 +75,7 @@ Any cost or credit left over shows as points.
 
 What your clients see depends on where they look, whichever way you're paid:
 
-- **Your email signature** shows the rate closest to zero points, of the prices it has for that loan. On the {{plan:rates}} plan, a price you pick for a loan in your Rate Widget is used here too.
+- **Your email signature** shows the rate closest to zero points, of the prices it has for that loan. On the {{plan:rates}} plan, a price you pick for a loan in your default rate widget is used here too. If that widget has the loan twice, your signature uses the first one that's turned on.
 - **Your website widget** shows the price you pick under **Points**. Until you change it, that is today's par rate.
 - **Your Check Your Rate page** recommends an option from the borrower's answers.
 
@@ -90,7 +90,7 @@ For a regular loan, the {{term:APR}} adds in any points shown with the rate, sta
 We don't show your own rate without its APR:
 
 - If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average, or the loan is left out.
-- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** and in your widget. Your email signature leaves that loan out.
+- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** (**Rates** on {{term:Full PathfinderPro}}) and in your widget. Your email signature leaves that loan out.
 
 A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
 

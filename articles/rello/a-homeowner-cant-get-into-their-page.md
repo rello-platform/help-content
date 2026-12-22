@@ -3,6 +3,7 @@
 # message), :150-233 (the form), app/api/homeowner/auth/magic-link/route.ts:137-164 (the page answers the same for an address we
 # don't have), lib/auth/homeowner-session.ts:25-26 (24 hours, 30 days). Rello 7a14fc7d InvitesView.tsx, dashboard-words.ts.
 # KA 340: don't say Sent proves it went; don't say an unsubscribed person gets nothing. No email parts (KA 0621Z).
+# Prompt 356: the expired message read again at The Home Scout ba00ef20, home/auth/page.tsx:41-46. The link in the monthly home update lasts 35 days; no guide covers it yet.
 title: A homeowner can't get into their page
 type: troubleshooting
 topic: homeowner-pages
@@ -13,7 +14,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Send them a new link. A link works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
+  Send them a new sign-in link. It works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
   invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
 path: [Leads, Home Insight, Send page invites]
 shots:
@@ -29,11 +30,11 @@ shortLink: cant-get-in
 
 ## What you see
 
-A homeowner tells you their link doesn't work, or they can't sign in. The page may say **Your sign-in link expired**.
+A homeowner tells you their link doesn't work, or they can't sign in. The page may say **That link has expired or was already used**.
 
 ## Likely causes, in order
 
-1. The link is more than 24 hours old, or they've used it already.
+1. Their sign-in link is more than 24 hours old, or they've used it already.
 2. They're using a different email address from the one you have.
 3. The email went to their spam folder.
 4. They used only part of the link.

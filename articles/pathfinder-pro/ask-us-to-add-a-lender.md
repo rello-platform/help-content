@@ -23,7 +23,33 @@ shots:
   - id: pfp.my-rates.request-lender
   - id: pfp.my-rates.lender-requests
   - id: pfp.my-rates.team-lenders
-video: coming-soon
+video:
+  src: ask-us-to-add-a-lender.mp4
+  captions: ask-us-to-add-a-lender.vtt
+  poster: ask-us-to-add-a-lender.webp
+  section: steps
+  chapters:
+    - id: open-my-rates
+      title: "Open My Rates"
+      startSeconds: 0
+    - id: open-the-request-form
+      title: "Open the request form"
+      startSeconds: 15
+    - id: name-the-lender
+      title: "Name the lender"
+      startSeconds: 30
+    - id: say-where-its-rate-sheets-come-from
+      title: "Say where its rate sheets come from"
+      startSeconds: 42
+    - id: add-a-sample-sheet-if-you-have-one
+      title: "Add a sample sheet if you have one"
+      startSeconds: 61
+    - id: send-it
+      title: "Send it"
+      startSeconds: 83
+    - id: check-on-it
+      title: "Check on it"
+      startSeconds: 99
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

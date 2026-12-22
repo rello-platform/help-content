@@ -48,6 +48,7 @@ topics:
     order: 5
     featured:
       - find-the-borrowers-who-priced-a-loan-on-your-page
+      - reply-to-a-rate-check
   - key: account-settings
     title: Account & settings
     blurb: Sign-in, branding and your data
@@ -57,3 +58,4 @@ topics:
       - save-your-nmls-and-licensed-states
       - download-your-data
       - what-your-get-started-steps-check
+      - set-your-text-alerts-phone

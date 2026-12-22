@@ -12,6 +12,7 @@
 # Second read (328 amended), PathfinderPro 2c7e09bb: Set up Check Your Rate waits for Page on and the test quote for a quote
 # (setup-progress.ts:673-679).
 # Second read (328 amended), PathfinderPro 2c7e09bb: setup-progress.ts:192-218.
+# Same mistake as AUDIT 40 HA-1251: Full has no Get Started page, but the Setup Guide runs there (gateway/route-map.ts:191-207, setup-progress.ts:222-231).
 title: What your Get started steps check
 type: explainer
 topic: account-settings
@@ -48,7 +49,7 @@ shortLink: setup-steps
 - **Turn on your lenders:** at least one lender is turned on.
 - **Set how you're paid:** your pay is saved for a lender you turned on.
 - **Confirm your licensed states:** at least one state is saved under **Licensed states**. The step's line says "your disclosures are saved".
-- **Enter your closing costs:** your closing costs are saved, by you or for your whole company. You can skip this one, and your page can still go live.
+- **Enter your closing costs:** your closing costs are saved, by you or for your whole company. You can skip this one, and your page can still go live. See [[add-your-closing-costs]].
 - **Put your rates on your website:** you have a saved Rate Widget with at least one loan in it. The step's line says "your widget is first seen on your website".
 - **Add rates to your email signature:** your signature is saved.
 - **Set up Check Your Rate:** your page is turned on and saved.
@@ -63,6 +64,8 @@ shortLink: setup-steps
 - **Check Your Rate Team:** the same 9. The account owner also gets **Invite your loan officers**, so 10.
 - **A loan officer on Check Your Rate Team:** the 9. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
 - On Signature or Rates with Check Your Rate added, **Enter your closing costs**, **Set up Check Your Rate** and **Send yourself a test quote** join the list. That makes 9 steps on Signature and 11 on Rates.
+- **Full PathfinderPro:** there's no Get started page. The Setup Guide lists your steps until they're done or you
+  close it. To open it again, click your name and choose **Setup guide**.
 
 ::figure{image="pfp.get-started.cyr" caption="Get started on the Check Your Rate plan."}
 

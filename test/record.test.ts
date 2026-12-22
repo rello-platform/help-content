@@ -183,6 +183,22 @@ describe("record: masks inside an iframe with scripts off (maskFrames)", () => {
   });
 });
 
+describe("record: prompt 401 (HA-1470): a video frame is thrown away when something came after the look", () => {
+  for (const [what, path, mask, why] of [
+    ["a frame that comes with a figure", "/frame-comes", [], /iframe "Late" holds 1 data-help-mask element/],
+    ["a figure that comes in a frame that was there", "/frame-fills", [], /iframe "Late" holds 1 data-help-mask element/],
+    ["a frame that comes with nothing to mask", "/frame-plain", [], /iframe "Late" came or was replaced/],
+    ["a masked thing the page draws again", "/mask-remade", ["#figure"], /the page drew #figure again/],
+  ] as const) {
+    // One frame long, so no later look can find it.
+    test(`${what}: the step fails and leaves no frame`, async () => {
+      const run = await record({ videos: plan([scene(1, { path, mask: [...mask], actions: [{ hold: 0.2, say: true, poster: true }] }), scene(2)]), step: 1 });
+      assert.match(run.failed[0]?.reason ?? "", why, run.lines.join("\n"));
+      assert.equal(existsSync(join(work, SLUG, "scene-1")), false);
+    });
+  }
+});
+
 describe("record: captions are the article's step words (R-88)", () => {
   test("each step's title and its body sentences, in order", () => {
     assert.deepEqual(stepWords(article), [

@@ -28,6 +28,9 @@
   The Home Scout, and 2 are held.
 - The picture tool and the video recorder refuse a picture when an iframe they don't mask holds a `data-help-mask` element
   or can't be read, and name the iframe. Before, the figure showed and nothing was said (prompt 365).
+- The picture tool and the recorder look at the frames again after each picture, and throw it away when one came, went, was
+  replaced or holds an open figure. Before, a frame that came after the first look showed its rate, and could replace a
+  covered picture (prompt 401, HA-1470, HA-1520).
 - The picture tool always writes a picture whose covers changed. Before, a change of 2 % or less kept the old file, so a
   picture with an open figure stayed after the figure was covered. It says of each picture "written" or "kept, N % changed".
 

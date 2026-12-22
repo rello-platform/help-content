@@ -394,6 +394,34 @@ describe("pictures, markers and the manifest", () => {
     });
   });
 
+  describe("prompt 401 (HA-1470): a picture is thrown away when something came after the look", () => {
+    const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
+    for (const [what, path, mask, why] of [
+      ["a frame that comes with a figure", "/frame-comes", [], /iframe "Late" holds 1 data-help-mask element/],
+      ["a figure that comes in a frame that was there", "/frame-fills", [], /iframe "Late" holds 1 data-help-mask element/],
+      ["a frame that comes with nothing to mask", "/frame-plain", [], /iframe "Late" came or was replaced/],
+      ["a masked thing the page draws again", "/mask-remade", ["#figure"], /the page drew #figure again/],
+    ] as const) {
+      test(`${what}: no picture is written and the shot fails`, async () => {
+        const run = await at(path, [...mask]);
+        assert.match(run.failed[0]?.reason ?? "", why, run.lines.join("\n"));
+        assert.equal(run.code, 1);
+        assert.deepEqual(pictures(), []);
+      });
+    }
+
+    test("HA-1520: a late frame over a rate that used to be covered: the covered picture stays and the run fails", async () => {
+      assert.equal((await at("/frame-before")).code, 0);
+      const before = manifestText();
+      const covered = pictures();
+      const run = await at("/frame-comes");
+      assert.equal(manifestText(), before, run.lines.join("\n"));
+      assert.deepEqual(pictures(), covered);
+      assert.equal(run.code, 1);
+      assert.match(run.failed[0]?.reason ?? "", /iframe "Late" holds 1 data-help-mask element/);
+    });
+  });
+
   test("a POST during a shoot is aborted: it never reaches the app", async () => {
     const saving = shot({ steps: [{ click: "#save" }, { waitFor: "#status:has-text('not saved')" }], markers: [{ n: 1, kind: "circle", target: "#save" }] });
     const run = await shoot({ list: list({}, [saving]) });

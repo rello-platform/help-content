@@ -1454,17 +1454,22 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
  * Prompt 365: a figure is never captured open because nobody named its frame. Every frame of the page that is not one of
  * `masked` is looked into, frames inside frames included; one that holds a [data-help-mask] fails the capture and is
  * named, and so does one that can't be read (not known to be empty). A frame that has gone by then shows nothing.
+ *
+ * HA-1470: looked into before the masks go on, and `again` after the picture. The first look leaves a watch in each frame, so
+ * the second also finds a frame that came or got a new document in between, and a figure that came and went.
  */
-async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promise<void> {
+async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[], again = false): Promise<void> {
   for (const f of page.frames()) {
     if (f === page.mainFrame() || masked.includes(f)) continue;
     let name = `the frame at ${f.url()}`;
     let held = 0;
+    let since: string | null = null;
     try {
       const el = await f.frameElement();
       const title = await el.getAttribute("title");
       await el.dispose();
       name = title ? `the iframe "${title}"` : `an iframe with no title (${f.url()})`;
+      since = again ? await f.evaluate(readWatch, { key: WATCH_KEY, sel: MASK_EVERY_KIND }) : await f.evaluate(leaveWatch, WATCH_KEY);
       held = await f.locator(MASK_EVERY_KIND).count();
     } catch (err) {
       if (f.isDetached()) continue;
@@ -1475,6 +1480,61 @@ async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promi
         `${name} holds ${held} data-help-mask element${held === 1 ? "" : "s"} that would show unmasked: name the frame in the shot (a step with "frame": its title) or, for a video, in the scene's maskFrames`,
       );
     }
+    if (since !== null) throw new ShotFailure(`${name} ${since} while the picture was taken, so the picture may show what nobody covered`);
+  }
+}
+
+const WATCH_KEY = "__helpShotWatch";
+type Watched = Record<string, { seen: MutationRecord[]; eye: MutationObserver } | undefined>;
+
+/** Runs in a frame: from now on, remember what is added and what is marked data-help-mask. */
+function leaveWatch(key: string): null {
+  const w = window as unknown as Watched;
+  w[key]?.eye.disconnect();
+  const seen: MutationRecord[] = [];
+  const eye = new MutationObserver((rs) => void seen.push(...rs));
+  eye.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-help-mask"] });
+  w[key] = { seen, eye };
+  return null;
+}
+
+/** Runs in a frame: what happened since leaveWatch, or null. A new document has no watch. */
+function readWatch({ key, sel }: { key: string; sel: string }): string | null {
+  const watch = (window as unknown as Watched)[key];
+  if (!watch) return "came or was replaced";
+  const figure = [...watch.seen, ...watch.eye.takeRecords()].some((r) => r.type === "attributes" || [...r.addedNodes].some((n) => n instanceof Element && (n.matches(sel) || n.querySelector(sel) !== null)));
+  return figure ? "held a data-help-mask element for a moment" : null;
+}
+
+/**
+ * HA-1470: the masks, the picture, then a second look, for the pictures and every frame of a video. The page can change after
+ * the first look: `take`'s picture is thrown away and the capture fails when a frame came, went or was replaced, when a frame
+ * that isn't masked holds a figure, or when the page drew again something the masks had covered.
+ */
+export async function captureMasked(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[], take: () => Promise<Buffer>): Promise<{ png: Buffer; color: string }> {
+  const moved: string[] = [];
+  const came = (f: Frame): void => void moved.push(`a frame came (${f.url() || "empty"})`);
+  const went = (f: Frame): void => void moved.push(`a frame went (${f.url() || "empty"})`);
+  page.on("frameattached", came);
+  page.on("framedetached", went);
+  try {
+    const color = await paintMasks(list, page, shot, frames);
+    const png = await take();
+    await refuseUnmaskedFrames(page, frames, true);
+    for (const doc of [page.mainFrame(), ...frames]) {
+      const where = doc === page.mainFrame() ? "the page" : `the frame ${doc.url()}`;
+      // A document that can't answer has gone, and so has its mask style.
+      if (!(await masksPainted(doc).catch(() => false))) throw new ShotFailure(`${where} was loaded again between the mask and the picture`);
+      for (const selector of shot.mask) {
+        const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);
+        if (open > 0) throw new ShotFailure(`${where} drew ${selector} again between the mask and the picture, so it may show uncovered`);
+      }
+    }
+    if (moved.length > 0) throw new ShotFailure(`${moved.join(", ")} while the picture was taken, so the picture may show what nobody covered`);
+    return { png, color };
+  } finally {
+    page.off("frameattached", came);
+    page.off("framedetached", went);
   }
 }
 
@@ -1620,9 +1680,10 @@ async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, li
     const odd = [...new Set(kinds)].filter((k) => !(MASK_KINDS as readonly string[]).includes(k));
     if (odd.length > 0) ctx.log(`NOTE ${shot.id} ${width}: masked data-help-mask kinds ${odd.map((k) => JSON.stringify(k)).join(", ")}, which are not ${MASK_KINDS.join("|")}`);
     const maskedFrames = await frames();
-    const color = await paintMasks(ctx.list, page, shot, maskedFrames);
-    stayOn("the last step");
-    const png = await page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
+    const { png, color } = await captureMasked(ctx.list, page, shot, maskedFrames, () => {
+      stayOn("the last step");
+      return page.screenshot({ type: "png", scale: "device", animations: "disabled", caret: "hide" });
+    });
     const covers = await readCovers(page, maskedFrames, color, SHOT_SCALE[width]);
     return { png, markers, covers };
   } finally {

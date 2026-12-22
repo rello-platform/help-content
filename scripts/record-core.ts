@@ -1,7 +1,7 @@
 /**
  * R-111: the help-video recorder. It is the screenshot runner (scripts/shoot-core.ts) taking many pictures in a row:
  * the same mode probe and refusals, the same fenced browser (openFencedPage: every non-GET aborted, no other origin, no
- * WebSocket), the same masks painted the same way (paintMasks) before EVERY frame, in the list's landscape desktop
+ * WebSocket), the same masks painted the same way (captureMasked) before EVERY frame, in the list's landscape desktop
  * frame. The frames are stitched into the video afterwards, rather than recorded with Playwright's recordVideo, for
  * two reasons: a frame is only ever a capture taken after the masks were painted (a live recording would carry every
  * frame between, including a rate drawn before its mask), and the time each frame shows is set by the plan (time to
@@ -26,7 +26,7 @@ import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
 import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
-import { checkBase, Codec, frameSelector, LOCAL_COPIES, masksPainted, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+import { captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
@@ -655,14 +655,12 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
           // Before every frame: the picture runner's masks and hide list, in the page, the shot's frames and the scene's
           // named iframes.
           const named = await framesTitled(page, sc.maskFrames ?? []);
-          await paintMasks(opts.list, page, shot, [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)]);
-          await placePointer(page, r.at);
+          const { png } = await captureMasked(opts.list, page, shot, [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)], async () => {
+            await placePointer(page, r.at);
+            return page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+          });
+          for (const { title } of named) painted.add(title);
           const file = `f-${String(++n).padStart(4, "0")}.png`;
-          const png = await page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
-          for (const { title, frame: doc } of named) {
-            if (!(await masksPainted(doc))) throw new ShotFailure(`the iframe "${title}" reloaded between the mask and the picture`);
-            painted.add(title);
-          }
           writeFileSync(join(dir, file), png);
           return file;
         },

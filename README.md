@@ -108,6 +108,9 @@ production or on a timer. Commit what it writes as a normal pull request.
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
   A masked canvas, picture, video, frame, SVG or form control is filled the same colour by an SVG filter, so its own
   painted content can't change the picture either.
+- **A second look after the picture** (prompt 401). The picture is thrown away and the shot, or the video's step, fails when a
+  frame came, went or was replaced while it was taken, when an iframe nobody masks holds a figure, or when the page drew a
+  masked thing again. The old picture stays. Run it again; if it fails twice the page never holds still there.
 - **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
   `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
 - **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).

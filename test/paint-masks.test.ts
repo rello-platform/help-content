@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContext, type Frame, type Page } from "playwright";
-import { paintMasks, ShotFailure } from "../scripts/shoot-core.js";
+import { captureMasked, paintMasks, ShotFailure } from "../scripts/shoot-core.js";
 
 const TITLE = "Your signature, as it will look in an email";
 const srcdoc = (rate: string) =>
@@ -127,5 +127,52 @@ describe("prompt 365: a frame that holds a mask but isn't one the picture masks"
       });
     await assert.rejects(paintMasks({ hide: [] }, withFrame(false), { mask: [] }, []), /the frame at about:srcdoc can't be read, .*no answer/);
     await paintMasks({ hide: [] }, withFrame(true), { mask: [] }, []);
+  });
+});
+
+describe("prompt 401 (HA-1470): what changes while the picture is taken", () => {
+  const FIGURE = "<p data-help-mask='rate'>6.250%</p>";
+  /** A page with one empty iframe; `during` runs in it just before the picture, `after` just after. */
+  const take = async (during: string, after = "", frames: Frame[] = [], mask: string[] = []) =>
+    captureMasked({ hide: [] }, page, { mask }, frames, async () => {
+      await page.evaluate(during);
+      const png = await page.screenshot({ type: "png" });
+      if (after !== "") await page.evaluate(after);
+      return png;
+    });
+  const INNER = `document.querySelector("iframe").contentDocument.body`;
+  const ADD = `new Promise((done) => { const f = document.createElement("iframe"); f.id = "new"; f.onload = done; f.srcdoc = "<p>Hello</p>"; document.body.append(f); })`;
+  const start = () => page.setContent(`<p id="own">Your page</p><iframe title="Quiet"></iframe>`);
+
+  for (const [what, during, after, why] of [
+    ["a frame that came and went", ADD, `document.getElementById("new").remove()`, /a frame came .*a frame went/],
+    ["a frame that went", `document.querySelector("iframe").remove()`, "", /a frame went/],
+    ["a frame with a new document", `new Promise((done) => { const f = document.querySelector("iframe"); f.onload = done; f.srcdoc = "<p>Hello</p>"; })`, "", /the iframe "Quiet" came or was replaced/],
+    ["a figure that came and went", `${INNER}.innerHTML = "<div>${FIGURE}</div>"`, `${INNER}.innerHTML = ""`, /the iframe "Quiet" held a data-help-mask element for a moment/],
+    ["words that were a figure for a moment", `${INNER}.innerHTML = "<p>6.250%</p>"; ${INNER}.firstChild.setAttribute("data-help-mask", "rate")`, `${INNER}.firstChild.removeAttribute("data-help-mask")`, /held a data-help-mask element for a moment/],
+    ["the mask rules taken away", `document.getElementById("help-shot-mask-style").remove()`, "", /the page was loaded again/],
+  ] as const) {
+    test(`${what}: the picture is thrown away`, { timeout: 15_000 }, async () => {
+      await start();
+      await assert.rejects(take(during, after), (err: unknown) => {
+        assert.ok(err instanceof ShotFailure, String(err));
+        assert.match(err.message, why);
+        return true;
+      });
+    });
+  }
+
+  test("a masked frame that is loaded again is refused by its address", { timeout: 15_000 }, async () => {
+    const frame = await previewFrame("6.250%");
+    const again = `new Promise((done) => { const f = document.querySelector("iframe"); f.onload = done; f.srcdoc = f.srcdoc.replace("Megan", "Morgan"); })`;
+    await assert.rejects(take(again, "", [frame]), /the frame about:srcdoc was loaded again between the mask and the picture/);
+  });
+
+  test("control: words that change in a frame, and a figure the page itself adds (the rules cover it), are no reason", { timeout: 15_000 }, async () => {
+    const pictureOf = async (rate: string): Promise<Buffer> => {
+      await start();
+      return (await take(`${INNER}.innerHTML = "<p>Hello</p>"; document.getElementById("own").innerHTML = "<b data-help-mask='rate'>${rate}</b>"`)).png;
+    };
+    assert.ok((await pictureOf("6.250%")).equals(await pictureOf("7.875%")), "a rate shows");
   });
 });

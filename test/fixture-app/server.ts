@@ -70,7 +70,23 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list);
  *   /fields  prompt 365: a field with its label right above it, one with its label well clear, one whose label only a
  *            screen reader gets, and a dialog over the words of the page behind it.
+ *
+ * Prompt 401 (HA-1470): pages that change once, when the runner puts its mask in (it adds an <svg>), so after it has looked:
+ *   /frame-comes  an iframe "Late" with an open rate is added, where /frame-before has the same rate in the page, covered;
+ *   /frame-fills  the iframe "Late", there and empty from the start, gets its rate;
+ *   /frame-plain  an iframe is added with nothing to mask in it;
+ *   /mask-remade  the page draws #figure again, so the new one was never covered.
  */
+const ONCE_MASKED = (js: string): string => `<script>
+new MutationObserver(function (rs, me) {
+  if (!rs.some(function (r) { return [].some.call(r.addedNodes, function (n) { return n.nodeName.toLowerCase() === "svg"; }); })) return;
+  me.disconnect();
+  ${js}
+}).observe(document.body, { childList: true });
+</script>`;
+const LATE_PLACE = "border:0;margin:0;position:absolute;left:12px;top:60px;width:70px;height:24px";
+const LATE_RATE = `<span data-help-mask='rate'>6.125%</span>`;
+const lateFrame = (html: string): string => ONCE_MASKED(`var f = document.createElement("iframe"); f.title = "Late"; f.style.cssText = "${LATE_PLACE}"; document.body.append(f); f.contentDocument.body.style.margin = 0; f.contentDocument.body.innerHTML = "${html}";`);
 const WAIT_PAGES: Record<string, string> = {
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
 fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function (b) {
@@ -99,6 +115,11 @@ new IntersectionObserver(function (es, io) {
 <div style="position:relative;margin-top:20px;width:300px"><label for="quiet" style="position:absolute;top:-6px;width:1px;height:1px;overflow:hidden">Search</label><input id="quiet" style="display:block;width:300px;height:44px"></div>
 <div id="dialog" role="dialog" aria-label="Confirm" style="position:absolute;box-sizing:border-box;left:340px;top:40px;width:120px;height:100px;background:#fff;border:1px solid #6b7280;padding:16px">Sure?</div>
 </main></body></html>`,
+  "/frame-before": `${WAIT_HEAD}<main>Your page</main><p data-help-mask="rate" style="${LATE_PLACE}">6.125%</p></body></html>`,
+  "/frame-comes": `${WAIT_HEAD}<main>Your page</main>${lateFrame(LATE_RATE)}</body></html>`,
+  "/frame-plain": `${WAIT_HEAD}<main>Your page</main>${lateFrame("Hello")}</body></html>`,
+  "/frame-fills": `${WAIT_HEAD}<main>Your page</main><iframe title="Late" style="${LATE_PLACE}"></iframe>${ONCE_MASKED(`document.querySelector("iframe").contentDocument.body.innerHTML = "${LATE_RATE}";`)}</body></html>`,
+  "/mask-remade": `${WAIT_HEAD}<main><p id="figure">6.125%</p></main>${ONCE_MASKED('var p = document.createElement("p"); p.id = "figure"; p.textContent = "6.125%"; document.getElementById("figure").replaceWith(p);')}</body></html>`,
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 

@@ -1,5 +1,5 @@
 # Rallyroo's Help Center (R-120, R-121). The words here are the only ones the build puts in front of a reader for the
-# app itself. "Rallyroo Help" waits for the Rallyroo KA's yes: this is its one place.
+# app itself, and this is their one place.
 app: rello
 name: Rallyroo
 helpTitle: Rallyroo Help

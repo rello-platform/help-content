@@ -203,6 +203,18 @@ describe("record: captions are the article's step words (R-88)", () => {
     // A digit just before the mark that closes a quotation is no inch mark.
     assert.deepEqual(words('You see "Step 1. Done 5". Press Close.'), ['You see "Step 1. Done 5".', "Press Close."]);
   });
+  test("prompt 377: what the screen says in bold stays in one caption, and an ellipsis takes no full stop after it", () => {
+    const text = (v: string) => ({ t: "text", v });
+    const ui = (v: string) => ({ t: "ui", v });
+    const words = (...c: unknown[]) => stepWords({ ...article, body: [{ t: "steps", items: [{ title: "Wait", body: [{ t: "p", c }] }] }] } as unknown as HelpArticle)?.[0]?.sentences;
+    assert.deepEqual(words(text("It says "), ui("Saved. Checking that it reached your page…"), text(". Then the row shows "), ui("Done"), text(".")), [
+      "It says Saved. Checking that it reached your page…",
+      "Then the row shows Done.",
+    ]);
+    // Control: the same words not in bold are two sentences, and a sentence that ends in bold still ends there.
+    assert.deepEqual(words(text("It says Saved. Checking it.")), ["It says Saved.", "Checking it."]);
+    assert.deepEqual(words(text("Press "), ui("Save."), text(" Then press "), ui("Done"), text(".")), ["Press Save.", "Then press Done."]);
+  });
   test("HA-1351: strayQuotes names each step with such a mark, and none that closes", () => {
     const steps = ['Use 5" paper. Press Save.', 'You see "Saved. All done."', "You see “Copied. Press Save."].map((t, i) => ({ title: `Step ${i + 1}`, body: [p(t)] }));
     assert.deepEqual(strayQuotes({ ...article, body: [{ t: "steps", items: steps }] } as unknown as HelpArticle), [
@@ -396,6 +408,15 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.equal(run.code, 0, JSON.stringify(run.failed));
     const s2 = JSON.parse(readFileSync(join(work, SLUG, "scene-2", "scene.json"), "utf8")) as { frames: { ms: number }[] };
     assert.ok(s2.frames.filter((f) => f.ms === 110).length >= 5, "one frame per typed character");
+  });
+  test("prompt 377: a date typed month, day, year is accepted as the date the field then holds; another date is not", async () => {
+    const typing = (type: string) => record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type, into: "#starts-on", say: true }] })]) });
+    const ok = await typing("12222026");
+    assert.equal(ok.code, 0, JSON.stringify(ok.failed));
+    // No 13th month: the field makes another date of it (or none), and the scene fails instead of showing it.
+    const bad = await typing("13222026");
+    assert.equal(bad.code, 1);
+    assert.match(bad.failed[0]?.reason ?? "", /the field reads "2026-12-22" after typing "13222026"/);
   });
   test("continues: the next step starts on the page as the last one left it, so a typed value not saved yet is still there", async () => {
     const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", continues: true, actions: [{ hold: 0.2, say: true }, { click: "#save" }] })]);

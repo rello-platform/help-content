@@ -71,5 +71,5 @@ Don't send it again right away. It can try a few more times, and it is never sen
 Read the reason. If the agent has opted out of texts from your number, call them instead.
 
 ### I pressed Open the borrower and saw a sample letter.
-Letters aren't part of your plan, so that page shows a sample. The agent's texts and the loan details stay in **Rate Checks**.
+If letters aren't part of your plan, that page shows a sample. The agent's texts and the loan details stay in **Rate Checks**.
 :::

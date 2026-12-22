@@ -97,6 +97,8 @@ export default {
   widths: { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } },
   personas: {
     signature: "megan-signature",
+    // Prompt 410: the same officer at a company whose signature has no button and no banner yet, for the two videos that add one.
+    signaturePlain: "megan-signature-plain",
     rates: "megan-rates",
     cyr: "megan-cyr",
     cyrTeamOwner: "megan-cyr-team-owner",

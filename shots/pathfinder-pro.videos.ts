@@ -2703,14 +2703,14 @@ export default {
       ],
     },
     {
-      // Prompt 377 no. 5: megan-signature with one signature, copied once and with no button. Its Preview is the shoot's stand-in, which draws the
+      // Prompt 377 no. 5: megan-signature-plain (prompt 410) with one signature, copied once and with no button. Its Preview is the shoot's stand-in, which draws the
       // button as the real signature host does (PathfinderPro demo-signature-extras.ts). 801-555-0142 is the demo's made-up number.
       article: "add-a-call-text-or-booking-button",
       quiet: QUIET,
       scenes: [
         {
           step: 1,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2729,7 +2729,7 @@ export default {
         },
         {
           step: 2,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2746,7 +2746,7 @@ export default {
         },
         {
           step: 3,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2762,7 +2762,7 @@ export default {
         },
         {
           step: 4,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2780,7 +2780,7 @@ export default {
         },
         {
           step: 5,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2797,7 +2797,7 @@ export default {
         },
         {
           step: 6,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2816,14 +2816,14 @@ export default {
       ],
     },
     {
-      // Prompt 377 no. 6: megan-signature with no banner. The dates stay true whenever it is watched: it starts the day it was recorded and ends
+      // Prompt 377 no. 6: megan-signature-plain (prompt 410) with no banner. The dates stay true whenever it is watched: it starts the day it was recorded and ends
       // years ahead, so the Preview really shows the banner. The words and the web address are made up; the wording states no rate.
       article: "run-a-banner-for-a-few-days",
       quiet: QUIET,
       scenes: [
         {
           step: 1,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2842,7 +2842,7 @@ export default {
         },
         {
           step: 2,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2858,7 +2858,7 @@ export default {
         },
         {
           step: 3,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2874,7 +2874,7 @@ export default {
         },
         {
           step: 4,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2892,7 +2892,7 @@ export default {
         },
         {
           step: 5,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],
@@ -2908,7 +2908,7 @@ export default {
         },
         {
           step: 6,
-          persona: "signature",
+          persona: "signaturePlain",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
           maskFrames: [SIG_PREVIEW],

@@ -21,8 +21,7 @@ shots:
     standIn: true
   - id: rallyroo.homeowner-page.sign-in
     standIn: true
-  - id: rallyroo.lead.record
-    standIn: true
+  - id: rallyroo.lead.contact-address
 related:
   - send-your-homeowners-their-pages
   - what-your-homeowner-sees-and-the-monthly-email
@@ -42,7 +41,7 @@ A homeowner tells you their link doesn't work, or they can't sign in. The page m
 
 ## Fix it
 
-:::step{title="Check their email address" shot="rallyroo.lead.record"}
+:::step{title="Check their email address" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: each lead's record has its own address. -->
 Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, press **Add**, type the right one and press **Add** again. Then press the star beside it. We send the link to the address whose star is filled in.
 :::

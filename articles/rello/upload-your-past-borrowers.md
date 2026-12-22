@@ -23,7 +23,6 @@ quickAnswer: >-
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.upload.choose-file
     standIn: true
   - id: rallyroo.upload.plan

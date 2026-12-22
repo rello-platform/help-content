@@ -78,16 +78,37 @@ export default {
     {
       id: "rallyroo.lead.record",
       persona: "owner",
-      path: "/leads/helpdemo_a_01",
+      path: "/leads/helpdemo_a_08",
       steps: [],
       alt: "One homeowner's record, with their email address and home address.",
       markers: [
         // no mark: the address line and the email link in the record's header
-        { n: 1, kind: "box", target: "p[title^='418 Thistlewick Way']" },
-        { n: 2, kind: "box", target: "a[href='mailto:priya.lindqvist@mail.example']:has(span.truncate)" },
+        { n: 1, kind: "box", target: "p[title^='650 Copperthorn St']" },
+        { n: 2, kind: "box", target: "a[href='mailto:hollis.brandt@mail.example']:has(span.truncate)" },
       ],
-      mask: ["div.mt-0\\.5 > p.text-xs:first-child:has(+ span)", "div.flex-wrap > span.text-sm"],
+      mask: ["div.mt-0\\.5 > p.text-xs:first-child:has(+ span)"],
       widths: BOTH,
+    },
+    {
+      id: "rallyroo.lead.contact-address",
+      persona: "owner",
+      path: "/leads/helpdemo_a_08",
+      steps: [
+        { waitFor: "text=Lead Story" },
+        { click: "a[href*='tab=contact'] >> visible=true >> nth=0" },
+        { waitFor: "text=Property Address" },
+        // The record is wider than a phone (its top buttons don't wrap), so the phone centres low: this heading, not a higher one.
+        { click: "role=heading[name='Mailing Address']" },
+      ],
+      alt: "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
+      markers: [
+        // no mark: the address line, and the row of the email with the filled star
+        { n: 1, kind: "box", target: "div:has(> h3 + span.whitespace-nowrap) + p" },
+        { n: 2, kind: "box", target: "div:has(> button[aria-label='hollis.brandt@mail.example is the primary email'])" },
+      ],
+      mask: [],
+      widths: BOTH,
+      height: { desktop: 1100, phone: 1100 },
     },
     {
       id: "rallyroo.apps.trusted-pros",
@@ -229,6 +250,30 @@ export default {
       height: { desktop: 736 }, // above the page's own hint text, which names another company
     },
     {
+      id: "rallyroo.profile.phone-code",
+      persona: "partway",
+      path: "/settings/my-profile/profile",
+      // Nobody is texted: Send code gets this answer inside the browser and the app never hears of it. The shape is
+      // Rello's PhoneVerifyStartResponse (src/app/api/settings/phone/verify/start/route.ts).
+      answer: {
+        path: "/api/settings/phone/verify/start",
+        body: {
+          success: true,
+          data: { status: "sent", phoneE164: "+18015550107", expiresAt: "2026-12-22T17:10:00.000Z", ttlSeconds: 600, notice: null },
+        },
+      },
+      steps: [{ click: "role=button[name='Send code']" }, { waitFor: "#phone-verify-code" }, { fill: "#phone-verify-code", value: "4821" }],
+      alt: "The 4-digit code box under the phone number, with a made-up code typed in and Verify next to it.",
+      markers: [
+        // no mark: the code box has an id, and Verify has only its name
+        { n: 1, kind: "box", target: "#phone-verify-code" },
+        { n: 2, kind: "box", target: "role=button[name=\"Verify\"]" },
+      ],
+      mask: [],
+      widths: BOTH,
+      height: { desktop: 736 }, // above the page's own hint text, which names another company
+    },
+    {
       id: "rallyroo.profile.business",
       persona: "owner",
       path: "/settings/my-profile/profile?tab=business",
@@ -239,10 +284,23 @@ export default {
         { n: 1, kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
         { n: 2, kind: "box", target: "[data-guide='field:license-company-nmls']" },
         { n: 3, kind: "box", target: "[data-guide='field:license-personal-nmls']" },
+        // no mark: the box of states, and Save
+        { n: 4, kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
+        { n: 5, kind: "box", target: "role=button[name=\"Save\"]" },
       ],
       mask: [],
       widths: BOTH,
-      height: { desktop: 960, phone: 1020 },
+      height: { desktop: 960, phone: 1240 },
+    },
+    {
+      id: "rallyroo.brand.logo-empty",
+      persona: "partway",
+      path: "/team-settings/brand-tenant/brand",
+      steps: [{ waitFor: "text=Upload primary logo" }],
+      alt: "Brand Identity with no logo yet, and Upload primary logo under Primary logo.",
+      markers: [{ kind: "box", target: "[data-guide='section:brand-logo'] label:has(input[accept*='image/webp'])" }],
+      mask: [],
+      widths: BOTH,
     },
     {
       id: "rallyroo.brand.logo",
@@ -285,15 +343,17 @@ export default {
         { fill: "#licenseNumber", value: "0000108-SA00" },
         { select: "#licenseState", value: "UT" },
       ],
-      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
+      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in, and Create realtor prospect at the end.",
       markers: [
         { n: 1, kind: "box", target: "#email" },
         { n: 2, kind: "box", target: "#licenseNumber" },
         { n: 3, kind: "box", target: "#licenseState" },
+        // no mark
+        { n: 4, kind: "box", target: "role=button[name=\"Create realtor prospect\"]" },
       ],
       mask: [],
       widths: BOTH,
-      height: { desktop: 1100, phone: 1200 },
+      height: { desktop: 2130, phone: 2430 }, // down to the button the step ends with
     },
     {
       id: "rallyroo.realtor-prospect.sponsor",
@@ -309,7 +369,7 @@ export default {
       id: "rallyroo.login.email",
       persona: "nobody",
       path: "/login",
-      steps: [{ fill: "#email", value: "maren.holloway@juniperbend.example" }],
+      steps: [{ fill: "#email", value: "maren@juniperbend.example" }],
       alt: "The Rallyroo sign-in page, with the Email address box and Send magic link.",
       markers: [
         { n: 1, kind: "box", target: "#email" },

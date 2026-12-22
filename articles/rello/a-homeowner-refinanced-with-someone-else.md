@@ -16,9 +16,7 @@ quickAnswer: >-
   and they still have their page.
 shots:
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.today.why-these-five
-    standIn: true
 related:
   - when-a-homeowner-says-their-loan-info-is-wrong
   - see-whos-looking-and-what-to-do-next

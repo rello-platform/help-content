@@ -16,9 +16,7 @@ quickAnswer: >-
 path: [Settings, My Profile, Profile]
 shots:
   - id: rallyroo.profile.photo
-    standIn: true
   - id: rallyroo.profile.photo-crop
-    standIn: true
 video: coming-soon
 related:
   - add-your-logo

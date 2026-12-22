@@ -20,11 +20,9 @@ quickAnswer: >-
 path: [Leads, Home Insight]
 shots:
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.profile.business
-    standIn: true
+  - id: rallyroo.lead.contact-address
   - id: rallyroo.lead.record
-    standIn: true
   - id: rallyroo.homeowner-page.loan
     standIn: true
 related:
@@ -57,7 +55,7 @@ Open **Leads** and choose the **Home Insight** tab. Look down the **Value**, **E
 If the pages themselves show no numbers for anyone, open **Settings**, then **My Profile**, then **Business**. Make sure **Your NMLS #**, **Mortgage Company** and **Company NMLS #** are filled in and saved. See [[add-your-nmls-and-company]].
 :::
 
-:::step{title="Check where the home is" shot="rallyroo.lead.record"}
+:::step{title="Check where the home is" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
 Open the homeowner and read the address. A home outside Utah has no county value for now. There is nothing for you to fix.
 :::

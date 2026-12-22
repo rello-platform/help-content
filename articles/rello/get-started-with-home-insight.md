@@ -24,25 +24,15 @@ shots:
   - id: rallyroo.setup-guide.open
     standIn: true
   - id: rallyroo.profile.business
-    standIn: true
   - id: rallyroo.profile.photo
-    standIn: true
   - id: rallyroo.brand.logo
-    standIn: true
   - id: rallyroo.profile.phone-check
-    standIn: true
   - id: rallyroo.leads.home-insight
-    standIn: true
   - id: rallyroo.availability.hours
-    standIn: true
   - id: rallyroo.booking-links.list
-    standIn: true
   - id: rallyroo.connected-accounts.calendars
-    standIn: true
   - id: rallyroo.team.realtor-prospects
-    standIn: true
   - id: rallyroo.apps.trusted-pros
-    standIn: true
 video: coming-soon
 related:
   - add-your-nmls-and-company

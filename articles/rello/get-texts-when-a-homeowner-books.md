@@ -16,7 +16,7 @@ quickAnswer: >-
 path: [Settings, My Profile, Profile]
 shots:
   - id: rallyroo.profile.phone-check
-    standIn: true
+  - id: rallyroo.profile.phone-code
 video: coming-soon
 related:
   - see-what-happens-when-a-homeowner-books-you
@@ -39,7 +39,7 @@ Open **Settings** in the menu, then **My Profile**, then the **Profile** tab. If
 Under your number, press **Send code**. We text you 4 digits. They work for 10 minutes.
 :::
 
-:::step{title="Type the code" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
+:::step{title="Type the code" shot="rallyroo.profile.phone-code" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
 Type the 4 digits in **4-digit code** and press **Verify**. Your number now says **Verified**.
 :::
 

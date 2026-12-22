@@ -1,0 +1,25 @@
+{
+  "app": "rello",
+  "shots": [
+    {
+      "id": "rallyroo.lead.contact-address",
+      "width": "desktop",
+      "changed": 1,
+      "file": "rallyroo.lead.contact-address.desktop.0e7bab33.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.contact-address",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.lead.contact-address.phone.20d1cbc3.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    }
+  ]
+}

@@ -21,13 +21,10 @@ quickAnswer: >-
 path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.booking-links.list
-    standIn: true
   - id: rallyroo.homeowner-page.book-a-call
     standIn: true
-  - id: rallyroo.today.why-these-five
-    standIn: true
+  - id: rallyroo.leads.home-insight
   - id: rallyroo.leads.page-activity
-    standIn: true
 video: coming-soon
 related:
   - see-whos-looking-and-what-to-do-next
@@ -52,7 +49,7 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**
 On their page, they open a question and press **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
 :::
 
-:::step{title="You hear about it" shot="rallyroo.today.why-these-five"}
+:::step{title="You hear about it" shot="rallyroo.leads.home-insight"}
 <!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
 We email you their name, and we can text you too. In {{app}}, your alerts say **Lead requested a call**. On **Leads**, under **Home Insight**, their **Status** says **Booked a call**.
 :::

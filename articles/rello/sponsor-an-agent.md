@@ -18,11 +18,8 @@ quickAnswer: >-
 path: [Team, Realtor Prospects, Add Realtor Prospect]
 shots:
   - id: rallyroo.team.realtor-prospects
-    standIn: true
   - id: rallyroo.realtor-prospect.new
-    standIn: true
   - id: rallyroo.realtor-prospect.sponsor
-    standIn: true
 video: coming-soon
 related:
   - see-whos-looking-and-what-to-do-next

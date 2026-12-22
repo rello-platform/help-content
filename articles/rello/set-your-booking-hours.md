@@ -18,11 +18,8 @@ quickAnswer: >-
 path: [Calendar, Settings, Availability]
 shots:
   - id: rallyroo.availability.settings
-    standIn: true
   - id: rallyroo.availability.hours
-    standIn: true
   - id: rallyroo.availability.add-window
-    standIn: true
 video: coming-soon
 related:
   - choose-how-homeowners-book-you

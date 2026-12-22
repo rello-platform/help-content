@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Settings, My Profile, Connected Accounts]
 shots:
   - id: rallyroo.connected-accounts.calendars
-    standIn: true
   - id: rallyroo.connected-accounts.calendar-choices
-    standIn: true
 video: coming-soon
 related:
   - set-your-booking-hours

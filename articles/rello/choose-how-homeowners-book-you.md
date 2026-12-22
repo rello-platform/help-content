@@ -17,9 +17,7 @@ quickAnswer: >-
 path: [Calendar, Settings, Booking links]
 shots:
   - id: rallyroo.booking-links.list
-    standIn: true
   - id: rallyroo.booking-links.checklist
-    standIn: true
 video: coming-soon
 related:
   - set-your-booking-hours

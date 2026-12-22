@@ -41,7 +41,7 @@ shortLink: upload-borrowers
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
-- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's value.
+- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's county value.
 :::
 
 ## Steps

@@ -51,7 +51,7 @@ On the **Home Insight** tab, press **Send page invites**. Find their row and pre
 :::
 
 :::step{title="Ask them to look for it" shot="rallyroo.homeowner-page.sign-in"}
-Ask them to check their inbox and their spam folder. They should press the link in the newest email, within 24 hours.
+Ask them to check their inbox and their spam folder. The email's subject starts with "Your home dashboard link". They should open the newest one and press the button in it, within 24 hours.
 :::
 
 :::step{title="Or have them ask for one" shot="rallyroo.homeowner-page.sign-in"}

@@ -21,7 +21,6 @@ quickAnswer: >-
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
-  - id: pfp.email-signature.page
   - id: pfp.setup.identity
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail

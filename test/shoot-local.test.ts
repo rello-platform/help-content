@@ -18,7 +18,8 @@ import type { HelpShotList } from "../src/types.js";
 const SHOT = "fixture.page";
 const NOW = new Date("2026-12-22T12:00:00Z");
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local</title><style>
-body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@media(min-width:450px){#wide{display:block}}#foot{margin-top:900px}#bar{position:sticky;top:0;height:60px;background:#fff}body.long{padding-bottom:900px}
+body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@media(min-width:450px){#wide{display:block}}#foot{margin-top:900px}#bar{position:sticky;top:0;height:60px;background:#fff}body.long,body[class^=through]{padding-bottom:900px}
+[class^=through] #bar{pointer-events:none}.through-clear #bar,.through-before #bar{background:none}.through-faded #bar{opacity:0}.through-before #bar::before{content:"";position:absolute;inset:0;background:#fff}
 </style></head><body><div id="bar"></div><p id="who">{{WHO}}</p><button type="button" aria-label="Add window">Add</button><button class="twin" type="button">Copy</button><button class="twin" type="button">Copy</button>
 <button id="check" type="button">Check connection</button><p id="said"></p><button id="save" type="button">Save</button><p id="saved"></p>
 <button id="pick" type="button">Choose a photo</button><input id="file" type="file" hidden><p id="picked"></p><p id="wide">Computers only</p>
@@ -27,7 +28,7 @@ body{margin:0;font:16px sans-serif}button{min-height:44px}#wide{display:none}@me
 var el=function(i){return document.getElementById(i)};
 el("check").onclick=function(){fetch("/api/check",{method:"POST"}).then(function(r){return r.json()}).then(function(b){el("said").textContent=b.word}).catch(function(){el("said").textContent="refused"})};
 el("save").onclick=function(){fetch("/api/save",{method:"POST"}).then(function(){el("saved").textContent="saved"}).catch(function(){el("saved").textContent="refused"})};
-if(location.hash==="#long")document.body.className="long";
+if(location.hash==="#long"||location.hash.startsWith("#through"))document.body.className=location.hash.slice(1);
 if(location.search)fetch("/api/unread"+location.search);
 el("pick").onclick=function(){el("file").click()};
 el("file").onchange=function(){el("picked").textContent=el("file").files[0].name};
@@ -248,6 +249,11 @@ describe("what a local shot may point at", () => {
     assert.ok(Math.abs(m.shots[SHOT]!.markers[0]!.y * 420 - 210) < 2, String(m.shots[SHOT]!.markers[0]!.y)); // the marker is where it was put
     assert.match((await at(10)).failed[0]?.reason ?? "", /#foot is covered at 10 px/);
     assert.match((await at(10, "/")).failed[0]?.reason ?? "", /can't scroll it to 10/);
+  });
+  test("a bar that lets clicks through still covers it (HA-1291); one that paints nothing doesn't", async () => {
+    const at = (kind: string) => shoot(list({}, [shot({ path: `/#through-${kind}`, markers: [{ n: 1, kind: "box", target: "#foot" }], steps: [{ place: "#foot", top: { desktop: 10, phone: 10 } }] })]));
+    for (const kind of ["solid", "before"]) assert.match((await at(kind)).failed[0]?.reason ?? "", /#foot is covered at 10 px/, kind);
+    for (const kind of ["clear", "faded"]) assert.equal((await at(kind)).code, 0, kind);
   });
   test("a made-up picture is picked from shots/, and one that isn't there fails", async () => {
     mkdirSync(join(root, "shots"), { recursive: true });

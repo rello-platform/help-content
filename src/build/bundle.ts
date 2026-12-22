@@ -28,6 +28,7 @@ import { roleNameProblems } from "./app-roles.js";
 import { bannedHits, brandHits, brandRules, type BrandPlace } from "./brand.js";
 import { stableStringify } from "./json.js";
 import { compileBody, compileInlineText, fold, substPlain, type BuildRule, type CompileContext } from "./markdown.js";
+import { outlinesClearOf } from "./outlines.js";
 import { READING, readingScore, wordsIn, type ProseUnit } from "./reading.js";
 import { buildSearch } from "./search.js";
 
@@ -290,7 +291,9 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       const markers = ref.markers ?? m?.markers ?? [];
       if (m) {
         const alt = emit(m.alt, input.manifestFile, `shots.${ref.id}.alt`);
-        images[ref.id] = { id: ref.id, alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers, standIn, shotAt: m.shotAt };
+        // The one place an outline is moved clear of what it marks; the manifest keeps the measured place.
+        const drawn = outlinesClearOf(markers, m.desktop);
+        images[ref.id] = { id: ref.id, alt, desktop: m.desktop, ...(m.phone ? { phone: m.phone } : {}), markers: drawn, standIn, shotAt: m.shotAt };
       } else {
         images[ref.id] = { id: ref.id, alt: null, desktop: null, markers, standIn: true, shotAt: null };
       }

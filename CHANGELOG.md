@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (prompt 365: outlines clear of the words, and no picture that is never shown)
+
+- The build draws every box outline 3.5 guide pixels outside what it marks, kept inside the picture; two that would touch
+  share the space. Every guide in every app gets it with no picture retaken, and the manifest keeps the measured place.
+- No mark carries a number: the badge covered words, and no guide's words used one. Eight round marks become outlines, and
+  no mark is lost. A number is refused unless each guide that shows the picture says it ("number 2").
+- A picture listed at a guide's top that no step or figure shows is refused. Twelve were: three now sit under
+  their words, nine came off the list.
+- The picture tool's `place` step also refuses a target hidden by a cover that lets clicks through (HA-1291).
+
 ## Unreleased (prompt 345: Rallyroo's real pictures, part 1)
 
 - The picture tool shoots an app from its own local demo: a list with `localRun`, and `--sessions <folder>`

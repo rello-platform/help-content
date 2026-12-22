@@ -191,8 +191,29 @@ export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWi
   const r = await page.locator(step.place).evaluate((el, y) => {
     window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
     const box = el.getBoundingClientRect();
-    const over = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)) };
+    const x = box.left + box.width / 2;
+    const mid = box.top + box.height / 2;
+    const over = document.elementFromPoint(x, mid);
+    // HA-1291: that asks what a click would hit. A cover that lets clicks through hides the element all the same, so
+    // look again with every element clickable: nothing above this one may paint there.
+    // No named function here: tsx's keepNames would wrap it in a __name() the page doesn't have.
+    const all = document.createElement("style");
+    all.textContent = "*{pointer-events:auto!important}";
+    document.documentElement.append(all);
+    const stack = document.elementsFromPoint(x, mid);
+    all.remove();
+    const above = stack.slice(0, Math.max(0, stack.findIndex((e) => el.contains(e) || e.contains(el))));
+    const painted = above.some(
+      (e) =>
+        e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+        (e.matches("img,canvas,video,iframe,picture,input,select,textarea,svg *") ||
+          [null, "::before", "::after"].some((part) => {
+            const s = getComputedStyle(e, part);
+            if (part !== null && s.content === "none") return false;
+            return s.backgroundImage !== "none" || !/^transparent$|[,/]\s*0(\.0+)?%?\)$/.test(s.backgroundColor);
+          })),
+    );
+    return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)) && !painted };
   }, wanted);
   if (Math.abs(r.top - wanted) > 1) throw new Error(`${step.place} is ${r.top} px from the top; the page can't scroll it to ${wanted}`);
   if (!r.seen) throw new Error(`${step.place} is covered at ${wanted} px from the top, or out of the view`);

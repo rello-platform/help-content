@@ -19,8 +19,6 @@ path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.upload.choose-file
     standIn: true
-  - id: rallyroo.upload.plan
-    standIn: true
   - id: rallyroo.upload.needs-attention
     standIn: true
 related:

@@ -18,7 +18,8 @@ import {
   type HelpLibraryArticle,
   type SchemaIssue,
 } from "../src/schema.js";
-import type { HelpSynonymsFile } from "../src/types.js";
+import { numbersInWords, usedShotIds } from "../src/build/markdown.js";
+import type { HelpMarker, HelpSynonymsFile } from "../src/types.js";
 import { checkVideoFiles, type MeasuredVideo } from "./video-files.js";
 
 export interface LocatedIssue extends SchemaIssue {
@@ -105,6 +106,22 @@ export function todayUtc(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
+/**
+ * The numbers on each picture's marks, as `images/<app>/manifest.json` has them. No file: no pictures yet. The build checks
+ * the file's shape (`readManifest`, scripts/build.ts); null means it can't be read, which is never "no numbers".
+ */
+function manifestNumbers(root: string, app: string): Map<string, number[]> | null {
+  const file = join(root, `images/${app}/manifest.json`);
+  if (!existsSync(file)) return new Map();
+  try {
+    const { shots } = JSON.parse(readFileSync(file, "utf8")) as { shots: Record<string, { markers?: Partial<HelpMarker>[] }> };
+    return new Map(Object.entries(shots).map(([id, s]) => [id, (s.markers ?? []).flatMap((m) => (typeof m.n === "number" ? [m.n] : []))]));
+  } catch (err) {
+    console.error(`images/${app}/manifest.json: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
+
 export function loadApp(root: string, app: string, today: string): AppContent {
   const issues: LocatedIssue[] = [];
   const bodies: Record<string, string> = {};
@@ -138,6 +155,9 @@ export function loadApp(root: string, app: string, today: string): AppContent {
     issues.push(...s.issues);
     if (s.value) synonyms.push(s.value);
   }
+
+  const numbers = manifestNumbers(root, app);
+  if (!numbers) issues.push({ file: `images/${app}/manifest.json`, path: "", line: 1, message: "can't be read, so the numbers on the pictures' marks weren't checked" });
 
   const articles: HelpLibraryArticle[] = [];
   const dir = join(root, "articles", app);
@@ -176,6 +196,18 @@ export function loadApp(root: string, app: string, today: string): AppContent {
           issues.push(...v.issues.map((i) => ({ file: rel, path: i.path, message: i.message, line: parsed.locate(i.path) })));
           if (v.measured) videos[slug] = v.measured;
         }
+        // Prompt 365: here for the same reason. A picture that is only listed is never shown, and nothing said so.
+        const drawn = usedShotIds(split.body);
+        const inWords = numbersInWords(`${fm.value.quickAnswer}\n\n${split.body}`);
+        fm.value.shots.forEach((shot, i) => {
+          const path = `shots[${i}].id`;
+          for (const n of shot.markers?.flatMap((m) => m.n ?? []) ?? numbers?.get(shot.id) ?? []) {
+            if (inWords.has(n)) continue;
+            issues.push({ file: rel, path, line: parsed.locate(path), message: `the picture "${shot.id}" has a mark with the number ${n}, which this guide's words don't use: its badge covers words. Take \`n\` off the mark (the shot list and images/${app}/manifest.json), or write "number ${n}" in the guide` });
+          }
+          if (drawn.has(shot.id)) return;
+          issues.push({ file: rel, path, line: parsed.locate(path), message: `the picture "${shot.id}" is listed but never shown: put it under its words (a step's shot="…", or ::figure{image="…"}), or take it off the list` });
+        });
         articles.push({ file: rel, slug, frontMatter: fm.value });
         bodies[slug] = split.body;
         bodyLines[slug] = split.bodyLine;

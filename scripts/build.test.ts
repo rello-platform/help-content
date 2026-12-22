@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
 import { PLATFORM_BRAND } from "@rello-platform/slugs";
 import { COMPILER, emitBundle, type Compiler } from "../src/build/bundle.js";
-import type { HelpArticle, HelpBlock, HelpBundle, HelpInline } from "../src/types.js";
+import { outlinesClearOf } from "../src/build/outlines.js";
+import type { HelpArticle, HelpBlock, HelpBundle, HelpInline, HelpMarker } from "../src/types.js";
 import { buildApp, readGit, writeBuild, type AppBuild, type GitInfo } from "./build.js";
 import { todayUtc } from "./load-content.js";
 
@@ -748,8 +749,11 @@ describe("HA-45: manifest markers pass the front-matter marker rules", () => {
   });
 
   it("carries valid manifest markers into the bundle (positive control)", () => {
-    const markers = [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }, { n: 2, kind: "box", x: 0.1, y: 0.1, w: 0.3, h: 0.2 }];
-    assert.deepEqual(accepted(withShot({ markers })).images["pfp.rate-widget.list"]?.markers, markers);
+    const markers: HelpMarker[] = [{ n: 1, kind: "circle", x: 0.5, y: 0.25 }, { n: 2, kind: "box", x: 0.1, y: 0.1, w: 0.3, h: 0.2 }];
+    const image = accepted(withShot({ markers })).images["pfp.rate-widget.list"];
+    assert.ok(image?.desktop);
+    assert.deepEqual(image.markers, outlinesClearOf(markers, image.desktop)); // the box drawn clear of what it marks (prompt 365)
+    assert.deepEqual(image.markers.map((m) => [m.n, m.kind]), [[1, "circle"], [2, "box"]]);
   });
 });
 

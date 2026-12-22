@@ -23,7 +23,23 @@ path: [Your name, Settings & Billing, Billing, Manage billing]
 shots:
   - id: pfp.settings.billing
   - id: pfp.settings.billing-manage
-video: coming-soon
+video:
+  src: cancel-or-manage-your-billing.mp4
+  captions: cancel-or-manage-your-billing.vtt
+  poster: cancel-or-manage-your-billing.webp
+  chapters:
+    - id: open-billing
+      title: "Open Billing"
+      startSeconds: 0
+    - id: open-your-billing-page
+      title: "Open your billing page"
+      startSeconds: 18
+    - id: make-your-change
+      title: "Make your change"
+      startSeconds: 28
+    - id: come-back
+      title: "Come back"
+      startSeconds: 49
 related:
   - change-your-plan
   - download-your-data

@@ -155,10 +155,14 @@ Four things only a local list may use:
 
 - `answer: { path, body }`: the page's own POST to that path gets this made-up answer inside the browser, and the app
   never receives it. Each use is printed as `ANSWERED`. Give it the shape of the app's own type.
+  The path starts with `/api/`, or with `/apps/<other app>/api/` for another app's screen shown inside this one.
 - `{ upload: "<selector>", file: "shots/fixtures/….png" }`: a step that picks a made-up picture.
 - `{ place: "<selector>", top: { desktop: 560, phone: 480 } }`: a step that scrolls the element's top to that many px below the
   top of the view, for a page with a sticky header. It fails when the page can't scroll there or something covers it.
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
+
+Every run, of either kind, puts each shot's `alt` from the list in the manifest, printed as `WORDS` when it changed and
+the picture wasn't retaken. `scripts/shoot-local.test.ts` fails when the two differ.
 
 ## Record a help video (R-111)
 

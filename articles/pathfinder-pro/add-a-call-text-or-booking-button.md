@@ -19,7 +19,29 @@ shots:
   - id: pfp.email-signature.buttons
   - id: pfp.email-signature.add-to-email
   - id: pfp.email-signature.copy-again
-video: coming-soon
+video:
+  src: add-a-call-text-or-booking-button.mp4
+  captions: add-a-call-text-or-booking-button.vtt
+  poster: add-a-call-text-or-booking-button.webp
+  chapters:
+    - id: open-your-signature
+      title: "Open your signature"
+      startSeconds: 0
+    - id: go-to-buttons
+      title: "Go to Buttons"
+      startSeconds: 18
+    - id: type-the-button-words
+      title: "Type the button words"
+      startSeconds: 32
+    - id: type-the-link
+      title: "Type the link"
+      startSeconds: 50
+    - id: check-the-line-under-it
+      title: "Check the line under it"
+      startSeconds: 76
+    - id: copy-your-signature-again
+      title: "Copy your signature again"
+      startSeconds: 94
 related:
   - create-and-design-your-email-signature
   - add-your-signature-to-gmail-outlook-or-apple-mail

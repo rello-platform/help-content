@@ -3,16 +3,6 @@
   "shots": [
     {
       "id": "rallyroo.lead.contact-address",
-      "width": "desktop",
-      "changed": 0.0018,
-      "file": "rallyroo.lead.contact-address.desktop.08d82e06.webp",
-      "articles": [
-        "a-homeowner-cant-get-into-their-page",
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
-      ]
-    },
-    {
-      "id": "rallyroo.lead.contact-address",
       "width": "phone",
       "changed": 0.0413,
       "file": "rallyroo.lead.contact-address.phone.1d76119e.webp",
@@ -49,6 +39,42 @@
       "articles": [
         "a-homeowner-refinanced-with-someone-else",
         "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.trusted-pros.add",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.trusted-pros.add.desktop.9a45990e.webp",
+      "articles": [
+        "add-your-trusted-pros"
+      ]
+    },
+    {
+      "id": "rallyroo.trusted-pros.add",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.trusted-pros.add.phone.92e3b890.webp",
+      "articles": [
+        "add-your-trusted-pros"
+      ]
+    },
+    {
+      "id": "rallyroo.trusted-pros.list",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.trusted-pros.list.desktop.ea91f76f.webp",
+      "articles": [
+        "add-your-trusted-pros"
+      ]
+    },
+    {
+      "id": "rallyroo.trusted-pros.list",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.trusted-pros.list.phone.15fdd6b8.webp",
+      "articles": [
+        "add-your-trusted-pros"
       ]
     },
     {

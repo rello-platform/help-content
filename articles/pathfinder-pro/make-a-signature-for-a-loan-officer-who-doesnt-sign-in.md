@@ -95,6 +95,7 @@ Press **My signatures** to work on your own signatures again.
 
 :::callout{kind="good-to-know"}
 - Each loan officer without a login uses one extra signature. Adding them under **People** buys it, so don't add one under **Extras** first. Doing both can buy two.
+- To take one off your account, see [[remove-a-loan-officer-who-doesnt-sign-in]].
 - Loan officers who have their own login make and edit their own signatures.
 :::
 

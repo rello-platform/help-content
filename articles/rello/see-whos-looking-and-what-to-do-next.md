@@ -59,7 +59,7 @@ Press **Page activity**. It lists the newest 50 things homeowners did in the las
 | **checking** | They opened their page in the last 7 days. | Call and ask what they're wondering about. |
 | **refi target** | Their rate is above today's market. | Check the numbers, then offer to go over them. |
 | **equity** | Their {{term:equity}} passed a mark. | Tell them, and ask if they have plans for the house. |
-| **loan updated** | They changed their loan details on their page. | Check the new numbers before you call. |
+| **loan updated** | They changed their loan details on their page. | Call and ask what changed. |
 | **refinanced elsewhere** | They told us they have a new loan with someone else. | Don't pitch. Check in. They're still your client. |
 | **walk-away** | They looked at what they'd walk away with if they sold. | Ask if they're thinking of moving. |
 

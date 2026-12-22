@@ -12,8 +12,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Save your list as a .csv file, with column names in the first row and a name, email or phone for each person. Then go to
-  **Leads**, open **Home Insight**, press **Upload borrowers** and drop the file in again.
+  If you see **Retry**, press that first. If not, save your list as a .csv file with column names
+  in the first row. Give each person a name, and an email or a phone number. Then go to **Leads**, open **Home
+  Insight**, press **Upload borrowers** and drop the file in.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.upload.choose-file
@@ -42,8 +43,12 @@ A red message shows when you drop in your file, or the upload stops after you pr
 
 ## Fix it
 
-:::step{title="Save your list as a .csv file" shot="rallyroo.upload.choose-file"}
+:::step{title="If it stopped partway, press Retry" shot="rallyroo.upload.needs-attention"}
 <!-- No goTo in these steps: the upload screens are in another app. -->
+If you see **Retry**, press that first. Nothing is saved twice. The line under **Import needs attention** or **Import didn't start** tells you how many people are saved, or that we couldn't check. Upload a new file only if you need to fix the file.
+:::
+
+:::step{title="Save your list as a .csv file" shot="rallyroo.upload.choose-file"}
 Open your list in your spreadsheet app and save it as a .csv file. Do this even if the screen says it takes .xlsx files.
 :::
 
@@ -52,11 +57,7 @@ The first row needs column names, like first name, last name, email, phone, addr
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}
-Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop the file in. Someone who is already in your list isn't added twice.
-:::
-
-:::step{title="If it stopped partway, press Retry" shot="rallyroo.upload.needs-attention"}
-If it says **Import needs attention** or **Import didn't start**, read the line under the message. It tells you how many people are saved, or that we couldn't check. Then press **Retry**. Nothing is saved twice.
+Give each person an email or a phone number, so we can tell who is already in your list. Then go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop the file in.
 :::
 
 ## What each message means
@@ -65,7 +66,7 @@ If it says **Import needs attention** or **Import didn't start**, read the line 
 |---|---|
 | "Please select an upload type first." | Press **Past Client Book**, then drop the file in again. |
 | "Please upload a .csv or .xlsx file" | Save your list as a .csv file. |
-| "File too large. Maximum 10MB." | Split the list into two files. |
+| "File too large. Maximum 10MB." | Split the list into smaller files, each 10 MB or less. |
 | "Error: Maximum 10,000 leads per upload" | Split the list into files of 10,000 people or fewer. |
 | "Could not read this CSV." | Save it as a .csv file again from your spreadsheet app. |
 | "No rows found." | Add column names in the first row, with people under them. |
@@ -77,6 +78,6 @@ If it says **Import needs attention** or **Import didn't start**, read the line 
 :::callout{kind="good-to-know"}
 - You can close the window after you press **Execute**. The upload keeps going.
 - If a box asks what should happen to some leads when you untick a row, press **Cancel** and leave the row ticked.
-- If some columns were not recognized, everyone still comes in. Those columns are left out.
+- If some columns were not recognized, those columns are left out.
 - If it still doesn't work, message us and tell us what the message says.
 :::

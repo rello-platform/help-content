@@ -35,5 +35,5 @@ terms:
     meaning: "Local people you'd send a homeowner to, like a plumber or a roofer. They show on your homeowner pages."
     aliases: [trusted pro]
   - term: Value range
-    meaning: "The low and the high a home's value likely falls between."
+    meaning: "The low and the high shown with a home's value. They show how far off the value could be."
     seeAlso: a-homeowners-page-shows-no-value-or-a-number-is-missing

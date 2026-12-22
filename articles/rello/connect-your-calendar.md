@@ -36,7 +36,7 @@ Open **Settings** in the menu, then **My Profile**, then **Connected Accounts**.
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-Press **Connect Google Calendar** or **Connect Outlook Calendar**. Sign in and allow what it asks for.
+If your calendar is already listed, go to the next step. If not, press **Connect Google Calendar** or **Connect Outlook Calendar**. Sign in and allow what it asks for.
 :::
 
 :::step{title="Press Check connection" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}

@@ -37,11 +37,11 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**
 :::
 
 :::step{title="Switch one on" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Find one that suits you, like the **10-Minute Call**. Press **Switch on**.
+If you already switched one on, go on. If not, find one that suits you, like the **10-Minute Call**. Press **Switch on**.
 :::
 
 :::step{title="Make it your default" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Press **Make default** on your main one. It now says **Default**. The **Copy link** button at the top shares that one.
+If your main one is switched on and says **Default**, go on. If it's off, switch it on. If it doesn't say **Default** yet, press **Make default**. It now says **Default**. The **Copy link** button at the top shares that one.
 :::
 
 :::step{title="Finish the list at the top" shot="rallyroo.booking-links.checklist" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}

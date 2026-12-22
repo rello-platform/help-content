@@ -14,7 +14,7 @@ lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
   Send them a new link. A link works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
-  invites**. Press **Resend** on their row. They can also ask for a new link on the sign-in page.
+  invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.invites
@@ -48,7 +48,7 @@ Open the homeowner in **Leads** and read the email address. Ask if it's the one 
 :::
 
 :::step{title="Send a new link" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-On the **Home Insight** tab, press **Send page invites**. Find their row and press **Resend**. If they aren't in the list, open them in **Leads** and press **Resend** on the **Homeowner Hub** card.
+On the **Home Insight** tab, press **Send page invites**. Find their row and press **Send** or **Resend**. If they aren't in the list, open them in **Leads** and press **Send Hub Link** or **Resend** on the **Homeowner Hub** card.
 :::
 
 :::step{title="Ask them to look for it" shot="rallyroo.homeowner-page.sign-in"}
@@ -57,7 +57,7 @@ Ask them to check their inbox and their spam folder. They should press the link 
 
 :::step{title="Or have them ask for one" shot="rallyroo.homeowner-page.sign-in"}
 <!-- No goTo: this is the homeowner's own page. -->
-On the sign-in page, they type their email in **Email address** and press **Send sign-in link**. It has to be the address you have for them.
+On the sign-in page, they type their email in **Email address** and press **Send sign-in link**. It has to be the address you have for them. They can ask for up to three links an hour.
 :::
 
 ## More about this

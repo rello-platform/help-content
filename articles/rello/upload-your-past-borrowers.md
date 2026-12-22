@@ -76,7 +76,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 
 :::callout{kind="good-to-know"}
 - Every new homeowner in your file gets a page, even if you untick rows in the plan.
-- Someone who is already in your list isn't added twice. The plan shows how many were left out.
+- Give each person an email or a phone number, so we can tell who is already in your list.
 - Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 - Leave home values out of your file. We use county records for them.
 :::
@@ -86,7 +86,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 Open your list in your spreadsheet app and save it as a .csv file.
 
 ### It says "File too large. Maximum 10MB."
-Split your list into two files and upload them one after the other.
+Split your list into smaller files, each 10 MB or less, and upload them one after the other.
 
 ### It says "No rows found."
 Your file needs column names in the first row and at least one person under them.

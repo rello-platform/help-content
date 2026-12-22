@@ -13,7 +13,7 @@ lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
   They can fix it themselves. On their page, they press **Loan info not correct?**, fill in what they know and press **Save**.
-  You see **Updated their loan** in **Page activity**. Check the new numbers before you call.
+  You see **Updated their loan** in **Page activity**. Ask what changed when you call.
 shots:
   - id: rallyroo.homeowner-page.loan
     standIn: true
@@ -36,7 +36,7 @@ Ask them to open their page and find their mortgage details. Then:
 2. Fill in what they know: **Balance**, **Rate (%)**, **Monthly payment** or **Lender**. They can leave the rest blank.
 3. Press **Save**.
 
-Their page may take a short while to show the new numbers.
+A saved change can take a short while to show. The monthly payment isn't shown on their page or on yours.
 
 ## How you find out
 
@@ -45,7 +45,7 @@ Their page may take a short while to show the new numbers.
 
 ## What to do next
 
-Open the homeowner and look at the new numbers. Then call them. A new balance changes their {{term:equity}}, and a new rate changes whether a new loan could save them money.
+Open the homeowner and look at their loan. Then call them and ask what changed. A new balance changes their {{term:equity}}, and a new rate changes whether a new loan could save them money.
 
 If they told you they have a new loan with another lender, see [[a-homeowner-refinanced-with-someone-else]].
 

@@ -44,4 +44,4 @@ On their page, the homeowner pressed **Loan info not correct?** and ticked **I r
 
 ## What happens to their page
 
-They keep it, with your name on it. It shows the new loan details they typed in. Anything they left out still shows their old loan. They can add the rest with **Loan info not correct?**
+They keep it, with your name on it. Some old loan details may still show. Go over the numbers with them.

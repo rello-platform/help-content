@@ -12,8 +12,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Go to **Team**, open **Realtor Prospects** and press **Converted** to see the agents you sponsor. To see their clients, go to
-  **Leads**, open **Home Insight** and press **Agents’ clients**.
+  Go to **Team**, open **Realtor Prospects** and press **Converted**. To see your agents' clients, go to **Leads**, open **Home
+  Insight** and press **Agents’ clients**.
 path: [Team, Realtor Prospects, Converted]
 shots:
   - id: rallyroo.team.realtor-prospects-converted
@@ -29,7 +29,7 @@ shortLink: your-agents
 ## Steps
 
 :::step{title="See your agents" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
-Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Converted**. These are the agents you {{term:sponsor}}.
+Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Converted**.
 :::
 
 :::step{title="Find one agent" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}

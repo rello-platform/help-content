@@ -32,7 +32,7 @@ shortLink: get-texts
 ## Steps
 
 :::step{title="Save your mobile number" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
-Open **Settings** in the menu, then **My Profile**, then the **Profile** tab. Type your mobile number in **Phone** and press **Save** at the top of the card.
+Open **Settings** in the menu, then **My Profile**, then the **Profile** tab. If your number already says **Verified**, you're done. If not, type your mobile number in **Phone** and press **Save** at the top of the card.
 :::
 
 :::step{title="Press Send code" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
@@ -52,7 +52,7 @@ Type the 4 digits in **4-digit code** and press **Verify**. Your number now says
 
 :::callout{kind="troubleshooting"}
 ### The code didn't come.
-Check the number above the button, then press **Resend**. You can ask for 3 codes in 15 minutes.
+Check the number above the button, then press **Send code** or **Resend**. You can ask for 3 codes in 15 minutes.
 
 ### It says "That code doesn't match."
 Check the text and type it again. You get 5 tries for each code. After that, press **Resend** for a new one.

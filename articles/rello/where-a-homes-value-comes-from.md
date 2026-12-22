@@ -13,7 +13,7 @@ lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
   It comes from Utah county records, moved forward with a home price index. It has a low, a high and a date. It's an estimate,
-  not an appraisal. We have values for Utah homes only for now.
+  not an appraisal. We have county values for Utah homes only for now.
 shots:
   - id: rallyroo.homeowner-page.value
     standIn: true
@@ -34,7 +34,7 @@ shortLink: home-value
 ## What the page shows
 
 - **The value**, as one number.
-- **The low and the high.** The real price likely falls between them. This is the {{term:value range}}.
+- **The low and the high.** They show how far off the value could be. This is the {{term:value range}}.
 - **The date.** This is the day the value is for, not the day you're looking. See {{term:as-of date}}.
 
 ## What it isn't
@@ -55,4 +55,4 @@ If your file has a column for the home's value, that number can show instead, wi
 
 ## If a homeowner says it's too high or too low
 
-Tell them it's an estimate from county records, and point to the low and the high. For a real number, they need an appraisal or an agent who knows the area.
+Tell them it's an estimate, and point to the low and the high, if they show. For a real number, they need an appraisal or an agent who knows the area.

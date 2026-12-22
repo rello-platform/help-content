@@ -44,11 +44,11 @@ Make sure **Time zone** is right. **Minimum notice** is how much warning you wan
 :::
 
 :::step{title="Add your hours" shot="rallyroo.availability.add-window" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Press **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and press **Add**. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
+If you already have hours here, check them and go on. If not, press **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and press **Add**. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
 :::
 
 :::step{title="Press Confirm hours" shot="rallyroo.availability.settings" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Go back to the top and press **Confirm hours**. **Hours are a draft** changes to **Hours confirmed**.
+Go back to the top. If it already says **Hours confirmed**, you're done. If not, press **Confirm hours**. **Hours are a draft** changes to **Hours confirmed**.
 :::
 
 ## More about this

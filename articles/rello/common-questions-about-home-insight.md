@@ -11,7 +11,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Home Insight gives each of your past borrowers a private page about their home, with your name on it. You upload your list,
+  Home Insight gives each of your past borrowers a page about their home, with your name on it. You upload your list,
   send the pages, and see who's looking. Here are short answers to what people ask most.
 related:
   - get-started-with-home-insight
@@ -38,7 +38,7 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-From Utah county records, moved forward with a home price index. We have values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
+From Utah county records, moved forward with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 

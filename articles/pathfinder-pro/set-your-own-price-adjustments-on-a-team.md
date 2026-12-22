@@ -56,7 +56,7 @@ Press **Save my adjustments**. The line under the lender's name then shows how m
 ## More about this
 
 :::callout{kind="good-to-know"}
-- **An adjustment you add isn't limited to one state or one kind of loan.** Picking a **Type** doesn't limit it either. There is one exception. Some lenders waive LLPA costs on HomeReady and Home Possible loans, so a plus number with the **LLPA** type may not be added there.
+- **An adjustment you add isn't limited to one state or one kind of loan.** Picking a **Type** doesn't limit it either. There is one exception. Some lenders waive LLPA costs on HomeReady and Home Possible loans, so a number with the **LLPA** type may not count there.
 - Saving keeps your own copy for that lender. If your company changes its adjustments later, yours stay as they are.
 - To drop yours, press **My adjustments**, then **Use company adjustments**. **Use company settings** also drops your own pay for that lender, and your choice to use it or not.
 - If your owner locks the team again, your adjustments are kept but not used.

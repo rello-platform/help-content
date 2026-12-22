@@ -86,7 +86,7 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 
 :::callout{kind="good-to-know"}
 - **Blank and 0 are different.** 0 means you don't charge the fee. Blank takes your figure away.
-- **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. In some states, standard fees do give a total. In others, a fee has no standard price, so there's no total until you enter your own.
+- **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. In some states, standard fees do give a total. In others, a cost has no standard price, so there's no total. Entering your own fees can give one, unless the missing cost is one you can't enter.
 - **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one that isn't on your list.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
 - Does a fee change by loan type? Press **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and press **Add**. It saves right away.

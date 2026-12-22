@@ -3,6 +3,8 @@
 # components/admin/identity/IdentityEditorClient.tsx:73-84 (each state's line), :596-640 (the Ready and needs lines), :764-906 (the card, the
 # boxes, Save changes). What each state needs: lib/rate-surface.ts:334-405. Which reader sees it: lib/geo-state-resolver.ts:284-375 (one state on
 # = everyone; more than one = the reader's own state). The email signature has its own Legal wording (PathfinderPro signature-rules.ts:598-).
+# Check Your Rate quotes print none of it: Home Scout sends it (api/public/scenario/route.ts:336-347), but its card (find-your-rate/scenario-card.ts,
+# recommendation-card-html.ts:148) and check-your-rate f22c7230 (0 files name stateBlock) never read it. Filed as DISCOVERED-HS; if fixed, change this guide.
 title: Turn on a state's advertising wording
 type: how-to
 topic: account-settings
@@ -63,7 +65,7 @@ When the state's line starts with **Ready**, press **Save changes**.
 
 :::callout{kind="good-to-know"}
 - **On your website rates:** if one state is on, visitors anywhere can see its wording. If more than one is on, a visitor can see only the wording for the state they're in.
-- **On your Check Your Rate page:** a quote can show the wording for the state the home is in, if you turned that state on.
+- **On your Check Your Rate page:** quotes don't show this wording today. If Texas is on, the bottom of the page says where to find the Texas complaint notice. If your state needs it there, ask your compliance person what to do.
 - This doesn't change where you can lend or which states get quotes.
 - Your email signature has its own legal wording. See [[change-the-legal-wording-on-your-signature]].
 - Each loan officer with a login does this for their own rates.

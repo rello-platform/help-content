@@ -18,7 +18,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Yes. Quotes work in every state. The states you turn on under **State advertising
-  disclosures** decide which state wording shows on a quote.
+  disclosures** don't change which states get quotes.
 related:
   - save-your-nmls-and-licensed-states
   - get-started-with-check-your-rate
@@ -29,5 +29,5 @@ shortLink: faq-states
 ## More
 
 - To add a state's wording, go to **Get Started** and open **Add your Licensing Info and Logo**. Under **State advertising disclosures**, turn on each state you advertise in. Fill in anything the state's line says it needs. When the line starts with **Ready**, press **Save changes**. Only Illinois, Texas, New York, Utah and Idaho need it. See [[turn-on-a-states-advertising-wording]].
-- A state you don't turn on still gets quotes. It doesn't get that state's wording.
+- A state you don't turn on still gets quotes.
 - Save the states you're licensed in on the **Confirm your licensed states** step. See [[save-your-nmls-and-licensed-states]].

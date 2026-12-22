@@ -50,7 +50,7 @@ Pick a **Font** and your **Colors**. Fill in **Title**, **Subtitle** and **Parag
 :::
 
 :::step{title="Choose the rates it shows" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Leave it ticked to show the card.
+Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Tick it, or leave it ticked, to show the card.
 :::
 
 :::step{title="Save it" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}

@@ -129,6 +129,18 @@ npm run shoot -- --app rello --sessions <that clone>/node_modules/.cache/help-de
 scripts/help-demo/demo.sh stop
 ```
 
+A homeowner's page is drawn by The Home Scout, so its screens are a second list, shot from that app's demo:
+
+```
+# in a clone of The-Home-Scout with no .env file (its scripts/help-demo/README.md)
+scripts/help-demo/demo.sh db && scripts/help-demo/demo.sh seed && scripts/help-demo/demo.sh start && scripts/help-demo/demo.sh session
+# here
+npm run shoot -- --app rello --from home-scout --sessions <that clone>/node_modules/.cache/help-demo
+```
+
+That list is `shots/rello.home-scout.shots.ts` and says `servedBy: "home-scout"`, so the database asked for is
+`home_scout_help_demo`. A run of either list leaves the other's pictures and manifest entries alone.
+
 A list with `localRun: { answerPort }` is this kind (scripts/shoot-local.ts; the list `satisfies LocalShotList`). Before
 a browser opens, the run is refused unless the demo's answer at `127.0.0.1:<answerPort>` names the database
 `<app>_help_demo` (from the app's slug, so no list can name another), development mode and the app's port. No answer is a

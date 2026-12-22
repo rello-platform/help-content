@@ -4,12 +4,13 @@
  * as they were.
  */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import { parseShootArgs, validateShotList } from "./shoot-core.js";
+import { loadShotLists } from "./shoot.js";
 import { checkLocalProbe, localDatabase, localProbeUrl, localRunErrors, madeUpAnswer, readSession, SIGNED_OUT } from "./shoot-local.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -50,6 +51,8 @@ describe("validateShotList: a list that names a local run", () => {
       ["a port that is not one", (l) => (l.localRun = { answerPort: 70_000 }), /localRun\.answerPort/],
       ["a host of its own", (l) => (l.localRun = { answerPort: 4391, host: "example.com" }), /localRun: unknown key "host"/],
       ["a database of its own", (l) => (l.localRun = { answerPort: 4391, database: "rello_production" }), /localRun: unknown key "database"/],
+      ["served by itself", (l) => (l.localRun.servedBy = "rello"), /localRun\.servedBy: must be another app's slug/],
+      ["served by a path", (l) => (l.localRun.servedBy = "../home-scout"), /localRun\.servedBy/],
       ["not an object", (l) => (l.localRun = true), /localRun: must be/],
       ["a persona that could be a path", (l) => (l.personas.owner = "../A"), /personas\.owner/],
     ];
@@ -183,5 +186,48 @@ describe("parseShootArgs: --sessions", () => {
     assert.deepEqual(parseShootArgs(["--app", "rello", "--sessions", "/tmp/x"]), { ok: true, value: { app: "rello", sessions: "/tmp/x" } });
     assert.equal(parseShootArgs(["--app", "rello", "--sessions"]).ok, false);
     assert.equal(parseShootArgs(["--app", "rello", "--sessions", "/a", "--sessions", "/b"]).ok, false);
+  });
+});
+
+describe("an app's second list, drawn by another app (prompt 354)", () => {
+  let root: string;
+  before(() => (root = mkdtempSync(join(tmpdir(), "help-lists-"))));
+  after(() => rmSync(root, { recursive: true, force: true }));
+  let n = 0;
+  /** Each case in a folder of its own: a module is read once per path. */
+  const lists = async (files: Record<string, (l: Loose) => void>, from?: string) => {
+    const dir = join(root, String((n += 1)));
+    mkdirSync(join(dir, "shots"), { recursive: true });
+    for (const [f, change] of Object.entries(files)) {
+      const l = clone(LIST);
+      change(l);
+      writeFileSync(join(dir, "shots", f), `export default ${JSON.stringify(l)};\n`);
+    }
+    const r = await loadShotLists(dir, "rello", from);
+    return r.ok ? { shots: r.value.list.shots.map((s) => s.id), others: r.value.otherShots } : r.errors.join("\n");
+  };
+  const second = (l: Loose) => {
+    l.localRun.servedBy = "home-scout";
+    l.shots[0].id = "rallyroo.homeowner-page.x";
+  };
+  const both = { "rello.shots.ts": () => undefined, "rello.home-scout.shots.ts": second };
+
+  test("each run gets its own list, and the ids of the other one to leave alone", async () => {
+    assert.deepEqual(await lists(both), { shots: ["rallyroo.today.x"], others: ["rallyroo.homeowner-page.x"] });
+    assert.deepEqual(await lists(both, "home-scout"), { shots: ["rallyroo.homeowner-page.x"], others: ["rallyroo.today.x"] });
+  });
+  test("refuses a list that isn't there, one that names another app than its file, and an id in both", async () => {
+    assert.equal(await lists(both, "the-oven"), "there is no shot list at shots/rello.the-oven.shots.ts");
+    assert.match(String(await lists({ ...both, "rello.home-scout.shots.ts": (l) => (second(l), (l.localRun.servedBy = "the-oven")) })), /servedBy must be "home-scout"/);
+    assert.match(String(await lists({ ...both, "rello.shots.ts": (l) => (l.localRun.servedBy = "home-scout") })), /shots\/rello\.shots\.ts: localRun\.servedBy must be left out/);
+    assert.match(String(await lists({ ...both, "rello.home-scout.shots.ts": (l) => (second(l), (l.shots[0].id = "rallyroo.today.x")) })), /rallyroo\.today\.x is in shots\/rello\.home-scout\.shots\.ts too/);
+  });
+  test("a broken second list stops the first one's run too", async () => {
+    assert.match(String(await lists({ ...both, "rello.home-scout.shots.ts": (l) => (second(l), (l.baseUrl = "https://localhost")) })), /shots\/rello\.home-scout\.shots\.ts: localRun: baseUrl/);
+  });
+  test("--from names it, and only with an app's slug", () => {
+    const parse = (from: string) => parseShootArgs(["--app", "rello", "--from", from, "--sessions", "/x"]);
+    assert.deepEqual(parse("home-scout"), { ok: true, value: { app: "rello", sessions: "/x", from: "home-scout" } });
+    assert.equal(parse("../x").ok, false);
   });
 });

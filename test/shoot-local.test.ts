@@ -249,3 +249,32 @@ describe("what a local shot may point at", () => {
     assert.match((await shoot(list({}, [pick("shots/gone.png")]))).failed[0]?.reason ?? "", /shots\/gone\.png is not in the repo/);
   });
 });
+
+describe("a list another app draws (prompt 354)", () => {
+  const second = (over: Partial<LocalShotList> = {}) => list({ localRun: { answerPort: demo.port, servedBy: "home-scout" }, ...over });
+  const says = (database: string) => void (demo.answer.body = { helpShoot: { kind: "local", database, nodeEnv: "development", appPort: app.port } });
+
+  test("is shot only from that app's own demo", async () => {
+    const refused = await shoot(second()); // the demo here says it is the list's own app's
+    assert.match(refused.refused ?? "", /does not name the database home_scout_help_demo/);
+    assert.deepEqual(app.seen, []);
+    says("home_scout_help_demo");
+    assert.equal((await shoot(second())).code, 0);
+    assert.match((await shoot()).refused ?? "", /does not name the database fixture_help_demo/);
+  });
+
+  test("leaves the other list's pictures and entries alone, and a list left out of otherShots would lose them", async () => {
+    assert.equal((await shoot()).code, 0);
+    const dir = join(root, "images", "fixture");
+    const manifest = () => JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as { shots: Record<string, { desktop: { file: string } }> };
+    const first = manifest().shots[SHOT]!;
+    says("home_scout_help_demo");
+    const other = second({ shots: [shot({ id: "fixture.other" })] });
+    assert.deepEqual((await shoot(other, { otherShots: [SHOT] })).deleted, []);
+    assert.deepEqual(manifest().shots[SHOT], first);
+    assert.ok(existsSync(join(dir, first.desktop.file)));
+    assert.deepEqual(Object.keys(manifest().shots).sort(), ["fixture.other", SHOT].sort());
+    await shoot(other); // the control: nobody says the first list is there
+    assert.deepEqual(Object.keys(manifest().shots), ["fixture.other"]);
+  });
+});

@@ -1,0 +1,57 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 34. Short answers that point to the other guides: every sentence is one those guides already say.
+# Left out on purpose (prompt 340): prices, a sale date, a trial length, team accounts, the monthly email.
+title: Common questions about Home Insight
+type: faq
+topic: get-set-up
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/mlo, /broker]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  Home Insight gives each of your past borrowers a page about their home, with your name on it. You upload your list,
+  send the pages, and see who's looking. Here are short answers to what people ask most.
+related:
+  - get-started-with-home-insight
+  - what-your-homeowner-sees-and-the-monthly-email
+  - see-whos-looking-and-what-to-do-next
+shortLink: common-questions
+---
+
+## What should I do first?
+
+Save your NMLS number. Until it's in, your homeowner pages show no value, equity or loan numbers. Then follow [[get-started-with-home-insight]].
+
+## Do my homeowners hear about their page when I upload them?
+
+No. You send each one when you're ready. See [[send-your-homeowners-their-pages]].
+
+## What does a homeowner see?
+
+Their home's value, equity and loan, when we have them, and homes that sold nearby. Your name is on the page. See [[what-your-homeowner-sees-and-the-monthly-email]].
+
+## Do homeowners need a password?
+
+No. They open their page with a link we email them. It works once and lasts 24 hours. See [[a-homeowner-cant-get-into-their-page]].
+
+## Where do the home values come from?
+
+They can come from Utah county records, moved forward with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
+
+## Why is there no value on someone's page?
+
+The home may be outside Utah, or your file may have no parcel number for it. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+
+## How do I know who to call?
+
+Look for **Booked a call** under **Status** on the **Home Insight** tab, and call them first. Then open **Today**. It shows who else to call and why. See [[see-whos-looking-and-what-to-do-next]].
+
+## What happens when someone presses Book a call?
+
+You get a request for a call. No time is set yet, so call them and agree on one. See [[see-what-happens-when-a-homeowner-books-you]].
+
+## Can the real estate agents I work with use it too?
+
+Yes. You can sponsor an agent, and their clients get pages too. See [[sponsor-an-agent]].

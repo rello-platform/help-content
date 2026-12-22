@@ -1,0 +1,61 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 21. Checked at Rello 7a14fc7d: components/team/brand-white-label/sections/brand-identity-section.tsx,
+# shared.tsx:74-135 (Upload primary logo, Replace, Cancel, Remove), lib/branding/upload-logo.ts:6 (2 MB), lib/team-settings/tabs.ts:44,75,
+# lib/configurations/tabs.ts:30, lib/auth/role-gates.ts:22-33 (who has each menu).
+title: Add your logo
+type: how-to
+topic: get-set-up
+# Every plan but Free, which locks this screen (surface-route-map.ts; middleware.rallyroo-plan-access.test.ts:47-58).
+plans: [home-insight-250, home-insight-1000, home-insight-2500, home-insight-agent-250, home-insight-agent-1000, home-insight-agent-2500, growth, professional, team, enterprise]
+routes: [/team-settings/brand-tenant/brand, /configurations/brand]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  Go to **Team Settings**, then **Brand & Tenant**, then **Brand & White-Label**. Add your logo under **Primary logo** and
+  press **Save changes**. It isn't saved until you do.
+path: [Team Settings, Brand & Tenant, Brand & White-Label]
+shots:
+  - id: rallyroo.brand.logo
+    standIn: true
+video: coming-soon
+related:
+  - add-your-photo
+  - add-your-nmls-and-company
+shortLink: add-logo
+---
+
+:::callout{kind="before-you-start"}
+- Only the account owner can change the logo.
+- Use a PNG or JPEG file, up to 2 MB. It looks best at least 400 pixels wide, and wider than it is tall.
+:::
+
+## Steps
+
+:::step{title="Open Brand & White-Label" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+Open **Team Settings** in the menu, then **Brand & Tenant**, then **Brand & White-Label**. If your menu says **Configurations** instead, open that, then **Brand & White-Label**.
+:::
+
+:::step{title="Choose your logo" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+Stay on the **Brand Identity** tab. Under **Primary logo**, press **Upload primary logo** and pick your file. If you already have a logo, press **Replace**.
+:::
+
+:::step{title="Press Save changes" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+You see your new logo before it's saved. If it looks right, press **Save changes**. The button says **Saved**. If it looks wrong, press **Cancel** under the logo and pick another file.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Your logo shows at the top of your homeowners' pages.
+- You can upload a WebP file, but emails don't show that kind. Use a PNG or JPEG.
+- To take your logo off, press **Remove**, then **Save changes**. Your homeowners' pages keep the old logo until you add a new one. If you need it off those pages too, message us.
+:::
+
+:::callout{kind="troubleshooting"}
+### There is no Team Settings in my menu.
+Look for **Configurations**. If you don't see that either, you aren't the account owner. Ask the owner to add the logo.
+
+### It says the logo exceeds the size limit.
+Your file is over 2 MB. Save a smaller copy and choose it again.
+:::

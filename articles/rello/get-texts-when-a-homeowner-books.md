@@ -1,0 +1,65 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 22. Checked at Rello 7a14fc7d: settings/my-profile/profile/page.tsx:1393-1429 (Phone, its hint),
+# components/settings/PhoneVerifyPanel.tsx (Send code, Verify, Resend, Change number), lib/phone-verification/codes.ts:44-64 (every message).
+# An alert can come by text, never "will" (R-122).
+title: Get texts when a homeowner books
+type: how-to
+topic: get-set-up
+plans: [all]
+routes: [/settings/my-profile/profile]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  Go to **Settings**, then **My Profile**, then the **Profile** tab. Type your mobile number in **Phone** and press **Save**.
+  Press **Send code**, type the 4 digits we text you, and press **Verify**.
+path: [Settings, My Profile, Profile]
+shots:
+  - id: rallyroo.profile.phone-check
+    standIn: true
+video: coming-soon
+related:
+  - see-what-happens-when-a-homeowner-books-you
+  - choose-how-homeowners-book-you
+shortLink: get-texts
+---
+
+:::callout{kind="before-you-start"}
+- Have your mobile phone with you. We text a code to it.
+- This number also shows on your public pages, so use one your clients can call.
+:::
+
+## Steps
+
+:::step{title="Save your mobile number" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
+Open **Settings** in the menu, then **My Profile**, then the **Profile** tab. If your number already says **Verified**, you're done. If not, type your mobile number in **Phone** and press **Save** at the top of the card.
+:::
+
+:::step{title="Press Send code" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
+Under your number, press **Send code**. We text you 4 digits. They work for 10 minutes.
+:::
+
+:::step{title="Type the code" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
+Type the 4 digits in **4-digit code** and press **Verify**. Your number now says **Verified**.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- When a homeowner asks for a call, we email you, and we can text you too. See [[see-what-happens-when-a-homeowner-books-you]].
+- If you get a new number, press **Change number**. Type the new one, press **Save** and check it with a new code.
+:::
+
+:::callout{kind="troubleshooting"}
+### The code didn't come.
+Check the number above the button, then press **Send code** or **Resend**. You can ask for 3 codes in 15 minutes.
+
+### It says "That code doesn't match."
+Check the text and type it again. You get 5 tries for each code. After that, press **Resend** for a new one.
+
+### It says the code has expired.
+Codes last 10 minutes. Press **Resend** for a new one.
+
+### It says this number replied STOP.
+You once texted STOP to your team's texting line. Text START to that line from the same phone, then press **Send code** again.
+:::

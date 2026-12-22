@@ -10,6 +10,9 @@ topics:
     featured:
       - get-started-with-home-insight
       - add-your-nmls-and-company
+      - add-your-logo
+      - choose-how-homeowners-book-you
+      - common-questions-about-home-insight
   - key: homeowner-pages
     title: Your homeowners and their pages
     blurb: Upload past borrowers, send their pages and see what they see
@@ -19,6 +22,7 @@ topics:
       - send-your-homeowners-their-pages
       - what-your-homeowner-sees-and-the-monthly-email
       - a-homeowners-page-shows-no-value-or-a-number-is-missing
+      - a-homeowner-cant-get-into-their-page
   - key: daily-work
     title: Your day
     blurb: Who is looking, who to call and what to do when someone books
@@ -26,12 +30,15 @@ topics:
     featured:
       - see-whos-looking-and-what-to-do-next
       - see-what-happens-when-a-homeowner-books-you
+      - when-a-homeowner-says-their-loan-info-is-wrong
+      - a-homeowner-refinanced-with-someone-else
   - key: agents
     title: Agents you sponsor
     blurb: Bring in a real estate agent and give their clients pages
     order: 4
     featured:
       - sponsor-an-agent
+      - see-the-agents-you-sponsor-and-their-clients
   - key: account
     title: Your account and signing in
     blurb: Sign in, your profile and your settings

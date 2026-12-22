@@ -37,7 +37,7 @@ Below that, the page greets them by first name.
 
 ## Their home and their loan
 
-- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have values for Utah homes only for now.
+- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for Utah homes only for now.
 - **Your equity.** What's left after paying off the loan.
 - **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they press **Loan info not correct?** and fix it.
 - **You could save by refinancing.** This shows when we can work out a monthly saving.

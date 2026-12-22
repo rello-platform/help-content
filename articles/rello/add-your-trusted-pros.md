@@ -1,0 +1,71 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 26. Checked at The Oven 51f85c40: components/service-providers/ServiceProvidersManager.tsx (every
+# word). The Home Scout 1faa1ddb components/homeowner-hub/ServiceProviders.tsx (Who to call: six trades, More, the empty trade).
+# WAITS FOR THE OTHER APP'S NAME (otherBrandsAllowed): the sentences marked NAME below read better with it.
+title: Add your trusted pros
+type: how-to
+topic: get-set-up
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/apps]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "7a14fc7d"
+quickAnswer: >-
+  In the menu, press **Apps**. Open the app the Setup guide names in **Add your trusted pros**, then **Service Providers**.
+  Press **Add provider** and fill in a name, a category and a phone number. They show on your homeowner pages.
+path: [Apps, Service Providers, Add provider]
+shots:
+  - id: rallyroo.apps.trusted-pros
+    standIn: true
+  - id: rallyroo.trusted-pros.list
+    standIn: true
+  - id: rallyroo.trusted-pros.add
+    standIn: true
+video: coming-soon
+related:
+  - what-your-homeowner-sees-and-the-monthly-email
+  - get-started-with-home-insight
+shortLink: trusted-pros
+---
+
+Your {{term:trusted pros}} are local people you'd send a homeowner to, like a plumber or a roofer.
+
+## Steps
+
+:::step{title="Open Service Providers" shot="rallyroo.apps.trusted-pros" goTo="/apps" guide="section:apps-the-oven"}
+<!-- NAME: "In the menu, press Apps. Open <the app>, then Service Providers." -->
+In the menu, press **Apps**. Open the app the Setup guide names in **Add your trusted pros**. Then open **Service Providers**.
+:::
+
+:::step{title="Press Add provider" shot="rallyroo.trusted-pros.list"}
+<!-- No goTo from here on: these screens are in another app. -->
+Press **Add provider**. A box opens.
+:::
+
+:::step{title="Fill in their details" shot="rallyroo.trusted-pros.add"}
+Type the **Provider name**. Pick a **Category**, like plumber or roofer. Type their **Phone** number. You can add a **Website** and a **Description** too.
+:::
+
+:::step{title="Save them" shot="rallyroo.trusted-pros.add"}
+Press **Add provider** at the bottom of the box. They're now on your list. Do the same for each pro.
+:::
+
+## What your homeowner sees
+
+On their page, your pros are under **Who to call**. Each trade has its own tab, and other trades are under **More**. Your homeowner can press **Call** to phone the pro. If you have no one for a trade, the tab says so and tells them to ask you for a name. Until you add your first pro, **Who to call** says **No providers yet.**
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- To change a pro, press the pencil beside their name. Then press **Save changes**.
+- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says "Enter a full 10-digit phone number."
+Type the area code and the number.
+
+### I added a pro and they aren't on my homeowner's page.
+Open the page again and look under **Who to call**. Pros outside the main trades are under **More**.
+:::

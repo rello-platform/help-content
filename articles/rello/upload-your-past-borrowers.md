@@ -42,7 +42,7 @@ shortLink: upload-borrowers
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
-- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's value.
+- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's county value.
 :::
 
 ## Steps
@@ -76,7 +76,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 
 :::callout{kind="good-to-know"}
 - Every new homeowner in your file gets a page, even if you untick rows in the plan.
-- Someone who is already in your list isn't added twice. The plan shows how many were left out.
+- Give each person an email or a phone number, so we can tell who is already in your list.
 - Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 - Leave home values out of your file. We use county records for them.
 :::
@@ -86,7 +86,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 Open your list in your spreadsheet app and save it as a .csv file.
 
 ### It says "File too large. Maximum 10MB."
-Split your list into two files and upload them one after the other.
+Split your list into smaller files, each 10 MB or less, and upload them one after the other.
 
 ### It says "No rows found."
 Your file needs column names in the first row and at least one person under them.

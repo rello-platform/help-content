@@ -15,8 +15,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "9920c58f"
 quickAnswer: >-
-  Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. Home values cover Utah only
-  for now, and we find them by county and parcel number. When we can't find one, we leave it out instead of guessing.
+  Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. We have county values for
+  Utah homes only for now, and we find them by county and parcel number. When we can't find one, we leave it out instead of guessing.
 path: [Leads, Home Insight]
 shots:
   - id: rallyroo.leads.home-insight
@@ -41,7 +41,7 @@ A homeowner's page has no home value, or no {{term:equity}}, balance or rate. On
 ## Likely causes, in order
 
 1. Your NMLS number isn't saved. Then every page leaves out the value, equity, balance and rate.
-2. The home isn't in Utah. We have home values for Utah only for now.
+2. The home isn't in Utah. We have county values for Utah homes only for now.
 3. The home is in Utah, but we don't have its county or its parcel number.
 4. We have both, but no county value we trust for the home.
 5. Your file had no loan details for them.
@@ -59,11 +59,11 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 
 :::step{title="Check where the home is" shot="rallyroo.lead.record"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
-Open the homeowner and read the address. A home outside Utah has no value for now. There is nothing for you to fix.
+Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, check that your file has the street, city, state and ZIP. A home outside Utah has no county value for now. There is nothing for you to fix.
 :::
 
 :::step{title="Check the parcel number" shot="rallyroo.lead.record"}
-We match each home to one county record by its county and its parcel number. The parcel number is the county's own number for the home. If your file had no county or no parcel number, we usually can't find the home's value. Uploading the same person again doesn't add them. In Box Elder County, we leave every home's value out for now.
+We match each home to one county record by its county and its parcel number. The parcel number is the county's own number for the home. If your file had no county or no parcel number, we usually can't find the home's county value. In Box Elder County, we leave out the county value for now.
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}

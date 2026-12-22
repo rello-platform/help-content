@@ -15,7 +15,7 @@ plans: [rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rate-widget, /dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Yes. Paste the same code on each website. For your Rate Widget, copy it on the **Add to Website** step. For Check Your
   Rate, copy it under **Copy the code for your website** on **Go Live**.

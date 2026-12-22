@@ -15,7 +15,7 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   No. Only your account's owner or an admin can order **Match my design**. Anyone else sees "Only your account's owner
   or an admin can manage billing." in place of the button. Ask your owner or an admin to send it.

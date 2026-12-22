@@ -9,6 +9,9 @@
 # Team member (R-47): download owner/admin (data-export/words.ts); start a plan owner/admin (billing-owner-lines.ts:19, 22).
 # HA-445 (R-55): ZIP explained in the same words as wave 2b's download-your-data (#10 @ 5bb79b07).
 # Checked again at c83804f2 (prompt 328): no menu in the 30 days (export-only/ExportOnlyShell.tsx) and no plans on Billing (ExportOnlyBilling.tsx).
+# Second read (328 amended), PathfinderPro 2c7e09bb: a plan that ends by nonpayment opens no 30 days
+# (Rello 9920c58f entitlements/export-window.ts:41-49, :175-190).
+# PlanRouteGuard.tsx:35-40 (Billing and help still open).
 title: What happens when your plan ends
 type: explainer
 topic: plan-billing
@@ -16,9 +19,9 @@ plans: [all]
 routes: [/plan-ended]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  For 30 days after your plan ends, you can sign in to download your data and see Billing. Your signature's rate line
+  For 30 days after you cancel and your plan ends, you can sign in to download your data and see Billing. Your signature's rate line
   goes blank, and the rest of the signature stays. Your Check Your Rate page goes off. To start a plan again, press
   **Billing** on that page, or contact us.
 shots:
@@ -32,7 +35,9 @@ shortLink: plan-ended
 
 ## For 30 days you can still sign in
 
-When your plan ends, every page in {{app}} takes you to one page: **Your plan has ended**. This is the {{term:Plan ended|plan-ended}} window. It says: "You can sign in and download your {{app}} data until" a date, shown in your time zone.
+If your plan ends because a payment wasn't made, you don't get these 30 days. Download your data before then.
+
+After you cancel and your plan ends, you have 30 days in the {{term:Plan ended|plan-ended}} window. Almost every page in {{app}} takes you to one page: **Your plan has ended**. Only Billing and help still open. The page says: "You can sign in and download your {{app}} data until" a date, shown in your time zone.
 
 On that page you can:
 

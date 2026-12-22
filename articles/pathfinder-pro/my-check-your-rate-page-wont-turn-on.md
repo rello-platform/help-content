@@ -5,6 +5,8 @@
 # (NMLS_UNKNOWN_MESSAGE), CheckYourRateEditor.tsx:500-506 (save failure lines), readiness.ts:1-10 (Ready to quote never
 # blocks).
 # Checked again at c83804f2 (prompt 328): Ready to quote has a "Your NMLS" row (readiness.ts:213) and going live needs it (api/check-your-rate/route.ts:559-563). Any other failed save leaves the switch on, with Try again (CheckYourRateEditor.tsx:567-577, :1244-1255).
+# Second read (328 amended), PathfinderPro 2c7e09bb: on a team, only the owner can change the company NMLS
+# (Home Scout 1faa1ddb IdentityEditorClient.tsx:437, :717-725).
 title: My Check Your Rate page won't turn on
 type: troubleshooting
 topic: check-your-rate
@@ -12,7 +14,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/setup/identity]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your page goes live only once your personal NMLS number is saved. If the **Page on** switch flips back off, press
   **Go to Identity →**, save your NMLS, then switch **Page on** again. Nothing else on
@@ -47,7 +49,7 @@ In the message at the top of your page, press **Go to Identity →**.
 :::
 
 :::step{title="Save your NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Add your personal NMLS number, and your company NMLS number if it isn't there. Save. See [[save-your-nmls-and-licensed-states]].
+Add your personal NMLS number, and your company NMLS number if it isn't there. Press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can add the company NMLS number. Your page can go live without it. See [[save-your-nmls-and-licensed-states]].
 :::
 
 :::step{title="Switch Page on again" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

@@ -10,6 +10,8 @@
 # ★5's "Steps as a loan officer on a Check Your Rate Team" (turn-on-your-lenders-and-set-how-youre-paid.md on main), which
 # starts from Use this lender (needsOwnPay TeamLendersCard.tsx:362, :422-426, :470). Unlocked members change only their own
 # quotes (:315 editable). Your lenders is owner-only (MyRatesSimple.tsx:56-59, 127-134), so members are never sent there.
+# Second read (328 amended), PathfinderPro 2c7e09bb: a line is served with no markup and no fee (effective-rates.ts:2150-2191);
+# no plan opens all three places by itself (route-map.ts:237, :245).
 title: "Lender-paid or borrower-paid: which to choose"
 type: explainer
 topic: rates
@@ -17,7 +19,7 @@ plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Lender-paid: the lender pays you, so the rate shown is higher and the borrower pays no fee to you. Borrower-paid: the
   rate stays at the lender's par, and your fee shows as points at closing. You choose for each lender. There is no
@@ -52,7 +54,7 @@ The screen says: "Borrower pays your fee at closing; the rate stays at wholesale
 
 ## How your choice changes which lender wins
 
-Every lender you turn on competes on every loan type. The winner has the lowest total cost over 5 years, with your pay in it.
+Every lender you turn on competes on the loan types it prices. The winner has the lowest total cost over 5 years, with your pay in it. A home equity line is different: your pay here doesn't change its rate.
 
 - Lender-paid pay shows up in a higher rate.
 - Borrower-paid pay shows up as points at closing.
@@ -85,7 +87,7 @@ The steps are in [[turn-on-your-lenders-and-set-how-youre-paid]], under **Steps 
 
 :::callout{kind="good-to-know"}
 - There is no default pay. A lender can't turn on until you save its pay.
-- On your own plan, or as a team's owner, changing your pay changes the rates in your signature, on your website and on your Check Your Rate page.
+- On your own plan, or as a team's owner, changing your pay changes your rates wherever your plan shows them: your signature, your website or your Check Your Rate page.
 - A loan officer's own pay on a team changes only that loan officer's quotes.
 :::
 

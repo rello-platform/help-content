@@ -9,7 +9,7 @@ plans: [check-your-rate-team]
 routes: [/dashboard/settings?tab=billing, /dashboard/check-your-rate]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open **Settings & Billing**, then the **Billing** tab, and find **Company look**. Set the logo, colors and fonts, then
   press **Save company look**. Every loan officer's Check Your Rate page starts from this look.

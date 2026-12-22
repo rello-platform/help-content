@@ -11,7 +11,7 @@ plans: [all]
 routes: [/dashboard/setup/identity, /dashboard/rate-widget, /dashboard/setup, /dashboard/settings?tab=billing, /dashboard/upgrade]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Something on our side didn't finish setting up your account, so that part can't open yet. Press **Try again**. If you
   still see the message, contact us and we'll finish it for you.

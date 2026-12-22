@@ -4,6 +4,8 @@
 # your own rates"); api/my/rate-sheets/effective/route.ts:13-23; rate-widget-explainer-copy.ts:5-9;
 # apply-adjustment-stack.ts (below the lowest credit band → no offer); MyRatesSimple.tsx:140-145 (Custom Assumptions on
 # Rates and Check Your Rate only).
+# Second read (328 amended), PathfinderPro 2c7e09bb: a type no lender has rates for is hidden (coverage-visibility.ts:22-24);
+# its own saved borrower is kept (officer-default-assumption.ts:164-171); the email copy holds every row (TodaysRatesTable.tsx:73-77).
 title: My rates show "Market average"
 type: troubleshooting
 topic: rates
@@ -11,11 +13,11 @@ plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   "Market average" means no lender you turned on priced that loan type, so your screen shows the national average
-  instead. It is never shown as your rate on your website. Turn on more lenders, or give that loan type its own
-  sample borrower.
+  instead. It is never shown as your rate on your website. Turn on a lender that has rates for that loan type, or check
+  the sample borrower it is priced for.
 path: [Your name, My Rates, Today's rates]
 shots:
   - id: pfp.my-rates.todays-rates
@@ -56,11 +58,11 @@ Add more lenders and turn them on, so more lenders compete for that loan type. S
 :::
 
 :::step{title="Check your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Under **Set Your Default Assumptions**, check the credit score and loan amount make sense for most of your loans. See [[set-the-sample-borrower-behind-your-rates]].
+Under **Set Your Default Assumptions**, check the credit score and loan amount make sense for most of your loans. If the loan type has its own borrower under **Custom Assumptions**, check that one instead. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
 :::step{title="Give the loan type its own borrower" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Give that loan type its own borrower, like a jumbo loan amount, then press **Save**. See [[give-a-loan-type-its-own-sample-borrower]].
+On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Find that loan type and press **Assumptions for this rate**. Give it its own borrower, like a jumbo loan amount, then press **Save**. Is it not in the list? Then none of your lenders has rates for it, so turn on a lender that does. See [[give-a-loan-type-its-own-sample-borrower]].
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -73,6 +75,6 @@ Find **Your company's lenders**. If you can change your own, press **Use this le
 
 :::callout{kind="good-to-know"}
 - The market average is the national average from the Federal Reserve's public data. It is never your rate.
-- It shows only on your own screens, so you can see the gap.
+- It shows on your own screens, so you can see the gap. **Copy as email table** copies those rows too, so check them before you send.
 - Your website's rate widget never shows the market average as your rate.
 :::

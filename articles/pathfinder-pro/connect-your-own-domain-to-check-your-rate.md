@@ -1,6 +1,8 @@
 ---
 # FACTS-PFP-HELP-261209 §4.1 H-13 (§2C Go Live, "Use your own domain"). Labels checked at PathfinderPro origin/main
 # 3648dc36 (CustomDomainPanel.tsx, domain-view.ts, custom-domain.ts). The domain step is outside the app: no goTo.
+# Second read (328 amended), PathfinderPro 2c7e09bb: the owner's screen adds a domain to the owner's own page only
+# (CustomDomainPanel.tsx:106, :184; api/check-your-rate/domain/_shared.ts:55-58).
 title: Connect your own domain to Check Your Rate
 type: how-to
 topic: check-your-rate
@@ -8,7 +10,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Go Live**, under **Use your own domain**, type a subdomain like rates.yourcompany.com and press **Add domain**.
   Then add one CNAME record where your domain's DNS is managed. Only your company's owner account can add a domain.
@@ -66,7 +68,7 @@ Back on **Go Live**, watch the status. It goes from **Waiting for your DNS recor
 
 :::callout{kind="troubleshooting"}
 ### I can't type a domain.
-Only your company's owner account can add one. Ask your account owner.
+Only your company's owner account can add one, and it goes on the owner's own page. On Check Your Rate Team, a loan officer's page can't have its own domain yet.
 
 ### It says a bare domain isn't supported.
 Use a subdomain, like rates.yourcompany.com.

@@ -6,6 +6,9 @@
 # gateway/extras/people.ts:648-654 (pay, then create), :713-717 ("Added <name>."), :164 (paidKept line),
 # extras/service.ts:21-31 (a raise reads the quote; acceptance_needed shows the terms), ExtrasSection.tsx:266-277 (Remove one). No Extras step: buying one in
 # Extras first, then pressing Add, can buy two (HA-340). The price is the extra signatures row's (extras/catalog.ts:26-29).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: a new profile has no company NMLS, so Copy is refused
+# (install-api.js:493-495); the hub fills the name and personal NMLS from the account's first loan officer (Rello 9920c58f
+# provisioning/push-agent.ts:344-355, :530-531; Home Scout 1faa1ddb provisioning-utils.ts:532-533, site-profile.ts:308).
 title: Make a signature for a loan officer who doesn't sign in
 type: how-to
 topic: email-signature
@@ -13,7 +16,7 @@ plans: [signature, rates]
 routes: [/dashboard/settings?tab=billing, /dashboard/email-signature]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   You can make and edit signatures for loan officers who never sign in. Add each one under **People** on the Billing
   tab, as a loan officer without a login. Adding them buys the one extra signature they need. Then make their signature
@@ -60,7 +63,7 @@ Choose **Email Signature** from the menu. Under **Your loan officers**, press th
 :::
 
 :::step{title="Make their signature" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **New signature** and design it the way you design your own. See [[create-and-design-your-email-signature]]. On **Add to Email**, press **Copy signature**. Send it to them to paste into their mail app.
+Press **New signature** and design it the way you design your own. See [[create-and-design-your-email-signature]]. On **Add to Email**, press **Copy signature**. Send it to them to paste into their mail app. If it says an NMLS number is missing, contact us with their name, their NMLS number and your company's NMLS number. You can't add those for them yourself.
 :::
 
 :::step{title="Go back to your own" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -71,7 +74,7 @@ Press **My signatures** to work on your own signatures again.
 
 :::callout{kind="good-to-know"}
 - Each loan officer without a login uses one extra signature. Adding them under **People** buys it, so don't add one under **Extras** first. Doing both can buy two.
-- Their name, phone and other contact details come from their own profile, not yours.
+- Before you copy, check their name and NMLS number in the **Preview**. If the name or phone is wrong or blank, type theirs on **Wording**. If the NMLS number isn't theirs, don't use the signature: contact us.
 - Loan officers who have their own login make and edit their own signatures.
 :::
 

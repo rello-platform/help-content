@@ -7,13 +7,14 @@
 # R-70 (a3-148): /checkout left the route tags (the help bubble mounts only in the (dashboard) layout). A troubleshooting
 # article must carry a route, and no dashboard screen is where checkout fails, so this is a faq now: same slug, short
 # link and body; the title became a question, as every faq title is.
+# Second read (328 amended), PathfinderPro 2c7e09bb: PricingClient.tsx:383-387.
 title: Why didn't my checkout go through?
 type: faq
 topic: plan-billing
 plans: [all]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   If checkout stops with a message, you weren't charged for that try. Read the message: it says what to change. If an add-on isn't
   offered, continue without it. If you already have an account with that email, sign in instead.
@@ -45,7 +46,7 @@ You press **Continue to secure checkout**, and a message shows instead of the pa
 ## Fix it
 
 :::step{title="Read the message" shot="pfp.checkout.retry"}
-Read the message. It shows under the button, or under **Your email** if the email needs a fix. It says what to change.
+Read the message. It shows under the button, or under the box that needs a fix, like **Your email** or **How many loan officers?**. It says what to change.
 :::
 
 :::step{title="Fix your email" shot="pfp.checkout.page"}

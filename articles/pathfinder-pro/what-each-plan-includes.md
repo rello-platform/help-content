@@ -9,6 +9,7 @@
 # Menus per plan: gateway/route-map.ts:593-626 (buildAccountMenu). Source table: pastebacks/evidence/a2-93/source-tables.md.
 # Team member (R-47): non-owners see "Only your account's owner or an admin can change your plan." (gateway/billing-owner-lines.ts:19,
 # used by upgrade/UpgradeSalesPage.tsx).
+# Second read (328 amended), PathfinderPro 2c7e09bb: route-map.ts:574-582 (four Full tools in the menu); UpgradeSalesPage.tsx:600, :668-675.
 title: What each plan includes
 type: explainer
 topic: plan-billing
@@ -16,12 +17,12 @@ plans: [all]
 routes: [/dashboard/upgrade]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Four plans are on sale: Signature, Rates, Check Your Rate and Check Your Rate Team. Each plan opens its own screens.
-  A screen that isn't on your plan shows a lock in the menu. Starter, Pro and Team say
-  "Full PathfinderPro comes with every Rallyroo plan". Each price shows
-  on the plans page and at checkout.
+  A screen in the menu that isn't on your plan has a lock. Starter, Pro and Team say
+  "Full PathfinderPro comes with every Rallyroo plan". You see each
+  price before you buy.
 shots:
   - id: pfp.account-menu.open
   - id: pfp.account-menu.cyr
@@ -80,19 +81,19 @@ Check Your Rate for a team of loan officers.
 - Refi Radar shows a lock and says "Coming soon".
 - {{term:Full PathfinderPro}}, which is the Starter, Pro and Team plans, isn't sold here. Those plans say **Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link and no button.
 
-::figure{image="pfp.account-menu.open" caption="Your menu. A screen that isn't on your plan shows a lock."}
+::figure{image="pfp.account-menu.open" caption="Your menu. A screen in it that isn't on your plan has a lock."}
 
 ## See the prices
 
 :::step{title="Open the plans page" shot="pfp.upgrade.signature"}
 <!-- No goTo: the Compare plans link (rates/my-rates-simple/FullOnlyNote.tsx:13-17) and the plans page (/dashboard/upgrade) carry no data-guide key @ 1fc4004b. -->
-Open **My Rates** from the menu. At the bottom, press **Compare plans**. Your current plan is at the top. Below it is each plan and add-on you can add, with its price.
+Open **My Rates** from the menu. At the bottom, press **Compare plans**. Your current plan is at the top. Below it are the plans and add-ons you can add. Most show a price. For a plan under **Change your plan**, press **Switch to** to see the price before anything changes.
 :::
 
 :::callout{kind="good-to-know"}
 - Press an item with a lock to open a page about it, or the plans page.
 - Only your account's owner or an admin can change your plan. Anyone else sees a line that says so, in place of the buttons. On Check Your Rate Team, a loan officer asks the account owner.
-- The plans page and checkout show the price for paying monthly and for paying yearly.
+- Checkout shows the price for paying monthly and for paying yearly.
 :::
 
 :::callout{kind="troubleshooting"}

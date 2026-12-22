@@ -1,6 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 §4.1 H-15 (§2C Go Live, Ready to quote). Labels checked at PathfinderPro origin/main 3648dc36
 # (ApplyLinkField.tsx, ReadyTab.tsx, readiness.ts:289, editor-rules.ts:150-161).
+# Second read (328 amended), PathfinderPro 2c7e09bb: an http:// link is refused with the same words (signature-rules.ts:277-279).
 title: Add your apply-now link to Check Your Rate
 type: how-to
 topic: check-your-rate
@@ -8,7 +9,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Go Live**, find **Apply-now link** in the **Ready to quote** card. Type the link where borrowers apply with you and
   press **Save**. Your page uses it for borrowers who are ready to apply.
@@ -56,7 +57,7 @@ It says **Saved. Checking that it reached your page…**. When your page has it,
 
 :::callout{kind="troubleshooting"}
 ### It says "Use a web address like apply.yourcompany.com."
-Check the link has no spaces and has a dot in it, like apply.yourcompany.com.
+Check the link has no spaces and has a dot in it, like apply.yourcompany.com. If it starts with http://, take that part out. We add https:// for you.
 
 ### It says "Your apply-now link wasn't saved."
 Press **Try again**.

@@ -2,6 +2,7 @@
 # FACTS-PFP-HELP-261209 H-7 (§2A Screen 2, the list). Labels checked at PathfinderPro origin/main 3648dc36.
 # FACTS's title "Duplicate, rename or delete a signature" is refused by the how-to verb check (it reads "Duplicate,"
 # with the comma as the verb), so the title is reworded; the slug keeps FACTS's words.
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: signature/duplicate-name.ts:5-8, :31-46.
 title: Duplicate a signature, rename it or delete it
 type: how-to
 topic: email-signature
@@ -9,10 +10,10 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Email Signature**, press **⋯** on a signature to **Duplicate** or **Delete** it. A copy gets the same name with
-  a number, like "Jumbo 01". To rename one, open it with **Edit** and type in **Signature name**. Deleting one stops
+  the next number, like "Jumbo 01". To rename one, open it with **Edit** and type in **Signature name**. Deleting one stops
   emails that carry it from showing its photo, logo and rates.
 path: [Your name, Email Signature, ⋯]
 shots:
@@ -62,7 +63,7 @@ Read the question. Press **Delete** to delete it, or **Keep it** to stop.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A copy is named like the first one, plus a number. "Jumbo" becomes "Jumbo 01", then "Jumbo 02" and so on.
+- A copy is named like the first one, plus a number. "Jumbo" becomes "Jumbo 01". If the name already ends in a number, that number goes up: "Default 1" becomes "Default 02".
 - Any email that carries a deleted signature stops showing its photo, logo and rates.
 - The ★ **Copied to email** tag shows on a signature you have copied with **Copy signature**.
 :::

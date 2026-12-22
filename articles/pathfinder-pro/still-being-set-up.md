@@ -7,6 +7,7 @@
 # setup-not-finished.ts:13-14). Email Signature has no such check: signature-service.ts:483 answers "setting-up" with
 # SETTING_UP_MESSAGE for as long as Home Scout has no agent (api/signature/route.ts:26), and
 # email-signature/EmailSignatureScreen.tsx:306-310 shows only that line, with no Try again or Contact us.
+# Second read (328 amended), PathfinderPro 2c7e09bb: setup-steps.ts:122-124; hs-embed.ts:361.
 title: "\"Still being set up\""
 type: troubleshooting
 topic: account-settings
@@ -14,11 +15,10 @@ plans: [all]
 routes: [/dashboard/setup, /dashboard/setup/identity, /dashboard/rate-widget, /dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  We're finishing your account. There's nothing you need to do: check back in a few minutes. On Identity, Rate Widget
-  and Get started, 15 minutes after you bought it changes to "Your account didn't finish setting up": press Try again
-  or contact us. Email Signature keeps its message: reload it later, and if it stays, contact us.
+  We're finishing your account. There's nothing you need to do: check back in a few minutes. If it isn't
+  ready 15 minutes after you bought, the message changes to say it didn't finish setting up: press Try again or contact us. Email Signature keeps its message: reload it later, and if it stays, contact us.
 path: [Your name, Get Started]
 shots:
   - id: pfp.setup.still-setting-up
@@ -49,7 +49,7 @@ After a few minutes, reload the page. When it's ready, the page opens as usual.
 :::
 
 :::step{title="If it changes" shot="pfp.setup.still-setting-up"}
-On **Identity**, **Rate Widget** or **Get started**, if it isn't ready 15 minutes after you bought, the page says **Your account didn't finish setting up**. Then follow [[your-account-didnt-finish-setting-up]].
+If it isn't ready 15 minutes after you bought, **Your licensing and logo** and **Rate Widget** say **Your account didn't finish setting up**. On **Get started**, the step says **Didn't finish setting up. Open it to try again or contact us**. Then follow [[your-account-didnt-finish-setting-up]].
 :::
 
 :::step{title="If Email Signature still says it" goTo="/dashboard/email-signature" guide="section:email-signature"}

@@ -14,7 +14,7 @@ plans: [signature, rates]
 routes: [/dashboard/locked/check-your-rate, /dashboard/upgrade, /dashboard/check-your-rate]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Choose **Check Your Rate** in your menu. It shows a 🔒 on your plan. Press **Start your free 14-day trial**, then
   confirm. You get a free trial the first time you add it, and nothing is charged today. The trial is usually 14 days,

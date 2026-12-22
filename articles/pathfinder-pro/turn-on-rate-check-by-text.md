@@ -7,6 +7,7 @@
 # team business :547-553 ("Your team's business is already registered … You don't need to enter business details again");
 # no EIN question for Sole proprietorship / Branch of a brokerage :505-509, :579-581 (contract.ts:138); company pays
 # :454-464 (status-copy.ts:95 COMPANY_PAYS_SETUP_COPY) in place of the fee checkbox :465-485; Submit off until ticked :662.
+# Second read (328 amended), PathfinderPro 2c7e09bb: rate-check/step-status.ts:26-27, contract.ts:209, status-copy.ts:39-51, :200-214.
 title: Turn on Rate Check by Text so agents can text you for a rate
 type: how-to
 topic: check-your-rate
@@ -14,9 +15,9 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=text]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Real estate agents text RATE CHECK and the home's details to your number. They get your rate back in seconds. Turn it
+  Real estate agents text RATE CHECK and the home's details to your number. They get your rate back in seconds, or the text comes to you to answer. Turn it
   on in the **Rate Check by Text** step of your page editor. Texting setup is $29, one time.
 path: [Your name, Check Your Rate, Rate Check by Text]
 shots:
@@ -59,7 +60,7 @@ shortLink: rate-check-text
 - On a team whose business is already registered, you need none of this. The form says so.
 - Otherwise, have your business type and your EIN, if you have one. An EIN is your business's tax number from the IRS.
 - With an EIN: have your exact legal name, as printed on your IRS letter, and your website. The website must start with https:// and open without a login. Have the name and job title of the person who can sign for your business.
-- No EIN, or your business type is Sole proprietorship or Branch of a brokerage? Have a real US mobile number, not an internet phone number.
+- No EIN, or your business type is Sole proprietorship or Branch of a brokerage? Have a real US mobile number, not an internet phone number. An LLC must have an EIN.
 :::
 
 ## Steps
@@ -89,7 +90,7 @@ Press **Submit**. Your details go to the mobile carriers for review.
 :::
 
 :::step{title="Watch the status" shot="pfp.cyr.rate-check-status" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Come back to this step to see where it stands. It starts at **Sent to the carriers** and ends at **Live**, with your new number.
+Come back to this step to see where it stands. The words change as it moves along, from **We have your details** to **Sent to the carriers**. It ends at **Live**, with your new number.
 :::
 
 ## More about this

@@ -6,6 +6,8 @@
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 # Checked again at c83804f2 (prompt 328): the text to the officer: upgrade-sales/copy.ts:44, settings/AlertPhoneField.tsx:89-90; Check Your Rate quotes is a choice in the Any source filter (PipelineClient.tsx:679-695).
 # HA-1081 (audit 32): the list holds 200, newest first (lib/pipeline-quotes.ts:24, :163-166).
+# Second read (328 amended), PathfinderPro 2c7e09bb: check-your-rate f22c7230 details-handler.js:147, :230-257, :379-381;
+# PipelineQuotesPanel.tsx:117-140, :229; api/pipeline/quotes/route.ts:24-32.
 title: Find the borrowers who priced a loan on your page
 type: how-to
 topic: leads-pipeline
@@ -13,10 +15,11 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/pipeline?tab=quotes, /dashboard/pipeline]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   When a borrower asks for their quote details on your Check Your Rate page, they show in **Pipeline** under
-  **Quotes**, newest first. Each card shows how to reach them, the loan they priced and every rate they saw.
+  **Quotes**, newest first. Each card shows how to reach them, the loan they priced and the rates for the
+  loan type they chose.
 path: [Your name, Pipeline (Quotes), Quotes]
 shots:
   - id: pfp.pipeline.quotes
@@ -54,7 +57,7 @@ Press **Quotes**. Your newest quote is at the top. The tab lists your 200 most r
 :::
 
 :::step{title="Read the quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="section:test-quote"}
-Each card shows the borrower's name, email and phone, and when it came in. It shows the loan they priced: **Purpose**, **Loan amount**, **Down payment** and **Product**. Then it lists each rate they saw, with its **Rate**, **APR**, **Monthly payment**, **Monthly total**, and **Closing** or **Lender credit**.
+Each card shows the borrower's name, email and phone, and when it came in. It shows the loan they priced: **Purpose**, **Loan amount**, **Down payment** and **Product**. Then it lists the rates for the loan type they chose, each with its **Rate**, **APR**, **Monthly payment**, **Monthly total**, and **Closing** or **Lender credit**. A figure we don't have is left out.
 :::
 
 :::step{title="Reach out" shot="pfp.pipeline.quotes"}
@@ -65,7 +68,7 @@ Call, text or email the borrower with the details on the card.
 
 :::callout{kind="good-to-know"}
 - A borrower shows here once they give their name, email and phone to get their quote details.
-- The same quote never shows twice, even if it is sent again.
+- If a borrower asks again, you may see a second card for them.
 - You can get an email when a borrower asks for their details, and a text if your cell is saved in **Text alerts phone** (**Settings & Billing**, **My Profile** tab), but not every quote sends an alert, so check **Quotes** often.
 - Borrowers from your page also show under **In-Flight**. To see only them, choose **Check Your Rate quotes** in the **Any source** menu.
 :::
@@ -79,5 +82,5 @@ Call, text or email the borrower with the details on the card.
 No borrower has asked for their details yet. Share your page to get your first quote. See [[put-your-check-your-rate-page-live-and-share-it]].
 
 ### I don't see Open my page.
-That button shows only while your page is on. Switch **Page on** in **Check Your Rate**.
+That button shows only while you have no quotes yet and your main page is on. If you have no quotes, switch **Page on** for your main page in **Check Your Rate**.
 :::

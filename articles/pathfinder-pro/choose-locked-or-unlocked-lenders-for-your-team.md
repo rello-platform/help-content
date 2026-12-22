@@ -10,7 +10,7 @@ plans: [check-your-rate-team]
 routes: [/dashboard/rates]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **My Rates**, find **Lenders and pricing for your team**. Pick **Locked** so every loan officer uses the company's
   lenders and pricing. Pick **Unlocked** so each officer can change their own. New teams start Locked.

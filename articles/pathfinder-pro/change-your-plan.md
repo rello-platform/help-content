@@ -7,6 +7,8 @@
 # now when sent (:233-237), and only the confirm sends the change (:756-790) @ 1fc4004b.
 # HA-364 (R-51): with requiresConfirmation the terms box is not on the preview (components/gateway/PlanSwitchPanel.tsx:739-740)
 # but inside the Review and confirm dialog (:315-326, opened by :774); Confirm the change stays off until it is ticked (:336-339) @ 1fc4004b.
+# Second read (328 amended), PathfinderPro 2c7e09bb: UpgradeSalesPage.tsx:188-202, :668-675; Rello 9920c58f billing/switch/plan.ts:57-58, :418
+# (no switch during a plan's own trial).
 title: Change your plan
 type: how-to
 topic: plan-billing
@@ -14,7 +16,7 @@ plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/upgrade]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open the plans page and press **Switch to** the plan you want. You see the exact price, **Total** and **Due now**,
   before anything changes. Only your account's owner or an admin can change the plan.
@@ -44,7 +46,7 @@ Press **Upgrade** at the top of the screen. If you don't see it, open **My Rates
 :::
 
 :::step{title="Find the plan you want" shot="pfp.upgrade.signature"}
-Each plan you can move to has its own card, like **Rates** or **Email signature**. Other plans are under **Change your plan**, lower on the page.
+**Rates** and **Email signature** have their own cards if they aren't in your plan yet. Every other plan is under **Change your plan**, lower on the page.
 :::
 
 :::step{title="Add a discount code" shot="pfp.upgrade.plan-preview"}
@@ -75,6 +77,9 @@ Press **Switch to** and the plan's name again. If it shows **Review and confirm*
 :::callout{kind="troubleshooting"}
 ### It says only the owner or an admin can change the plan.
 Ask your account owner to change it.
+
+### It says "Your plan can't be changed yet."
+If your Check Your Rate plan is still in its free trial, you can change plans once it ends, or cancel the trial. Otherwise, read the line under the message.
 
 ### It says "Your plan is changing. Refresh in a moment."
 Your change is going through. Wait a moment, then reload the page.

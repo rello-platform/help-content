@@ -2,6 +2,9 @@
 # FACTS-PFP-HELP-261209 ★4 (§1.3, §1.4, §2B team card). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
 # Checked again at c83804f2 (prompt 328): owner ten steps, loan officer nine (setup-progress.ts:213-221).
+# Second read (328 amended), PathfinderPro 2c7e09bb: Set up Check Your Rate waits for Page on and the test quote for a quote
+# (setup-progress.ts:673-679).
+# A locked officer still has the sample borrower card (MyRatesSimple.tsx:137-145).
 title: Get started with Check Your Rate Team
 type: getting-started
 topic: check-your-rate
@@ -9,11 +12,11 @@ plans: [check-your-rate-team]
 routes: [/dashboard/setup, /dashboard/settings?tab=billing, /dashboard/rates, /dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Check Your Rate Team gives each of your loan officers their own Check Your Rate page, with your company's look and
   lenders. The owner has ten steps on **Get started**. Each loan officer has nine. Every step checks off by itself
-  once its details are saved.
+  once it's done.
 path: [Your name, Settings & Billing, People, Team login]
 shots:
   - id: pfp.get-started.cyr-team-owner
@@ -54,7 +57,7 @@ Open **My Rates**. Under **Lenders and pricing for your team**, choose **Locked*
 
 ## For your loan officers
 
-Each loan officer signs in and sees their own **Get started** list of nine steps. On **My Rates** they don't see **Add a lender** or **Your lenders**. They see **Your company's lenders**. If you chose **Locked**, there is nothing for them to change there. If you chose **Unlocked**, they can pick their own lenders and pay. Send them [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
+Each loan officer signs in and sees their own **Get started** list of nine steps. On **My Rates** they don't see **Add a lender** or **Your lenders**. They see **Your company's lenders**. If you chose **Locked**, there is nothing for them to change in that list. They still set their own sample borrower on the same page. If you chose **Unlocked**, they can pick their own lenders and pay. Send them [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
 
 ## More about this
 

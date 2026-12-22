@@ -11,6 +11,9 @@
 # words are R-51's exactly. HA-442 (R-55): Team texting setup at checkout: app/pricing/PricingClient.tsx:437-451
 # ("Texting setup, charged now", officers × companyPaidTextingSetup); amount $29 per number from R-43.
 # Checked again at c83804f2 (prompt 328): the five terms show for the add-on only (CyrAddOnOffer.tsx:113-131, PricingClient.tsx:416-427); the plans show the one trial line (pricing-rules.ts:417-425). Trial length: R-118.
+# Second read (328 amended), PathfinderPro 2c7e09bb: the plan trial is given at checkout, once (Rello 9920c58f plan-checkout-trial.ts:1-11;
+# switch/steps.ts:279); the first press opens the terms (CyrAddOnOffer.tsx:419-428); the company always pays the setup on Team
+# (login-add-on-keys.ts:57-59).
 title: "The Check Your Rate trial: dates, reminder and charges"
 type: explainer
 topic: plan-billing
@@ -18,7 +21,7 @@ plans: [check-your-rate, check-your-rate-team, signature, rates]
 routes: [/dashboard/upgrade, /dashboard/settings?tab=billing]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Check Your Rate starts with a free trial, usually 14 days. On Signature or Rates, you get it the first time you add
   Check Your Rate. We email you 4 days before it ends. Cancel through Billing Settings before it ends and you aren't charged.
@@ -36,10 +39,10 @@ shortLink: cyr-trial-dates
 
 ## When the trial starts
 
-- **On the Check Your Rate plans:** the trial starts when you buy the plan. Checkout shows "Free 14-day trial, then" and the price "a month" or "a year".
-- **On Signature or Rates:** you get a {{term:Free trial|free trial}} the first time you add Check Your Rate. On the plans page, press **Start your free 14-day trial**. "Your 14-day free trial starts today, and nothing is charged today. If your account doesn't have a card yet, we'll ask you to add one first."
+- **On the Check Your Rate plans:** the trial starts when you buy the plan at checkout, if you haven't had a Check Your Rate trial before. If you move to a Check Your Rate plan from another plan, there is no trial. You see what is **Due now** before you confirm. Checkout shows "Free 14-day trial, then" and the price "a month" or "a year".
+- **On Signature or Rates:** you get a {{term:Free trial|free trial}} the first time you add Check Your Rate. On the plans page, press **Start your free 14-day trial**. Read the terms, tick the box if there is one, and press **Start your free 14-day trial** again. The terms say: "Your 14-day free trial starts today, and nothing is charged today. If your account doesn't have a card yet, we'll ask you to add one first."
 
-After you add a card, you see: "Your card is saved and your free trial has started. Nothing is charged today."
+After you add a card, you see: "Your card is saved and your free trial has started. Nothing is charged today." If it says your free trial is starting, wait a minute, then press **Refresh**.
 
 Only your account's owner or an admin can start or turn off the trial. Anyone else sees: "Only your account's owner or an admin can start or turn off Check Your Rate." On Check Your Rate Team, a loan officer asks the account owner.
 
@@ -64,7 +67,7 @@ When you add Check Your Rate to Signature or Rates, the screen shows these terms
 ## Charges
 
 - Nothing is charged for Check Your Rate when the trial starts.
-- On {{plan:check-your-rate-team}}, if your company pays for texting, the one-time $29 texting setup for each loan officer's number is charged at checkout. Checkout shows it as "Texting setup, charged now".
+- On {{plan:check-your-rate-team}}, the one-time $29 texting setup for each loan officer's number is charged at checkout. Checkout shows it as "Texting setup, charged now".
 - When the trial ends, you are charged the price shown, plus tax, unless you cancelled. Then it renews until you cancel.
 - On Signature or Rates, Check Your Rate is billed on its own. Nothing on your plan changes.
 

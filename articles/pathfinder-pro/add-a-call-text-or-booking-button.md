@@ -9,7 +9,7 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Buttons**, give a button its words and a link. A button shows only when it has both. For a call button, type
   tel: and your number. For a text button, type sms: and your number. For a booking page, paste its web address.

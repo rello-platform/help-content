@@ -2,6 +2,8 @@
 # FACTS-PFP-HELP-261209 §4.4 T-6 (§2A Style, Known limits). Checked at PathfinderPro origin/main 1fc4004b:
 # ES/CopyPanel.tsx:95 (the Outlook known limit), ES/SignatureEditor.tsx:163-167, :1729 ("How the rate line shows":
 # Fade / Still row / Headline), signature-rules.ts:932-946 (the rate view is not a re-copy field).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: loans that don't fit are left off
+# (src/signature/render/rate-views.js:318-385).
 title: Outlook shows only one rate
 type: troubleshooting
 topic: email-signature
@@ -9,9 +11,9 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Desktop Outlook for Windows shows only the first rate of a fading rate line. To show every loan, choose **Still row**
+  Desktop Outlook for Windows shows only the first rate of a fading rate line. To show more than one loan, choose **Still row**
   under **How the rate line shows** on the Style step. You don't need to copy your signature again.
 path: [Your name, Email Signature, Style, How the rate line shows]
 shots:
@@ -43,14 +45,14 @@ Press the **Style** step. Scroll to **How the rate line shows**.
 :::
 
 :::step{title="Choose Still row" shot="pfp.email-signature.rate-view" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Still row**. It shows every loan side by side, with no motion. It saves by itself.
+Choose **Still row**. It shows your loans side by side, with no motion. If they don't all fit, the last ones are left off, so put the ones you most want seen first. It saves by itself.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - You don't need to copy your signature again. The change reaches emails you already set up.
-- **Headline** is the third choice: your first loan large, the others beside it.
+- **Headline** is the third choice: your first loan large. In many designs, only that one shows.
 - The choice applies in every mail app, not only Outlook.
 - For the other choices on the Style step, see [[create-and-design-your-email-signature]].
 :::

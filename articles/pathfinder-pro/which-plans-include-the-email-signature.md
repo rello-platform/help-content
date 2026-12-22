@@ -12,7 +12,7 @@ plans: [all]
 routes: [/dashboard/email-signature, /dashboard/upgrade]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   {{plan:signature}} and {{plan:rates}}. Check Your Rate and Check Your Rate Team don't include it. On those plans,
   your menu shows **Email Signature** with a lock.

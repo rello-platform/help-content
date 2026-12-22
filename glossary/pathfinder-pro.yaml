@@ -102,7 +102,7 @@ terms:
     meaning: "A rate line that shows one loan at a time, fading between them. Desktop Outlook for Windows shows only the first."
     seeAlso: outlook-shows-only-one-rate
   - term: Still row
-    meaning: "A rate line that shows every loan side by side, with no motion."
+    meaning: "A rate line that shows your loans side by side, with no motion, as many as fit."
     seeAlso: outlook-shows-only-one-rate
   # Added in wave 2a (H-1..H-11); FACTS §2A, §2B.
   - term: Rate line
@@ -155,7 +155,7 @@ terms:
     meaning: "Check Your Rate free for a time, usually 14 days. The screen shows the day it ends. Unless you cancel before then, you are charged."
     seeAlso: the-check-your-rate-trial-dates-reminder-and-charges
   - term: Plan ended
-    meaning: "The 30 days after your plan ends. You can sign in to download your data and see Billing."
+    meaning: "The 30 days after you cancel and your plan ends. You can sign in to download your data. A plan that ends for a missed payment has none."
     seeAlso: what-happens-when-your-plan-ends
   - term: Copy again
     meaning: "Paste your signature into your mail app again, after you change its words, colors, buttons, contact details or design."

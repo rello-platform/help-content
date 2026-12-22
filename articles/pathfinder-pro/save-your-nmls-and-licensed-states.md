@@ -7,6 +7,9 @@
 # HA-366 (R-51): the visible legend is "Licensed states" (settings/compliance/ComplianceSettingsForm.tsx:395 @ 1fc4004b);
 # "Licensed US states" is only the group's aria-label (:408).
 # Checked again at c83804f2 (prompt 328): the state wording follows State advertising disclosures (Home Scout IdentityEditorClient.tsx:764-790), not the licensed states.
+# Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb IdentityEditorClient.tsx:598-637.
+# Second read (328 amended), PathfinderPro 2c7e09bb: on a team, only the owner can change the company NMLS
+# (Home Scout 1faa1ddb IdentityEditorClient.tsx:437, :717-725).
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
@@ -14,7 +17,7 @@ plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings/compliance, /dashboard/setup/identity]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Get Started**, open **Add your Licensing Info and Logo** to save your NMLS numbers and logo. Then open **Confirm
   your licensed states**, type your **Individual NMLS ID**, tick your states and press **Save your licensing**.
@@ -56,7 +59,7 @@ shortLink: nmls
 ## Steps
 
 :::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Add your personal NMLS number, your company NMLS number and your logo, then save.
+Click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. Add your personal NMLS number, your company NMLS number and your logo, then press **Save changes**. On {{plan:check-your-rate-team}}, only the account owner can change the company NMLS number.
 :::
 
 :::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
@@ -79,7 +82,7 @@ Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 
 :::callout{kind="good-to-know"}
 - Quotes work in every state, whichever states you tick.
-- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**.
+- Illinois, Texas, New York, Utah and Idaho ask for extra wording in ads. Turn on each one you advertise in under **State advertising disclosures**, in **Add your Licensing Info and Logo**. Fill in anything its line says it needs, then press **Save changes**.
 - Your personal NMLS number is needed before your Check Your Rate page can go live.
 - The **Compliance** page also has **Company compliance settings**. Only the company's owner account can change them.
 :::

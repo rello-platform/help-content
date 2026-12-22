@@ -11,6 +11,7 @@
 # three invented clients (locked-preview-samples.ts:12, :63, :74, :85).
 # Adding it: extras/service.ts:527-529 refuses with availability.ts:29. No date and no feature promise beyond the page's own
 # value sentence (R-70).
+# Second read (328 amended), PathfinderPro 2c7e09bb: no button can add it (gateway/extras/service.ts:388-390; UpgradeSalesPage.tsx:486-497).
 title: Why does Refi Radar say Coming soon?
 type: faq
 topic: plan-billing
@@ -18,7 +19,7 @@ plans: [all]
 routes: [/dashboard/refi-radar, /dashboard/locked/refi-radar]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Refi Radar isn't on sale yet, so no plan can add it. Its menu item has a 🔒. It opens a page that says
   **Refi Radar is coming soon.** (with **Coming soon** where a button would be).
@@ -32,4 +33,4 @@ shortLink: faq-refi-radar
 - The page says what Refi Radar is for: "Upload your past clients and see which ones today's rates could help."
 - Under that is a preview with three made-up past clients. None of them are yours.
 - A link to Refi Radar opens this page too.
-- If you try to add Refi Radar, it says **Refi Radar is coming soon, so it can't be added yet. Nothing was changed.**
+- There is no button to add it yet. On the plans page, its card says **Coming soon**.

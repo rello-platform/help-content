@@ -7,6 +7,9 @@
 # out (FACTS marks the photo and logo INFERRED). Buttons: CopyPanel.tsx:518 ("Copy again" / "Copy signature").
 # HA-445 (R-55): the Add to Email route needs its own press: CopyPanel.tsx:518 ("Copy again" once copied, else "Copy signature").
 # Checked again at c83804f2 (prompt 328): colors, and a first photo or logo, are in the installed HTML too (the recorded host in signature/__tests__/fixtures), and the app shows no notice for them (signature-rules.ts:938-946).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: a photo or logo uploads only on Save in its window
+# (ImageUpload.tsx:295-318; rello-ui 2.69.0 ImageCropUpload.tsx:138-141).
+# signature-rules.ts:428-434, :953-960 (a first link, or a cleared one, needs a new copy).
 title: When to copy your signature again
 type: explainer
 topic: email-signature
@@ -14,7 +17,7 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your rates, the way the rate line shows, and your banner update by themselves in emails. Changing your words,
   colors, buttons, contact details or design needs a new copy. For most of these, the screen tells you: "Saved. Copy your
@@ -39,7 +42,7 @@ You don't need to copy again after you change:
 - your rates. They update on their own.
 - how the rate line shows: **Fade**, **Still row** or **Headline**.
 - anything in your banner: its words, color, link or dates.
-- the link of a social network that is already in your signature.
+- the link of a social network that already had a link in your signature.
 
 ## Changes that need a new copy
 
@@ -72,5 +75,5 @@ Open your mail app's signature settings. Replace the old signature with the new 
 
 :::callout{kind="good-to-know"}
 - A signature you have copied shows **Copied to email** on its row.
-- Every change saves by itself. There is no Save button in the editor.
+- Changes save by themselves. A new photo or logo saves when you press **Save** in its window.
 :::

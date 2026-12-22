@@ -6,6 +6,7 @@
 # R-47, Check Your Rate Team: lender-catalog/officer-lender-layer.ts:11-18 (new teams start Locked; only the owner edits
 # the company's lenders and pay; Unlocked changes are the officer's own), :47-57 (the Locked / Unlocked lines);
 # rates/my-rates-simple/MyRatesSimple.tsx:56-59 (showOwnerCards).
+# Second read (328 amended), PathfinderPro 2c7e09bb: a home equity line has none of the officer's pay (effective-rates.ts:2150-2191).
 title: Whose rates are these?
 type: faq
 topic: rates
@@ -13,9 +14,9 @@ plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Yours. They come from the wholesale lenders you turn on, priced for your sample borrower and with your pay. If none
+  Yours. They come from the wholesale lenders you turn on, priced for a sample borrower and, on most loans, with your pay. If none
   of your lenders prices a common loan type, My Rates shows **Market average** for it. That is never shown as your rate on your
   website.
 related:

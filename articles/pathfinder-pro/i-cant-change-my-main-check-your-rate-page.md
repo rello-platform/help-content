@@ -11,7 +11,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your main page can't be deleted, and you can't make another page your main page. It is the page at /check-your-rate/,
   and your texted quotes point to it. You can change its look and words, or switch it off.

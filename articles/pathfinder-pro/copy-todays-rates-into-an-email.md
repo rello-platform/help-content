@@ -9,7 +9,7 @@ plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **My Rates**, find **Today's rates** and press **Copy as email table**. It copies a table of each loan with its
   rate, APR, points and the lender it came from. Paste it into any email.

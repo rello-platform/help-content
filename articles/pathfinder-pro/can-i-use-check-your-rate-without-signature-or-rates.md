@@ -14,7 +14,7 @@ plans: [all]
 routes: [/dashboard/upgrade, /dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Yes. Check Your Rate is sold as a plan of its own. You can also add it to {{plan:signature}} or {{plan:rates}}.
 related:

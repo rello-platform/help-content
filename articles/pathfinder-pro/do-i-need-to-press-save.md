@@ -17,7 +17,7 @@ plans: [all]
 routes: [/dashboard/email-signature, /dashboard/check-your-rate, /dashboard/rates]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Not on Email Signature, which saves each change by itself. Most of the Check Your Rate page editor does too. But your
   web address, your apply-now link and an extra page's address each have their own **Save** button. So do other forms,

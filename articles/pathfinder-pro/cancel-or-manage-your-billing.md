@@ -5,6 +5,8 @@
 # "cards, invoices and cancelling" was kept in the first draft; HA-362 / R-51 replaced it: PFP opens the portal with only a
 # return address (settings/BillingTab.tsx:79-85), and no code we hold shows the portal's cancel setting, so the article says
 # only what the code holds (card, invoices) and R-51's cancel words, exactly.
+# Second read (328 amended), PathfinderPro 2c7e09bb: a plan that ends by nonpayment opens no 30 days
+# (Rello 9920c58f entitlements/export-window.ts:41-49, :175-190).
 title: Cancel or manage your billing
 type: how-to
 topic: plan-billing
@@ -12,7 +14,7 @@ plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings?tab=billing]
 audience: owner
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open **Settings & Billing** and the **Billing** tab. Press **Manage billing** to open your billing page, where you can
   update your card and see invoices. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it
@@ -59,13 +61,13 @@ When you are done, use the page's link back. You return to **Billing**.
 :::callout{kind="good-to-know"}
 - If you have Check Your Rate, **Billing** can show how many of your borrowers are on Rate Watch. They stop getting their rate emails when Check Your Rate ends.
 - To move to another plan instead, see [[change-your-plan]].
-- After your plan ends, you can sign in and download your data for 30 days.
+- After you cancel and your plan ends, you can sign in and download your data for 30 days. If your plan ends because a payment wasn't made, you don't get these 30 days, so download your data before then.
 - **Billing** also holds your extras, your people and the button to download your data.
 :::
 
 :::callout{kind="troubleshooting"}
 ### I don't see Manage billing.
-Only your account's owner or an admin sees it. If you see a line about your account's owner, ask them.
+Only your account's owner or an admin sees it. If you see a line about your account's owner, ask them. If you are the owner and don't see it, reload the page. If it's still missing, contact us.
 
 ### It says "Could not open the billing portal. Please try again."
 Press **Manage billing** again. If it still fails, contact us.

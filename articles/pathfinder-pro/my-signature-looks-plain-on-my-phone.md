@@ -10,7 +10,7 @@ plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   The Gmail phone app sends signatures as plain text, so your photo, logo and rates don't show. Set up your signature in
   Gmail on a computer instead, and pick it for new emails and replies.

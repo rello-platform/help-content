@@ -8,7 +8,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On your list of pages, press **+ New page**, or press **⋯** and **Duplicate** on a page you have. A new page starts off,
   with no address. Give it a **Page address** on **Go Live**, then switch **Page on**.

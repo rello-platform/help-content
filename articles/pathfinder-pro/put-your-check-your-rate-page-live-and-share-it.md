@@ -11,7 +11,7 @@ plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/setup/identity]
 audience: everyone
 lastChecked: "2026-12-22"
-checkedAt: "c83804f2"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Go Live**, pick your web address and press **Save**. Then switch **Page on**. Only your personal NMLS is
   required. Share your page with **Copy link**, the QR code, or the code for your website.

@@ -59,7 +59,7 @@ A new team starts **Locked**. In both, only the owner changes the company's lend
 Loan officers see **Your company's lenders** on **My Rates**.
 
 - **When Locked:** "Your company owner has locked lenders and pricing, so you use the company's settings."
-- **When Unlocked:** they can press **Use this lender**, **Stop using**, **Set my own pay** and **My adjustments**. "These are your own adjustments. They change only your quotes." **Use company settings** puts a lender back to the company's.
+- **When Unlocked:** they can press **Use this lender**, **Stop using**, **Set my own pay** and **My adjustments**. "These are your own adjustments. They change only your quotes." **Use company settings** puts a lender back to the company's. See [[set-your-own-price-adjustments-on-a-team]].
 
 If the owner locks again, each officer's own changes are kept but not used. Unlocking brings them back.
 

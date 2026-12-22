@@ -21,7 +21,26 @@ path: [Your name, Email Signature, Edit, Add to Email, Copy signature]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.add-to-email
-video: coming-soon
+video:
+  src: add-your-signature-to-gmail-outlook-or-apple-mail.mp4
+  captions: add-your-signature-to-gmail-outlook-or-apple-mail.vtt
+  poster: add-your-signature-to-gmail-outlook-or-apple-mail.webp
+  chapters:
+    - id: open-your-signature
+      title: "Open your signature"
+      startSeconds: 0
+    - id: copy-it
+      title: "Copy it"
+      startSeconds: 18
+    - id: paste-it-into-gmail
+      title: "Paste it into Gmail"
+      startSeconds: 40
+    - id: or-paste-it-into-outlook
+      title: "Or paste it into Outlook"
+      startSeconds: 70
+    - id: or-paste-it-into-apple-mail
+      title: "Or paste it into Apple Mail"
+      startSeconds: 96
 related:
   - get-started-with-signature
   - get-started-with-rates

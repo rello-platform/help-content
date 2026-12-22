@@ -24,6 +24,7 @@ import { basename, join } from "node:path";
 import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
+import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
 import { checkBase, Codec, frameSelector, LOCAL_COPIES, masksPainted, openFencedPage, paintMasks, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 
@@ -241,6 +242,22 @@ function inlineText(c: HelpInline[]): string {
 }
 
 /**
+ * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
+ * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
+ */
+function sentencesOf(text: string): string[] {
+  const out: string[] = [];
+  let quoteOpen = false;
+  for (const part of text.split(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/)) {
+    if (part === "") continue;
+    if (quoteOpen) out[out.length - 1] += ` ${part}`;
+    else out.push(part);
+    if ((part.match(/["“”]/g) ?? []).length % 2 === 1) quoteOpen = !quoteOpen;
+  }
+  return out;
+}
+
+/**
  * Each step of the article, or (R-113) of one `##` section of it: its title, and its body as sentences (pictures left
  * out). null when the article has no section with that id.
  */
@@ -248,16 +265,14 @@ export function stepWords(article: { body: HelpBlock[] }, section?: string): { t
   const body = sectionBody(article.body, section);
   if (body === null) return null;
   const out: { title: string; sentences: string[] }[] = [];
-  for (const block of body) {
-    if (block.t !== "steps") continue;
+  for (const block of stepBlocks(body)) {
     for (const s of block.items) {
       const text = s.body
         .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
-      const sentences = text === "" ? [] : text.split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).map((x) => x.trim()).filter(Boolean);
-      out.push({ title: s.title, sentences });
+      out.push({ title: s.title, sentences: sentencesOf(text) });
     }
   }
   return out;

@@ -30,6 +30,7 @@ import { stableStringify } from "./json.js";
 import { compileBody, compileInlineText, fold, substPlain, type BuildRule, type CompileContext } from "./markdown.js";
 import { READING, readingScore, wordsIn, type ProseUnit } from "./reading.js";
 import { buildSearch } from "./search.js";
+import { stepBlocks } from "./steps.js";
 
 export interface BuildIssue {
   file: string;
@@ -131,17 +132,20 @@ export function stepSections(body: HelpBlock[]): string[] {
   const out: string[] = [];
   for (const b of body) {
     if (b.t !== "h2") continue;
-    if (sectionBody(body, b.id)?.some((x) => x.t === "steps" && x.items.length > 0)) out.push(b.id);
+    if (stepBlocks(sectionBody(body, b.id) ?? []).some((x) => x.items.length > 0)) out.push(b.id);
   }
   return out;
 }
 
 export function transcriptOf(body: HelpBlock[]): HelpBlock[] {
   const out: HelpBlock[] = [];
-  for (const block of body) {
-    if (block.t !== "steps") continue;
-    block.items.forEach((s, i) => {
-      out.push({ t: "p", c: [{ t: "strong", c: [{ t: "text", v: `${i + 1}. ${s.title}` }] }] });
+  let n = 0;
+  for (const block of stepBlocks(body)) {
+    // Groups under `###` headings count on, as the page and the captions number them; a top-level block starts at 1.
+    if (body.includes(block)) n = 0;
+    block.items.forEach((s) => {
+      n += 1;
+      out.push({ t: "p", c: [{ t: "strong", c: [{ t: "text", v: `${n}. ${s.title}` }] }] });
       out.push(...s.body.filter((b) => b.t !== "figure"));
     });
   }
@@ -264,7 +268,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
         const chapters = fm.video.chapters.map((c, i) => ({ id: c.id, title: emit(c.title, la.file, `video.chapters[${i}].title`), startSeconds: c.startSeconds }));
         if (covered === null) {
           issues.push({ file: la.file, line: null, path: "video.section", rule: "schema", message: `the video's section "${section ?? ""}" is not a section of this article; ${named}` });
-        } else if (section !== undefined && !covered.some((b) => b.t === "steps" && b.items.length > 0)) {
+        } else if (section !== undefined && !stepBlocks(covered).some((b) => b.items.length > 0)) {
           issues.push({ file: la.file, line: null, path: "video.section", rule: "schema", message: `the video's section "${section ?? ""}" holds no steps; ${named}` });
         } else video = {
           status: "ready",

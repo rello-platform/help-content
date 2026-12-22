@@ -13,11 +13,12 @@ topic: check-your-rate
 plans: [signature, rates]
 routes: [/dashboard/locked/check-your-rate, /dashboard/upgrade, /dashboard/check-your-rate]
 audience: owner
-lastChecked: "2026-12-17"
-checkedAt: "f0c767c0"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Choose **Check Your Rate** in your menu. It shows a 🔒 on your plan. Press **Start your free 14-day trial**, then
-  confirm. You get a free 14-day trial the first time you add it, and nothing is charged today.
+  confirm. You get a free trial the first time you add it, and nothing is charged today. The trial is usually 14 days,
+  and the screen shows the day it ends.
 path: [Your name, Check Your Rate, Start your free 14-day trial]
 shots:
   - id: pfp.locked.check-your-rate
@@ -90,7 +91,7 @@ Choose **Check Your Rate** in your menu again. It opens now. See [[put-your-chec
 ## More about this
 
 :::callout{kind="good-to-know"}
-- You get a free 14-day trial the first time you add Check Your Rate. After that, the button reads **Add Check Your Rate**.
+- You get a free trial the first time you add Check Your Rate. The trial is usually 14 days, and the screen shows the day it ends. After that, the button reads **Add Check Your Rate**.
 - The card shows the price after the trial.
 - We email you a reminder at least 3 days before your trial ends.
 - Check Your Rate is billed on its own, so nothing on your plan changes.

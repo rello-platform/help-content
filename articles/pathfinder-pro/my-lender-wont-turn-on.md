@@ -5,17 +5,20 @@
 # and the name is not a button then (LenderChips.tsx:224, :245, :283-292); the save button reads "Save and turn on" for
 # an off lender, "Save compensation" for one already on (CompStructureEditor.tsx:83, :417-420). R-44: on Check Your Rate Team only the owner sees Your lenders and Add a lender; a member
 # sees "Your company's lenders" (section:lenders renders for both).
+# Second read (328 amended), PathfinderPro 2c7e09bb: LenderChips.tsx:225-235, :249-250, :294 (lines, and a click closes an open form);
+# an officer on an Unlocked team needs only pay (api/lenders/team/[catalogLenderId]/route.ts:106-119).
 title: My lender won't turn on
 type: troubleshooting
 topic: rates
 plans: [all]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  A lender turns on only when two things are saved: your pay for that lender and a complete sample borrower. The line
-  under the lender's name tells you which one is missing. Fix that, then press **Save and turn on**.
+  On your own plan, or as a team's owner, a lender turns on only when two things are saved: your pay for that lender
+  and a complete sample borrower. The line under the lender's name tells you which one is missing. Fix that, then press
+  **Save and turn on**.
 path: [Your name, My Rates, Your lenders]
 shots:
   - id: pfp.my-rates.lenders
@@ -34,7 +37,7 @@ shortLink: fix-lender-on
 
 ## What you see
 
-Under **Your lenders**, a lender stays off. The line under its name says one of these:
+Under **Your lenders**, a lender stays off. The line under its name says one of these, or only **Off** when nothing is missing:
 
 - **Set your comp to turn it on**, or **Off · set your pay to turn it on**
 - **Fill in the borrower below to turn this lender on**
@@ -62,7 +65,7 @@ If it asks for the borrower, scroll to **Set Your Default Assumptions**. Fill in
 :::
 
 :::step{title="Turn it on" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Back under **Your lenders**, click the lender's name and press **Save and turn on**.
+Back under **Your lenders**, press **Save and turn on** in the lender's pay form. If the form is closed, press the lender's name to open it.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -84,7 +87,7 @@ Press **Use again**, or **Use this lender** for one your company doesn't use. If
 :::callout{kind="good-to-know"}
 - Debt-to-income (DTI) isn't needed to turn a lender on.
 - Turning on more lenders gives your rates more chances to compete. It doesn't promise a lower rate.
-- On a team, your own changes affect only your quotes.
+- On a team, a loan officer's own changes affect only that officer's quotes. The owner's changes are for the whole company.
 - Is your lender missing from the list? See [[ask-us-to-add-a-lender]].
 :::
 

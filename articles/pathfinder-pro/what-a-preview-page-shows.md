@@ -16,6 +16,7 @@
 # Detail pages (events/[eventId], loan-programs/[slug], exports/[id]) send a preview back to the list before any read
 # (events/[eventId]/page.tsx:20, loan-programs/[slug]/page.tsx:151, exports/[id]/page.tsx:18).
 # Team member (R-47): billing-owner-lines.ts:19 ("Only your account's owner or an admin can change your plan."). No price (R-43).
+# Second read (328 amended), PathfinderPro 2c7e09bb: previews read the officer's live rates (gateway/preview/preview-fetch.ts:7-13, :36-42).
 title: What a preview page shows
 type: explainer
 topic: plan-billing
@@ -35,10 +36,10 @@ routes:
   - /dashboard/exports
   - /dashboard/exports/[id]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "4841c1d5"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Some tools open as a preview: the real screen, filled with sample data. The banner at the top says the tool is part
+  Some tools open as a preview: the real screen, with a made-up borrower. The banner at the top says the tool is part
   of Full PathfinderPro, which isn't in your plan. Where a button would be, it says
   **Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link.
 related:
@@ -50,7 +51,7 @@ shortLink: preview
 ## What you see
 
 - A banner at the top says the tool is part of Full PathfinderPro. It ends with **Below is a preview.**
-- Under the banner is the tool itself, filled with sample data. None of it is yours.
+- Under the banner is the tool itself, with a made-up borrower. On some, like MLO Phone Call Workstation and Quick Quote, the rates are live from your own lenders.
 - You can look around. Nothing you do on a preview is saved or sent.
 - On some previews, when you try to change something, a line says **Start your trial to price your own borrower**.
 

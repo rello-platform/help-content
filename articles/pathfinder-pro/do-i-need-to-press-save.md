@@ -9,17 +9,19 @@
 # and PageAddressField.tsx:127 ("Save", the web address), check-your-rate/ApplyLinkField.tsx:161-163 ("Save", apply-now link).
 # R-47: a Check Your Rate Team member's sample borrower saves to their own login (MyRatesSimple.tsx:56-59: only the
 # lender cards are the owner's).
+# HA-1077 (audit 32): the three drafts in the page editor, AddressBox.tsx:176, ApplyLinkField.tsx:161, PageAddressField.tsx:113.
 title: Do I need to press Save?
 type: faq
 topic: account-settings
 plans: [all]
 routes: [/dashboard/email-signature, /dashboard/check-your-rate, /dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Not on Email Signature or in the Check Your Rate page editor. They save each change by themselves. Forms with their
-  own button, like **Save borrower** on My Rates and **Save your licensing**, save only when you press it.
+  Not on Email Signature, except for a photo or logo: press **Save** in its window. Most of the Check Your Rate page
+  editor saves by itself too. But your web address, your apply-now link and an extra page's address each have their
+  own **Save** button. So do other forms, like **Save borrower** on My Rates.
 related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates
@@ -29,6 +31,6 @@ shortLink: faq-save
 
 ## More
 
-- On Email Signature, the top of the editor says **All changes saved** once your change is in. See [[create-and-design-your-email-signature]].
-- In the Check Your Rate page editor, your web address and your **Apply-now link** each have their own **Save** button.
+- On Email Signature, the top of the editor says **All changes saved** once your change is in. A new photo or logo is lost if you close its window without pressing **Save**. See [[create-and-design-your-email-signature]].
+- In the Check Your Rate page editor, press **Save** after you type a web address, an **Apply-now link** or an extra page's address. If you leave without pressing it, the change is lost.
 - On Check Your Rate Team, a loan officer saves their own sample borrower the same way.

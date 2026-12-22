@@ -11,8 +11,8 @@ topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Lender not in the list? On **My Rates**, under **Add a lender**, press **Request a lender**. Tell us the lender's
   name and where its rate sheets come from, then press **Send request**. Sending a request costs nothing today. Track it

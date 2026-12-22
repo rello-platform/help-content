@@ -8,18 +8,19 @@
 # is the live pricing page's line, not PathfinderPro's, so it is not repeated here (→ KA).
 # Team member (R-47): page-off ends Rate Watch for that agent only (api/check-your-rate/route.ts:558-565, armCyrRateWatchEndAgent
 # with session.agentId); cancel is owner/admin (gateway/billing-owner-lines.ts:18, 22; settings/BillingTab.tsx:152-157).
+# Second read (328 amended), PathfinderPro 2c7e09bb: the count is the whole company's (rate-watch-warning.ts:28-41; Home Scout 1faa1ddb cyr-end.ts:145-167).
 title: "Rate Watch: what your borrowers get"
 type: explainer
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/settings?tab=billing]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Rate Watch sends your borrowers emails about their rate, so they keep coming back to you. It comes with Check Your
-  Rate. It stops when Check Your Rate ends, or when you switch your main page off. Billing shows how many of your
-  borrowers are on it.
+  Rate. It stops when Check Your Rate ends, or when you switch your main page off. Billing shows how many borrowers
+  are on it. On a team, that counts the whole company's borrowers.
 shots:
   - id: pfp.settings.rate-watch
   - id: pfp.cyr.page-on
@@ -49,6 +50,7 @@ Rate Watch ends for your borrowers when:
 
 Open **Settings & Billing** from the menu. Near **Manage billing**, the **Billing** tab says how many of your borrowers are on Rate Watch right now. Then it says: "They stop getting their rate emails when Check Your Rate ends."
 
+- On Check Your Rate Team, the number counts every loan officer's borrowers, not only yours.
 - If the number can't be read, the line has no number.
 - The line only tells you. It never stops you from changing your plan.
 - Only your account's owner or an admin can cancel Check Your Rate. On a team, loan officers see the line but can't cancel.

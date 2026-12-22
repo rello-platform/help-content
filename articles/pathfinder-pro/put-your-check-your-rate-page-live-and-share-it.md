@@ -3,14 +3,15 @@
 # 3648dc36. plans: the two Check Your Rate plans; Signature and Rates get it only with the add-on, said in the text
 # (so the "Part of …" line still shows for a Signature or Rates reader without it, R-20 item 2).
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Checked again at c83804f2 (prompt 328): the personal NMLS is a Ready to quote row (readiness.ts:213); own Save buttons: AddressBox.tsx:180, ApplyLinkField.tsx:162, PageAddressField.tsx:127. Trial length: R-118.
 title: Put your Check Your Rate page live and share it
 type: how-to
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/setup/identity]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Go Live**, pick your web address and press **Save**. Then switch **Page on**. Only your personal NMLS is
   required. Share your page with **Copy link**, the QR code, or the code for your website.
@@ -32,7 +33,7 @@ shortLink: cyr-live
 :::callout{kind="before-you-start"}
 - Save your personal NMLS number. Your page can't go live without it.
 - Turn on at least one lender, so your page has rates to show. See [[turn-on-your-lenders-and-set-how-youre-paid]].
-- On the {{plan:signature}} or {{plan:rates}} plan, add Check Your Rate first. It has a free 14-day trial the first time you add it.
+- On the {{plan:signature}} or {{plan:rates}} plan, add Check Your Rate first. You get a free trial the first time you add it. The trial is usually 14 days, and the screen shows the day it ends.
 :::
 
 ## Steps
@@ -63,8 +64,8 @@ Under **Share it**, pick one. Press **Copy link** to text or email your page. Pr
 - Pick your web address with care. If you change it later, links you already shared stop working.
 - Your address looks like yourname.pathfinder-pro.app/check-your-rate/.
 - Changes reach your live page in about a minute.
-- The **Ready to quote** list on **Go Live** is there to help. Nothing on it stops your page from going live. Quotes work in every state; your license numbers only choose which state disclosure shows.
-- Every change saves as you go. There is no Save button in the editor, except for your web address.
+- The **Ready to quote** list on **Go Live** shows what is still missing. Your personal NMLS is the only thing on it that can stop your page from going live. Quotes work in every state.
+- Most changes save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
 :::
 
 :::callout{kind="tip"}

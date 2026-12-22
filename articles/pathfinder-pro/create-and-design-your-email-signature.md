@@ -1,17 +1,20 @@
 ---
 # FACTS-PFP-HELP-261209 H-1 (§2A). Labels checked at PathfinderPro origin/main 3648dc36.
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: a photo or logo uploads only on Save in its window
+# (ImageUpload.tsx:295-318; rello-ui 2.69.0 ImageCropUpload.tsx:138-141).
 title: Create and design your email signature
 type: how-to
 topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open **Email Signature** and press **New signature**. It starts with your profile, your loans and design 01. Work
-  through the six steps: Design, Style, Buttons, Wording, Banner and Add to Email. Every change saves on its own, so
-  there is no Save button.
+  through the six steps: Design, Style, Buttons, Wording, Banner and Add to Email. Changes save on their own. A new
+  photo or logo saves when you press **Save** in its window.
 path: [Your name, Email Signature, New signature]
 shots:
   - id: pfp.email-signature.page
@@ -51,7 +54,7 @@ On **Design**, press one of the ten tiles, 01 to 10. The one you chose says **Se
 :::
 
 :::step{title="Add your photo and logo" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Style**. Under **Headshot**, press **Choose an image** and pick a square photo. Your **Logo** starts from your settings. Press **Change image** to use a different one.
+Press **Next: Style**. Under **Headshot**, press **Choose an image** and pick a square photo. Move it into place, then press **Save**. Your **Logo** starts from your settings. To use a different one, press **Change image**, pick it and press **Save**.
 :::
 
 :::step{title="Pick your colors" shot="pfp.email-signature.style-colors" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -75,17 +78,17 @@ Press **Next: Banner**. A banner is a short note at the bottom of your signature
 :::
 
 :::step{title="Copy it into your email" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Add to Email**, then press **Copy signature**. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Press **Next: Add to Email**, then press **Copy signature**, or **Copy again** if you've copied it before. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- There is no Save button. A change saves on its own a moment after you stop typing. The top of the editor says **All changes saved**.
+- A change saves on its own a moment after you stop typing. A new photo or logo saves when you press **Save** in its window. The top of the editor says **All changes saved**.
 - The **Preview** shows your signature as you work. On a small screen it sits below the settings.
 - Your rates update on their own. If your rates go more than 4 days without an update, the rate line hides until they're current again.
 - Your NMLS numbers always come from your settings. You can't change them in the signature.
-- Changed your design, buttons, wording, address or job title after you copied your signature? Copy it again and paste it into your mail app. Your rates, loans and banner change by themselves.
+- Changed your design, colors, buttons, wording, address or job title after you copied your signature? Copy it again and paste it into your mail app. Do the same when you add a photo or logo for the first time. Your rates, loans and banner change by themselves.
 - On the {{plan:check-your-rate}} plan on its own, **Email Signature** shows a lock. It comes with the {{plan:signature}} and {{plan:rates}} plans.
 :::
 

@@ -8,8 +8,8 @@ topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Like the signature you use now? Send us a screenshot of it. We rebuild it as your own design, with your live rates
   added, and it shows up in your designs. It is a one-time charge, and the price shows on the **Match my design** card.

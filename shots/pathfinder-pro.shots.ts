@@ -153,24 +153,24 @@ export default {
       persona: "cyr",
       path: "/dashboard/setup",
       steps: [],
-      alt: "PathfinderPro's Get started page on the Check Your Rate plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
+      alt: "PathfinderPro's Get started page on the Check Your Rate plan. The Get set up card lists nine steps, each with a circle that checks off by itself.",
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1486 px tall at 390 wide; the runner adds 80 px of headroom.
-      height: { phone: 1570 },
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the runner adds 80 px of headroom. Prompt 328: nine steps since Enter your closing costs joined.
+      height: { desktop: 1200, phone: 1720 },
     },
     {
       id: "pfp.get-started.cyr-team-owner",
       persona: "cyrTeamOwner",
       path: "/dashboard/setup",
       steps: [],
-      alt: "PathfinderPro's Get started page on the Check Your Rate Team plan. The Get set up card lists nine, ending with Invite your loan officers, steps, each with a circle that checks off by itself.",
+      alt: "PathfinderPro's Get started page on the Check Your Rate Team plan. The Get set up card lists ten steps, ending with Invite your loan officers, each with a circle that checks off by itself.",
       markers: [{ n: 1, kind: "box", target: "[data-help='get-started-list']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1631 px tall at 390 wide; the runner adds 80 px of headroom.
-      height: { desktop: 1200, phone: 1720 },
+      // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the runner adds 80 px of headroom. Prompt 328: ten steps since Enter your closing costs joined.
+      height: { desktop: 1300, phone: 1870 },
     },
     {
       id: "pfp.my-rates.lenders",

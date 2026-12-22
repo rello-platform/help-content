@@ -4,17 +4,19 @@
 # Check Your Rate alone → no figure), signature/public-signature-read.ts:12-26 (the account's shared rate source; unset →
 # blank line), MRS/board2-shared.tsx:61-80 (freshness words). The 4-day blanking happens in the signature service
 # (FACTS INFERRED), so this article quotes only the screen's own sentence.
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: quotes.js:16, :122; pipeline.js:44-67; platform-lender-fetch.ts:229;
+# board2-shared.tsx:63-82; route-map.ts:643-648 (the Billing tab doesn't say if a plan is active).
 title: The rate line disappeared from my signature
 type: troubleshooting
 topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature, /dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your signature hides its rate line when your rates go more than 4 days without an update, or when your plan has
-  ended. It comes back by itself once your rates are current. Check your lenders on My Rates, then your plan in Billing.
+  ended. It comes back by itself once your rates are current. Check your lenders on My Rates, then your plan.
 path: [Your name, My Rates, Your lenders]
 shots:
   - id: pfp.email-signature.page
@@ -42,7 +44,7 @@ Your emails still show your signature, but the line with your rates is gone.
 ## Fix it
 
 :::step{title="Check your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under each lender. **Late** or an old **Last sheet** date means that lender's rates are old.
+Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under each lender. An old **Last sheet** date means that lender's rates are old.
 :::
 
 :::step{title="Get current rates" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
@@ -50,7 +52,7 @@ Turn on another lender whose sheets are current. If no lender is on, see [[my-le
 :::
 
 :::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Choose **Settings & Billing** in your menu and press the **Billing** tab. Check your plan is still active. See [[cancel-or-manage-your-billing]].
+If you see a page that says **Your plan has ended**, or **Resubscribe** in your menu, your plan has ended. See [[what-happens-when-your-plan-ends]].
 :::
 
 :::step{title="Look at your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -61,11 +63,11 @@ Open **Email Signature** and check the preview. When your rates are current, the
 
 :::callout{kind="good-to-know"}
 - Keep at least one loan in your rate line. See [[choose-which-loans-show-in-your-signature]].
-- Rates refresh on their own each morning.
-- **Late** is a warning only. A sheet counts as current for up to 7 days.
+- Your rates update on their own when a lender's new sheet comes in, during the day.
+- A sheet can price your rates in {{app}} for up to 7 days, but your signature hides its rate line after 4.
 :::
 
 :::callout{kind="troubleshooting"}
 ### My lenders are on and current, and the line is still gone.
-Wait a few minutes. Gmail keeps a copy of images for a few minutes, so a change can take a little while to show. If it is still gone the next day, contact us.
+Wait a few minutes. Gmail keeps a copy of images for a few minutes, so a change can take a little while to show. Then check the loans you picked on **Style**. A loan none of your lenders prices is left out. If none of them has a rate, the line is blank. If it is still gone the next day, contact us.
 :::

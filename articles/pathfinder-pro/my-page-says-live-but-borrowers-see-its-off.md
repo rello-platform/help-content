@@ -4,18 +4,21 @@
 # api/public/check-your-rate/site/route.ts:76,94 (60 s cache); CYR/CheckYourRateEditor.tsx:25 ("Not gated on payment"):
 # the editor shows no warning when the add-on or plan stops the page (product gap, listed for the KA; no control is
 # promised here); settings/BillingTab.tsx:152-157 (owner or admin manages billing); editor-pages.ts (each page has its own Page on and address); page-address.ts:25-38 (old links stop).
+# Second read (328 amended), PathfinderPro 2c7e09bb: the Billing tab doesn't say if a plan or add-on is on; the menu does
+# (BillingTab.tsx:150-173; route-map.ts:421-424, :613-648); an old address answers Page not found (check-your-rate f22c7230 hosted.js:153).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: PlanRouteGuard.tsx:35-40.
 title: My page says Live but borrowers see it's off
 type: troubleshooting
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/settings?tab=billing]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Changes take about a minute to reach your live page, so wait and reload. Then check the borrower has the right
-  page's link, and that your plan or Check Your Rate add-on is active in Billing. The editor's Live badge doesn't check
-  your plan.
+  page's link, then look at your menu. A 🔒 beside **Check Your Rate**, or the word **Resubscribe**, means your plan or add-on isn't on. The
+  editor's Live badge doesn't check your plan.
 path: [Your name, Check Your Rate, Edit]
 shots:
   - id: pfp.cyr.pages-list
@@ -33,7 +36,7 @@ shortLink: cyr-live-but-off
 
 ## What you see
 
-Your editor shows **Live**, but a borrower who opens your link sees that your page is off.
+Your editor shows **Live**, but a borrower who opens your link sees that your page is off, or that it can't be found.
 
 ## Likely causes, in order
 
@@ -54,7 +57,7 @@ Click your name in the top right corner and choose **Check Your Rate**. On your 
 :::
 
 :::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Choose **Settings & Billing** in your menu and press the **Billing** tab. Check that your plan, or your Check Your Rate add-on, is active. [[cancel-or-manage-your-billing]] shows where to look. If it isn't active, contact us.
+Click your name in the top right corner and look at your menu. A 🔒 beside **Check Your Rate** means it isn't on for your account. **Resubscribe**, or a page that says **Your plan has ended**, means your plan has ended. If you see any of these, contact us.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -66,7 +69,7 @@ Only your account's owner or an admin manages billing. If waiting a minute and c
 ## More about this
 
 :::callout{kind="good-to-know"}
-- The editor doesn't warn you when your plan or add-on stops your page. Check **Billing** if borrowers say it's off.
+- If your Check Your Rate add-on is off, the editor doesn't open. If your plan has ended, the editor may still open and say **Live**. Look for **Resubscribe** in your menu.
 - Turning your main page off also stops your borrowers' Rate Watch emails.
 - On {{plan:signature}} or {{plan:rates}}, your page needs the Check Your Rate add-on. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
 :::

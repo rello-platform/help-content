@@ -1,17 +1,26 @@
 ---
 # FACTS-PFP-HELP-261209 ★2 (§1.3, §1.4). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Checked again at c83804f2 (prompt 328): eight steps, eleven with Check Your Rate added (setup-progress.ts:205-212). Lenders need a saved sample borrower (lender-activation-gate.ts:33-83). The website step reads a saved widget (setup-progress.ts:519-533).
+# HA-1080 (audit 32): Match all to Default only opens the warning; Proceed copies (RateTypeCoverageSection.tsx:242-275, :448-475).
+# Second read (328 amended), PathfinderPro 2c7e09bb: Set up Check Your Rate waits for Page on and the test quote for a quote
+# (setup-progress.ts:673-679).
+# An empty box saves a blank row that isn't used (AssumptionsForm.tsx:94-95, :190-209; rate-assumption-coverage.ts:73-81).
+# Second read (328 amended), PathfinderPro 2c7e09bb: a loan type the default doesn't fit keeps the step open
+# (rate-assumption-coverage.ts:73-120); a new lender's pay form is already open (LenderChips.tsx:229, :250).
+# Home Scout 1faa1ddb rate-widget-points.ts:6-9, :27.
 title: Get started with Rates
 type: getting-started
 topic: rates
 plans: [rates]
 routes: [/dashboard/setup, /dashboard/scenarios]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Rates puts your live rates on your website and in your email signature. After you buy, you land on **Get started**.
-  It lists eight steps, and each one checks off by itself once its details are saved. Do them in any order.
+  It lists eight steps, and each one checks off by itself once it's done. Save your
+  sample borrower before you turn on a lender.
 path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.rates
@@ -74,7 +83,7 @@ shortLink: start-rates
 
 :::step{title="Open Get started" shot="pfp.get-started.rates"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. Press **›** on a step to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
@@ -86,7 +95,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type and press **Save**. Or press **Set Default**, then **Match all to Default**, to use your sample borrower for every loan type it fits.
+Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and press **Save**. Or press **Set Default**, then **Match all to Default**. Read the warning, then press **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
@@ -94,11 +103,11 @@ Under **Add a lender**, find a lender you work with and press **Add**. Do this f
 :::
 
 :::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
-Under **Your lenders**, open each lender. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+Under **Your lenders**, each new lender's pay form is already open. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
 :::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed US states**. Press **Save your licensing**.
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed states**. Press **Save your licensing**.
 :::
 
 :::step{title="Put your rates on your website" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -112,14 +121,14 @@ Open **Email Signature** from the menu and press **New signature**. Work through
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A step checks off by itself when its details are saved. You never tick it.
-- The website step checks off the first time your widget shows on your website.
+- A step checks off by itself when it's done. You never tick it.
+- The website step checks off when you save a widget with at least one loan. You still need to paste the code into your website.
 - The Setup Guide on the side of your screen walks the same steps. Press **Show me where** to see where each one is.
-- Your widget and your signature show the same rates. They update on their own through the day.
+- Your widget and your signature use the same lenders, pay and sample borrower. If you pick other points for a loan in the widget, its rate is different there. Both update on their own through the day.
 :::
 
 :::callout{kind="tip"}
-- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}, with a free 14-day trial the first time you add it. It adds two more steps to your list.
+- Want borrowers to price their own loan on your own web page? You can add {{term:Check Your Rate}}. The first time you add it, it starts with a free trial. The trial is usually 14 days, and the screen shows the day it ends. It adds three more steps to your list: your closing costs, your page, and a test quote.
 :::
 
 :::callout{kind="troubleshooting"}

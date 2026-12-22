@@ -7,14 +7,16 @@
 # HA-423 (R-54): DNS and CNAME are explained in plain words here and in the glossary, in wave 2b's words (PR #10 @
 # 5bb79b07, glossary/pathfinder-pro.yaml:103-109 and connect-your-own-domain-to-check-your-rate.md:35), so there is one
 # definition.
+# Second read (328 amended), PathfinderPro 2c7e09bb: no screen removes another officer's domain
+# (CustomDomainPanel.tsx:106, :184; api/check-your-rate/domain/_shared.ts:55-60).
 title: My custom domain won't connect
 type: troubleshooting
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=live]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Use a subdomain like rates.yourcompany.com, add the CNAME record exactly as Go Live shows it, and allow up to a few
   hours. **Securing your domain** means it's nearly done. **Not pointing at us any more** means the record changed.
@@ -73,7 +75,7 @@ A bare domain like yourcompany.com isn't supported. Use rates.yourcompany.com or
 Type the domain alone, like rates.yourcompany.com, with no https:// and no slashes.
 
 ### It says the domain is already used.
-If another page in your company uses it, remove it from that page first. If another account has it, use a different subdomain, or contact us.
+Use a different subdomain. If another loan officer in your company or another account has it and you need that one, contact us.
 
 ### I can't type a domain.
 Only your company's owner account can add one.

@@ -14,8 +14,8 @@ topic: rates
 plans: [check-your-rate-team, signature, rates]
 routes: [/dashboard/rates, /dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Every email signature on an account shows the same rates: the account's rate source, normally your account owner. On
   Check Your Rate Team, the owner

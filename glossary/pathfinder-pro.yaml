@@ -4,10 +4,10 @@
 app: pathfinder-pro
 terms:
   - term: APR
-    meaning: "The yearly cost of the loan including certain fees, not only the interest rate. No APR means {{app}} won't show the rate."
+    meaning: "The yearly cost of the loan including certain fees, not only the interest rate. With no APR, borrowers on your Check Your Rate page don't see that rate."
     aliases: [annual percentage rate]
   - term: Borrower-paid (BPC)
-    meaning: "You're paid by the borrower at closing; the rate stays at the lender's par and your fee shows as points."
+    meaning: "You're paid by the borrower at closing. My Rates adds your fee to the points, but the points your clients see leave it out."
     aliases: [BPC, borrower-paid]
     seeAlso: turn-on-your-lenders-and-set-how-youre-paid
   - term: Check Your Rate
@@ -17,12 +17,12 @@ terms:
     meaning: "On Check Your Rate Team, the owner's default style for every officer's page."
     seeAlso: set-your-company-look-for-every-officers-page
   - term: Contact for pricing
-    meaning: "No usable price for that loan type right now."
+    meaning: "There is no rate we can show for that loan type right now."
     seeAlso: a-rate-says-contact-for-pricing
   - term: Custom Assumptions
     meaning: "A sample borrower for one loan type that replaces your default for it."
   - term: Default Assumptions
-    meaning: "The one borrower your rates are priced for: loan amount, down payment, credit score, occupancy, purpose, property type, lock."
+    meaning: "The starting borrower for your rates, used for each loan it fits: loan amount, down payment, credit score, occupancy, purpose, property type, lock."
     aliases: [sample borrower]
     seeAlso: set-the-sample-borrower-behind-your-rates
   - term: Extra signature
@@ -31,7 +31,7 @@ terms:
     meaning: "A lender hasn't sent a new sheet by the end of the next business day. A warning only."
     seeAlso: what-late-lender-posted-a-reprice-market-average-and-contact-for-pricing-mean
   - term: Lender-paid (LPC)
-    meaning: "You're paid by the lender; your markup raises the rate shown."
+    meaning: "You're paid by the lender. Your markup can raise the rate shown, and a cost or credit can be left over."
     aliases: [LPC, lender-paid]
     seeAlso: turn-on-your-lenders-and-set-how-youre-paid
   - term: LLPA (price adjustment)
@@ -46,7 +46,7 @@ terms:
     meaning: "Your Check Your Rate page at /check-your-rate/; it holds your address and domain and can't be deleted."
     seeAlso: add-another-check-your-rate-page
   - term: Market average
-    meaning: "The national average rate, shown on your own screens when no lender of yours prices a loan type. Never your rate."
+    meaning: "The national average rate. For common loan types, it shows on your own screens when no lender of yours prices the loan. Never your rate."
     seeAlso: my-rates-show-market-average
   - term: Markup
     meaning: "Your lender-paid pay, in points (0 to 9.9999)."
@@ -75,15 +75,13 @@ terms:
     meaning: "Your live rates on your own website."
     seeAlso: put-your-rates-on-your-website
   - term: Ready to quote
-    meaning: "The information checklist on Go Live. It never blocks your page."
-  - term: Reprice
-    meaning: "A lender changed prices mid-day; shown as \"Lender posted a reprice\"."
+    meaning: "The information checklist on Go Live. Only your personal NMLS can stop your page from going live."
   - term: Setup Guide
     meaning: "The step-by-step guide docked beside your screens."
   - term: Standard lender
     meaning: "A lender {{app}} already collects sheets for."
   - term: Standard assumptions
-    meaning: "{{app}}'s sample borrower when yours doesn't fit a loan type (760 credit, $400k, 30-day lock)."
+    meaning: "{{app}}'s sample borrower when yours doesn't fit a loan type (760 credit, a 30-day lock and a $400k loan, or $1.1 million for jumbo)."
   - term: Web address
     meaning: "<name>.pathfinder-pro.app/check-your-rate/."
   # Added in wave 1 (★1–★10); FACTS §2B, §1.4, §2C.
@@ -104,7 +102,7 @@ terms:
     meaning: "A rate line that shows one loan at a time, fading between them. Desktop Outlook for Windows shows only the first."
     seeAlso: outlook-shows-only-one-rate
   - term: Still row
-    meaning: "A rate line that shows every loan side by side, with no motion."
+    meaning: "A rate line that shows your loans side by side, with no motion, as many as fit."
     seeAlso: outlook-shows-only-one-rate
   # Added in wave 2a (H-1..H-11); FACTS §2A, §2B.
   - term: Rate line
@@ -147,20 +145,20 @@ terms:
     meaning: "On Check Your Rate Team, each loan officer starts with the company's lenders and pricing and can change their own."
     seeAlso: choose-locked-or-unlocked-lenders-for-your-team
   - term: Licensed states
-    meaning: "The states you're licensed in. They decide which state disclosure shows on a quote."
+    meaning: "The states you're licensed in. Quotes work in every state, whichever ones you save."
     seeAlso: save-your-nmls-and-licensed-states
   # Added in wave 2c (E-1..E-10); PathfinderPro @ 1fc4004b.
   - term: Rate source
     meaning: "The one person whose rates every email signature on your account shows, normally your account owner."
     seeAlso: whose-rates-show-on-a-team
   - term: Free trial
-    meaning: "Check Your Rate free for 14 days. Unless you cancel before it ends, it is then charged."
+    meaning: "Check Your Rate free for a time, usually 14 days. The screen shows the day it ends. Unless you cancel before then, you are charged."
     seeAlso: the-check-your-rate-trial-dates-reminder-and-charges
   - term: Plan ended
-    meaning: "The 30 days after your plan ends. You can sign in to download your data and see Billing."
+    meaning: "The 30 days after you cancel and your plan ends. You can sign in to download your data. A plan that ends for a missed payment has none."
     seeAlso: what-happens-when-your-plan-ends
   - term: Copy again
-    meaning: "Paste your signature into your mail app again, after you change its words, buttons, contact details or design."
+    meaning: "Paste your signature into your mail app again, after you change its words, colors, buttons, contact details or design."
     seeAlso: when-to-copy-your-signature-again
   - term: Full PathfinderPro
     meaning: "The Starter, Pro and Team plans: {{app}}'s full workstation. It isn't sold in {{app}}."

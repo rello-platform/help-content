@@ -7,16 +7,17 @@
 # team business :547-553 ("Your team's business is already registered … You don't need to enter business details again");
 # no EIN question for Sole proprietorship / Branch of a brokerage :505-509, :579-581 (contract.ts:138); company pays
 # :454-464 (status-copy.ts:95 COMPANY_PAYS_SETUP_COPY) in place of the fee checkbox :465-485; Submit off until ticked :662.
+# Second read (328 amended), PathfinderPro 2c7e09bb: rate-check/step-status.ts:26-27, contract.ts:209, status-copy.ts:39-51, :200-214.
 title: Turn on Rate Check by Text so agents can text you for a rate
 type: how-to
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=text]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Real estate agents text RATE CHECK and the home's details to your number. They get your rate back in seconds. Turn it
+  Real estate agents text RATE CHECK and the home's details to your number. They get your rate back in seconds, or the text comes to you to answer. Turn it
   on in the **Rate Check by Text** step of your page editor. Texting setup is $29, one time.
 path: [Your name, Check Your Rate, Rate Check by Text]
 shots:
@@ -59,7 +60,7 @@ shortLink: rate-check-text
 - On a team whose business is already registered, you need none of this. The form says so.
 - Otherwise, have your business type and your EIN, if you have one. An EIN is your business's tax number from the IRS.
 - With an EIN: have your exact legal name, as printed on your IRS letter, and your website. The website must start with https:// and open without a login. Have the name and job title of the person who can sign for your business.
-- No EIN, or your business type is Sole proprietorship or Branch of a brokerage? Have a real US mobile number, not an internet phone number.
+- No EIN, or your business type is Sole proprietorship or Branch of a brokerage? Have a real US mobile number, not an internet phone number. An LLC must have an EIN.
 :::
 
 ## Steps
@@ -81,7 +82,7 @@ Otherwise, choose your **Business type**. Most types then ask **Do you have an E
 :::step{title="Agree to the setup fee" shot="pfp.cyr.rate-check-fee" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
 If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is nothing to tick. Go to the next step.
 
-Otherwise, read the **Texting setup fee** box and tick it. **Submit** stays off until you do.
+Otherwise, read the **Texting setup fee** box and tick it. If a second box asks you to agree to the terms, read it and tick it too. **Submit** stays off until every box is ticked.
 :::
 
 :::step{title="Send it" shot="pfp.cyr.rate-check-ready" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
@@ -89,7 +90,7 @@ Press **Submit**. Your details go to the mobile carriers for review.
 :::
 
 :::step{title="Watch the status" shot="pfp.cyr.rate-check-status" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Come back to this step to see where it stands. It starts at **Sent to the carriers** and ends at **Live**, with your new number.
+Come back to this step to see where it stands. The words change as it moves along, from **We have your details** to **Sent to the carriers**. It ends at **Live**, with your new number.
 :::
 
 ## More about this
@@ -99,8 +100,8 @@ Come back to this step to see where it stands. It starts at **Sent to the carrie
 - Agents can text RATE CHECK, RATE or REVIEW, then the price, down payment or loan amount, credit score and ZIP, in any order. Missing details are asked for by text.
 - Their texts show in **Pipeline**, under **Rate Checks**.
 - Your first rate checks each month are free. When you pay the setup yourself, the setup box shows how many.
-- The setup fee is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
-- On {{plan:check-your-rate-team}}, your company may pay the setup for you. Then the box says so, and nothing is charged to you.
+- When you pay the setup yourself, it is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
+- On {{plan:check-your-rate-team}}, the company pays each loan officer's setup: at checkout for each one it chooses, and later for each one it adds. The setup box says so, and nothing is charged to you there.
 - A review can take minutes, or 7 or more business days.
 :::
 
@@ -109,7 +110,7 @@ Come back to this step to see where it stands. It starts at **Sent to the carrie
 Reply YES to that text within 24 hours. If the code runs out, press **Send a new code**.
 
 ### It says "Your registration needs a fix".
-Press **Edit and resubmit**. Fix the boxes it names, then press **Resubmit**.
+Press **Edit and resubmit**. Fill in your details again, with the boxes it names put right. Then press **Resubmit**.
 
 ### I don't see Rate Check by Text.
 Check Your Rate isn't on for your account. Turn it on first, then look again.

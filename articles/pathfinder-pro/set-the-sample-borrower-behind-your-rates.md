@@ -3,18 +3,20 @@
 # The suggested 780 credit score is the one the plan screens show (FACTS §5 item 1: other screens differ; the PFP owner
 # settles it).
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Second read (328 amended), PathfinderPro 2c7e09bb: a type with its own borrower, or that this one doesn't fit, uses another
+# (officer-default-assumption.ts:104-122, :164-171); an officer on an Unlocked team needs only pay (api/lenders/team route.ts:106-119).
 title: Set the sample borrower behind your rates
 type: how-to
 topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates, /dashboard/setup]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Every rate you show is priced for one sample borrower, and clients see these details under the rate. On **My Rates**,
-  fill in the loan amount, down payment and credit score, check the other details, and press **Save borrower**. You
-  need this before any lender can turn on.
+  Your rates are priced for a sample borrower, and clients see that borrower's details under the rate. On **My Rates**,
+  fill in the loan amount, down payment and credit score, check the other details, and press **Save borrower**. On your
+  own plan, or as a team's owner, you need this before any lender can turn on.
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
   - id: pfp.my-rates.sample-borrower
@@ -90,10 +92,10 @@ Press **Save borrower**. If a line says **Still needed:**, fill in what it names
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Clients see these details under every rate you show. A strong borrower shows a better rate.
-- The rate shown is at {{term:par}}, so it costs about zero {{term:points}}.
+- Clients see these details under each rate priced for this borrower. A strong borrower shows a better rate.
+- If the lender pays you, the rate shown costs about zero {{term:points}}. If the borrower pays you, **My Rates** adds your fee to the points. The points your clients see leave it out.
 - Loan types that have no borrower of their own use this one too, where it fits. For example, a $400k loan doesn't fit a jumbo loan, so jumbo uses a standard borrower instead.
-- Your lenders can't turn on until this is saved.
+- On your own plan, or as a team's owner, your lenders can't turn on until this is saved.
 :::
 
 :::callout{kind="tip"}

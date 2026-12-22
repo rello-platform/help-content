@@ -3,14 +3,17 @@
 # checked at PathfinderPro origin/main 3648dc36 (CopyPanel.tsx:62-99). The mail-app steps have no picture (R-69 C):
 # PathfinderPro can't shoot another company's app, so the step text carries them.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: loans that don't fit are left off
+# (src/signature/render/rate-views.js:318-385). CopyPanel.tsx:539-546.
 title: Add your signature to Gmail, Outlook or Apple Mail
 type: how-to
 topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open your signature, go to the **Add to Email** step and press **Copy signature**. Then paste it into your mail
   app's signature settings. Do this on a computer, not a phone. Your rates update by themselves after that.
@@ -60,18 +63,18 @@ Open Mail, then **Settings**, then **Signatures**. Choose your account and press
 :::callout{kind="good-to-know"}
 - The **Add to Email** step has the same steps for each mail app. Press **Gmail**, **Outlook** or **Apple Mail** to see them.
 - Your rates, the way the rate line shows, and your banner update by themselves. You don't copy again for those.
-- Copy again after you change the wording, the design, a button, your name, phone, web address, address or job title, or when you add or remove a social network. The screen tells you: "Saved. Copy your signature again and paste it into your mail app to use the new wording."
+- Copy again after you change the wording, the design, the colors, a button, your name, business name, phone, web address, address or job title. Do the same when you add or remove a social network, give an icon its first link or take away its only one, or add a photo or logo for the first time. For most of these, the screen tells you: "Saved. Copy your signature again and paste it into your mail app to use the new wording."
 - If your rates go more than 4 days without an update, the rate line hides until they are current again.
 :::
 
 :::callout{kind="tip"}
 - To paste, press Ctrl+V. On a Mac, press Cmd+V.
-- Set up Gmail on a computer once. Replies from your phone then use that signature.
+- Set up your signature in Gmail on a computer. The Gmail phone app sends signatures as plain text.
 :::
 
 :::callout{kind="troubleshooting"}
 ### Outlook shows only one rate.
-Desktop Outlook for Windows shows only the first rate, not the fading list. On the **Style** step, under **How the rate line shows**, choose **Still row** to show every loan side by side.
+Desktop Outlook for Windows shows only the first rate, not the fading list. On the **Style** step, under **How the rate line shows**, choose **Still row** to show your loans side by side. If they don't all fit, the last ones are left off, so check the **Preview**.
 
 ### My rates show as of when the email arrived.
 Apple Mail Privacy Protection loads the pictures when the email is delivered, so the rates show as of delivery.
@@ -83,5 +86,5 @@ Gmail keeps a copy of pictures for a few minutes, so a change can take a little 
 The signature is selected for you instead. Press Ctrl+C, or Cmd+C on a Mac, to copy it. Then paste it into your mail app.
 
 ### It says my NMLS number is missing.
-Nothing was copied. Add your NMLS numbers in your licensing settings, then press **Copy signature** again.
+Nothing was copied. Press **Add it in your identity settings** and save the number there. Then press the copy button again.
 :::

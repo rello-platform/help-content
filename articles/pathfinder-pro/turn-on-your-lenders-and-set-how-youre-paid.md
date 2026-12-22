@@ -7,14 +7,15 @@
 # no per-section audience, so each path has its own heading. Member steps use section:lenders, which renders for both
 # (MyRatesSimple.tsx:115); section:comp is owner-only.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Second read (328 amended), PathfinderPro 2c7e09bb: LenderChips.tsx:226, :233; CompStructureEditor.tsx:83, :413-421 (an on lender's button is Save compensation).
 title: Turn on your lenders and set how you're paid
 type: how-to
 topic: rates
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rates]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your rates come only from the lenders you turn on. Open **My Rates**, press **Add** next to a lender, then pick how
   you're paid for it and press **Save and turn on**. A loan officer on a Check Your Rate Team works from **Your
@@ -121,7 +122,7 @@ Changed your mind? Press **Use company settings** next to that lender.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Turn on every lender you work with. They all compete on every loan, and the one with the lowest cost over 5 years shows.
+- Turn on every lender you work with. They compete on every loan type they price, and the one with the lowest cost over 5 years shows.
 - You can be {{term:lender-paid}} by some lenders and {{term:borrower-paid}} by others.
 - There is no default pay. A lender stays off until you save how you're paid for it.
 - The list only has lenders whose {{term:rate sheet|rate sheets}} {{app}} already collects. You never send in a rate sheet yourself.
@@ -138,8 +139,8 @@ Changed your mind? Press **Use company settings** next to that lender.
 ### I don't see Add a lender or Your lenders.
 You are a loan officer on a Check Your Rate Team. Only the account owner sees them. Use **Your company's lenders** and the steps for loan officers above.
 
-### It says "Set your comp to turn it on."
-Open the lender's pay settings, pick how you're paid, and press **Save and turn on**.
+### It says "Off · set your pay to turn it on" or "Set your comp to turn it on."
+Its pay settings are already open. Pick how you're paid and type your amount. Press **Save and turn on**, or **Save compensation** if the button says that.
 
 ### It says "Fill in the borrower below to turn this lender on."
 Your sample borrower isn't saved yet. Fill it in lower on the page and press **Save borrower**. Then turn the lender on again.
@@ -147,6 +148,6 @@ Your sample borrower isn't saved yet. Fill it in lower on the page and press **S
 ### It says my Default Assumptions are missing or incomplete.
 That is your sample borrower. The message names what is missing. Fill those in and save. See [[set-the-sample-borrower-behind-your-rates]].
 
-### The lender says "Late."
-The lender didn't send a new rate sheet by the end of the next business day. It is only a warning. Your rates keep showing.
+### The lender says "Yesterday's sheet" or "Last sheet" and a date.
+The lender is late. It didn't send a new rate sheet by the end of the next business day. It is only a warning. Its last sheet keeps pricing your rates for up to 7 days.
 :::

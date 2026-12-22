@@ -8,17 +8,21 @@
 # Team member (R-47): gateway/setup-progress.ts stepIdsFor (team step owner-only), readBatch lenders read by tenantId
 # (the company's lenders); no Add a lender for a member (MyRatesSimple.tsx:56-59).
 # HA-445 (R-55, as R-51 HA-366): visible legend "Licensed states" (compliance/ComplianceSettingsForm.tsx:395; :408 is the aria-label).
+# Checked again at c83804f2 (prompt 328): steps per plan: setup-progress.ts:197-234; closing costs :686-692; the website step reads a saved widget :519-533; the assumptions step can open again :552-563.
+# Second read (328 amended), PathfinderPro 2c7e09bb: Set up Check Your Rate waits for Page on and the test quote for a quote
+# (setup-progress.ts:673-679).
+# Second read (328 amended), PathfinderPro 2c7e09bb: setup-progress.ts:192-218.
 title: What your Get started steps check
 type: explainer
 topic: account-settings
 plans: [all]
 routes: [/dashboard/setup]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Each step on Get started checks off by itself when its details are saved. You never tick it. Do the steps in any
-  order. A step that couldn't be checked this time hasn't failed: open the page again in a minute.
+  Each step on Get started checks off by itself when it's done. You never tick it. Save your
+  sample borrower before you turn on a lender. A step that couldn't be checked this time hasn't failed: open the page again in a minute.
 shots:
   - id: pfp.get-started.rates
   - id: pfp.get-started.cyr
@@ -32,7 +36,7 @@ shortLink: setup-steps
 
 ## How a step checks off
 
-{{app}} looks at what you have saved. When a step's details are saved, its circle checks off. Nothing can be ticked by hand. Press **›** on a step to go to the spot where you save it.
+{{app}} looks at what you have saved. When a step is done, its circle checks off. Nothing can be ticked by hand. Press a step's name to go to the spot where you save it.
 
 ::figure{image="pfp.get-started.rates" caption="Get started on the Rates plan, with eight steps."}
 
@@ -44,7 +48,8 @@ shortLink: setup-steps
 - **Turn on your lenders:** at least one lender is turned on.
 - **Set how you're paid:** your pay is saved for a lender you turned on.
 - **Confirm your licensed states:** at least one state is saved under **Licensed states**. The step's line says "your disclosures are saved".
-- **Put your rates on your website:** your widget is first seen on your website.
+- **Enter your closing costs:** your closing costs are saved, by you or for your whole company. You can skip this one, and your page can still go live.
+- **Put your rates on your website:** you have a saved Rate Widget with at least one loan in it. The step's line says "your widget is first seen on your website".
 - **Add rates to your email signature:** your signature is saved.
 - **Set up Check Your Rate:** your page is turned on and saved.
 - **Send yourself a test quote:** one quote from your page has come in.
@@ -52,12 +57,12 @@ shortLink: setup-steps
 
 ## Which steps your plan has
 
-- **Signature:** 6 steps. Not "Set assumptions for any rate", the website step or the Check Your Rate steps.
-- **Rates:** 8 steps. Not the Check Your Rate steps.
-- **Check Your Rate:** 8 steps. Not the website step or the signature step.
-- **Check Your Rate Team:** the same 8. The account owner also gets **Invite your loan officers**, so 9.
-- **A loan officer on Check Your Rate Team:** the 8. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
-- On Signature or Rates with Check Your Rate added, **Set up Check Your Rate** and **Send yourself a test quote** join the list.
+- **Signature:** 6 steps. Not "Set assumptions for any rate", "Enter your closing costs", the website step or the Check Your Rate steps.
+- **Rates:** 8 steps. Not "Enter your closing costs" or the Check Your Rate steps.
+- **Check Your Rate:** 9 steps. Not the website step or the signature step.
+- **Check Your Rate Team:** the same 9. The account owner also gets **Invite your loan officers**, so 10.
+- **A loan officer on Check Your Rate Team:** the 9. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
+- On Signature or Rates with Check Your Rate added, **Enter your closing costs**, **Set up Check Your Rate** and **Send yourself a test quote** join the list. That makes 9 steps on Signature and 11 on Rates.
 
 ::figure{image="pfp.get-started.cyr" caption="Get started on the Check Your Rate plan."}
 
@@ -70,5 +75,5 @@ shortLink: setup-steps
 
 :::callout{kind="good-to-know"}
 - The Setup Guide on the right walks the same steps. On Get started, press **Show the list here** to make it small.
-- A step stays checked as long as its details stay saved.
+- A step stays checked as long as its details stay saved. One can open again by itself: **Set assumptions for any rate**, when a lender starts sending a new loan type that your default doesn't fit.
 :::

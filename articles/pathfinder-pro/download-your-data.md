@@ -2,17 +2,19 @@
 # FACTS-PFP-HELP-261209 §4.1 H-22 (§1.5 "After a plan ends"). Labels checked at PathfinderPro origin/main 3648dc36
 # (settings/DataExportSection.tsx:112, lib/data-export/words.ts, components/export-only/words.ts, plan-ended/page.tsx).
 # /plan-ended carries no data-guide key: no goTo there.
+# Second read (328 amended), PathfinderPro 2c7e09bb: a plan that ends by nonpayment opens no 30 days
+# (Rello 9920c58f entitlements/export-window.ts:41-49, :175-190).
 title: Download your data
 type: how-to
 topic: account-settings
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings?tab=billing, /plan-ended]
 audience: owner
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open **Settings & Billing**, then the **Billing** tab. Under **Your data**, press **Download my data**. You get one ZIP
-  file, with a spreadsheet for each kind of record. After your plan ends, you can still download it for 30 days.
+  file, with a spreadsheet for each kind of record. After you cancel and your plan ends, you can still download it for 30 days.
 path: [Your name, Settings & Billing, Billing, Your data]
 shots:
   - id: pfp.settings.data-export
@@ -59,9 +61,9 @@ Press **Download my data**.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- You can download your data at any time.
-- After your plan ends, you have 30 days to download it.
-- To start a plan again, press **Billing** on that page.
+- While you have a plan, you can download your data at any time.
+- After you cancel and your plan ends, you have 30 days to sign in and download it. If your plan ends because a payment wasn't made, you don't get these 30 days, so download your data before then.
+- To start a plan again, press **Billing** on that page, then **Manage billing**. If you don't see a way to start one there, contact us.
 :::
 
 :::callout{kind="troubleshooting"}

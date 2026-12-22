@@ -9,16 +9,19 @@
 # what the page says when it is off. "No credit check" is quoted only as the editor's default paragraph.
 # Team member (R-47): company look settings/CompanyLookSection.tsx:1-10 (owner edits, others read-only); page field wins;
 # "Use company look" check-your-rate/CheckYourRateEditor.tsx:2146.
+# Checked again at c83804f2 (prompt 328): Estimated closing costs: fees/assemble-closing-costs.ts:755-764 (standard fees only when none are saved).
+# Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb find-your-rate: intake.ts:281, :358, :366-380, programs.ts:40-50,
+# nonqm.ts:125-142; site-config.ts:297-298; check-your-rate f22c7230 pair-results.js:219-230 (one monthly figure).
 title: What borrowers see on your Check Your Rate page
 type: explainer
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Borrowers answer a few questions about the loan they want. Then they see real prices from your lenders, with your
+  Borrowers answer a few questions about the loan they want. Then most see real prices from your lenders, with your
   pay, each with an APR. To get the details, they give their name, email and phone, and the quote lands in your
   Pipeline. Your page quotes in every state.
 shots:
@@ -37,7 +40,7 @@ shortLink: borrower-view
 The page shows what you set in the editor: your title, your top paragraph, the card's title and words, your logo (or your company name), your colors and your fonts.
 
 - On Check Your Rate Team, each loan officer has their own page. It starts from the **Company look**: the logo, colors and fonts your account owner sets. Anything you set on your own page wins. **Use company look** goes back to the company's.
-- Your top paragraph starts as: "Sick of seeing generic rates? Get one that's specific to you and your buying needs, with no credit check." You can change it.
+- Until you change it, your top paragraph begins: "Sick of seeing generic rates? Get one that's specific to you and your buying needs, with no credit check." Two more sentences follow.
 
 ## The questions
 
@@ -46,9 +49,12 @@ Borrowers say whether they want to buy or refinance. Then they give:
 - the price and down payment, or for a refinance, the home's value, what they owe, and any cash out;
 - the ZIP code, how they'll use the home, and the kind of home;
 - a credit range, not an exact score;
-- whether they or their spouse served in the military.
+- how they show their income, and how long they think they'll keep the loan;
+- if it will be their main home, whether they or their spouse served in the military.
 
 They are never asked about a co-borrower, gift funds or a second loan.
+
+If the credit is below 550, or the building has 5 or more units, the page shows a contact form instead of prices.
 
 ## The prices
 
@@ -57,11 +63,13 @@ The page uses the same lenders and pay as your other rates. The borrower's own a
 A quote can show more than one option, such as a lower cost now or a lower monthly payment. Each option shows:
 
 - the rate and the {{term:APR}};
-- the monthly payment and the monthly total;
-- the closing cost, or the lender credit;
+- one monthly payment, before property taxes and homeowners insurance;
+- what that rate costs at closing, or the lender credit it gives;
 - the loan term.
 
-Your page quotes in every state. Your license numbers only decide which state disclosure shows on a quote.
+Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing**, choose the **Costs & Defaults** tab, and press **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page.
+
+Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo**, decide which state wording shows on a quote.
 
 ## When they ask for the details
 

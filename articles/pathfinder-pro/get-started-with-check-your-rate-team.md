@@ -1,19 +1,23 @@
 ---
 # FACTS-PFP-HELP-261209 ★4 (§1.3, §1.4, §2B team card). Labels checked at PathfinderPro origin/main 3648dc36.
 # goTo keys: R-41; where each one renders is in the a3-82 evidence tables ("goTo keys").
+# Checked again at c83804f2 (prompt 328): owner ten steps, loan officer nine (setup-progress.ts:213-221).
+# Second read (328 amended), PathfinderPro 2c7e09bb: Set up Check Your Rate waits for Page on and the test quote for a quote
+# (setup-progress.ts:673-679).
+# A locked officer still has the sample borrower card (MyRatesSimple.tsx:137-145).
 title: Get started with Check Your Rate Team
 type: getting-started
 topic: check-your-rate
 plans: [check-your-rate-team]
 routes: [/dashboard/setup, /dashboard/settings?tab=billing, /dashboard/rates, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Check Your Rate Team gives each of your loan officers their own Check Your Rate page, with your company's look and
-  lenders. The owner has nine steps on **Get started**. Each loan officer has eight. Every step checks off by itself
-  once its details are saved.
-path: [Your name, Settings & Billing, People, Add a person]
+  lenders. The owner has ten steps on **Get started**. Each loan officer has nine. Every step checks off by itself
+  once it's done.
+path: [Your name, Settings & Billing, People, Team login]
 shots:
   - id: pfp.get-started.cyr-team-owner
   - id: pfp.settings.people
@@ -36,7 +40,7 @@ shortLink: start-cyr-team
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr-team-owner"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. As the owner, you see nine steps. The first eight are the same as [[get-started-with-check-your-rate]]. Do those first.
+Click your name in the top right corner. In the menu, choose **Get Started**. As the owner, you see ten steps. The first nine are the same as [[get-started-with-check-your-rate]]. Do those first.
 :::
 
 :::step{title="Open People" shot="pfp.settings.people" goTo="/dashboard/settings?tab=billing" guide="section:team"}
@@ -53,7 +57,7 @@ Open **My Rates**. Under **Lenders and pricing for your team**, choose **Locked*
 
 ## For your loan officers
 
-Each loan officer signs in and sees their own **Get started** list of eight steps. On **My Rates** they don't see **Add a lender** or **Your lenders**. They see **Your company's lenders**. If you chose **Locked**, there is nothing for them to change there. If you chose **Unlocked**, they can pick their own lenders and pay. Send them [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
+Each loan officer signs in and sees their own **Get started** list of nine steps. On **My Rates** they don't see **Add a lender** or **Your lenders**. They see **Your company's lenders**. If you chose **Locked**, there is nothing for them to change in that list. They still set their own sample borrower on the same page. If you chose **Unlocked**, they can pick their own lenders and pay. Send them [[turn-on-your-lenders-and-set-how-youre-paid]], the steps for loan officers.
 
 ## More about this
 

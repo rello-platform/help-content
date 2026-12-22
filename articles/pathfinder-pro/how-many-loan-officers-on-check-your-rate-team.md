@@ -12,8 +12,8 @@ topic: plan-billing
 plans: [check-your-rate-team]
 routes: [/dashboard/settings?tab=billing]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   The plan includes five loan officers. Each one more is $39 a month. For a large team, contact us.
 related:

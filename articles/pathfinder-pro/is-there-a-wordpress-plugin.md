@@ -13,8 +13,8 @@ topic: rates
 plans: [rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/rate-widget, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Not for Check Your Rate: its **WordPress plugin** row on **Go Live** shows a lock. Press **Copy code** under **Copy
   the code for your website** and paste the code into a WordPress page instead.

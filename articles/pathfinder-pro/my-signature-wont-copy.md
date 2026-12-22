@@ -3,17 +3,21 @@
 # 1fc4004b: ES/CopyPanel.tsx:122-124, :154, :467, :520-548 ("Save your changes first, then copy.", gaps line, manual
 # copy line, "Try again"), signature/install-html.ts:69, :92-93 (gap labels), ES/refusal.ts:5 and
 # SignatureEditor.tsx:735, :980 (the refusal sentence and its Go to button), identity-editor-link.ts:36-41.
+# HA-1084 (audit 32): the button reads Copy again once this signature has been copied (CopyPanel.tsx:518).
+# Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: a photo or logo uploads only on Save in its window
+# (ImageUpload.tsx:295-318; rello-ui 2.69.0 ImageCropUpload.tsx:138-141). CopyPanel.tsx:539-546.
 title: My signature won't copy
 type: troubleshooting
 topic: email-signature
 plans: [signature, rates]
 routes: [/dashboard/email-signature]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Read the line under the Copy button. It names what stopped the copy: a change that didn't save, a missing NMLS
-  number, or your browser. Fix that, then press **Copy signature** again.
+  Read the line beside or under the Copy button. It names what stopped the copy: a change that didn't save, a missing
+  NMLS number, or your browser. Fix that, then press the button again. If your browser blocked it, press Ctrl+C, or
+  Cmd+C on a Mac.
 path: [Your name, Email Signature, Add to Email]
 shots:
   - id: pfp.email-signature.copy-panel
@@ -41,15 +45,19 @@ You press **Copy signature** or **Copy again** on **Add to Email**, and your sig
 ## Fix it
 
 :::step{title="Open Add to Email" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line under the button.
+Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line beside or under the button.
 :::
 
-:::step{title="Fix a refused change" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Fix a change that didn't save" goTo="/dashboard/email-signature" guide="section:email-signature"}
+If it says **Save your changes first, then copy.**, wait until the top says **All changes saved**. If you see **Retry** there, press it.
+
 If a change was refused, press the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**. For what each box does, see [[create-and-design-your-email-signature]].
 :::
 
 :::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**. Save the number there, then come back.
+Is it a signature for a loan officer without a login? Stop here. Your own identity settings don't change theirs. See [[make-a-signature-for-a-loan-officer-who-doesnt-sign-in]].
+
+Is it your own? If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back.
 :::
 
 :::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -57,13 +65,13 @@ If your browser blocked the copy, the signature below the button is already sele
 :::
 
 :::step{title="Copy again" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Copy signature** again. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Press **Copy signature**, or **Copy again** if you've copied it before. When it works, it says **Copied. Paste it into your mail app's signature settings.** See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Every change saves by itself a moment after you stop typing. There is no Save button.
+- Changes save by themselves a moment after you stop typing. A new photo or logo saves when you press **Save** in its window.
 - Your NMLS numbers come from your settings. You can't type them on the signature.
 :::
 

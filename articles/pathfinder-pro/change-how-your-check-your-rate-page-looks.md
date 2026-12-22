@@ -5,17 +5,19 @@
 # settings logo = the officer's brand logo, else the company's (settings-logo.ts:1-18); team: company look first
 # (CheckYourRateEditor.tsx:1064-1065, company-look.ts:66-77); company name only when there is no settings logo (:2402-2404);
 # "From your settings" :2406.
+# HA-1077 (audit 32): said of the Titles & Paragraph and Style steps only; three other boxes in the editor have a Save button.
+# Second read (328 amended), PathfinderPro 2c7e09bb: the trial is given once (gateway/cyr-addon/service.ts:15-20, :127).
 title: Change how your Check Your Rate page looks
 type: how-to
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate, /dashboard/check-your-rate?tab=words, /dashboard/check-your-rate?tab=style]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "3648dc36"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open your page in the editor. Change the words on **Titles & Paragraph**. Change the logo, colors, fonts and header
-  links on **Style**. Every change saves as you go and reaches your live page in about a minute.
+  links on **Style**. These changes save as you go and reach your live page in about a minute.
 path: [Your name, Check Your Rate, Edit, Style]
 shots:
   - id: pfp.cyr.pages-list
@@ -34,7 +36,7 @@ shortLink: cyr-look
 
 :::callout{kind="before-you-start"}
 - Put your logo online first. The **Logo** box takes a web address that starts with https://, not a file.
-- On the {{plan:signature}} or {{plan:rates}} plan, start the Check Your Rate free trial first. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
+- On the {{plan:signature}} or {{plan:rates}} plan, add Check Your Rate first. You get a free trial the first time you add it. See [[start-a-check-your-rate-free-trial-on-signature-or-rates]].
 :::
 
 ## Steps
@@ -72,7 +74,7 @@ Look at **Live preview** as you work. Your changes reach your live page in about
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Every change saves as you go. There is no Save button.
+- What you change on these two steps saves as you go. They have no Save button.
 - **Put back the original** under a box brings back its starting words.
 - **Style** also has **Card graphics** and **Corner radius**.
 - If white text is hard to read on your main color, the editor says so under the colors. Pick a darker color.

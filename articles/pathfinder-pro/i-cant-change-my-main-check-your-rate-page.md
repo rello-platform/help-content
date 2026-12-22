@@ -10,8 +10,8 @@ topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-10"
-checkedAt: "1fc4004b"
+lastChecked: "2026-12-22"
+checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your main page can't be deleted, and you can't make another page your main page. It is the page at /check-your-rate/,
   and your texted quotes point to it. You can change its look and words, or switch it off.
@@ -40,7 +40,7 @@ On your list of pages, the main page's **⋯** menu has no Delete. It says your 
 ## What you can do today
 
 :::step{title="Change it instead" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Press **Edit** on your main page and change its words, look or loans. See [[change-how-your-check-your-rate-page-looks]].
+Click your name in the top right corner and choose **Check Your Rate**. Press **Edit** on your main page and change its words or look. See [[change-how-your-check-your-rate-page-looks]].
 :::
 
 :::step{title="Or switch it off" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

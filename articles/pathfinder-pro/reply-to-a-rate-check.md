@@ -4,12 +4,13 @@
 # components/rate-checks/RateCheckList.tsx; the actions: RateCheckActions.tsx; words: lib/gateway/rate-check/{actions,texts}-copy.ts.
 # Whose rate checks: the signed-in officer's own (api/pipeline/rate-checks/route.ts). By phone: Rello lib/rate-check/mlo-reply.ts:1-45.
 # Open the borrower opens Pre-Approval, a sample on these plans (route-map.ts:117, pre-approval/page.tsx:159), so it is explained, not a step.
-# "Reply" isn't in HOW_TO_VERBS (src/schema.ts:85); added in this PR.
+# "Reply" joined HOW_TO_VERBS (src/schema.ts:85) in this PR. The build refuses ?tab=rate_checks (its path rule has no
+# underscore), so only the first step has a "take me there", to Pipeline.
 title: Reply to a rate check
 type: how-to
 topic: leads-pipeline
 plans: [check-your-rate, check-your-rate-team]
-routes: [/dashboard/pipeline, /dashboard/pipeline?tab=rate_checks]
+routes: [/dashboard/pipeline]
 audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
@@ -37,23 +38,23 @@ shortLink: rate-check-reply
 
 ## Steps
 
-:::step{title="Open Rate Checks" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline?tab=rate_checks"}
+:::step{title="Open Rate Checks" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
 Click your name in the top right corner and choose **Pipeline**. Choose the **Rate Checks** tab. You see your own rate checks, newest first.
 :::
 
-:::step{title="Find one that needs you" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline?tab=rate_checks"}
+:::step{title="Find one that needs you" shot="pfp.pipeline.rate-checks"}
 Look for **New** under **Status**. Under **What went back**, **Handed to you** means the agent got no rate, and it says why. **Quote link sent** means they got one.
 :::
 
-:::step{title="Open it and read the texts" shot="pfp.pipeline.rate-check-open" goTo="/dashboard/pipeline?tab=rate_checks"}
+:::step{title="Open it and read the texts" shot="pfp.pipeline.rate-check-open"}
 Press **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows every message, oldest first.
 :::
 
-:::step{title="Send your answer" shot="pfp.pipeline.rate-check-open" goTo="/dashboard/pipeline?tab=rate_checks"}
+:::step{title="Send your answer" shot="pfp.pipeline.rate-check-open"}
 Under **Handle it**, type your answer in **Reply from here** and press **Send**. The agent gets your exact words. You can also press **Call** or **Text from my phone**.
 :::
 
-:::step{title="Close it when you're done" shot="pfp.pipeline.rate-check-open" goTo="/dashboard/pipeline?tab=rate_checks"}
+:::step{title="Close it when you're done" shot="pfp.pipeline.rate-check-open"}
 Press **Close this rate check**. The agent's next RATE CHECK text starts a new one.
 :::
 

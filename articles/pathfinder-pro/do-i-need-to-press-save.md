@@ -26,6 +26,7 @@ related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates
   - put-your-check-your-rate-page-live-and-share-it
+  - update-your-profile
 shortLink: faq-save
 ---
 

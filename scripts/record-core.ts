@@ -242,17 +242,62 @@ function inlineText(c: HelpInline[]): string {
 }
 
 /**
+ * The double quotation marks of a step's text: each opening mark with the mark that closes it, and the strays, which
+ * open or close nothing (one that never closes, or an inch mark: 5"). A straight mark opens at the start of a word and
+ * closes anywhere else.
+ */
+function quoteMarks(text: string): { pairs: [number, number][]; strays: number[] } {
+  const pairs: [number, number][] = [];
+  const strays: number[] = [];
+  let open: number | null = null;
+  for (const m of text.matchAll(/["“”]/g)) {
+    const at = m.index;
+    const opens = m[0] === "“" || (m[0] === '"' && /^$|[\s([{—–-]/.test(text.charAt(at - 1)) && /\S/.test(text.charAt(at + 1)));
+    if (opens) {
+      if (open !== null) strays.push(open);
+      open = at;
+    } else if (open === null) strays.push(at);
+    else {
+      pairs.push([open, at]);
+      open = null;
+    }
+  }
+  if (open !== null) strays.push(open);
+  return { pairs, strays: strays.sort((a, b) => a - b) };
+}
+
+/**
  * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
  * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
+ * A stray mark joins nothing: the text is split as if it weren't there (HA-1351).
  */
 function sentencesOf(text: string): string[] {
+  const { pairs } = quoteMarks(text);
   const out: string[] = [];
-  let quoteOpen = false;
-  for (const part of text.split(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/)) {
-    if (part === "") continue;
-    if (quoteOpen) out[out.length - 1] += ` ${part}`;
-    else out.push(part);
-    if ((part.match(/["“”]/g) ?? []).length % 2 === 1) quoteOpen = !quoteOpen;
+  let from = 0;
+  for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/g)) {
+    if (pairs.some(([a, b]) => a < m.index && m.index < b)) continue;
+    out.push(text.slice(from, m.index));
+    from = m.index + m[0].length;
+  }
+  out.push(text.slice(from));
+  return out.filter((s) => s !== "");
+}
+
+/** Each step's title and its body as one line of text (pictures left out); null when there is no such section. */
+function stepTexts(article: { body: HelpBlock[] }, section?: string): { title: string; text: string }[] | null {
+  const body = sectionBody(article.body, section);
+  if (body === null) return null;
+  const out: { title: string; text: string }[] = [];
+  for (const block of stepBlocks(body)) {
+    for (const s of block.items) {
+      const text = s.body
+        .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      out.push({ title: s.title, text });
+    }
   }
   return out;
 }
@@ -262,20 +307,12 @@ function sentencesOf(text: string): string[] {
  * out). null when the article has no section with that id.
  */
 export function stepWords(article: { body: HelpBlock[] }, section?: string): { title: string; sentences: string[] }[] | null {
-  const body = sectionBody(article.body, section);
-  if (body === null) return null;
-  const out: { title: string; sentences: string[] }[] = [];
-  for (const block of stepBlocks(body)) {
-    for (const s of block.items) {
-      const text = s.body
-        .map((b) => (b.t === "p" ? inlineText(b.c) : b.t === "ul" || b.t === "ol" ? b.items.map(inlineText).join(" ") : ""))
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
-      out.push({ title: s.title, sentences: sentencesOf(text) });
-    }
-  }
-  return out;
+  return stepTexts(article, section)?.map((s) => ({ title: s.title, sentences: sentencesOf(s.text) })) ?? null;
+}
+
+/** HA-1351: every stray quotation mark in the steps' words, by step number (from 1), with the words around it. */
+export function strayQuotes(article: { body: HelpBlock[] }, section?: string): { step: number; near: string }[] {
+  return (stepTexts(article, section) ?? []).flatMap((s, i) => quoteMarks(s.text).strays.map((at) => ({ step: i + 1, near: s.text.slice(Math.max(0, at - 30), at + 31).trim() })));
 }
 
 /** How long a caption stays up: long enough to read at a steady pace, never under 2.2 s. */
@@ -487,6 +524,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   if (!probe.ok) return refuse(probe.reason);
   run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=demo-branch`;
   log(run.modeLine);
+  for (const q of strayQuotes(article, plan.section)) log(`NOTE ${opts.article} step ${q.step}: a quotation mark that never closes, or an inch mark, in: ${q.near} (its captions are split as if the mark weren't there)`);
 
   const todo = plan.scenes.filter((sc) => {
     if (opts.step !== undefined && sc.step !== opts.step) {

@@ -22,7 +22,6 @@ shots:
   - id: rallyroo.leads.home-insight
   - id: rallyroo.profile.business
   - id: rallyroo.lead.contact-address
-  - id: rallyroo.lead.record
   - id: rallyroo.homeowner-page.loan
 related:
   - add-your-nmls-and-company
@@ -59,7 +58,7 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, check that your file has the street, city, state and ZIP. A home outside Utah has no county value for now. There is nothing for you to fix.
 :::
 
-:::step{title="Check the parcel number" shot="rallyroo.lead.record"}
+:::step{title="Check the parcel number"}
 We match each home to one county record by its county and its parcel number. The parcel number is the county's own number for the home. If your file had no county or no parcel number, we usually can't find the home's county value. In Box Elder County, we leave out the county value for now.
 :::
 
@@ -67,7 +66,7 @@ We match each home to one county record by its county and its parcel number. The
 If the balance or rate is missing, the homeowner can add it. On their page, they press **Loan info not correct?**, fill in what they know and press **Save**.
 :::
 
-:::step{title="Wait, if it says can't check right now" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+:::step{title="Wait, if it says can't check right now" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
 We couldn't read the number this time. Look again later.
 :::
 

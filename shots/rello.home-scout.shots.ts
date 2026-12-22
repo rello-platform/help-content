@@ -42,8 +42,8 @@ export default {
       alt: "The sign-in page for a homeowner's page, with a box for their email address and the Send sign-in link button.",
       markers: [
         // no mark: the one field and the one button on the page
-        { n: 1, kind: "box", target: 'role=textbox[name="Email address"]' },
-        { n: 2, kind: "box", target: 'role=button[name="Send sign-in link"]' },
+        { kind: "box", target: 'role=textbox[name="Email address"]' },
+        { kind: "box", target: 'role=button[name="Send sign-in link"]' },
       ],
       mask: [],
       widths: BOTH,
@@ -76,11 +76,11 @@ export default {
       steps: [DRAWN, LOAN, { click: "[data-hub-loan-correction]" }, { waitFor: "[role='dialog'] input[name='balance']" }],
       alt: "The window that opens from Loan info not correct?, with boxes for the balance, rate, monthly payment and lender, and the Save button.",
       markers: [
-        { n: 1, kind: "box", target: "[role='dialog'] div:has(> input[name='balance'])" },
-        { n: 2, kind: "box", target: "[role='dialog'] div:has(> input[name='rate'])" },
-        { n: 3, kind: "box", target: "[role='dialog'] div:has(> input[name='monthlyPayment'])" },
-        { n: 4, kind: "box", target: "[role='dialog'] div:has(> input[name='lender'])" },
-        { n: 5, kind: "box", target: "[role='dialog'] button[type='submit']" },
+        { kind: "box", target: "[role='dialog'] div:has(> input[name='balance'])" },
+        { kind: "box", target: "[role='dialog'] div:has(> input[name='rate'])" },
+        { kind: "box", target: "[role='dialog'] div:has(> input[name='monthlyPayment'])" },
+        { kind: "box", target: "[role='dialog'] div:has(> input[name='lender'])" },
+        { kind: "box", target: "[role='dialog'] button[type='submit']" },
       ],
       mask: [],
       widths: BOTH,
@@ -96,8 +96,8 @@ export default {
       answer: { path: "/api/homeowner-hub/book-a-call", body: { ok: true } },
       alt: "A question on a homeowner's page, Want to talk something through with Maren?, open after they asked for a call. It says Call requested, and that they'll be in touch to confirm a time.",
       markers: [
-        { n: 1, kind: "box", target: "button[aria-expanded='true']" },
-        { n: 2, kind: "box", target: "[data-hub-booking-done] div:has(> h2)" },
+        { kind: "box", target: "button[aria-expanded='true']" },
+        { kind: "box", target: "[data-hub-booking-done] div:has(> h2)" },
       ],
       mask: [],
       widths: BOTH,

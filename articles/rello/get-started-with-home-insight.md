@@ -85,7 +85,7 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Availability**.
 :::
 
 :::step{title="Choose how homeowners book you" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one {{term:meeting type}}. If the list is empty, press **Start scheduling setup** in the step above first. Without one, your homeowner pages have no button to book a call. They show **Call** and **Text** if you've saved your phone number.
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Press **Switch on** beside one {{term:meeting type}}. If the list is empty, press **Start scheduling setup** in the step above first. Without one, your homeowner pages have no button to book a call. They show **Call** and **Text** if you've saved your phone number.
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}

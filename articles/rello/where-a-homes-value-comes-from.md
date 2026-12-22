@@ -36,6 +36,8 @@ shortLink: home-value
 - **The low and the high.** They show how far off the value could be. This is the {{term:value range}}.
 - **The date.** This is the day the value is for, not the day you're looking. See {{term:as-of date}}.
 
+::figure{image="rallyroo.homeowner-page.value"}
+
 ## What it isn't
 
 It isn't an appraisal. No one visited the home, so the value doesn't know about a new kitchen or an old roof. Don't use it for a loan decision.

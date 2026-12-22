@@ -261,7 +261,6 @@
       "shotAt": "2026-12-22T11:40:19.116Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.3487,
           "y": 0.1665,
@@ -269,7 +268,6 @@
           "h": 0.08
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.3653,
           "y": 0.2698,
@@ -316,7 +314,6 @@
       "shotAt": "2026-12-22T11:40:19.116Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.3618,
           "y": 0.3325,
@@ -324,7 +321,6 @@
           "h": 0.0489
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.3618,
           "y": 0.4236,
@@ -332,7 +328,6 @@
           "h": 0.0489
         },
         {
-          "n": 3,
           "kind": "box",
           "x": 0.3618,
           "y": 0.5147,
@@ -340,7 +335,6 @@
           "h": 0.0489
         },
         {
-          "n": 4,
           "kind": "box",
           "x": 0.3618,
           "y": 0.6058,
@@ -348,7 +342,6 @@
           "h": 0.0489
         },
         {
-          "n": 5,
           "kind": "box",
           "x": 0.3618,
           "y": 0.7303,
@@ -372,7 +365,6 @@
       "shotAt": "2026-12-22T11:40:19.116Z",
       "markers": [
         {
-          "n": 1,
           "kind": "box",
           "x": 0.35,
           "y": 0.4022,
@@ -380,7 +372,6 @@
           "h": 0.0556
         },
         {
-          "n": 2,
           "kind": "box",
           "x": 0.35,
           "y": 0.48,
@@ -452,38 +443,6 @@
         "file": "rallyroo.lead.contact-address.phone.20d1cbc3.webp",
         "w": 1170,
         "h": 3300
-      }
-    },
-    "rallyroo.lead.record": {
-      "alt": "One homeowner's record, with their email address and home address.",
-      "shotAt": "2026-12-22T08:56:02.769Z",
-      "markers": [
-        {
-          "n": 1,
-          "kind": "box",
-          "x": 0.1604,
-          "y": 0.3331,
-          "w": 0.5014,
-          "h": 0.0178
-        },
-        {
-          "n": 2,
-          "kind": "box",
-          "x": 0.1604,
-          "y": 0.3931,
-          "w": 0.1367,
-          "h": 0.0222
-        }
-      ],
-      "desktop": {
-        "file": "rallyroo.lead.record.desktop.28e53a40.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      "phone": {
-        "file": "rallyroo.lead.record.phone.7a68fc13.webp",
-        "w": 1170,
-        "h": 2532
       }
     },
     "rallyroo.leads.agents-clients": {
@@ -793,51 +752,59 @@
       }
     },
     "rallyroo.realtor-prospect.new": {
-      "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in, and Create realtor prospect at the end.",
-      "shotAt": "2026-12-22T09:04:44.415Z",
+      "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
+      "shotAt": "2026-12-22T11:47:26.491Z",
       "markers": [
         {
           "n": 1,
           "kind": "box",
           "x": 0.3049,
-          "y": 0.2165,
+          "y": 0.3358,
           "w": 0.4431,
-          "h": 0.0207
+          "h": 0.0489
         },
         {
           "n": 2,
           "kind": "box",
           "x": 0.3049,
-          "y": 0.3319,
+          "y": 0.4242,
           "w": 0.4431,
-          "h": 0.0207
+          "h": 0.0489
         },
         {
           "n": 3,
           "kind": "box",
           "x": 0.3049,
-          "y": 0.3692,
+          "y": 0.5125,
           "w": 0.4431,
-          "h": 0.0207
+          "h": 0.0489
         },
         {
           "n": 4,
           "kind": "box",
-          "x": 0.6294,
-          "y": 0.961,
-          "w": 0.1303,
-          "h": 0.0207
+          "x": 0.3049,
+          "y": 0.7856,
+          "w": 0.4431,
+          "h": 0.0489
+        },
+        {
+          "n": 5,
+          "kind": "box",
+          "x": 0.3049,
+          "y": 0.8739,
+          "w": 0.4431,
+          "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "rallyroo.realtor-prospect.new.desktop.2aae2cbf.webp",
+        "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
         "w": 2880,
-        "h": 4260
+        "h": 1800
       },
       "phone": {
-        "file": "rallyroo.realtor-prospect.new.phone.6eab54d0.webp",
+        "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
         "w": 1170,
-        "h": 7290
+        "h": 2532
       }
     },
     "rallyroo.realtor-prospect.sponsor": {

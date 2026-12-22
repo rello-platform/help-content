@@ -33,6 +33,10 @@ Ask them to open their page and find their mortgage details. Then:
 2. Fill in what they know: **Balance**, **Rate (%)**, **Monthly payment** or **Lender**. They can leave the rest blank.
 3. Press **Save**.
 
+::figure{image="rallyroo.homeowner-page.loan"}
+
+::figure{image="rallyroo.homeowner-page.loan-fix"}
+
 A saved change can take a short while to show. The monthly payment isn't shown on their page or on yours.
 
 ## How you find out

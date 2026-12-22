@@ -32,7 +32,7 @@ shortLink: add-logo
 
 ## Steps
 
-:::step{title="Open Brand & White-Label" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+:::step{title="Open Brand & White-Label" shot="rallyroo.brand.logo-empty" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
 Open **Team Settings** in the menu, then **Brand & Tenant**, then **Brand & White-Label**. If your menu says **Configurations** instead, open that, then **Brand & White-Label**.
 :::
 

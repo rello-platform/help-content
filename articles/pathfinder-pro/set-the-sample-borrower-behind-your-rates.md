@@ -93,7 +93,7 @@ Press **Save borrower**. If a line says **Still needed:**, fill in what it names
 
 :::callout{kind="good-to-know"}
 - Clients see these details under each rate priced for this borrower. A strong borrower shows a better rate.
-- If the lender pays you, the rate shown costs about zero {{term:points}}. If the borrower pays you, the rate stays at {{term:par}} and your fee shows as points.
+- If the lender pays you, the rate shown costs about zero {{term:points}}. If the borrower pays you, **My Rates** adds your fee to the points. The points your clients see leave it out.
 - Loan types that have no borrower of their own use this one too, where it fits. For example, a $400k loan doesn't fit a jumbo loan, so jumbo uses a standard borrower instead.
 - On your own plan, or as a team's owner, your lenders can't turn on until this is saved.
 :::

@@ -42,7 +42,7 @@ You don't need to copy again after you change:
 - your rates. They update on their own.
 - how the rate line shows: **Fade**, **Still row** or **Headline**.
 - anything in your banner: its words, color, link or dates.
-- the link of a social network that already had a link in your signature.
+- a social network's link, when you swap one link for another.
 
 ## Changes that need a new copy
 
@@ -56,6 +56,7 @@ Copy your signature again after you change:
 - your name, business name, phone or web address.
 - your address or job title.
 - which social networks show. Adding or removing one needs a new copy.
+- a social icon's link, when you add its first link or take away its only one.
 
 After most of these, the editor says: "Saved. Copy your signature again and paste it into your mail app to use the new wording." You only see it once you have copied that signature before. It doesn't show after a change to your colors, photo or logo, so copy again without waiting for it.
 

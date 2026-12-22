@@ -19,8 +19,8 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Rate Watch sends your borrowers emails about their rate, so they keep coming back to you. It comes with Check Your
-  Rate. It stops when Check Your Rate ends, or when you switch your main page off. Billing shows how many of your
-  borrowers are on it.
+  Rate. It stops when Check Your Rate ends, or when you switch your main page off. Billing shows how many borrowers
+  are on it. On a team, that counts the whole company's borrowers.
 shots:
   - id: pfp.settings.rate-watch
   - id: pfp.cyr.page-on

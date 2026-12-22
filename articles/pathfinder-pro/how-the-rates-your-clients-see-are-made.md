@@ -57,8 +57,8 @@ Each lender adds or takes off {{term:points}} for the credit score, the down pay
 
 ## 4. Your pay is added
 
-- {{term:Lender-paid}}: your markup is added, so the rate shown goes up until the lender's credit covers your pay. The borrower sees no fee line.
-- {{term:Borrower-paid}}: the rate stays at the lender's {{term:par}}, and your fee shows as points at closing.
+- {{term:Lender-paid}}: your markup is added to the lender's prices, so the rate shown can go up. A cost or a credit can be left over.
+- {{term:Borrower-paid}}: the borrower pays your fee at closing. **My Rates** adds the fee to the points. The points your clients see leave it out.
 - There is no default pay. A lender can't turn on until you save yours.
 - A home equity line is different. Your pay isn't added to it, and its words use a standard $100,000 line, not your sample borrower.
 
@@ -67,7 +67,7 @@ Each lender adds or takes off {{term:points}} for the credit score, the down pay
 How you're paid decides which of a lender's rates is picked:
 
 - {{term:Lender-paid}}: the rate whose final price, with your pay added, is closest to zero points.
-- {{term:Borrower-paid}}: the lender's {{term:par}} rate. Then the lender's price changes and your fee are added as points.
+- {{term:Borrower-paid}}: on **My Rates**, the lender's {{term:par}} rate, with the lender's price changes and your fee added as points. Your clients see the rate closest to zero points after the lender's price changes. Your fee isn't in those points, so the rate can differ from **My Rates**.
 
 Any cost or credit left over shows as points.
 
@@ -81,7 +81,7 @@ For a regular loan, the {{term:APR}} adds in standard loan fees, 15 days of prep
 
 We don't show your own rate without its APR:
 
-- If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average.
+- If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average, or the loan is left out.
 - If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" instead.
 
 A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
@@ -96,7 +96,7 @@ Your own screens fill in the national {{term:Market average|market average}} for
 
 ## 10. What your clients read under a rate
 
-For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and your sample borrower. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. When your company name is saved, it ends with "This estimate is from" and your company's name.
+For a regular loan in your signature's rate details or your widget, clients see the rate and APR, the loan it is for and the borrower it is priced for. Then they read: "This is an estimate, not a commitment to lend or a locked rate — terms are subject to change without notice. Your actual rate, points, and terms depend on your application and qualification." If the rate has no points, the word "points" is left out. In your widget, the words at the bottom for a loan at {{term:par}} also end with "This estimate is from" and your company's name, once that name is saved.
 
 A home equity line has its own words. They name the credit line and its fees. Your Check Your Rate page has its own words too, based on the borrower's answers.
 

@@ -7,7 +7,7 @@ terms:
     meaning: "The yearly cost of the loan including certain fees, not only the interest rate. With no APR, borrowers on your Check Your Rate page don't see that rate."
     aliases: [annual percentage rate]
   - term: Borrower-paid (BPC)
-    meaning: "You're paid by the borrower at closing; the rate stays at the lender's par and your fee shows as points."
+    meaning: "You're paid by the borrower at closing. My Rates adds your fee to the points, but the points your clients see leave it out."
     aliases: [BPC, borrower-paid]
     seeAlso: turn-on-your-lenders-and-set-how-youre-paid
   - term: Check Your Rate
@@ -22,7 +22,7 @@ terms:
   - term: Custom Assumptions
     meaning: "A sample borrower for one loan type that replaces your default for it."
   - term: Default Assumptions
-    meaning: "The one borrower your rates are priced for: loan amount, down payment, credit score, occupancy, purpose, property type, lock."
+    meaning: "The starting borrower for your rates, used for each loan it fits: loan amount, down payment, credit score, occupancy, purpose, property type, lock."
     aliases: [sample borrower]
     seeAlso: set-the-sample-borrower-behind-your-rates
   - term: Extra signature
@@ -31,7 +31,7 @@ terms:
     meaning: "A lender hasn't sent a new sheet by the end of the next business day. A warning only."
     seeAlso: what-late-lender-posted-a-reprice-market-average-and-contact-for-pricing-mean
   - term: Lender-paid (LPC)
-    meaning: "You're paid by the lender; your markup raises the rate shown."
+    meaning: "You're paid by the lender. Your markup can raise the rate shown, and a cost or credit can be left over."
     aliases: [LPC, lender-paid]
     seeAlso: turn-on-your-lenders-and-set-how-youre-paid
   - term: LLPA (price adjustment)

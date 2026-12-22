@@ -19,9 +19,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Not on Email Signature, which saves each change by itself. Most of the Check Your Rate page editor does too. But your
-  web address, your apply-now link and an extra page's address each have their own **Save** button. So do other forms,
-  like **Save borrower** on My Rates. They save only when you press it.
+  Not on Email Signature, except for a photo or logo: press **Save** in its window. Most of the Check Your Rate page
+  editor saves by itself too. But your web address, your apply-now link and an extra page's address each have their
+  own **Save** button. So do other forms, like **Save borrower** on My Rates.
 related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates
@@ -31,6 +31,6 @@ shortLink: faq-save
 
 ## More
 
-- On Email Signature, the top of the editor says **All changes saved** once your change is in. See [[create-and-design-your-email-signature]].
+- On Email Signature, the top of the editor says **All changes saved** once your change is in. A new photo or logo is lost if you close its window without pressing **Save**. See [[create-and-design-your-email-signature]].
 - In the Check Your Rate page editor, press **Save** after you type a web address, an **Apply-now link** or an extra page's address. If you leave without pressing it, the change is lost.
 - On Check Your Rate Team, a loan officer saves their own sample borrower the same way.

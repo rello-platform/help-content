@@ -52,7 +52,7 @@ If a change was refused, press the **Go to** button in that message. It opens th
 :::
 
 :::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back.
+If your NMLS number or your company's NMLS number is missing, press **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back. Is it a signature for a loan officer without a login? Those settings don't change theirs. See [[make-a-signature-for-a-loan-officer-who-doesnt-sign-in]].
 :::
 
 :::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}

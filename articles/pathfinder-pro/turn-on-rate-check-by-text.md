@@ -100,8 +100,8 @@ Come back to this step to see where it stands. The words change as it moves alon
 - Agents can text RATE CHECK, RATE or REVIEW, then the price, down payment or loan amount, credit score and ZIP, in any order. Missing details are asked for by text.
 - Their texts show in **Pipeline**, under **Rate Checks**.
 - Your first rate checks each month are free. When you pay the setup yourself, the setup box shows how many.
-- The setup fee is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
-- On {{plan:check-your-rate-team}}, your company may pay the setup for you. Then the box says so, and nothing is charged to you.
+- When you pay the setup yourself, it is charged once, when you turn on texting. If the carriers refuse your registration, we refund it in full.
+- On {{plan:check-your-rate-team}}, the company pays each loan officer's setup: at checkout for each one it chooses, and later for each one it adds. The setup box says so, and nothing is charged to you there.
 - A review can take minutes, or 7 or more business days.
 :::
 
@@ -110,7 +110,7 @@ Come back to this step to see where it stands. The words change as it moves alon
 Reply YES to that text within 24 hours. If the code runs out, press **Send a new code**.
 
 ### It says "Your registration needs a fix".
-Press **Edit and resubmit**. Fix the boxes it names, then press **Resubmit**.
+Press **Edit and resubmit**. Fill in your details again, with the boxes it names put right. Then press **Resubmit**.
 
 ### I don't see Rate Check by Text.
 Check Your Rate isn't on for your account. Turn it on first, then look again.

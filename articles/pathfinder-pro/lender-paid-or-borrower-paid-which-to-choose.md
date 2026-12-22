@@ -21,9 +21,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Lender-paid: the lender pays you, so the rate shown is higher and the borrower pays no fee to you. Borrower-paid: the
-  rate stays at the lender's par, and your fee shows as points at closing. You choose for each lender. There is no
-  default, so a lender can't turn on until you save its pay.
+  Lender-paid: the lender pays you through a markup, which can raise the rate shown. Borrower-paid: the borrower
+  pays your fee at closing. The points your clients see don't include that fee. You choose for each lender. There is
+  no default, so a lender can't turn on until you save its pay.
 shots:
   - id: pfp.my-rates.lenders
   - id: pfp.my-rates.pay-editor-changed
@@ -38,10 +38,11 @@ shortLink: lpc-or-bpc
 
 ## Lender-paid (LPC)
 
-The screen says: "Your YSP comes from the lender via a markup % that walks the rate curve." In plain words: YSP is the pay the lender gives you. To pay it, {{app}} moves the borrower to a higher rate.
+The screen says: "Your YSP comes from the lender via a markup % that walks the rate curve." In plain words: YSP is the pay the lender gives you. {{app}} adds your markup to the lender's prices. Then it picks the rate whose price is closest to zero points.
 
-- You type a **Markup %**. {{app}} picks a higher rate, where the lender's credit pays your markup.
-- The borrower sees a higher rate. They don't see a fee for your pay.
+- You type a **Markup %**.
+- The rate shown can go up. With a small markup, it may stay the same.
+- A cost or a credit can be left over. It shows as points.
 - A markup of 0 is allowed. It counts as pay you chose.
 
 ## Borrower-paid (BPC)
@@ -49,15 +50,15 @@ The screen says: "Your YSP comes from the lender via a markup % that walks the r
 The screen says: "Borrower pays your fee at closing; the rate stays at wholesale par."
 
 - You type a **Fee charged**: a percent of the loan, or a dollar amount.
-- The rate stays at the lender's {{term:par}}. Your fee is added as {{term:points}} at closing.
+- **My Rates** adds your fee to the {{term:points}}. Your signature, your website widget and your Check Your Rate page don't, so tell borrowers your fee yourself.
 - A borrower-paid lender with no fee typed in has no pay saved. It can't turn on.
 
 ## How your choice changes which lender wins
 
 Every lender you turn on competes on the loan types it prices. The winner has the lowest total cost over 5 years, with your pay in it. A home equity line is different: your pay here doesn't change its rate.
 
-- Lender-paid pay shows up in a higher rate.
-- Borrower-paid pay shows up as points at closing.
+- Lender-paid pay can raise the rate, change the points, or both.
+- Borrower-paid pay is a fee the borrower pays at closing. It counts in the 5-year cost, but the points your clients see leave it out.
 
 So the same pay can make a different lender win, depending on how you're paid by each one.
 
@@ -87,7 +88,7 @@ The steps are in [[turn-on-your-lenders-and-set-how-youre-paid]], under **Steps 
 
 :::callout{kind="good-to-know"}
 - There is no default pay. A lender can't turn on until you save its pay.
-- On your own plan, or as a team's owner, changing your pay changes your rates wherever your plan shows them: your signature, your website or your Check Your Rate page.
+- On your own plan, or as a team's owner, changing your pay can change your rates wherever your plan shows them: your signature, your website or your Check Your Rate page.
 - A loan officer's own pay on a team changes only that loan officer's quotes.
 :::
 

@@ -15,7 +15,8 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends. Before you cancel, the
-  **Billing** tab tells you how many of your borrowers are on it.
+  **Billing** tab tells you how many borrowers are on it. On Check Your Rate Team, that counts the whole company's
+  borrowers, not only yours.
 related:
   - rate-watch-what-your-borrowers-get
   - cancel-or-manage-your-billing

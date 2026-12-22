@@ -82,7 +82,8 @@ Open your website builder. Add a block named HTML, Code or Embed where you want 
 
 :::callout{kind="good-to-know"}
 - Your rates refresh on their own a few times each day. You never paste the code again.
-- The widget shows the best rate from the lenders you turned on in **My Rates**, priced for your {{term:Default Assumptions|sample borrower}}, or for the loan type's own borrower if it has one.
+- The rates come from the lenders you turned on in **My Rates**. For each loan, the widget shows the {{term:par}} rate, unless you pick a buy-down or a lender credit under **Points**.
+- Each loan is priced for your {{term:Default Assumptions|sample borrower}} where that fits. A loan type with its own borrower uses that one. If yours doesn't fit a loan, it uses the {{term:Standard assumptions|standard details}}. A home equity line has its own standard details.
 - Every widget saves by itself while you work. Come back to **Rate Widget** any time to copy its code or link again.
 - You can make more than one widget. For example, one for your home page and one for a VA page.
 - On the {{plan:signature}} and Check Your Rate plans, **Rate Widget** shows a lock. It comes with the {{plan:rates}} plan.

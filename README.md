@@ -202,6 +202,10 @@ email"]`) when the masks must reach one that is on no origin of its own, such as
 (`<iframe sandbox="" srcdoc>`). The same masks and hide list are painted in it before every frame; the scene fails if a
 named iframe appears in none of its frames, or reloads between the paint and the picture.
 
+**A frame nobody named (prompt 365).** A picture or a video frame is refused when an iframe on the page holds a
+`data-help-mask` element and isn't one the masks reach, or can't be read; the message names the iframe. For a picture,
+add a step that names it (`{ frame: "<its title>", waitFor: … }`); for a video, add its title to `maskFrames`.
+
 Every scene loads its `path` afresh, unless it says `continues: true`: then it picks up the page the scene just before it
 left (same persona, extra origin and writes; recorded in the same run, so not with `--step`), and a value typed in one
 step is still there when a later step saves it.

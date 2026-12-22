@@ -7,6 +7,8 @@
   PathfinderPro's list, tests and way of shooting are unchanged, and nothing an app imports changed.
 - Rallyroo's shot list and its first 28 pictures of 41. The other 13 are still stand-ins: 11 need Harvest Home, The Oven or
   The Home Scout, and 2 are held.
+- The picture tool and the video recorder refuse a picture when an iframe they don't mask holds a `data-help-mask` element
+  or can't be read, and name the iframe. Before, the figure showed and nothing was said (prompt 365).
 
 ## Unreleased (prompt 340: Rallyroo's help, part 2)
 

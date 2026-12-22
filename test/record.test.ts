@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
@@ -159,13 +159,19 @@ describe("record: masks inside an iframe with scripts off (maskFrames)", () => {
   test("a named iframe's rate is masked: two rates write the same frames", { timeout: 60_000 }, async () => {
     assert.deepEqual(await framesAt("6.125%", ["Preview"]), await framesAt("7.875%", ["Preview"]));
   });
-  test("control: with the iframe not named, the frames differ, so the rate shows", { timeout: 60_000 }, async () => {
-    assert.notDeepEqual(await framesAt("6.125%", undefined), await framesAt("7.875%", undefined));
-  });
-  test("a named iframe that never appears fails the step", { timeout: 60_000 }, async () => {
-    const run = await record({ videos: previewPlan(["Preveiw"]) });
+  test("prompt 365: with the iframe not named, no frame is written and the step names it", { timeout: 60_000 }, async () => {
+    const run = await record({ videos: previewPlan(undefined) });
     assert.equal(run.code, 1);
-    assert.match(run.failed.map((f) => f.reason).join("\n"), /no iframe titled "Preveiw" appeared in any frame of this step/);
+    assert.match(run.failed.map((f) => f.reason).join("\n"), /the iframe "Preview" holds 1 data-help-mask element that would show unmasked/);
+    for (const s of ["scene-1", "scene-2"]) assert.equal(existsSync(join(work, SLUG, s)), false, `${s} was kept`);
+  });
+  test("a named iframe that never appears fails the step; a misspelt one leaves the real one refused", { timeout: 60_000 }, async () => {
+    const never = await record({ videos: plan([scene(1, { maskFrames: ["Preveiw"], actions: [{ hold: 0.2, say: true, poster: true }] }), scene(2)]) });
+    assert.equal(never.code, 1);
+    assert.match(never.failed.map((f) => f.reason).join("\n"), /no iframe titled "Preveiw" appeared in any frame of this step/);
+    const misspelt = await record({ videos: previewPlan(["Preveiw"]) });
+    assert.equal(misspelt.code, 1);
+    assert.match(misspelt.failed.map((f) => f.reason).join("\n"), /the iframe "Preview" holds 1 data-help-mask element/);
   });
   test("maskFrames takes a non-empty list of titles without quotes", () => {
     for (const bad of [[], "Preview", [""], ['a"b'], ["a\\b"], [3]]) {

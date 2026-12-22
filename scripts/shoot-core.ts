@@ -1360,12 +1360,41 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
 }
 
 /**
+ * Prompt 365: a figure is never captured open because nobody named its frame. Every frame of the page that is not one of
+ * `masked` is looked into, frames inside frames included; one that holds a [data-help-mask] fails the capture and is
+ * named, and so does one that can't be read (not known to be empty). A frame that has gone by then shows nothing.
+ */
+async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promise<void> {
+  for (const f of page.frames()) {
+    if (f === page.mainFrame() || masked.includes(f)) continue;
+    let name = `the frame at ${f.url()}`;
+    let held = 0;
+    try {
+      const el = await f.frameElement();
+      const title = await el.getAttribute("title");
+      await el.dispose();
+      name = title ? `the iframe "${title}"` : `an iframe with no title (${f.url()})`;
+      held = await f.locator(MASK_EVERY_KIND).count();
+    } catch (err) {
+      if (f.isDetached()) continue;
+      throw new ShotFailure(`${name} can't be read, so what it holds may be unmasked: ${message(err)}`);
+    }
+    if (held > 0) {
+      throw new ShotFailure(
+        `${name} holds ${held} data-help-mask element${held === 1 ? "" : "s"} that would show unmasked: name the frame in the shot (a step with "frame": its title) or, for a video, in the scene's maskFrames`,
+      );
+    }
+  }
+}
+
+/**
  * The masks and the hide list, painted in the page and the shot's frames before a capture (R-27, R-32, HA-163, R-95 A-2,
  * R-103). One function for the pictures and (R-111) every frame of a video, so a video can mask nothing a picture
  * wouldn't and miss nothing a picture masks. Safe to call again on the same document: selectors are re-tagged (new
- * elements included) and the style is added once.
+ * elements included) and the style is added once. A frame that holds a mask and isn't in `frames` is refused (prompt 365).
  */
 export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, shot: Pick<HelpShot, "mask" | "hide">, frames: Frame[]): Promise<void> {
+  await refuseUnmaskedFrames(page, frames);
   const token = (await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(), MASK_TOKEN)) || MASK_FALLBACK;
   const maskColor = /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9.,%\s]+\)$/.test(token) ? token : MASK_FALLBACK;
   // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].

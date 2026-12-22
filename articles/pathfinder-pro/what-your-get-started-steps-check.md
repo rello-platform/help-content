@@ -64,7 +64,8 @@ shortLink: setup-steps
 - **Check Your Rate Team:** the same 9. The account owner also gets **Invite your loan officers**, so 10.
 - **A loan officer on Check Your Rate Team:** the 9. Their lender and pay steps check the company's lenders, so they check off once the owner's lenders are on with pay saved. A loan officer can't add a lender. If those steps stay open, ask your account owner.
 - On Signature or Rates with Check Your Rate added, **Enter your closing costs**, **Set up Check Your Rate** and **Send yourself a test quote** join the list. That makes 9 steps on Signature and 11 on Rates.
-- **Full PathfinderPro:** there's no Get started page. The Setup Guide lists your steps until they're done.
+- **Full PathfinderPro:** there's no Get started page. The Setup Guide lists your steps until they're done or you
+  close it. To open it again, click your name and choose **Setup guide**.
 
 ::figure{image="pfp.get-started.cyr" caption="Get started on the Check Your Rate plan."}
 

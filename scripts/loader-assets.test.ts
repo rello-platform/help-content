@@ -6,7 +6,8 @@
  * Prints `asset addresses absolute in a loaded bundle: <X> of <Y> (<app>)`.
  */
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -27,9 +28,37 @@ function assets(v: unknown): string[] {
   return Object.values(v).flatMap(assets);
 }
 
+const PICTURE_OR_VIDEO = /\.(?:webp|png|jpe?g|gif|svg|avif|mp4|webm)$/i;
+
+/** Picture and video files a repo folder holds for an app: not the manifest, captions or anything else beside them. */
+function assetFiles(app: string, root = ROOT): number {
+  return ["images", "videos"].reduce((n, dir) => {
+    const at = join(root, dir, app);
+    return n + (existsSync(at) ? readdirSync(at).filter((f) => PICTURE_OR_VIDEO.test(f)).length : 0);
+  }, 0);
+}
+
+describe("the count of picture and video files (HA-1142)", () => {
+  it("counts pictures and videos, not the manifest, captions or a note beside them", () => {
+    const root = mkdtempSync(join(tmpdir(), "help-content-assets-"));
+    try {
+      for (const d of ["images/rello", "videos/rello"]) mkdirSync(join(root, d), { recursive: true });
+      const put = (f: string) => writeFileSync(join(root, f), "x");
+      ["images/rello/manifest.json", "images/rello/.DS_Store", "videos/rello/README.md", "videos/rello/a.vtt"].forEach(put);
+      assert.equal(assetFiles("rello", root), 0);
+      ["images/rello/a.webp", "videos/rello/a.mp4"].forEach(put);
+      assert.equal(assetFiles("rello", root), 2);
+      assert.equal(assetFiles("no-such-app", root), 0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("the loader over the real build (R-96)", () => {
   it("there is an app to check", () => {
     assert.ok(APPS.length > 0);
+    assert.ok(APPS.some((app) => assetFiles(app) > 0), "at least one app must have files on disk, or no address is checked");
   });
 
   for (const app of APPS) {
@@ -38,7 +67,11 @@ describe("the loader over the real build (R-96)", () => {
       const { bundle, bundleJson, pointer, pointerJson } = built;
       assert.ok(bundle && bundleJson && pointer && pointerJson, `${built.summary} ${JSON.stringify(built.issues)}`);
       const published = assets(JSON.parse(bundleJson));
-      assert.ok(published.length > 0, "the build must emit at least one asset address, or this checks nothing");
+      // From the disk, not from the build: an app with picture or video files must emit addresses, or this checks nothing;
+      // an app written before its pictures (R-121) must emit none.
+      const files = assetFiles(app);
+      if (files > 0) assert.ok(published.length > 0, `${files} files on disk, so the build must emit at least one asset address, or this checks nothing`);
+      else assert.deepEqual(published, [], "no picture or video file on disk, so no address may be emitted");
       const fake = (async (url: string | URL | Request) => {
         if (String(url) === `${BASE}/${app}/current.json`) return new Response(pointerJson);
         if (String(url) === `${BASE}${pointer.bundlePath}`) return new Response(bundleJson);

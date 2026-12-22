@@ -31,9 +31,15 @@ after(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
+/** Rallyroo's five roles, typed here so a change to the build's list shows red. */
+const RALLYROO_ROLES = ["lo-owner", "lo-invited", "sponsored-agent", "agent-owner", "broker-owner"];
+function roleLines(keys: string[]): string {
+  return keys.map((k) => `  - key: ${k}\n`).join("");
+}
+
 const APP_FILES: Record<string, string> = {
   "pathfinder-pro": "app: pathfinder-pro\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n  rates:\n    name: Rates\n    onSale: true\n  signature:\n    name: Signature\n    onSale: true\n",
-  rello: "app: rello\nname: Rallyroo\nhelpTitle: Rallyroo Help\nplans:\n  core:\n    name: Core\n    onSale: true\n",
+  rello: `app: rello\nname: Rallyroo\nhelpTitle: Rallyroo Help\nplans:\n  core:\n    name: Core\n    onSale: true\nroles:\n${roleLines(RALLYROO_ROLES)}`,
   "home-ready": "app: home-ready\nname: HomeReady\nhelpTitle: HomeReady Help\nplans:\n  basic:\n    name: Basic\n    onSale: true\n",
 };
 
@@ -41,6 +47,7 @@ interface ArticleOpts {
   title?: string;
   type?: string;
   plans?: string;
+  roles?: string;
   routes?: string;
   shots?: string;
   quickAnswer?: string;
@@ -54,6 +61,7 @@ function article(o: ArticleOpts): string {
     `type: ${o.type ?? "how-to"}`,
     "topic: rates",
     `plans: ${o.plans ?? "[rates]"}`,
+    ...(o.roles ? [`roles: ${o.roles}`] : []),
     `routes: ${o.routes ?? "[/dashboard/rate-widget]"}`,
     "audience: everyone",
     'lastChecked: "2026-12-09"',
@@ -215,6 +223,67 @@ describe("brand words: allowed", () => {
   it("allows another app's name listed in otherBrandsAllowed", () => {
     const appFile = `${APP_FILES["pathfinder-pro"]}otherBrandsAllowed: [HomeReady]\n`;
     accepted(buildBody("Your HomeReady page shows the same rates.", { otherApps: ["home-ready"], appFile }));
+  });
+});
+
+describe("roles in the bundle (R-121): the app file's alsoReads is applied once, here", () => {
+  const appFile = `${APP_FILES["pathfinder-pro"]}roles:\n  - key: lo-owner\n  - key: broker-owner\n    alsoReads: [lo-owner]\n  - key: agent-owner\n`;
+  const bundleFor = (roles?: string, file = appFile) =>
+    build({ articles: { "save-your-widget": article({ body: "Open the page and press Save.", roles }) }, appFile: file });
+
+  it("gives a broker-owner every article a lo-owner has, without the article listing it", () => {
+    assert.deepEqual(onlyArticle(accepted(bundleFor("[lo-owner]"))).roles, ["lo-owner", "broker-owner"]);
+  });
+
+  it("does not work the other way, and leaves other roles alone", () => {
+    assert.deepEqual(onlyArticle(accepted(bundleFor("[broker-owner]"))).roles, ["broker-owner"]);
+    assert.deepEqual(onlyArticle(accepted(bundleFor("[agent-owner]"))).roles, ["agent-owner"]);
+  });
+
+  it("writes no roles key for an article that names none, so an app without roles builds the same bytes", () => {
+    assert.equal("roles" in onlyArticle(accepted(bundleFor())), false);
+    const without = bundleFor(undefined, APP_FILES["pathfinder-pro"]);
+    assert.equal(bundleFor().bundleJson, without.bundleJson);
+    assert.ok(without.bundleJson && !without.bundleJson.includes('"roles"'));
+  });
+
+  it("refuses an undeclared role at its line", () => {
+    const b = bundleFor("[lo-invited]");
+    assert.equal(b.bundle, null);
+    assert.match(b.issues.map((i) => `${i.line} ${i.message}`).join("\n"), /^6 roles\[0\]: "lo-invited" is not a role/m);
+  });
+});
+
+describe("role names (HA-1138): the build refuses an app file whose roles aren't the ones its app has", () => {
+  const head = (APP_FILES.rello ?? "").split("roles:\n")[0] ?? "";
+  const rallyroo = (keys: string[], roles?: string) =>
+    build({ app: "rello", appFile: `${head}roles:\n${roleLines(keys)}`, articles: { "save-your-widget": article({ body: "Open the page and press Save.", plans: "[core]", roles }) } });
+  const at = (b: AppBuild) => b.issues.map((i) => `${i.file}:${i.line} ${i.rule} ${i.message}`).join("\n");
+
+  it("accepts Rallyroo's five", () => {
+    assert.deepEqual(onlyArticle(accepted(rallyroo(RALLYROO_ROLES, "[lo-owner]"))).roles, ["lo-owner"]);
+  });
+
+  it("refuses a misspelled role at its line, though no article names it, and says which role is missing", () => {
+    const b = rallyroo([...RALLYROO_ROLES.slice(0, 4), "broker-owenr"], "[lo-owner]");
+    assert.equal(b.bundle, null);
+    assert.equal(b.bundleJson, null);
+    assert.match(at(b), /^apps\/rello\.yaml:13 schema .*"broker-owenr" is not a role in Rallyroo/m);
+    assert.match(at(b), /^apps\/rello\.yaml:\d+ schema .*"broker-owner" is missing/m);
+  });
+
+  it("refuses a role left out, one too many, and an app file with no roles at all", () => {
+    assert.match(at(rallyroo(RALLYROO_ROLES.slice(1))), /"lo-owner" is missing/);
+    assert.match(at(rallyroo([...RALLYROO_ROLES, "assistant"])), /"assistant" is not a role in Rallyroo/);
+    const none = build({ app: "rello", appFile: head, articles: { "save-your-widget": article({ body: "Open the page and press Save.", plans: "[core]" }) } });
+    assert.equal(none.bundle, null);
+    assert.equal(none.issues.length, RALLYROO_ROLES.length);
+  });
+
+  it("leaves an app with no list free to declare its own", () => {
+    const appFile = `${APP_FILES["pathfinder-pro"]}roles:\n  - key: any-word\n`;
+    accepted(buildBody("Open the page and press Save.", { appFile }));
+    accepted(buildBody("Open the page and press Save."));
   });
 });
 
@@ -426,6 +495,23 @@ describe("a step's goTo (R-19)", () => {
   it("refuses a goTo whose path is not an app route, or with no guide", () => {
     refusedBy(buildBody(':::step{title="Start" goTo="https://evil.example" guide="x"}\nPress Save.\n:::'), "go-to", /app path/);
     refusedBy(buildBody(':::step{title="Start" goTo="/dashboard/rates"}\nPress Save.\n:::'), "go-to", /guide/);
+  });
+});
+
+describe("a step's goTo in an app that lists its screens", () => {
+  const appFile = `${APP_FILES["pathfinder-pro"]}screens: [/dashboard/rate-widget]\n`;
+  const to = (path: string, file = appFile) =>
+    build({ articles: { "save-your-widget": article({ body: `:::step{title="Start" goTo="${path}" guide="x"}\nPress Save.\n:::` }) }, appFile: file });
+
+  it("passes a listed page, tab or not, and writes no screens into the bundle", () => {
+    const b = to("/dashboard/rate-widget?tab=look");
+    accepted(b);
+    assert.ok(b.bundleJson && !b.bundleJson.includes('"screens"'));
+    assert.equal(to("/dashboard/rate-widget").bundleJson, to("/dashboard/rate-widget", APP_FILES["pathfinder-pro"]).bundleJson);
+  });
+
+  it("refuses a page the app doesn't list", () => {
+    refusedBy(to("/dashboard/nowhere"), "go-to", /"\/dashboard\/nowhere" is not a page listed under screens/);
   });
 });
 

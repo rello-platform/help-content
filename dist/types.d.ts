@@ -161,6 +161,12 @@ export interface HelpArticle {
     type: HelpArticleType;
     topic: string;
     plans: string[];
+    /**
+     * R-121: the reader roles this article is for, in the app file's order, with every role that also reads them already
+     * added by the build (`HelpRole.alsoReads`): an app only asks whether the reader's role is in the list. Left out =
+     * everyone, so an app that declares no roles builds the same bytes as before.
+     */
+    roles?: string[];
     routes: string[];
     audience: HelpAudience;
     lastChecked: string;
@@ -507,6 +513,13 @@ export interface HelpShotList {
      */
     extraOrigins?: string[];
 }
+/** R-121: one kind of reader, as an app file declares it. */
+export interface HelpRole {
+    /** The app's own word for the role (Rallyroo: `GuideRole` in Rello's src/lib/home-insight/guide-steps.ts). */
+    key: string;
+    /** Roles whose articles this role reads too, so no article has to list both. One level: none of them has its own. */
+    alsoReads: string[];
+}
 /**
  * `apps/<app>.yaml`: the only place an app's own words live. There is no support name or address here on purpose:
  * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15, Kelly 11-30), so the build reads
@@ -522,6 +535,10 @@ export interface HelpAppConfig {
         name: string;
         onSale: boolean;
     }>;
+    /** R-121: who an article may be written for. Left out or empty = the app declares none (PathfinderPro). */
+    roles?: HelpRole[];
+    /** The app's page paths an article or a step's goTo may name, without a tab. Left out or empty = none listed, unchecked. */
+    screens?: string[];
 }
 export interface HelpShotRef {
     id: string;
@@ -549,6 +566,8 @@ export interface HelpArticleFrontMatter {
     type: HelpArticleType;
     topic: string;
     plans: string[];
+    /** Role keys the app file declares; left out or empty = everyone (R-121). */
+    roles?: string[];
     routes: string[];
     audience: HelpAudience;
     lastChecked: string;

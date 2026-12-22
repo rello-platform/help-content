@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased (prompt 333, R-120, R-121: Rallyroo's help, part 1)
+
+- New app `rello` (Rallyroo Help): ten guides, five topics, ten words to know. Every plan is off sale, and every
+  picture is still to come (`standIn: true`).
+- An app file may declare reader `roles`, and an article may name the ones it is for. `alsoReads` says once that a
+  broker-owner reads what a lo-owner reads. The bundle's `article.roles` is left out when an article is for everyone.
+  New type `HelpRole` (`key`, `alsoReads`).
+- `HelpAppConfig.roles`, `HelpAppConfig.screens` and `HelpArticleFrontMatter.roles` are optional: a config or front matter
+  written for v0.7.1 compiles and validates as it did (prompt 347).
+- The build refuses an app file whose role names aren't the ones its app has. Rallyroo's five are in
+  `src/build/app-roles.ts`; an app with no list there may declare its own (prompt 347).
+- An article's plan must be a key the app file itself declares: a word every object has, like `constructor`, was let
+  through (prompt 347).
+- An app whose plans are all off sale is accepted, and so are its articles. With any plan on sale, both rules are as before.
+- "Sponsor" and "Upload" may start a how-to title.
+- An app file may list its pages under `screens`; a route or a `goTo` naming any other page is refused. Rallyroo lists
+  twelve. PathfinderPro lists none and is not checked.
+- PathfinderPro's bundle is byte-identical, and v0.7.1's loader reads both apps' bundles.
+- The asset-address test counts each app's picture and video files on disk (not the manifest or captions): with files the
+  build must emit addresses, with none it must emit none.
+
 ## Unreleased (prompt 306: the masks reach PathfinderPro's signature Preview)
 
 - The mask painter puts its style in with `evaluate`, not `addStyleTag`, which never returned in a frame with scripts off

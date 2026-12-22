@@ -19,7 +19,8 @@ import {
 } from "./schema.js";
 import type { HelpAppConfig, HelpArticleFrontMatter } from "./types.js";
 
-const APP: HelpAppConfig = {
+/** The app file as YAML gives it: an app with no roles leaves the key out. */
+const APP_FILE = {
   app: "pathfinder-pro",
   name: "PathfinderPro",
   helpTitle: "PathfinderPro Help",
@@ -29,6 +30,16 @@ const APP: HelpAppConfig = {
     rates: { name: "Rates", onSale: true },
     full: { name: "Full PathfinderPro", onSale: false },
   },
+};
+
+const APP: HelpAppConfig = { ...APP_FILE, roles: [], screens: [] };
+
+/** The shape v0.7.1 published: a caller that builds its own config has neither key (HA-1139). */
+const OLD_SHAPE: HelpAppConfig = APP_FILE;
+const OLD_FRONT: HelpArticleFrontMatter = {
+  title: "Put your rates on your website", type: "how-to", topic: "rates", plans: ["rates"], routes: ["/dashboard/rate-widget"],
+  audience: "everyone", lastChecked: "2026-12-09", checkedAt: "f2fc9ff5cb", quickAnswer: "Open Rate Widget.", path: [], shots: [],
+  video: "coming-soon", related: [], shortLink: null,
 };
 
 const CTX: FrontMatterContext = { app: APP, topicKeys: new Set(["rates", "plan-billing"]), today: "2026-12-09" };
@@ -109,6 +120,180 @@ describe("front matter: the P-1 refusals", () => {
   it("refuses a plan key the app does not have", () => {
     refused(frontIssues({ plans: ["starter"] }), "plans[0]", /not a plan/);
     assert.deepEqual(frontIssues({ plans: ["all"] }), []);
+  });
+
+  it("refuses a plan named like something every object has (HA-1141): only the app file's own keys are plans", () => {
+    for (const name of ["constructor", "valueOf", "toString", "hasOwnProperty"]) {
+      refused(frontIssues({ plans: [name] }), "plans[0]", /is not a plan/);
+      refused(frontIssues({ plans: ["rates", name] }), "plans[1]", /is not a plan/);
+      assert.equal(frontIssues({ plans: [name] }).length, 1, "it is not a plan, so nothing is said about its sale");
+    }
+  });
+
+  it("validates a config in v0.7.1's shape, with no roles and no screens, as v0.7.1 did (HA-1139)", () => {
+    const front = (over: Record<string, unknown>) => validateFrontMatter(fm(over), "articles/pathfinder-pro/x.md", { ...CTX, app: OLD_SHAPE });
+    const plain = front({});
+    assert.ok(plain.ok, JSON.stringify(plain.ok ? [] : plain.issues));
+    const anyPage = front({ routes: ["/anything", "/dashboard/settings?tab=billing"] });
+    assert.ok(anyPage.ok, "no screens listed = no page is checked");
+    const role = front({ roles: ["lo-owner"] });
+    refused(role.ok ? [] : role.issues, "roles[0]", /not a role/);
+    const lib = library([{ slug: "rate-widget" }], { app: OLD_SHAPE });
+    assert.deepEqual(validateLibrary({ ...lib, articles: [{ file: "articles/pathfinder-pro/rate-widget.md", slug: "rate-widget", frontMatter: OLD_FRONT }] }), []);
+  });
+});
+
+// ─── R-121 point 1: an app whose plans are all still off sale ────────────────────────────────────────────────────
+
+const PRE_SALE: HelpAppConfig = {
+  ...APP,
+  plans: { signature: { name: "Signature", onSale: false }, rates: { name: "Rates", onSale: false } },
+};
+
+describe("on sale: an app with no plan on sale yet passes, an app with one is checked as before (R-121)", () => {
+  const plansOf = (app: HelpAppConfig, plans: string[]): SchemaIssue[] => {
+    const r = validateFrontMatter(fm({ plans }), "articles/pathfinder-pro/x.md", { ...CTX, app });
+    return r.ok ? [] : r.issues;
+  };
+  const config = (plans: Record<string, unknown>) => validateAppConfig({ ...APP_FILE, plans }, "apps/pathfinder-pro.yaml");
+
+  it("accepts an app file whose plans are all off sale, and keeps each plan marked off sale", () => {
+    const r = config(PRE_SALE.plans);
+    assert.ok(r.ok, JSON.stringify(r.ok ? [] : r.issues));
+    assert.deepEqual(Object.values(r.value.plans).map((p) => p.onSale), [false, false]);
+  });
+
+  it("accepts an article naming only off-sale plans in that app", () => {
+    assert.deepEqual(plansOf(PRE_SALE, ["rates"]), []);
+    assert.deepEqual(plansOf(PRE_SALE, ["rates", "signature"]), []);
+  });
+
+  it("refuses the same article once one plan of the app is on sale", () => {
+    const oneOnSale: HelpAppConfig = { ...PRE_SALE, plans: { ...PRE_SALE.plans, signature: { name: "Signature", onSale: true } } };
+    refused(plansOf(oneOnSale, ["rates"]), "plans", /only plans that are not on sale/);
+    assert.deepEqual(plansOf(oneOnSale, ["rates", "signature"]), []);
+  });
+
+  it("still refuses an unknown plan, no plan and a plan with no onSale in an app with none on sale", () => {
+    refused(plansOf(PRE_SALE, ["starter"]), "plans[0]", /not a plan/);
+    refused(plansOf(PRE_SALE, ["constructor"]), "plans[0]", /not a plan/);
+    refused(plansOf(PRE_SALE, []), "plans", /at least one plan/);
+    const none = config({});
+    refused(none.ok ? [] : none.issues, "plans", /at least one plan/);
+    const unsaid = config({ rates: { name: "Rates" } });
+    refused(unsaid.ok ? [] : unsaid.issues, "plans.rates.onSale", /true or false/);
+  });
+});
+
+// ─── The app's screens: a route no page answers ──────────────────────────────────────────────────────────────────
+
+describe("screens: an app that lists its pages has every article route held to them", () => {
+  const config = (screens: unknown) => validateAppConfig({ ...APP_FILE, ...(screens === undefined ? {} : { screens }) }, "apps/pathfinder-pro.yaml");
+  const front = (screens: unknown, routes: string[]): SchemaIssue[] => {
+    const app = config(screens);
+    assert.ok(app.ok, JSON.stringify(app.ok ? [] : app.issues));
+    const r = validateFrontMatter(fm({ routes }), "articles/pathfinder-pro/x.md", { ...CTX, app: app.value });
+    return r.ok ? [] : r.issues;
+  };
+
+  it("accepts a listed page, with or without a tab, and refuses any other at its place in the list", () => {
+    assert.deepEqual(front(["/mlo", "/leads"], ["/mlo", "/leads?tab=home-insight"]), []);
+    refused(front(["/mlo", "/leads"], ["/mlo", "/dashboard"]), "routes[1]", /"\/dashboard" is not a page listed under screens in apps\/pathfinder-pro\.yaml/);
+    refused(front(["/leads"], ["/leads/invites"]), "routes[0]", /not a page listed/);
+  });
+
+  it("checks nothing when the app lists no screens", () => {
+    assert.deepEqual(front(undefined, ["/anything"]), []);
+  });
+
+  it("refuses a screen list that is empty, repeated, or holds something that is no plain page path", () => {
+    const issues = (v: unknown) => {
+      const r = config(v);
+      return r.ok ? [] : r.issues;
+    };
+    refused(issues([]), "screens", /at least one page/);
+    refused(issues(["/mlo", "/mlo"]), "screens[1]", /repeated|duplicate/);
+    refused(issues(["mlo"]), "screens[0]", /not an app path/);
+    refused(issues(["/leads?tab=home-insight"]), "screens[0]", /without its tab/);
+  });
+});
+
+// ─── R-121 point 3: who an article is for ────────────────────────────────────────────────────────────────────────
+
+const ROLES = [
+  { key: "lo-owner" },
+  { key: "broker-owner", alsoReads: ["lo-owner"] },
+  { key: "agent-owner" },
+];
+
+describe("roles: the app declares them, an article may name them (R-121)", () => {
+  const config = (roles: unknown) => {
+    const r = validateAppConfig({ ...APP_FILE, roles }, "apps/pathfinder-pro.yaml");
+    return r.ok ? { issues: [] as SchemaIssue[], roles: r.value.roles } : { issues: r.issues, roles: null };
+  };
+  const declared = config(ROLES).roles ?? [];
+  const front = (roles: unknown, app: HelpAppConfig = { ...APP, roles: declared }) =>
+    validateFrontMatter(fm(roles === undefined ? {} : { roles }), "articles/pathfinder-pro/x.md", { ...CTX, app });
+  const frontRoleIssues = (roles: unknown, app?: HelpAppConfig): SchemaIssue[] => {
+    const r = front(roles, app);
+    return r.ok ? [] : r.issues;
+  };
+
+  it("reads declared roles in order, and an app that declares none has none", () => {
+    assert.deepEqual(config(ROLES), {
+      issues: [],
+      roles: [
+        { key: "lo-owner", alsoReads: [] },
+        { key: "broker-owner", alsoReads: ["lo-owner"] },
+        { key: "agent-owner", alsoReads: [] },
+      ],
+    });
+    assert.deepEqual(config(undefined), { issues: [], roles: [] });
+  });
+
+  it("refuses a role list that is empty, repeated, misspelled or has an unknown key", () => {
+    refused(config([]).issues, "roles", /at least one role/);
+    refused(config("lo-owner").issues, "roles", /must be a list/);
+    refused(config(null).issues, "roles", /must be a list/);
+    refused(config([{ key: "lo-owner" }, { key: "lo-owner" }]).issues, "roles[1].key", /duplicate role "lo-owner"/);
+    refused(config([{ key: "LO Owner" }]).issues, "roles[0].key", /lowercase-hyphenated/);
+    refused(config([{ key: "lo-owner", sees: ["x"] }]).issues, "roles[0].sees", /unknown key/);
+    refused(config(["lo-owner"]).issues, "roles[0]", /must be \{ key, alsoReads\? \}/);
+  });
+
+  it("refuses alsoReads that names itself, an undeclared role, or a role that has its own alsoReads", () => {
+    refused(config([{ key: "lo-owner", alsoReads: ["lo-owner"] }]).issues, "roles[0].alsoReads[0]", /itself/);
+    refused(config([{ key: "lo-owner", alsoReads: ["boss"] }]).issues, "roles[0].alsoReads[0]", /not a role/);
+    refused(
+      config([...ROLES, { key: "admin", alsoReads: ["broker-owner"] }]).issues,
+      "roles[3].alsoReads[0]",
+      /has its own alsoReads/,
+    );
+  });
+
+  it("keeps an article's roles; none named means everyone", () => {
+    const named = front(["lo-owner"]);
+    assert.ok(named.ok);
+    assert.deepEqual(named.value.roles, ["lo-owner"]);
+    const everyone = front(undefined);
+    assert.ok(everyone.ok);
+    assert.deepEqual(everyone.value.roles, []);
+  });
+
+  it("refuses a role the app doesn't declare, and any role in an app that declares none", () => {
+    refused(frontRoleIssues(["lo-owner", "lo-invited"]), "roles[1]", /"lo-invited" is not a role in apps\/pathfinder-pro.yaml/);
+    refused(frontRoleIssues(["lo-owner"], APP), "roles[0]", /not a role/);
+  });
+
+  it("refuses an empty or blank role list: leaving roles out is how an article says everyone", () => {
+    refused(frontRoleIssues([]), "roles", /leave roles out/);
+    refused(frontRoleIssues(null), "roles", /must be a list/);
+  });
+
+  it("refuses listing a role beside the one it already reads with", () => {
+    refused(frontRoleIssues(["lo-owner", "broker-owner"]), "roles[1]", /already reads what "lo-owner" reads/);
+    assert.deepEqual(frontRoleIssues(["broker-owner"]), []);
+    assert.deepEqual(frontRoleIssues(["lo-owner", "agent-owner"]), []);
   });
 });
 
@@ -224,23 +409,23 @@ describe("library: refusals across files", () => {
 
 describe("app, topics, glossary and synonyms files", () => {
   it("accepts the app config (positive control) and refuses an app slug the platform does not have", () => {
-    assert.ok(validateAppConfig(APP, "apps/pathfinder-pro.yaml").ok);
-    const r = validateAppConfig({ ...APP, app: "pathfinder" }, "apps/pathfinder.yaml");
+    assert.ok(validateAppConfig(APP_FILE, "apps/pathfinder-pro.yaml").ok);
+    const r = validateAppConfig({ ...APP_FILE, app: "pathfinder" }, "apps/pathfinder.yaml");
     assert.ok(!r.ok);
     refused(r.issues, "app", /APP_SLUGS/);
   });
 
   it("refuses the reserved plan key 'all' and an app file named for another app", () => {
-    const r = validateAppConfig({ ...APP, plans: { all: { name: "All", onSale: true } } }, "apps/pathfinder-pro.yaml");
+    const r = validateAppConfig({ ...APP_FILE, plans: { all: { name: "All", onSale: true } } }, "apps/pathfinder-pro.yaml");
     assert.ok(!r.ok);
     refused(r.issues, "plans.all", /reserved/);
-    const r2 = validateAppConfig(APP, "apps/home-ready.yaml");
+    const r2 = validateAppConfig(APP_FILE, "apps/home-ready.yaml");
     assert.ok(!r2.ok);
     refused(r2.issues, "app", /file name/);
   });
 
   it("refuses a support name or address in the app file (support is PLATFORM_BRAND's, R-15)", () => {
-    const r = validateAppConfig({ ...APP, supportName: "PathfinderPro Support", supportEmail: "support@pathfinder-pro.app" }, "apps/pathfinder-pro.yaml");
+    const r = validateAppConfig({ ...APP_FILE, supportName: "PathfinderPro Support", supportEmail: "support@pathfinder-pro.app" }, "apps/pathfinder-pro.yaml");
     assert.ok(!r.ok);
     refused(r.issues, "supportName", /PLATFORM_BRAND/);
     refused(r.issues, "supportEmail", /PLATFORM_BRAND/);

@@ -1,0 +1,39 @@
+# "Words to know". Source: FACTS-RELLO-HELP-261222.md HI.6 (the ten Home Insight terms) and HI.4-HI.5, checked at Rello
+# 9920c58fa, The Home Scout 1faa1ddba and Property Engine 6003380e. "{{app}}" is filled in by the build.
+app: rello
+terms:
+  - term: As-of date
+    meaning: "The date a home's value comes from. It sits under the value, so you know how fresh the number is."
+    aliases: [value as of]
+    seeAlso: a-homeowners-page-shows-no-value-or-a-number-is-missing
+  - term: Checking
+    meaning: "On your Home Insight list, a homeowner who opened their page two or more times in the last 7 days."
+    aliases: [checking now]
+    seeAlso: see-whos-looking-and-what-to-do-next
+  - term: Equity
+    meaning: "What's left of a home's value after paying off the loan."
+  - term: Homeowner page
+    meaning: "A web page about one home: its value, equity and loan, with your name on it."
+    aliases: [homeowner pages]
+    seeAlso: what-your-homeowner-sees-and-the-monthly-email
+  - term: Meeting type
+    meaning: "A kind of call people can book with you, like a 15-minute chat. One must be switched on."
+    aliases: [meeting types]
+    seeAlso: see-what-happens-when-a-homeowner-books-you
+  - term: NMLS number
+    meaning: "The license number of a loan officer or a mortgage company, from the national mortgage licensing system."
+    aliases: [NMLS, "NMLS #"]
+    seeAlso: add-your-nmls-and-company
+  - term: Refi target
+    meaning: "A homeowner whose loan rate is above today's market, so a new loan may save them money."
+    seeAlso: see-whos-looking-and-what-to-do-next
+  - term: Sponsor
+    meaning: "The loan officer who pays for a real estate agent's seat. An agent has one sponsor at a time."
+    aliases: [sponsored, sponsoring]
+    seeAlso: sponsor-an-agent
+  - term: Trusted pros
+    meaning: "Local people you'd send a homeowner to, like a plumber or a roofer. They show on your homeowner pages."
+    aliases: [trusted pro]
+  - term: Value range
+    meaning: "The low and the high a home's value likely falls between."
+    seeAlso: a-homeowners-page-shows-no-value-or-a-number-is-missing

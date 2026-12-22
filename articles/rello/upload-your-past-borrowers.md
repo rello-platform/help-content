@@ -1,0 +1,99 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 3 (HI.4 Upload, HI.5). Checked at Rello origin/main 9920c58fa
+# (components/leads/home-insight/HomeInsightLeadsTab.tsx:173, lib/home-insight/dashboard-words.ts "Upload borrowers") and
+# Harvest Home origin/main 376b12bd: src/components/CsvUploadZone.tsx:201-400 (Upload Your Leads, the three lists, the
+# file rules and every refusal), ExecutionPlan.tsx:923 and :1282-1286 (Execute N actions, Back to Rallyroo),
+# lib/execution-plan.ts (the rows; email rows start unticked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
+# is ticked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
+# The value is read by county + parcel number, never the address (Property Engine 6003380e county-value.ts:6-7, :171); an
+# .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
+# The upload screens belong to another app; its name is left out on purpose (brand check, prompt 333 A.5).
+title: Upload your past borrowers
+type: how-to
+topic: homeowner-pages
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/leads?tab=home-insight]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "9920c58f"
+quickAnswer: >-
+  Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
+  people. Each homeowner gets their own page.
+path: [Leads, Home Insight, Upload borrowers]
+shots:
+  - id: rallyroo.leads.home-insight
+    standIn: true
+  - id: rallyroo.upload.choose-file
+    standIn: true
+  - id: rallyroo.upload.plan
+    standIn: true
+  - id: rallyroo.upload.complete
+    standIn: true
+video: coming-soon
+related:
+  - send-your-homeowners-their-pages
+  - a-homeowners-page-shows-no-value-or-a-number-is-missing
+  - get-started-with-home-insight
+shortLink: upload-borrowers
+---
+
+:::callout{kind="before-you-start"}
+- Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
+- Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
+- Add the loan if you have it: loan amount, interest rate, closing date and loan term.
+- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's value.
+:::
+
+## Steps
+
+:::step{title="Press Upload borrowers" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="section:leads-home-insight-upload"}
+Open **Leads** in the menu and choose the **Home Insight** tab. Press **Upload borrowers**. The upload screen opens, called **Upload Your Leads**.
+:::
+
+:::step{title="Check the kind of list" shot="rallyroo.upload.choose-file"}
+<!-- No goTo from here to the last step: these screens are in another app. -->
+**Past Client Book** is already picked. Leave it. **Default relationship for this batch** should say Past Client.
+:::
+
+:::step{title="Drop in your file" shot="rallyroo.upload.choose-file"}
+Drag your file onto **Drop your CSV here**, or click there to pick it.
+:::
+
+:::step{title="Read the Execution Plan" shot="rallyroo.upload.plan"}
+The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. A row that costs money shows a cost. It looks up missing phone numbers and emails.
+:::
+
+:::step{title="Start it" shot="rallyroo.upload.plan"}
+Press **Execute**. The button also shows how many actions you left ticked. You can close the window while it works. It keeps going.
+:::
+
+:::step{title="Go back to your homeowners" shot="rallyroo.upload.complete"}
+When it says **Import complete**, press **Back to {{app}}**. Your homeowners are on the **Home Insight** tab.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- Every new homeowner in your file gets a page, even if you untick rows in the plan.
+- Someone who is already in your list isn't added twice. The plan shows how many were left out.
+- Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
+- Leave home values out of your file. We use county records for them.
+:::
+
+:::callout{kind="troubleshooting"}
+### It says "Please upload a .csv or .xlsx file".
+Open your list in your spreadsheet app and save it as a .csv file.
+
+### It says "File too large. Maximum 10MB."
+Split your list into two files and upload them one after the other.
+
+### It says "No rows found."
+Your file needs column names in the first row and at least one person under them.
+
+### It says "No valid leads found."
+We couldn't find a name, email or phone column. Check the names in your first row. An .xlsx file can also give this message. Save it as .csv and try again.
+
+### It says some columns were not recognized.
+Those columns are left out. To keep a column, press **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.
+:::

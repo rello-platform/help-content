@@ -1,0 +1,132 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 1 (HI.2, HI.3 column A). Checked at Rello origin/main 9920c58fa:
+# src/lib/home-insight/guide-steps.ts:118-321 (step titles, order and what each asks for), guide-progress.ts:86-160 (when
+# a step is done), src/components/layout/DashboardLayoutClient.tsx:479 (the menu's "Setup guide"),
+# settings/my-profile/profile/page.tsx:1381-1660, components/settings/PhoneVerifyPanel.tsx:116-264,
+# components/team/brand-white-label/sections/brand-identity-section.tsx:277, :290 (Primary logo, Save changes),
+# components/leads/home-insight/HomeInsightLeadsTab.tsx:173 (Upload borrowers). The guide's own buttons: rello-ui
+# v2.63.0 SetupGuide.tsx (Take me there, Do this later, Done, next step, Minimize).
+# Left out by R-121 point 9: the monthly-limit step.
+title: Get started with Home Insight
+type: getting-started
+topic: get-set-up
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/mlo, /broker]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "9920c58f"
+quickAnswer: >-
+  Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
+  value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
+path: [Menu, Setup guide]
+shots:
+  - id: rallyroo.setup-guide.open
+    standIn: true
+  - id: rallyroo.profile.business
+    standIn: true
+  - id: rallyroo.profile.photo
+    standIn: true
+  - id: rallyroo.brand.logo
+    standIn: true
+  - id: rallyroo.profile.phone-check
+    standIn: true
+  - id: rallyroo.leads.home-insight
+    standIn: true
+  - id: rallyroo.availability.hours
+    standIn: true
+  - id: rallyroo.booking-links.list
+    standIn: true
+  - id: rallyroo.connected-accounts.calendars
+    standIn: true
+  - id: rallyroo.team.realtor-prospects
+    standIn: true
+  - id: rallyroo.apps.trusted-pros
+    standIn: true
+video: coming-soon
+related:
+  - add-your-nmls-and-company
+  - upload-your-past-borrowers
+  - send-your-homeowners-their-pages
+  - what-your-homeowner-sees-and-the-monthly-email
+shortLink: start-home-insight
+---
+
+:::callout{kind="before-you-start"}
+- Have your own {{term:NMLS number}} and your company's.
+- Have a photo of you and your logo as picture files.
+- Have a list of your past borrowers as a .csv file, with each home's county and parcel number.
+- Keep your phone near you. We text it a code.
+:::
+
+## Steps
+
+:::step{title="Open the Setup guide" shot="rallyroo.setup-guide.open"}
+<!-- No goTo: the Setup guide opens from the menu on any screen; the menu item carries no data-guide key. -->
+In the menu, press **Setup guide**. If you see **Get set up**, press it. The guide shows one step at a time. Press **Take me there** and it marks what to press next. Press that, and keep going until you reach the part to fill in.
+:::
+
+:::step{title="Add your NMLS and company" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
+On the **Business** tab, tick **Mortgage Loan Officer (MLO)**. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
+:::
+
+:::step{title="Add your photo" shot="rallyroo.profile.photo" goTo="/settings/my-profile/profile" guide="section:profile-photo"}
+On the **Profile** tab, choose a photo of you and crop it. Then press **Save**.
+:::
+
+:::step{title="Add your logo" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+In **Team Settings**, open **Brand & Tenant**, then **Brand & White-Label**. Add your logo under **Primary logo** and press **Save changes**. It sits at the top of every homeowner page.
+:::
+
+:::step{title="Get texts when a homeowner books" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
+On the **Profile** tab, type your mobile number in **Phone** and press **Save**. Press **Send code**. We text you 4 digits. Type them in and press **Verify**.
+:::
+
+:::step{title="Upload your past borrowers" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="section:leads-home-insight-upload"}
+Go to **Leads**, open the **Home Insight** tab and press **Upload borrowers**. Each homeowner in your file gets their own page. See [[upload-your-past-borrowers]].
+:::
+
+## When you have more time
+
+These steps are marked **Optional**. Press **Do this later** on any of them and come back when you like.
+
+:::step{title="Set your booking hours" shot="rallyroo.availability.hours" goTo="/settings/communication/availability" guide="section:availability-hours"}
+Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, press it first. Then press **Add window**, pick a day, set the start and end, and press **Add**. Do that for each day you take calls. Then press **Confirm hours**. Your booking page offers no times until you do.
+:::
+
+:::step{title="Choose how homeowners book you" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking links**. Press **Switch on** beside one {{term:meeting type}}. If the list is empty, press **Start scheduling setup** in the step above first. Without one, your homeowner pages have no button to book a call. They show **Call** and **Text** if you've saved your phone number.
+:::
+
+:::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
+Press **Connect Google Calendar** or **Connect Outlook Calendar** and sign in. This keeps your booking page from offering a time when you're busy.
+:::
+
+:::step{title="Sponsor your first agent" shot="rallyroo.team.realtor-prospects" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
+Bring in a real estate agent you work with. Their clients get pages too. See [[sponsor-an-agent]].
+:::
+
+:::step{title="Add your trusted pros" shot="rallyroo.apps.trusted-pros" goTo="/apps" guide="section:apps-the-oven"}
+In the menu, press **Apps**. Open the app the Setup guide names in this step, then open **Service Providers**. Add one local pro with a phone number, like a plumber or a roofer. Your {{term:trusted pros}} show on every homeowner page.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- A step is marked done when its details are saved. You never tick it yourself.
+- **Still needed** lists what a step is waiting for.
+- Press **Minimize** to put the guide away. Open it again from the menu.
+- Nothing is locked while you set up. You can use every screen in your plan.
+:::
+
+:::callout{kind="tip"}
+- Once your borrowers are in, look at a page yourself. Open a homeowner in **Leads** who has an email, and press **Preview Hub**. See [[what-your-homeowner-sees-and-the-monthly-email]].
+:::
+
+:::callout{kind="troubleshooting"}
+### It says we couldn't check a step.
+We couldn't read that step this time. Your details are safe. Press **Retry**.
+
+### The phone step won't finish.
+The number has to be saved before we can text it. Press **Save** first, then **Send code**. A code works for 10 minutes. Press **Resend** for a new one.
+:::

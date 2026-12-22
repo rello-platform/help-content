@@ -8,7 +8,7 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 
 | Path | What |
 |---|---|
-| `apps/<app>.yaml` | The app's name, help title and plans. No support fields: support is `PLATFORM_BRAND`'s (R-15). |
+| `apps/<app>.yaml` | The app's name, help title, plans and (if it has any) reader roles. No support fields: support is `PLATFORM_BRAND`'s (R-15). |
 | `topics/<app>.yaml` | The topic cards on the Help Center home. |
 | `glossary/<app>.yaml` | "Words to know" and dotted-underline definitions. |
 | `synonyms/_shared.yaml`, `synonyms/<app>.yaml` | Everyday words → the words articles use, for search. |
@@ -18,6 +18,22 @@ Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/HELP CENTER/SPEC-HELP-CENTER-PLATFOR
 | `scripts/` | `check-content.ts` and `build.ts` (both run by the hook), the loader, the consumer test, the preview (`preview*.ts`, P-8). |
 | `worker/` | The help-content Worker (P-3): serves the R2 bucket read-only, and counts views (P-10, `stats.ts`). `paths.mjs` is the one table of R2 keys and Cache-Control, shared with `scripts/publish-ci.mjs`. |
 | `wrangler.jsonc` | The Worker `help-content`, its R2 binding `HELP_CONTENT` → bucket `rello-help-content`, and the `HELP_STATS` Durable Object. |
+
+**Who an article is for (R-121).** An app file may list `roles` (`key`, and `alsoReads`: other roles whose articles this
+one reads too). An article may then name `roles`; one that names none is for everyone. A role the app doesn't declare is
+refused, and for an app whose roles are listed in `src/build/app-roles.ts` (Rallyroo) the build refuses an app file whose
+role names aren't exactly those. The build applies `alsoReads` and writes the full list as `article.roles`, so an app only
+checks that the reader's role is in it, and **the app must do that check itself**: the package doesn't hide anything. An
+app with no roles builds exactly as before.
+
+**The app's pages.** An app file may list `screens`, its page paths without a tab. Then a route or a step's `goTo` that
+names any other page is refused. The list is checked by hand against the app's page files, so add one only after finding
+its page. An app that lists none is not checked.
+
+**A `#` in an address** (`/leads#details`) is refused, in `routes` and in `goTo`: name the page, with its `?tab=` if it has one.
+
+**An app nobody can buy yet.** While every plan in an app file is `onSale: false`, its articles may name those plans.
+From the first plan on sale, an article naming only off-sale plans is refused again (R-11).
 
 `CHANGELOG.md` lists what each version added.
 

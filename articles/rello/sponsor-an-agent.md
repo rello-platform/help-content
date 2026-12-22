@@ -1,0 +1,76 @@
+---
+# FACTS-RELLO-HELP-261222 HI.6 9. Checked at Rello origin/main 9920c58fa: realtor-prospects/new/NewRealtorProspectForm.tsx
+# (the form), lib/realtor-prospects/purpose-labels.ts:24-41, :71-79 (Add Realtor Prospect, Sponsor, the messages), :96-103
+# (Sponsored), realtor-prospects/[id]/page.tsx:119-127 (Sponsor needs an email, a license number and a license state),
+# [id]/ConvertButton.tsx:64-90, :186-194 (the answers and dialogs). Realtor Prospects is a tab of Team.
+title: Sponsor an agent
+type: how-to
+topic: agents
+plans: [home-insight-250, home-insight-1000, home-insight-2500]
+roles: [lo-owner]
+routes: [/team?tab=realtor-prospects]
+audience: everyone
+lastChecked: "2026-12-22"
+checkedAt: "9920c58f"
+quickAnswer: >-
+  Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, license number and
+  license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
+path: [Team, Realtor Prospects, Add Realtor Prospect]
+shots:
+  - id: rallyroo.team.realtor-prospects
+    standIn: true
+  - id: rallyroo.realtor-prospect.new
+    standIn: true
+  - id: rallyroo.realtor-prospect.sponsor
+    standIn: true
+video: coming-soon
+related:
+  - see-whos-looking-and-what-to-do-next
+  - get-started-with-home-insight
+  - sign-in-with-an-email-link
+shortLink: sponsor-agent
+---
+
+When you {{term:sponsor}} a real estate agent, they get their own sign-in, and their clients get pages too. The agent doesn't pay for the seat.
+
+:::callout{kind="before-you-start"}
+- Ask the agent for their email, their license number and the state it's from. You can't sponsor them without all three.
+:::
+
+## Steps
+
+:::step{title="Open Realtor Prospects" shot="rallyroo.team.realtor-prospects" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
+Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Add Realtor Prospect**.
+:::
+
+:::step{title="Fill in the agent's details" shot="rallyroo.realtor-prospect.new"}
+<!-- No goTo: the form carries no data-guide key; the button in step 1 opens it. -->
+Type their first name, last name and email. Then add their **License number** and **License state**. The rest can wait. Press **Create realtor prospect**. Their record opens.
+:::
+
+:::step{title="Press Sponsor" shot="rallyroo.realtor-prospect.sponsor"}
+<!-- No goTo: each agent's record has its own address. -->
+On their record, press **Sponsor**. The next page may say "This isn't on your plan." That's only the agent's own page. To check that it worked, open **Team**, then **Realtor Prospects**, and press **Converted**. The agent is on that list.
+:::
+
+:::step{title="Tell them to check their email" shot="rallyroo.realtor-prospect.sponsor"}
+We email them a link to sign in. See [[sign-in-with-an-email-link]] for what they'll see.
+:::
+
+## More about this
+
+:::callout{kind="good-to-know"}
+- An agent has one sponsor at a time.
+- A sponsored agent has the tag **Sponsored**.
+:::
+
+:::callout{kind="troubleshooting"}
+### There is no Sponsor button.
+Does their record say **Converted**? Then they're already sponsored. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
+
+### It says "This agent is already sponsored by another lender."
+Their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
+
+### The agent didn't get the email.
+Ask them to check their spam folder. If it isn't there, ask them to go to the sign-in page and ask for a link with the same email address.
+:::

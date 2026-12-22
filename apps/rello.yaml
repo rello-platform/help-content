@@ -1,0 +1,72 @@
+# Rallyroo's Help Center (R-120, R-121). The words here are the only ones the build puts in front of a reader for the
+# app itself. "Rallyroo Help" waits for the Rallyroo KA's yes: this is its one place.
+app: rello
+name: Rallyroo
+helpTitle: Rallyroo Help
+# Other apps' names an article may use. None yet: the KA decides which (FACTS-RELLO-HELP-261222 §7.7).
+otherBrandsAllowed: []
+# Keys and names are the hub's own plan slugs, checked at Rello 9920c58fa. Nothing is on sale yet (R-121 point 1): each
+# plan turns to true on its sale day, and from the first one the build refuses an article naming only off-sale plans.
+plans:
+  # src/lib/home-insight/plans.ts:29-51 HOME_INSIGHT_PLANS (loan officers)
+  home-insight-250:
+    name: "Home Insight 250"
+    onSale: false
+  home-insight-1000:
+    name: "Home Insight 1,000"
+    onSale: false
+  home-insight-2500:
+    name: "Home Insight 2,500"
+    onSale: false
+  # src/lib/home-insight/plans.ts HOME_INSIGHT_AGENT_PLANS (real estate agents; the hub gives them the same names)
+  home-insight-agent-250:
+    name: "Home Insight 250"
+    onSale: false
+  home-insight-agent-1000:
+    name: "Home Insight 1,000"
+    onSale: false
+  home-insight-agent-2500:
+    name: "Home Insight 2,500"
+    onSale: false
+  # Full Rallyroo: prisma/seed-data/platform-plans.ts:67 (free), src/lib/billing/rallyroo-plan-catalog.ts:149-216
+  free:
+    name: Free
+    onSale: false
+  growth:
+    name: Starter
+    onSale: false
+  professional:
+    name: Pro
+    onSale: false
+  team:
+    name: Team
+    onSale: false
+  enterprise:
+    name: Enterprise
+    onSale: false
+# Who a guide may be written for: Rello src/lib/home-insight/guide-steps.ts:44 GUIDE_ROLES, in its order. A guide that
+# names no role is for everyone. A broker-owner reads every guide a lo-owner reads: said here once, never in a guide.
+# The build refuses any names but these five (src/build/app-roles.ts).
+roles:
+  - key: lo-owner
+  - key: lo-invited
+  - key: sponsored-agent
+  - key: agent-owner
+  - key: broker-owner
+    alsoReads: [lo-owner]
+# Pages a guide or a "Go there" link may name. Each has a page file under src/app at Rello 9920c58fa (read 2026-12-22);
+# add one here only after finding its page. There is no /dashboard: an owner's dashboard is /mlo, a broker's /broker
+# (src/lib/auth/dashboard-path.ts).
+screens:
+  - /apps
+  - /broker
+  - /leads
+  - /login
+  - /mlo
+  - /settings/communication/availability
+  - /settings/communication/booking-links
+  - /settings/my-profile/connected-accounts
+  - /settings/my-profile/profile
+  - /team
+  - /team-settings/brand-tenant/brand
+  - /today

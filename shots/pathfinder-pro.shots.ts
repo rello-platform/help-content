@@ -78,6 +78,9 @@ import type { HelpShotList, HelpShotStep } from "../src/types.js";
  * figures only when a step names the frame, so every picture of the editor ends with this wait: it also makes sure the line is
  * drawn before the cover goes on.
  */
+/** The Billing tab's extras print their price ("$5 a month · $50 a year") with no data-help-mask: covered like every other price. */
+const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
+
 const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
 
 export default {
@@ -335,7 +338,7 @@ export default {
       steps: [],
       alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       markers: [],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {
@@ -807,7 +810,7 @@ export default {
       steps: [],
       alt: "The Billing tab's Rate Watch line: your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends.",
       markers: [{ kind: "box", target: "[data-help='settings-rate-watch']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {

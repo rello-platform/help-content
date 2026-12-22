@@ -2,30 +2,30 @@
   "shots": {
     "pfp.account-menu.cyr": {
       "alt": "PathfinderPro's menu on the Check Your Rate plan. Check Your Rate, Pipeline (Quotes) and My Rates open; Rate Widget and Email Signature show a lock.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:38:24.085Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.891,
-          "y": 0.0128,
-          "w": 0.0921,
-          "h": 0.0356
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
         },
         {
           "kind": "box",
-          "x": 0.8337,
-          "y": 0.4333,
-          "w": 0.1549,
-          "h": 0.0494
+          "x": 0.834,
+          "y": 0.4328,
+          "w": 0.1542,
+          "h": 0.05
         }
       ],
       "desktop": {
-        "file": "pfp.account-menu.cyr.desktop.069f7fd1.webp",
+        "file": "pfp.account-menu.cyr.desktop.ff710ee1.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.account-menu.cyr.phone.29b18cf8.webp",
+        "file": "pfp.account-menu.cyr.phone.3c7cb80f.webp",
         "w": 1170,
         "h": 2532
       }
@@ -192,7 +192,7 @@
     },
     "pfp.cyr.editor-words": {
       "alt": "The Check Your Rate editor on the Titles & Paragraph step, with Title, Top paragraph, Card title, Card wording and Progress bar.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:37:05.401Z",
       "markers": [
         {
           "kind": "box",
@@ -208,14 +208,14 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.editor-words.phone.0f17da29.webp",
+        "file": "pfp.cyr.editor-words.phone.2968ee0b.webp",
         "w": 1170,
         "h": 8040
       }
     },
     "pfp.cyr.go-live-address": {
       "alt": "The Check Your Rate editor on the Go Live step, with Your web address.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:37:20.335Z",
       "markers": [
         {
           "kind": "box",
@@ -226,7 +226,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.go-live-address.desktop.5964ca69.webp",
+        "file": "pfp.cyr.go-live-address.desktop.65882866.webp",
         "w": 2880,
         "h": 1800
       },
@@ -284,7 +284,7 @@
     },
     "pfp.cyr.page-more": {
       "alt": "Check Your Rate pages with the main page's ⋯ menu open: Duplicate, and a note that your main page can't be deleted.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:37:31.173Z",
       "markers": [
         {
           "kind": "box",
@@ -295,73 +295,73 @@
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.page-more.desktop.006d131b.webp",
+        "file": "pfp.cyr.page-more.desktop.84675e21.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.page-more.phone.2a1eb73b.webp",
+        "file": "pfp.cyr.page-more.phone.e16c4056.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.cyr.page-on": {
       "alt": "The Check Your Rate editor. At the top right are the Live or Off badge and the Page on switch.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:36:52.050Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.8472,
-          "y": 0.1511,
+          "y": 0.1433,
           "w": 0.0361,
-          "h": 0.0333
+          "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.page-on.desktop.c5ec3626.webp",
+        "file": "pfp.cyr.page-on.desktop.7c412207.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.page-on.phone.c4a41eb9.webp",
+        "file": "pfp.cyr.page-on.phone.1d7e1111.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.cyr.pages-list": {
       "alt": "Check Your Rate pages: the main page's row with its link, Page on or Page off, and the Edit button.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:37:39.636Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.7939,
-          "y": 0.3073,
-          "w": 0.0413,
+          "x": 0.7938,
+          "y": 0.3072,
+          "w": 0.0416,
           "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.pages-list.desktop.47a40b3c.webp",
+        "file": "pfp.cyr.pages-list.desktop.99cf7d56.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.pages-list.phone.043568fe.webp",
+        "file": "pfp.cyr.pages-list.phone.60778f7d.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.cyr.rate-check": {
       "alt": "The Check Your Rate editor on its last step, Rate Check by Text, with what an agent texts and the Turn on Rate Check by text button.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:37:49.607Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.cyr.rate-check.desktop.c96954b8.webp",
+        "file": "pfp.cyr.rate-check.desktop.3e260cd2.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.rate-check.phone.6a53d502.webp",
+        "file": "pfp.cyr.rate-check.phone.a76f7d9f.webp",
         "w": 1170,
         "h": 3540
       }
@@ -506,7 +506,7 @@
     },
     "pfp.cyr.style-colors": {
       "alt": "The Check Your Rate editor on the Style step: Main color and Accent color, each with its swatches and a color code.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:38:01.033Z",
       "markers": [
         {
           "kind": "box",
@@ -517,12 +517,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.style-colors.desktop.449d5b0b.webp",
+        "file": "pfp.cyr.style-colors.desktop.804f22eb.webp",
         "w": 2880,
         "h": 2580
       },
       "phone": {
-        "file": "pfp.cyr.style-colors.phone.685df0bc.webp",
+        "file": "pfp.cyr.style-colors.phone.2334b790.webp",
         "w": 1170,
         "h": 5850
       }
@@ -552,7 +552,7 @@
     },
     "pfp.cyr.style-logo": {
       "alt": "The Check Your Rate editor on the Style step, with the Logo box.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:38:12.789Z",
       "markers": [
         {
           "kind": "box",
@@ -563,7 +563,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.style-logo.desktop.aa55995d.webp",
+        "file": "pfp.cyr.style-logo.desktop.6f49dac1.webp",
         "w": 2880,
         "h": 1800
       },
@@ -1463,13 +1463,13 @@
     },
     "pfp.pipeline.quotes": {
       "alt": "Pipeline with the Quotes tab open. Each card shows a borrower, the loan they priced and the rates they saw.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:38:34.432Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.3215,
           "y": 0.1256,
-          "w": 0.0556,
+          "w": 0.0557,
           "h": 0.0489
         },
         {
@@ -1481,7 +1481,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.pipeline.quotes.desktop.2b65ce98.webp",
+        "file": "pfp.pipeline.quotes.desktop.c1ff54fb.webp",
         "w": 2880,
         "h": 1800
       },
@@ -1828,7 +1828,7 @@
     },
     "pfp.settings.rate-watch": {
       "alt": "The Billing tab's Rate Watch line: your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends.",
-      "shotAt": "2026-12-11T17:07:33.901Z",
+      "shotAt": "2026-12-22T23:40:11.445Z",
       "markers": [
         {
           "kind": "box",
@@ -1839,12 +1839,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.settings.rate-watch.desktop.15287b41.webp",
+        "file": "pfp.settings.rate-watch.desktop.4330b908.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.rate-watch.phone.3e9a92e1.webp",
+        "file": "pfp.settings.rate-watch.phone.d9e83075.webp",
         "w": 1170,
         "h": 2532
       }

@@ -54,6 +54,7 @@ related:
   - get-started-with-check-your-rate
   - cancel-or-manage-your-billing
   - change-your-plan
+  - add-your-closing-costs
 shortLink: cyr-trial
 ---
 

@@ -13,6 +13,7 @@
 # hotCtaAlert.ts:1100-1116, :1198-1273 @ 9920c58f).
 # Second read (328 amended), PathfinderPro 2c7e09bb: a borrower we can't price fills a contact form and leaves no quote
 # (Home Scout 1faa1ddb intake.ts:281, :358; embed/contact/submit/route.ts:415-425).
+# AUDIT 40 HA-1250: Text alerts phone shows only when gatewayOrigin is true (api/settings/alert-phone/route.ts:100).
 title: Will I get an alert when a borrower prices on my page?
 type: faq
 topic: leads-pipeline
@@ -22,11 +23,13 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Yes, you can get an email and a text when a borrower asks for their quote details. For the text, save your cell number
-  in **Text alerts phone**, in **Settings & Billing** on the **My Profile** tab. Not every quote sends an alert, so check
-  **Quotes** often.
+  Yes, you can get an email and a text when a borrower asks for their quote details. For the text, open **Settings &
+  Billing** (**Settings** on Full PathfinderPro), then **My Profile**. If you see **Text alerts phone**, save your
+  cell number there. If not, we can text the **Phone** there. Not every quote sends an alert, so check **Quotes**
+  often.
 related:
   - find-the-borrowers-who-priced-a-loan-on-your-page
+  - set-your-text-alerts-phone
 shortLink: faq-quote-alert
 ---
 

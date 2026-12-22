@@ -28,6 +28,7 @@ related:
   - put-your-check-your-rate-page-live-and-share-it
   - turn-on-your-lenders-and-set-how-youre-paid
   - find-the-borrowers-who-priced-a-loan-on-your-page
+  - add-your-closing-costs
 shortLink: start-cyr-team
 ---
 

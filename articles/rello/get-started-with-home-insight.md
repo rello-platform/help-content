@@ -97,7 +97,7 @@ Bring in a real estate agent you work with. Their clients get pages too. See [[s
 :::
 
 :::step{title="Add your trusted pros" shot="rallyroo.apps.trusted-pros" goTo="/apps" guide="section:apps-the-oven"}
-In the menu, press **Apps**. Open the app the Setup guide names in this step, then open **Service Providers**. Add one local pro with a phone number, like a plumber or a roofer. Your {{term:trusted pros}} show on every homeowner page.
+In the menu, press **Apps**. Open **The Oven**, then open **Service Providers**. Add one local pro with a phone number, like a plumber or a roofer. Your {{term:trusted pros}} show on every homeowner page.
 :::
 
 ## More about this

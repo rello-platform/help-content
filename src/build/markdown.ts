@@ -532,3 +532,41 @@ export function compileBody(text: string, ctx: CompileContext): HelpBlock[] {
   for (const u of visibleUnits(body, null)) ctx.visible(u.text, u.line);
   return body;
 }
+
+/**
+ * The shot ids a body draws: every step's `shot` and every `::figure`'s `image`, found by the parser the compile uses.
+ * A picture the front matter lists and this doesn't find is never shown (scripts/load-content.ts refuses it).
+ */
+export function usedShotIds(text: string): Set<string> {
+  const ids = new Set<string>();
+  const walk = (nodes: readonly RootContent[]): void => {
+    for (const n of nodes) {
+      const id = n.type === "containerDirective" && n.name === "step" ? n.attributes?.shot : n.type === "leafDirective" && n.name === "figure" ? n.attributes?.image : undefined;
+      if (id) ids.add(id);
+      if ("children" in n) walk(n.children as RootContent[]);
+    }
+  };
+  walk(parseMarkdown(text, []).children);
+  return ids;
+}
+
+/**
+ * The numbers a guide's words call a picture's marks by, written "number 2" or "numbers 1 and 2", in its body, step
+ * titles and captions. A mark carries a number only when it is one of these (scripts/load-content.ts): its badge covers
+ * the words beside the mark.
+ */
+export function numbersInWords(text: string): Set<number> {
+  const found = new Set<number>();
+  const read = (words: string | null | undefined): void => {
+    for (const m of (words ?? "").matchAll(/\bnumbers?\s+(\d{1,2}(?:(?:\s*,\s*|\s*,?\s+(?:and|or)\s+)\d{1,2})*)(?![\w-])/gi)) for (const n of (m[1] ?? "").match(/\d+/g) ?? []) found.add(Number(n));
+  };
+  const walk = (nodes: readonly RootContent[]): void => {
+    for (const n of nodes) {
+      if (n.type === "text") read(n.value);
+      if (n.type === "containerDirective" || n.type === "leafDirective") for (const key of ["title", "caption"]) read(n.attributes?.[key]);
+      if ("children" in n) walk(n.children as RootContent[]);
+    }
+  };
+  walk(parseMarkdown(text, []).children);
+  return found;
+}

@@ -84,6 +84,8 @@ Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. P
 
 On Check Your Rate Team, loan officers see **Your company's lenders** on **My Rates**. If your owner chose **Locked**, you use the company's pay and can't change it. If your owner chose **Unlocked**, you can pick lender-paid or borrower-paid and your own amount for each lender, and it changes only your own quotes. See [[whose-rates-show-on-a-team]].
 
+::figure{image="pfp.my-rates.team-lenders"}
+
 The steps are in [[turn-on-your-lenders-and-set-how-youre-paid]], under **Steps as a loan officer on a Check Your Rate Team**.
 
 :::callout{kind="good-to-know"}

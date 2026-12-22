@@ -58,8 +58,8 @@ export default {
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
       alt: "The Home Insight tab on Leads, with Upload borrowers, Send page invites and the list of homeowners.",
       markers: [
-        { n: 1, kind: "box", target: "[data-guide='section:leads-home-insight-upload']" },
-        { n: 2, kind: "box", target: "[data-testid='hi-send-invites']" },
+        { kind: "box", target: "[data-guide='section:leads-home-insight-upload']" },
+        { kind: "box", target: "[data-testid='hi-send-invites']" },
       ],
       mask: [],
       widths: BOTH,
@@ -81,8 +81,8 @@ export default {
       steps: [{ click: "[data-testid='hi-view-activity']" }, { waitFor: "text=Booked a call with you >> visible=true >> nth=0" }],
       alt: "Page activity on the Home Insight tab, a list of what homeowners did and when.",
       markers: [
-        { n: 1, kind: "box", target: "[data-testid='hi-view-activity']" },
-        { n: 2, kind: "box", target: "[data-testid='hi-activity-view'] li:first-child" },
+        { kind: "box", target: "[data-testid='hi-view-activity']" },
+        { kind: "box", target: "[data-testid='hi-activity-view'] li:first-child" },
       ],
       mask: [],
       widths: BOTH,
@@ -101,8 +101,8 @@ export default {
       alt: "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
       markers: [
         // no mark: the address line, and the row of the email with the filled star
-        { n: 1, kind: "box", target: "div:has(> h3 + span.whitespace-nowrap) + p" },
-        { n: 2, kind: "box", target: "div:has(> button[aria-label='hollis@mail.example is the primary email'])" },
+        { kind: "box", target: "div:has(> h3 + span.whitespace-nowrap) + p" },
+        { kind: "box", target: "div:has(> button[aria-label='hollis@mail.example is the primary email'])" },
       ],
       mask: [],
       widths: BOTH,
@@ -136,9 +136,9 @@ export default {
       alt: "Scheduling settings on the Availability tab. The hours are a draft, and Confirm hours is beside them.",
       markers: [
         // no mark: Confirm hours, Time zone and Save settings
-        { n: 1, kind: "box", target: "#sched-tz" },
-        { n: 2, kind: "box", target: "role=button[name=\"Save settings\"]" },
-        { n: 3, kind: "box", target: "role=button[name=\"Confirm hours\"]" },
+        { kind: "box", target: "#sched-tz" },
+        { kind: "box", target: "role=button[name=\"Save settings\"]" },
+        { kind: "box", target: "role=button[name=\"Confirm hours\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -173,8 +173,8 @@ export default {
       alt: "Booking Links, with Switch on beside a draft meeting type and Make default beside an active one.",
       markers: [
         // no mark: each type's own buttons
-        { n: 1, kind: "box", target: "button[aria-label='Switch on 10-Minute Call']" },
-        { n: 2, kind: "box", target: "button[aria-label='Make Quick 15-Minute Call your default meeting type']" },
+        { kind: "box", target: "button[aria-label='Switch on 10-Minute Call']" },
+        { kind: "box", target: "button[aria-label='Make Quick 15-Minute Call your default meeting type']" },
       ],
       mask: [],
       widths: BOTH,
@@ -244,8 +244,8 @@ export default {
       alt: "The Profile tab, with Save at the top of the card, a saved mobile number in Phone and Send code under it.",
       markers: [
         // no mark: this card's own Save (the page has another, for the web address)
-        { n: 1, kind: "box", target: "div:has(+ div > [data-guide='section:profile-photo']) button" },
-        { n: 2, kind: "box", target: "[data-guide='section:profile-phone']" },
+        { kind: "box", target: "div:has(+ div > [data-guide='section:profile-photo']) button" },
+        { kind: "box", target: "[data-guide='section:profile-phone']" },
       ],
       mask: [],
       widths: BOTH,
@@ -268,8 +268,8 @@ export default {
       alt: "The 4-digit code box under the phone number, with a made-up code typed in and Verify next to it.",
       markers: [
         // no mark: the code box has an id, and Verify has only its name
-        { n: 1, kind: "box", target: "#phone-verify-code" },
-        { n: 2, kind: "box", target: "role=button[name=\"Verify\"]" },
+        { kind: "box", target: "#phone-verify-code" },
+        { kind: "box", target: "role=button[name=\"Verify\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -283,12 +283,12 @@ export default {
       alt: "The Business tab with Mortgage Loan Officer ticked, the company, both NMLS numbers and the state filled in.",
       markers: [
         // no mark: the license tick
-        { n: 1, kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
-        { n: 2, kind: "box", target: "[data-guide='field:license-company-nmls']" },
-        { n: 3, kind: "box", target: "[data-guide='field:license-personal-nmls']" },
+        { kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
+        { kind: "box", target: "[data-guide='field:license-company-nmls']" },
+        { kind: "box", target: "[data-guide='field:license-personal-nmls']" },
         // no mark: the box of states, and Save
-        { n: 4, kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
-        { n: 5, kind: "box", target: "role=button[name=\"Save\"]" },
+        { kind: "box", target: "[data-guide='section:profile-licensing'] div.focus-within\\:ring-2" },
+        { kind: "box", target: "role=button[name=\"Save\"]" },
       ],
       mask: [],
       widths: BOTH,
@@ -347,11 +347,11 @@ export default {
       ],
       alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
       markers: [
-        { n: 1, kind: "box", target: "#firstName" },
-        { n: 2, kind: "box", target: "#lastName" },
-        { n: 3, kind: "box", target: "#email" },
-        { n: 4, kind: "box", target: "#licenseNumber" },
-        { n: 5, kind: "box", target: "#licenseState" },
+        { kind: "box", target: "#firstName" },
+        { kind: "box", target: "#lastName" },
+        { kind: "box", target: "#email" },
+        { kind: "box", target: "#licenseNumber" },
+        { kind: "box", target: "#licenseState" },
       ],
       mask: [],
       widths: BOTH,
@@ -374,8 +374,8 @@ export default {
       steps: [{ fill: "#email", value: "maren@juniperbend.example" }],
       alt: "The Rallyroo sign-in page, with the Email address box and Send magic link.",
       markers: [
-        { n: 1, kind: "box", target: "#email" },
-        { n: 2, kind: "box", target: "button[type='submit']" },
+        { kind: "box", target: "#email" },
+        { kind: "box", target: "button[type='submit']" },
       ],
       mask: [],
       widths: BOTH,
@@ -409,9 +409,9 @@ export default {
       steps: [{ waitFor: "#batch-relationship" }],
       alt: "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
       markers: [
-        { n: 1, kind: "box", target: "button[aria-label='Past Client Book']" },
-        { n: 2, kind: "box", target: "#batch-relationship" },
-        { n: 3, kind: "box", target: "label:has(input[type='file'])" },
+        { kind: "box", target: "button[aria-label='Past Client Book']" },
+        { kind: "box", target: "#batch-relationship" },
+        { kind: "box", target: "label:has(input[type='file'])" },
       ],
       mask: [],
       widths: BOTH,

@@ -18,7 +18,29 @@ path: [Your name, Email Signature, Edit, Banner]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.banner
-video: coming-soon
+video:
+  src: run-a-banner-for-a-few-days.mp4
+  captions: run-a-banner-for-a-few-days.vtt
+  poster: run-a-banner-for-a-few-days.webp
+  chapters:
+    - id: open-your-signature
+      title: "Open your signature"
+      startSeconds: 0
+    - id: go-to-banner
+      title: "Go to Banner"
+      startSeconds: 18
+    - id: type-your-banner
+      title: "Type your banner"
+      startSeconds: 28
+    - id: pick-a-color
+      title: "Pick a color"
+      startSeconds: 46
+    - id: add-a-link-if-you-want-one
+      title: "Add a link if you want one"
+      startSeconds: 60
+    - id: set-the-days
+      title: "Set the days"
+      startSeconds: 84
 related:
   - create-and-design-your-email-signature
   - add-a-call-text-or-booking-button

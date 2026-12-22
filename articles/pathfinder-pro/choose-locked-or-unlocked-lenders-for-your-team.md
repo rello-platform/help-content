@@ -54,6 +54,8 @@ Pick **Locked** or **Unlocked**. It saves right away and says what changed.
 - A new team starts **Locked**.
 - When it is unlocked, officers see **Your company's lenders**. They can press **Stop using** or **Use again** on a lender, and **Set my own pay**. **Use company settings** goes back to the company's.
 - You can switch back at any time.
+
+::figure{image="pfp.my-rates.team-lenders-member"}
 :::
 
 :::callout{kind="troubleshooting"}

@@ -60,6 +60,8 @@ const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
  * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
  */
 const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p"];
+/** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
+const APPLY_LINK_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", DOMAIN_CHECK_MASK];
 
 export default {
   app: "pathfinder-pro",
@@ -2591,6 +2593,81 @@ export default {
             { hold: 0.3, say: true },
             { point: "[role='tab']:text-is('Billing')", say: true },
             { hold: 1 },
+          ],
+        },
+      ],
+    },
+    {
+      // Prompt 377 no. 4: the account with no apply-now link (megan-no-apply-link), put back by a new seed run. The save is the real one, on the
+      // throwaway branch, and Ready to quote reads the saved link back (PathfinderPro saved-apply-link.ts). The address is made up (.example).
+      article: "add-your-apply-now-link-to-check-your-rate",
+      quiet: QUIET,
+      scenes: [
+        {
+          step: 1,
+          persona: "noApplyLink",
+          path: "/dashboard/scenarios",
+          mask: APPLY_LINK_MASKS,
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-help='account-menu-button']", say: true },
+            { point: "[role='menu'] a[href='/dashboard/check-your-rate']" },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']" },
+            { waitFor: "[data-help='cyr-main-page-edit']" },
+            { point: "[data-help='cyr-main-page-edit']", say: true },
+            { click: "[data-help='cyr-main-page-edit']" },
+            { waitFor: "[data-help='cyr-step-go-live']" },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 2,
+          persona: "noApplyLink",
+          path: "/dashboard/scenarios",
+          mask: APPLY_LINK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-step-go-live']", say: true },
+            { click: "[data-help='cyr-step-go-live']" },
+            { waitFor: "[data-help='cyr-apply-link']" },
+            { scrollTo: "#cyr-ready-title" },
+            { point: "#cyr-ready-title", say: true },
+            { hold: 1 },
+          ],
+        },
+        {
+          step: 3,
+          persona: "noApplyLink",
+          path: "/dashboard/scenarios",
+          mask: APPLY_LINK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-help='cyr-apply-link'] input", say: true },
+            { type: "apply.segolilyhomeloans.example", into: "[data-help='cyr-apply-link'] input" },
+            { hold: 1, say: true },
+            { point: "[data-help='cyr-apply-link'] button:text-is('Save')", say: true },
+            { click: "[data-help='cyr-apply-link'] button:text-is('Save')" },
+          ],
+        },
+        {
+          step: 4,
+          persona: "noApplyLink",
+          path: "/dashboard/scenarios",
+          mask: APPLY_LINK_MASKS,
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 1, say: true },
+            { waitFor: "button:text-is('Change')" },
+            // End shot and poster: the Ready to quote card with the link saved.
+            { point: "button:text-is('Change')", say: true, poster: true },
+            { hold: 1.5 },
           ],
         },
       ],

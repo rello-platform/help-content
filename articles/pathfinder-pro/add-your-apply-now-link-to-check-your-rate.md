@@ -18,7 +18,23 @@ shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.ready-to-quote
   - id: pfp.cyr.apply-link
-video: coming-soon
+video:
+  src: add-your-apply-now-link-to-check-your-rate.mp4
+  captions: add-your-apply-now-link-to-check-your-rate.vtt
+  poster: add-your-apply-now-link-to-check-your-rate.webp
+  chapters:
+    - id: open-your-page
+      title: "Open your page"
+      startSeconds: 0
+    - id: go-to-go-live
+      title: "Go to Go Live"
+      startSeconds: 21
+    - id: type-your-link
+      title: "Type your link"
+      startSeconds: 36
+    - id: wait-for-done
+      title: "Wait for Done"
+      startSeconds: 59
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

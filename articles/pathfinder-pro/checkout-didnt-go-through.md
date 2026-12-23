@@ -20,9 +20,10 @@ quickAnswer: >-
   offered, continue without it. If you already have an account with that email, sign in instead.
 path: [Pricing, Continue to secure checkout]
 shots:
+  - id: pfp.checkout.retry
   - id: pfp.checkout.page
   - id: pfp.checkout.without-add-ons
-  - id: pfp.checkout.retry
+  - id: pfp.settings.people
 related:
   - get-started-with-signature
   - get-started-with-rates
@@ -63,7 +64,7 @@ If checkout isn't available, wait a minute and press **Continue to secure checko
 
 ## On Check Your Rate Team, as a loan officer
 
-:::step{title="Ask your owner to add you" shot="pfp.checkout.page"}
+:::step{title="Ask your owner to add you" shot="pfp.settings.people"}
 You don't check out yourself. Your account owner buys the plan, then adds you under **People** on the **Billing** tab of **Settings & Billing** and sends you a sign-in link. Ask your owner if you haven't been added.
 :::
 

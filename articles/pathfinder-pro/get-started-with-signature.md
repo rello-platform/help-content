@@ -25,6 +25,7 @@ shots:
   - id: pfp.get-started.signature
   - id: pfp.setup.identity
   - id: pfp.my-rates.sample-borrower
+  - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.lenders
   - id: pfp.settings.compliance
   - id: pfp.email-signature.page
@@ -85,7 +86,7 @@ Open **Add your Licensing Info and Logo**. Type your personal NMLS number and yo
 Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
-:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
 Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
 :::
 

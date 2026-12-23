@@ -82,6 +82,10 @@ import type { HelpShotList, HelpShotStep } from "../src/types.js";
 const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
 
 const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
+/** Prompt 410: the Preview's box is shorter than Megan's signature, so a picture about the wording scrolls it to the end, where the legal line is. */
+const PREVIEW_LEGAL_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", scrollTo: { text: "Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" };
+/** Clicked first and End pressed last, so the page itself stops at its foot and the help button is below the Preview, not on the legal line (phone). */
+const PLAIN_WORDS: HelpShotStep = { click: "text=as it looks in an email" };
 
 export default {
   app: "pathfinder-pro",
@@ -576,7 +580,7 @@ export default {
       id: "pfp.email-signature.style-colors",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-colors']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-colors']" }, PREVIEW_RATE_LINE],
       alt: "The Colors section on the Style step: Name and text, Buttons and links, Details and Divider.",
       markers: [{ kind: "box", target: "[data-help='email-signature-colors']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -586,7 +590,7 @@ export default {
       id: "pfp.email-signature.style-loans",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }, PREVIEW_RATE_LINE],
       alt: "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
       markers: [{ kind: "box", target: "[data-help='email-signature-loans']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -596,7 +600,7 @@ export default {
       id: "pfp.email-signature.rate-view",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-rate-view']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-rate-view']" }, PREVIEW_RATE_LINE],
       alt: "How the rate line shows on the Style step: Fade, Still row and Headline.",
       markers: [{ kind: "box", target: "[data-help='email-signature-rate-view']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -619,8 +623,8 @@ export default {
       id: "pfp.email-signature.wording",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }, PREVIEW_RATE_LINE],
-      alt: "The email signature editor on Wording.",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }, PREVIEW_RATE_LINE, PLAIN_WORDS, PREVIEW_LEGAL_LINE, { press: "End" }],
+      alt: "The email signature editor on Wording, from Name at the top down to Legal wording.",
       markers: [{ kind: "box", target: "[data-help='email-signature-wording']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -628,7 +632,8 @@ export default {
       // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
       // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
       // Down to Social links and below: the target is 2548 px at 390 wide.
-      height: { desktop: 1800, phone: 2660 },
+      // Prompt 410: 100 more on the phone, so the help button is below Next: Banner, not on it.
+      height: { desktop: 1800, phone: 2760 },
     },
     {
       id: "pfp.email-signature.banner",
@@ -663,11 +668,31 @@ export default {
       // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
       // keeps the committed picture instead of writing a copied one.
       steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }, PREVIEW_RATE_LINE],
-      alt: "The Add to Email step: the Copy signature button and the line under it.",
+      alt: "The Add to Email step, with the Copy signature button.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // Prompt 387: the target ends at 895 px at 1440 wide, 5 px above the foot of a 900 px view, which leaves its outline no room; 980 adds the runner's 80.
+      height: { desktop: 980 },
+    },
+    // R-141 (HA-1550): the line beside the button when a change hasn't saved. The runner stops every save, so the job title typed
+    // here really is unsaved, and the app says so itself.
+    {
+      id: "pfp.email-signature.copy-line",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [
+        { click: "[data-help='email-signature-row-edit']" },
+        { click: "[data-help='email-signature-tab-wording']" },
+        { fill: "[data-help='email-signature-wording'] input[placeholder='For example: Senior Loan Officer']", value: "Loan Officer" },
+        { click: "[data-help='email-signature-tab-add']" },
+        { waitFor: "[data-help='email-signature-add-to-email'] span:text-is('Save your changes first, then copy.')" },
+        PREVIEW_RATE_LINE,
+      ],
+      alt: "The Add to Email step with a change that hasn't saved. The line beside the Copy signature button says: Save your changes first, then copy.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
       height: { desktop: 980 },
     },
     {

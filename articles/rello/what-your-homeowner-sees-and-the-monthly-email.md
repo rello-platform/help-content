@@ -1,7 +1,7 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 4 (HI.4). Checked at The Home Scout origin/main 1faa1ddb: app/(owner)/[agentSlug]/home/
 # page.tsx:321-611 (the order of the page), components/homeowner-hub/HubTopBar.tsx (logo, name, "Your lender", NMLS #,
-# text and call; initials, not the photo), PropertySnapshot.tsx:112-147, MortgageFiguresCard.tsx, RefiPanel.tsx:161,
+# text and call; the person's photo, initials only when there is none: HubTopBar.tsx:19,93 at c276a043), PropertySnapshot.tsx:112-147, MortgageFiguresCard.tsx, RefiPanel.tsx:161,
 # RecentlySold.tsx:56, ServiceProviders.tsx:623, CareTip.tsx:83, CtaAccordion.tsx:238, LocalEventsCard.tsx:96,
 # HubBookingPanel.tsx, home/auth/page.tsx:207.
 # Property Engine 6003380e county-value.ts (Utah, low, high, date). Rello 9920c58fa YourHomeownerPagesCard.tsx:440-487

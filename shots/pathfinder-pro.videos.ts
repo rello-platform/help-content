@@ -1407,7 +1407,10 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-testid='match-my-design-send']", say: true },
+            // "The button shows the price." is read while the button is there: the press comes after it.
+            { point: "[data-testid='match-my-design-send']", say: true },
+            { hold: 2.5, say: true },
+            { click: "[data-testid='match-my-design-send']" },
             { waitFor: "[data-testid='match-my-design-status']" },
             { scrollTo: "[data-testid='match-my-design-status']" },
             // End shot and poster (Growth): the card's "✓ Request sent. We charged …"; the pointer rests on the card's heading.
@@ -2719,7 +2722,7 @@ export default {
     },
     {
       // Prompt 377 no. 5: megan-signature-plain (prompt 410) with one signature, copied once and with no button. Its Preview is the shoot's stand-in, which draws the
-      // button as the real signature host does (PathfinderPro demo-signature-extras.ts). 801-555-0142 is the demo's made-up number.
+      // button as the real signature host does (PathfinderPro demo-signature-extras.ts). 435-555-0147 is megan-signature-plain's own made-up number.
       article: "add-a-call-text-or-booking-button",
       quiet: QUIET,
       scenes: [
@@ -2786,7 +2789,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: "[data-testid='button1-url']", say: true },
-            { type: "tel:801-555-0142", into: "[data-testid='button1-url']" },
+            { type: "tel:435-555-0147", into: "[data-testid='button1-url']" },
             { hold: 1, say: true },
             { hold: 1, say: true },
             { hold: 1, say: true }, // HA-1430: "https:// is added for you." is a caption of its own now
@@ -2916,7 +2919,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: "[data-testid='banner-url']", say: true },
-            { type: "www.canyonridge.example/first-home", into: "[data-testid='banner-url']" },
+            { type: "www.fishlakehomeloans.example/first-home", into: "[data-testid='banner-url']" },
             { hold: 1, say: true },
             { hold: 1 },
           ],

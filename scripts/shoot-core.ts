@@ -222,7 +222,7 @@ export interface ShootRun {
   shot: string[];
   failed: { id: string; reason: string }[];
   skipped: { id: string; reason: string }[];
-  /** Every request aborted because it was not a GET, as "<METHOD> <url>". */
+  /** Every request the fence stopped, as "<METHOD> <address>", without the query (HA-1711). */
   aborted: string[];
   /** Every non-GET let through, as "<METHOD> <url>": a POST in the list's `allowPost` (R-89) or a shot's `allowRequest` (R-97). */
   allowed: string[];
@@ -742,6 +742,7 @@ const HIDE_ATTR = "data-help-shot-hidden";
  * inside it showing. Painted in the element's own place in the stacking order, so a menu or dialog open over a masked
  * value stays in the picture. (Playwright's screenshot `mask` paints on top of everything, which blanked the open
  * account menu over a masked rate.) Colour and visibility only: nothing moves, so the markers read before stay true.
+ * R-148: inside a drawing (SVG) CSS colours don't reach the ink (`fill`, `stroke`), so a marked element there is hidden whole.
  */
 function maskStyle(color: string): string {
   const masked = MASKED;
@@ -752,6 +753,7 @@ function maskStyle(color: string): string {
     // its background, so CSS colour can't cover it. The fill filter repaints the element's whole box in the token
     // colour; it stays in the element's own place, so a menu open over it still shows (R-32).
     `:is(${masked}):is(${REPLACED.join(", ")}) { filter: url(#${MASK_FILTER_ID}) !important; }`,
+    `:is(${masked}):is(${IN_DRAWING}) { visibility: hidden !important; }`,
     // DISCOVERED 261211 item 5: the list's `hide` selectors (a dev tool's badge). Visibility only: nothing moves.
     `[${HIDE_ATTR}], [${HIDE_ATTR}] * { visibility: hidden !important; }`,
   ].join("\n");
@@ -762,6 +764,8 @@ export const masksPainted = (doc: Page | Frame): Promise<boolean> => doc.evaluat
 
 /** Elements whose painted content CSS colour can't cover (HA-163). */
 const REPLACED = ["canvas", "img", "video", "iframe", "svg", "picture", "object", "embed", "input", "textarea", "select"] as const;
+/** What is inside a drawing: the drawing itself is one of REPLACED and gets the filter. */
+const IN_DRAWING = "svg *";
 const MASK_FILTER_ID = "help-shot-mask-fill";
 const MASK_STYLE_ID = "help-shot-mask-style";
 
@@ -1058,10 +1062,10 @@ async function walkRedirects(route: Route, start: string, offOrigin: (url: strin
     try {
       next = new URL(location, at).href;
     } catch {
-      return { refused: `has a Location that is not a URL (${JSON.stringify(location)} at ${at})`, target: location };
+      return { refused: `has a Location that is not a URL (${JSON.stringify(plainAddress(location))} at ${plainAddress(at)})`, target: location };
     }
     if (offOrigin(next)) return { refused: `reaches another origin than ${new URL(start).origin} at hop ${hops}`, target: next };
-    if (seen.has(next)) return { refused: `loops: hop ${hops} returns to ${next}`, target: next };
+    if (seen.has(next)) return { refused: `loops: hop ${hops} returns to ${plainAddress(next)}`, target: next };
     if (hops > MAX_REDIRECTS) return { refused: `has more than ${MAX_REDIRECTS} redirects`, target: next };
     seen.add(next);
     at = next;
@@ -1304,12 +1308,17 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
   });
   // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
   const inFlight: InFlight = new Set();
+  /** Lists and prints what the fence stopped, the address without its query (HA-1711). What is stopped is decided before this. */
+  const stopped = (method: string, url: string, why: string): void => {
+    const what = `${method} ${plainAddress(url)}`;
+    ctx.aborted.push(what);
+    ctx.log(`ABORTED ${what} (${shot.id} ${width}): ${why}`);
+  };
   try {
     // HA-162: no WebSocket reaches the app. Each one is closed unconnected (never connectToServer) and printed.
     await context.routeWebSocket(/.*/, async (ws) => {
-      ctx.aborted.push(`WEBSOCKET ${ws.url()}`);
-      ctx.log(`ABORTED WEBSOCKET ${ws.url()} (${shot.id} ${width}): the runner opens no WebSocket to the app`);
-      await ws.close().catch((err: unknown) => console.error(`[shoot] closing the WebSocket ${ws.url()} for ${shot.id} ${width} failed: ${message(err)}`));
+      stopped("WEBSOCKET", ws.url(), "the runner opens no WebSocket to the app");
+      await ws.close().catch((err: unknown) => console.error(`[shoot] closing the WebSocket ${plainAddress(ws.url())} for ${shot.id} ${width} failed: ${message(err)}`));
     });
     // R-15 G-5: every request that is not a GET is aborted in the browser, so a click can never write. HA-161: so is
     // every request to any origin but the one the mode probe checked (data:, blob: and about: stay in the page).
@@ -1323,8 +1332,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
         const refilled = ctx.pickedFiles ? refillPickedFiles(req.postDataBuffer(), req.headers()["content-type"], ctx.pickedFiles) : null;
         const answer = await route.fetch({ maxRedirects: 0, ...(refilled ? { postData: refilled } : {}) });
         if (answer.status() >= 300 && answer.status() < 400) {
-          ctx.aborted.push(`${method} ${url}`);
-          ctx.log(`ABORTED ${method} ${url} (${shot.id} ${width}): it answered a redirect (${answer.status()}), which the runner never follows for a ${method}`);
+          stopped(method, url, `it answered a redirect (${answer.status()}), which the runner never follows for a ${method}`);
           await route.abort("blockedbyclient");
           return;
         }
@@ -1339,8 +1347,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
         if (copy !== null) {
           const answer = await route.fetch({ url: copy, maxRedirects: 0 });
           if (answer.status() >= 300 && answer.status() < 400) {
-            ctx.aborted.push(`GET ${req.url()}`);
-            ctx.log(`ABORTED GET ${req.url()} (${shot.id} ${width}): its local copy ${copy} answered a redirect (${answer.status()})`);
+            stopped("GET", req.url(), `its local copy ${copy} answered a redirect (${answer.status()})`);
             await route.abort("blockedbyclient");
             return;
           }
@@ -1363,8 +1370,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
             };
             const walked = await walkRedirects(route, req.url(), offNamed);
             if ("refused" in walked) {
-              ctx.aborted.push(`GET ${walked.target}`);
-              ctx.log(`ABORTED GET ${walked.target} (${shot.id} ${width}): a redirect chain from ${req.url()} ${walked.refused}`);
+              stopped("GET", walked.target, `a redirect chain from ${plainAddress(req.url())} ${walked.refused}`);
               await route.abort("blockedbyclient");
               return;
             }
@@ -1376,12 +1382,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
             await letOutOnce(req.method(), req.url(), "the scene lets its writes reach the local extra origin (R-112)", true);
             return;
           }
-          ctx.aborted.push(`${req.method()} ${req.url()}`);
-          ctx.log(
-            extra === "refused-method"
-              ? `ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET out to the extra origin ${shot.extraOrigin ?? ""}`
-              : `ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): not the probed origin ${probed}`,
-          );
+          stopped(req.method(), req.url(), extra === "refused-method" ? `the runner lets only GET out to the extra origin ${shot.extraOrigin ?? ""}` : `not the probed origin ${probed}`);
           await route.abort("blockedbyclient");
           return;
         }
@@ -1410,8 +1411,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
           return;
         }
         if (req.method() !== "GET") {
-          ctx.aborted.push(`${req.method()} ${req.url()}`);
-          ctx.log(`ABORTED ${req.method()} ${req.url()} (${shot.id} ${width}): the runner lets only GET requests out`);
+          stopped(req.method(), req.url(), "the runner lets only GET requests out");
           await route.abort("blockedbyclient");
           return;
         }
@@ -1420,8 +1420,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
         // anything is fulfilled: another origin, a loop or more than MAX_REDIRECTS hops aborts the request.
         const walked = await walkRedirects(route, req.url(), offOrigin);
         if ("refused" in walked) {
-          ctx.aborted.push(`GET ${walked.target}`);
-          ctx.log(`ABORTED GET ${walked.target} (${shot.id} ${width}): a redirect chain from ${req.url()} ${walked.refused}`);
+          stopped("GET", walked.target, `a redirect chain from ${plainAddress(req.url())} ${walked.refused}`);
           await route.abort("blockedbyclient");
           return;
         }
@@ -1431,9 +1430,9 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
         // final answer itself and is never redirected by the browser at all.
         await route.fulfill({ response: req.isNavigationRequest() ? walked.first : walked.last });
       } catch (err) {
-        console.error(`[shoot] routing ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(err)}`);
+        console.error(`[shoot] routing ${req.method()} ${plainAddress(req.url())} for ${shot.id} ${width} failed: ${message(err)}`);
         // Never left hanging: a request the runner could not check is aborted (the step or the shot then fails).
-        await route.abort("failed").catch((e: unknown) => console.error(`[shoot] aborting ${req.method()} ${req.url()} for ${shot.id} ${width} failed: ${message(e)}`));
+        await route.abort("failed").catch((e: unknown) => console.error(`[shoot] aborting ${req.method()} ${plainAddress(req.url())} for ${shot.id} ${width} failed: ${message(e)}`));
       }
     });
     const page = await context.newPage();
@@ -1523,12 +1522,12 @@ function uncover({ ids, attr }: { ids: string[]; attr: string }): void {
   document.querySelectorAll(`[${attr}]`).forEach((e) => e.removeAttribute(attr));
 }
 
-/** HA-1591: a frame's address as a message may give it. A data: address is the frame's own words, and a query can hold a figure. */
-export function addressOf(f: Frame): string {
-  const url = f.url();
+/** HA-1591, HA-1711: an address as a message or a list may give it. A data: address is a frame's own words, and a query can hold a figure. */
+function plainAddress(url: string): string {
   if (/^data:/i.test(url)) return "an inline document";
   return url.replace(/[?#].*$/s, "") || "empty";
 }
+const addressOf = (f: Frame): string => plainAddress(f.url());
 
 /** How a message names the page or one of its frames. */
 async function nameOf(page: Page, f: Frame): Promise<string> {
@@ -1539,7 +1538,7 @@ async function nameOf(page: Page, f: Frame): Promise<string> {
   return title ? `the iframe "${title}"` : `an iframe with no title (${addressOf(f)})`;
 }
 
-/** What is open now, or null: a frame nobody named with a figure in it, a cover that is gone, or something a mask matches that has none. */
+/** What is open now, or null: a frame nobody named with a figure in it, a cover that is gone, something a mask matches that has none, or a mark in a drawing that still shows. */
 async function openNow(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
   await refuseUnmaskedFrames(page, frames);
   for (const doc of [page.mainFrame(), ...frames]) {
@@ -1548,6 +1547,9 @@ async function openNow(page: Page, shot: Pick<HelpShot, "mask">, frames: readonl
       const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);
       if (open > 0) return `${await nameOf(page, doc)}: ${selector} was drawn again`;
     }
+    // R-148: a page can insist on showing it (an inline `visibility: visible !important`), which no style of the tool's beats.
+    const seen = await doc.locator(`:is(${MASKED}):is(${IN_DRAWING})`).evaluateAll((els) => els.find((e) => [e, ...e.querySelectorAll("*")].some((x) => getComputedStyle(x).visibility === "visible"))?.tagName ?? null);
+    if (seen !== null) return `${await nameOf(page, doc)}: a marked <${seen}> inside a drawing (SVG) can't be hidden`;
   }
   return null;
 }

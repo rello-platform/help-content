@@ -19,6 +19,7 @@ quickAnswer: >-
   under **Your lender requests**. On Check Your Rate Team, loan officers ask their account owner.
 path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
+  - id: pfp.account-menu.my-rates
   - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.request-lender
   - id: pfp.my-rates.lender-requests
@@ -64,7 +65,7 @@ shortLink: request-lender
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 

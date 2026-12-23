@@ -26,8 +26,8 @@ quickAnswer: >-
   pay, each with an APR. To get the details, they give their name, email and phone, and the quote lands in your
   Pipeline. Your page quotes in every state.
 shots:
-  - id: pfp.cyr.pages-list
   - id: pfp.pipeline.quotes
+  - id: pfp.cyr.pages-list-open-page
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - find-the-borrowers-who-priced-a-loan-on-your-page
@@ -80,7 +80,7 @@ To get the details, the borrower gives a name, email and phone. The quote then l
 
 ## See it for yourself
 
-:::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Open your page" shot="pfp.cyr.pages-list-open-page" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Open **Check Your Rate** from the menu. On your main page's row, press **Open page**. Price a loan the way a borrower would.
 :::
 

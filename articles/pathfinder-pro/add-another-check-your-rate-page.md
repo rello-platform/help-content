@@ -14,11 +14,11 @@ quickAnswer: >-
   with no address. Give it a **Page address** on **Go Live**, then switch **Page on**.
 path: [Your name, Check Your Rate, + New page]
 shots:
-  - id: pfp.cyr.pages-list
+  - id: pfp.account-menu.check-your-rate
   - id: pfp.cyr.page-more
-  - id: pfp.cyr.editor-words
+  - id: pfp.cyr.editor-steps
   - id: pfp.cyr.page-address
-  - id: pfp.cyr.page-on
+  - id: pfp.cyr.second-page-on
 video:
   src: add-another-check-your-rate-page.mp4
   captions: add-another-check-your-rate-page.vtt
@@ -52,7 +52,7 @@ shortLink: cyr-pages
 
 ## Steps
 
-:::step{title="Open your list of pages" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Open your list of pages" shot="pfp.account-menu.check-your-rate" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Click your name in the top right corner and choose **Check Your Rate**. You see **Check Your Rate pages**.
 :::
 
@@ -60,7 +60,7 @@ Click your name in the top right corner and choose **Check Your Rate**. You see 
 Press **+ New page** for a blank page. Or, to copy a page, press **⋯** on its row, then **Duplicate**. The new page opens in the editor.
 :::
 
-:::step{title="Set it up" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Set it up" shot="pfp.cyr.editor-steps" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Work through **Titles & Paragraph**, **Style** and **Loans**, as on your main page. See [[change-how-your-check-your-rate-page-looks]].
 :::
 
@@ -68,7 +68,7 @@ Work through **Titles & Paragraph**, **Style** and **Loans**, as on your main pa
 Press the **Go Live** step. In **Page address**, type a short name, like va or jumbo-loans. Use lowercase letters, numbers and hyphens. Press **Save**.
 :::
 
-:::step{title="Switch it on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Switch it on" shot="pfp.cyr.second-page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 At the top, switch **Page on**.
 :::
 

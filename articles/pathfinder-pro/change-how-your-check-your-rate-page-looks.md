@@ -24,7 +24,9 @@ shots:
   - id: pfp.cyr.editor-words
   - id: pfp.cyr.style-logo
   - id: pfp.cyr.style-colors
+  - id: pfp.cyr.style-fonts
   - id: pfp.cyr.style-header-links
+  - id: pfp.cyr.editor-preview
 video:
   src: change-how-your-check-your-rate-page-looks.mp4
   captions: change-how-your-check-your-rate-page-looks.vtt
@@ -84,7 +86,7 @@ If you leave it empty, the page uses the logo from your settings, if you have on
 Under **Main color**, press a color or type a color code, like #1E3A8A. Set **Accent color** and **Button color** the same way.
 :::
 
-:::step{title="Pick your fonts" shot="pfp.cyr.style-colors" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Pick your fonts" shot="pfp.cyr.style-fonts" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Choose a **Heading font** and a **Body font**.
 :::
 
@@ -92,7 +94,7 @@ Choose a **Heading font** and a **Body font**.
 Under **Header links**, press **+ Add link**. Type a label, like About, and the web address it opens. You can add up to 6.
 :::
 
-:::step{title="Check how it looks" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Check how it looks" shot="pfp.cyr.editor-preview" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Look at **Live preview** as you work. Your changes reach your live page in about a minute.
 :::
 

@@ -15,6 +15,7 @@ quickAnswer: >-
   press **Save company look**. Every loan officer's Check Your Rate page starts from this look.
 path: [Your name, Settings & Billing, Billing, Company look]
 shots:
+  - id: pfp.settings.billing-tab
   - id: pfp.settings.company-look
 video:
   src: set-your-company-look-for-every-officers-page.mp4
@@ -50,7 +51,7 @@ shortLink: company-look
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.company-look" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 

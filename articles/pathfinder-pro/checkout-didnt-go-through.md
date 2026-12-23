@@ -23,6 +23,7 @@ shots:
   - id: pfp.checkout.retry
   - id: pfp.checkout.page
   - id: pfp.checkout.without-add-ons
+  - id: pfp.checkout.retry-continue
   - id: pfp.settings.people
 related:
   - get-started-with-signature
@@ -58,7 +59,7 @@ If it asks for your email, type it in **Your email**, like name@example.com. If 
 If an add-on isn't offered, press **Continue without add-ons**.
 :::
 
-:::step{title="Try again" shot="pfp.checkout.retry"}
+:::step{title="Try again" shot="pfp.checkout.retry-continue"}
 If checkout isn't available, wait a minute and press **Continue to secure checkout** again.
 :::
 

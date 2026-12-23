@@ -21,7 +21,7 @@ path: [Your name, My Rates, Your lenders]
 shots:
   - id: pfp.my-rates.lenders
   - id: pfp.plan-ended
-  - id: pfp.email-signature.page
+  - id: pfp.email-signature.preview
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
@@ -55,7 +55,7 @@ Turn on another lender whose sheets are current. If no lender is on, see [[my-le
 If you see a page that says **Your plan has ended**, or **Resubscribe** in your menu, your plan has ended. See [[what-happens-when-your-plan-ends]].
 :::
 
-:::step{title="Look at your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Look at your signature" shot="pfp.email-signature.preview" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Open **Email Signature** and check the preview. When your rates are current, the rate line comes back in emails by itself. You don't need to copy the signature again.
 :::
 

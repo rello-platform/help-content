@@ -27,13 +27,13 @@ video:
       startSeconds: 0
     - id: find-todays-rates
       title: "Find Today's rates"
-      startSeconds: 13
+      startSeconds: 14
     - id: copy-the-table
       title: "Copy the table"
-      startSeconds: 28
+      startSeconds: 29
     - id: paste-it-into-your-email
       title: "Paste it into your email"
-      startSeconds: 41
+      startSeconds: 43
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid

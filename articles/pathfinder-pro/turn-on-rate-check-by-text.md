@@ -36,19 +36,19 @@ video:
       startSeconds: 0
     - id: start-the-setup
       title: "Start the setup"
-      startSeconds: 20
+      startSeconds: 21
     - id: fill-in-your-business-details
       title: "Fill in your business details"
-      startSeconds: 29
+      startSeconds: 30
     - id: agree-to-the-setup-fee
       title: "Agree to the setup fee"
-      startSeconds: 85
+      startSeconds: 88
     - id: send-it
       title: "Send it"
-      startSeconds: 110
+      startSeconds: 120
     - id: watch-the-status
       title: "Watch the status"
-      startSeconds: 122
+      startSeconds: 132
 related:
   - get-started-with-check-your-rate
   - put-your-check-your-rate-page-live-and-share-it

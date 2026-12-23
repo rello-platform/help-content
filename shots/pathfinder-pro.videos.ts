@@ -66,6 +66,8 @@ const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
  * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
  */
 const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p"];
+/** Prompt 410: the menu's Settings & Billing opens on Billing, where each extra prints its price ("You have 0. $5 a month"): covered too. */
+const SETTINGS_MASKS = [...BILLING_MASKS, "text=/^You have .*[$][0-9]/"];
 /** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
 const APPLY_LINK_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", DOMAIN_CHECK_MASK];
 
@@ -3412,7 +3414,7 @@ export default {
           step: 1,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3429,7 +3431,7 @@ export default {
           step: 2,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3453,11 +3455,12 @@ export default {
           step: 3,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
             { hold: 0.4, say: true },
+            { scrollTo: "#tenant-fee-processing" },
             { type: "595", into: "#tenant-fee-processing", say: true },
             { type: "14", into: "#tenant-fee-flood_certification" },
             { type: "85", into: "#tenant-fee-tax_service" },
@@ -3469,7 +3472,7 @@ export default {
           step: 4,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3485,7 +3488,7 @@ export default {
           step: 5,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3506,7 +3509,7 @@ export default {
           step: 6,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3523,7 +3526,7 @@ export default {
           step: 7,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3544,7 +3547,7 @@ export default {
           step: 1,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3561,7 +3564,7 @@ export default {
           step: 2,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3580,7 +3583,7 @@ export default {
           step: 3,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3598,7 +3601,7 @@ export default {
           step: 4,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3624,7 +3627,7 @@ export default {
           step: 1,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3639,7 +3642,7 @@ export default {
           step: 2,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3653,7 +3656,7 @@ export default {
           step: 3,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3673,7 +3676,7 @@ export default {
           step: 4,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3688,7 +3691,7 @@ export default {
           step: 5,
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           maskFrames: [SIG_PREVIEW],
           writes: "local",
           actions: [
@@ -3704,7 +3707,7 @@ export default {
           step: 6,
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           maskFrames: [SIG_PREVIEW],
           writes: "local",
           continues: true,
@@ -3722,7 +3725,7 @@ export default {
           step: 7,
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           maskFrames: [SIG_PREVIEW],
           writes: "local",
           continues: true,
@@ -3758,7 +3761,7 @@ export default {
           step: 8,
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           maskFrames: [SIG_PREVIEW],
           writes: "local",
           continues: true,
@@ -3782,7 +3785,7 @@ export default {
           step: 9,
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           maskFrames: [SIG_PREVIEW],
           writes: "local",
           continues: true,
@@ -3971,7 +3974,7 @@ export default {
           step: 1,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3986,7 +3989,7 @@ export default {
           step: 2,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4001,7 +4004,7 @@ export default {
           step: 3,
           persona: "signature",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4284,7 +4287,7 @@ export default {
           step: 1,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: BILLING_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -4299,7 +4302,7 @@ export default {
           step: 2,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: BILLING_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -4319,7 +4322,7 @@ export default {
           step: 3,
           persona: "cyr",
           path: "/dashboard/scenarios",
-          mask: BILLING_MASKS,
+          mask: SETTINGS_MASKS,
           writes: "local",
           continues: true,
           actions: [

@@ -37,7 +37,7 @@ try {
     );
     for (const line of sharedOutlineLines(root, content)) console.log(line);
     const { lists, masks, issues } = await checkMasks(root, app);
-    for (const i of issues) console.error(`${i.file}:${i.line}  ${i.path}  ${i.message}`);
+    for (const i of issues) console.error(`${i.file}${i.line === null ? "" : `:${i.line}`}  ${i.path}  ${i.message}`);
     console.log(`MASKS ${app}: ${masks} in ${lists} lists, ${issues.length} name a state`);
     if (content.issues.length + issues.length > 0) failed = true;
   }

@@ -97,10 +97,14 @@ for (const [name, answer] of [
   });
 }
 
+/** The two reviewed files that start programs on this repository itself, each with the line that does (HA-1761: no other file may). */
+const OWN_FOLDER: Record<string, RegExp> = {
+  "scripts/content.test.ts": /"config", "--get", "core\.hooksPath"/,
+  "scripts/strict-test.mjs": /= spawn\(cmd, args, \{ stdio: \["inherit"/,
+};
+
 // A new start of git, or of npm, must show where its environment comes from: the helper, or a variable made by it.
 test("every start of git or npm in scripts/ and test/ takes its environment from withoutGitLocation", () => {
-  // Not in another folder: reads this repository's own setting; runs this repository's own suites.
-  const OWN_FOLDER = [/"config", "--get", "core\.hooksPath"/, /= spawn\(cmd, args, \{ stdio: \["inherit"/];
   const starts: string[] = [];
   const bare: string[] = [];
   for (const folder of ["scripts", "test"]) {
@@ -110,7 +114,7 @@ test("every start of git or npm in scripts/ and test/ takes its environment from
       const lines = source.split("\n");
       lines.forEach((line, i) => {
         if (!/\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*(?:"(?:git|npm|npx)"|cmd, args)/.test(line)) return;
-        if (OWN_FOLDER.some((own) => own.test(line))) return;
+        if (OWN_FOLDER[`${folder}/${name.replaceAll("\\", "/")}`]?.test(line)) return;
         starts.push(`${folder}/${name}:${i + 1}`);
         const clean =
           /env: withoutGitLocation\(/.test(line) ||
@@ -126,7 +130,8 @@ test("every start of git or npm in scripts/ and test/ takes its environment from
 
 // HA-1640: the line check above knows only some spellings. So every file that can start a program is listed here, with
 // what it may start, and a new one is added on purpose.
-const STARTERS: Record<string, "helper" | "own folder" | "no git"> = {
+type Starts = "helper" | "own folder" | "no git";
+const STARTERS: Record<string, Starts> = {
   "scripts/build.ts": "helper",
   "scripts/consumer-test.mjs": "helper",
   "scripts/content.test.ts": "own folder", // reads this repository's core.hooksPath
@@ -147,26 +152,27 @@ const STARTERS: Record<string, "helper" | "own folder" | "no git"> = {
   "test/shoot-extra-origin.test.ts": "no git", // openssl
 };
 
-const IMPORTS_CHILD_PROCESS = /(?:\bfrom\s*|\brequire\(\s*|\bimport\(\s*|\bimport\s+)["'](?:node:)?child_process["']/;
-
-/** Does a string in the code (a comment doesn't count) run git, npm or npx: "git", 'npm', "cd x && git status"? */
-function namesGit(path: string, source: string): boolean {
-  let found = false;
-  const walk = (node: ts.Node): void => {
-    if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) && /(?:^|[\s;&|(])(?:git|npm|npx)(?![a-z])/.test(node.text)) found = true;
-    ts.forEachChild(node, walk);
-  };
-  walk(ts.createSourceFile(path, source, ts.ScriptTarget.Latest, false));
-  return found;
+/** Is there a string in the code (a comment doesn't count) that `is` wants? */
+function hasString(path: string, source: string, is: (text: string) => boolean): boolean {
+  const walk = (node: ts.Node): boolean =>
+    ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) && is(node.text)) || (ts.forEachChild(node, walk) ?? false);
+  return walk(ts.createSourceFile(path, source, ts.ScriptTarget.Latest, false));
 }
 
+/** HA-1760: the module's name as a string anywhere in the code, so it doesn't matter how the load is written or spaced. */
+const loadsChildProcess = (path: string, source: string): boolean => hasString(path, source, (text) => /^(?:node:)?child_process$/.test(text));
+
+/** Does the code run git, npm or npx: "git", 'npm', "cd x && git status"? */
+const namesGit = (path: string, source: string): boolean => hasString(path, source, (text) => /(?:^|[\s;&|(])(?:git|npm|npx)(?![a-z])/.test(text));
+
 /** Why a file may not start programs as it stands, or null. */
-function startRefusal(path: string, source: string): string | null {
-  if (!IMPORTS_CHILD_PROCESS.test(source)) return null;
-  const kind = STARTERS[path];
+function startRefusal(path: string, source: string, listed: Record<string, Starts> = STARTERS): string | null {
+  if (!loadsChildProcess(path, source)) return null;
+  const kind = listed[path];
   if (!kind) return `${path}: imports child_process and isn't in STARTERS (scripts/git-env.test.ts)`;
   if (kind === "helper" && !source.includes("withoutGitLocation")) return `${path}: starts git or npm without withoutGitLocation`;
   if (kind === "no git" && namesGit(path, source)) return `${path}: now names git or npm; use withoutGitLocation and list it as "helper"`;
+  if (kind === "own folder" && !(path in OWN_FOLDER)) return `${path}: only ${Object.keys(OWN_FOLDER).join(" and ")} may be "own folder"`;
   return null;
 }
 
@@ -178,7 +184,7 @@ test("every file that imports child_process is listed, and one that starts git o
       if (!/\.(?:[cm]?[jt]s|[jt]sx)$/.test(name)) continue;
       const path = `${folder}/${name.replaceAll("\\", "/")}`;
       const source = readFileSync(join(ROOT, path), "utf8");
-      if (IMPORTS_CHILD_PROCESS.test(source)) seen.push(path);
+      if (loadsChildProcess(path, source)) seen.push(path);
       const why = startRefusal(path, source);
       if (why) refused.push(why);
     }
@@ -215,7 +221,21 @@ test("a new file that starts programs is refused however it spells the start, an
   for (const [path, code] of AUDIT_56) {
     assert.match(startRefusal(path, `import * as cp from "node:child_process";\n${code}\n`) ?? "", /isn't in STARTERS/, code);
   }
-  for (const load of [`const cp = require("child_process")`, `const cp = await import('node:child_process')`, `import "node:child_process"`]) {
+  const loads = [
+    `const cp = require("child_process")`,
+    `const cp = await import('node:child_process')`,
+    `import "node:child_process"`,
+    // HA-1760: spaces, comments and the loader that is neither import nor require.
+    `const f = async () => { const { execSync } = await import ("node:child_process"); execSync("git rev-parse HEAD", { cwd }); }`,
+    `const cp = require ( "child_process" )`,
+    `import { spawn } from /* why */ "node:child_process"`,
+    `import { spawn } from // why\n  "node:child_process"`,
+    `const cp = await import(/* why */ "node:child_process")`,
+    `const cp = process.getBuiltinModule("child_process")`,
+    `export * from "node:child_process"`,
+    "const cp = await import(`node:child_process`)",
+  ];
+  for (const load of loads) {
     assert.match(startRefusal("test/probe.mjs", load) ?? "", /isn't in STARTERS/, load);
   }
   const ffmpeg = `import { spawn } from "node:child_process";\nspawn("ffmpeg", []);\n`;
@@ -226,4 +246,15 @@ test("a new file that starts programs is refused however it spells the start, an
   // The controls that stay silent: git in a comment, and a file that starts nothing.
   assert.equal(startRefusal("scripts/record-core.ts", `${ffmpeg}// the hook runs \`git status\`, npm test\n`), null);
   assert.equal(startRefusal("scripts/probe.ts", `const word = "git status";\n`), null);
+  assert.equal(startRefusal("scripts/probe.ts", `// import { spawn } from "node:child_process"\nconst word = "see child_process";\n`), null);
+});
+
+test('HA-1761: only the two reviewed files may be "own folder"', () => {
+  const own = Object.keys(STARTERS).filter((path) => STARTERS[path] === "own folder");
+  assert.deepEqual(own.sort(), Object.keys(OWN_FOLDER).sort());
+  for (const path of Object.keys(STARTERS)) {
+    const why = startRefusal(path, readFileSync(join(ROOT, path), "utf8"), { ...STARTERS, [path]: "own folder" });
+    if (own.includes(path)) assert.equal(why, null, path);
+    else assert.match(why ?? "", /may be "own folder"/, path);
+  }
 });

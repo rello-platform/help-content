@@ -1125,7 +1125,8 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
-            { click: "[role='menu'] a[href='/dashboard/check-your-rate']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/check-your-rate']" },
+            { point: "[data-help='cyr-main-page-edit']", say: true },
             { click: "[data-help='cyr-main-page-edit']" },
             { click: "#cyr-tab-text", say: true },
           ],

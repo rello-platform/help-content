@@ -135,6 +135,27 @@ function drawnIn(v: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
+describe("two marks that share an edge (HA-1382)", () => {
+  const box = (x: number, y: number, w: number, h: number): HelpMarker => ({ kind: "box", x, y, w, h });
+  // 0.2 + 0.1 is a hair over 0.3; the last pair overlaps by what the manifest's four places can put in.
+  for (const [what, a, b] of [
+    ["side by side", box(0.2, 0.3, 0.1, 0.1), box(0.3, 0.3, 0.1, 0.1)],
+    ["one above the other", box(0.3, 0.2, 0.1, 0.1), box(0.3, 0.3, 0.1, 0.1)],
+    ["as rounded in the manifest", box(0.2, 0.3, 0.1001, 0.1), box(0.3, 0.3, 0.1, 0.1)],
+  ] as const) {
+    it(`don't overlap: ${what}`, () => {
+      const [p, q] = outlinesClearOf([a, b], PICTURE);
+      assert.ok(apart(edges(p), edges(q)) > -0.1, `they overlap by ${-apart(edges(p), edges(q))} px`);
+    });
+  }
+
+  it("control: two that do overlap each keep the clearance", () => {
+    const a = box(0.2, 0.3, 0.11, 0.1);
+    const now = edges(outlinesClearOf([a, box(0.3, 0.3, 0.1, 0.1)], PICTURE)[0]);
+    near(now.r - edges(a).r, OUTLINE_CLEARANCE, "right");
+  });
+});
+
 describe("every guide in both apps", () => {
   const bundles = new Map<string, HelpBundle>();
   before(() => {
@@ -182,6 +203,27 @@ describe("every guide in both apps", () => {
       }
     }
     assert.ok(n > 100, `only ${n} pictures drawn`);
+  });
+});
+
+describe("where a picture was covered (images/<app>/covers.json, prompt 401)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "help-content-covers-"));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("is the picture tool's own: the bundle is the same with it and without it", () => {
+    for (const d of ["apps", "topics", "glossary", "synonyms", "articles", "images"]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+    symlinkSync(join(ROOT, "videos"), join(dir, "videos"));
+    const file = join(dir, "images/rello/covers.json");
+    const build = () => {
+      const b = buildApp(dir, "rello", { today: todayUtc(), git: { ...readGit(ROOT), updatedAt: () => null } });
+      assert.deepEqual(b.issues, []);
+      assert.ok(b.bundleJson);
+      return b.bundleJson;
+    };
+    rmSync(file, { force: true });
+    const without = build();
+    writeFileSync(file, '{\n  "rallyroo.login.email.desktop.00000000.webp": {"color":"#abcdef","boxes":[[1,2,3,4]]}\n}\n');
+    assert.equal(build(), without);
   });
 });
 
@@ -276,6 +318,22 @@ describe("a mark carries a number only when the guide's words use it", () => {
 
   it("says so when the list of pictures can't be read, rather than passing it", () => {
     assert.match(issues("Press Save.", "{ not json")[0]?.message ?? "", /can't be read/);
+  });
+
+  it("reads a number whose digit alone is bold, linked or code (HA-1380), and joins no two blocks", () => {
+    const read = (md: string) => [...numbersInWords(md)].sort();
+    assert.deepEqual(read("See number **1** in the picture.\n"), [1]);
+    assert.deepEqual(read("See numbers 1 and **2**.\n"), [1, 2]);
+    assert.deepEqual(read(":::step{title=\"Look\"}\n- Press _number_ `3`.\n- See [number](/x) 4.\n:::\n"), [3, 4]);
+    assert.deepEqual(read("| Part | Is |\n|---|---|\n| Save | number **5** |\n"), [5]);
+    assert.deepEqual(read("It has a number\n\n1 of them.\n\n| number | 2 |\n|---|---|\n| number | 3 |\n"), []);
+    assert.deepEqual(issues("See number **1** in the picture.", manifest(box(1))), []);
+  });
+
+  it("takes no part of a phone number for a picture's number (HA-1383)", () => {
+    const read = (md: string) => [...numbersInWords(md)].sort();
+    for (const phone of ["1 800 555 0100", "1 (800) 555-0100", "1.800.555.0100", "**1** 800 555 0100", "1 8005550100"]) assert.deepEqual(read(`Phone number ${phone}.\n`), [], phone);
+    assert.deepEqual(read("Press number 1. 100 people did.\n\nSee number 2 (3 plans), then number 4 2 times.\n"), [1, 2, 4]);
   });
 
   it("reads the words a person sees: not an address, a phone number, a comment or a longer number", () => {

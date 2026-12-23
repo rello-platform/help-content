@@ -384,6 +384,11 @@ export interface HelpShotMarkerSpec {
     kind: "circle" | "box";
     /** A CSS selector that must match exactly one element; its box becomes the marker position. */
     target: string;
+    /**
+     * A box only (prompt 365): draw the outline on the thing's own edge instead of outside it. For a dialog or an open menu,
+     * which lies over the words of the page behind it.
+     */
+    inside?: true;
 }
 /**
  * R-95 A-2 (R-101): the roles a frame target may name: what a reader sees and presses, never a selector into the other

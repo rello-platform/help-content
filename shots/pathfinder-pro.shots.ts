@@ -1342,7 +1342,7 @@ export default {
         { click: "[data-help='cyr-page-on-switch']" },
         { waitFor: "[data-testid='cyr-nmls-required']" },
       ],
-      alt: "Check Your Rate stays off: a message at the top of the page says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
+      alt: "Check Your Rate stays off: a box says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
       markers: [{ kind: "box", target: "[data-testid='cyr-nmls-required']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],

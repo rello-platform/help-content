@@ -61,9 +61,9 @@ Open the homeowner in **Leads**, then open the **Contact** tab. Read the city an
 :::
 
 :::step{title="Check the parcel number"}
-We match each home to one county record by its county and parcel number. The parcel number is the county's own number for the home. These are the surest way. When your file has both, we use them. If it didn't have both, we look for the full street address and ZIP. When we can't be sure which home it is, we show no value instead of guessing.
+We match each home to one county record by its county and parcel number. The parcel number is the county's own number for the home. County and parcel number are the surest way. When your file has both, we use them. If your file didn't have both, we look for the full street address and ZIP. When we can't be sure which home it is, we show no value instead of guessing.
 
-We look when you upload a list. For a home that was already in your list, upload it again to have us look. In Box Elder County, we leave out the county value for now.
+We look when a list is uploaded, not later. To have us look again, upload the homeowner again. In Box Elder County, we leave out the county value for now.
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}
@@ -80,6 +80,6 @@ We couldn't read the number this time. Look again later.
 - A home's value can come from county records, with an {{term:as-of date}}. It may also show a low and a high.
 - When we don't have the loan balance, we can't show the equity.
 - Don't add a home value to your file. We use county records for it.
-- For your next upload, include the county and parcel number. Or at least include the full street address with direction, street type, unit and ZIP.
+- For your next upload, include the county and parcel number. If you don't have them, include the full street address with direction, street type, unit number and ZIP.
 - Include the loan amount, interest rate, closing date and loan term too. See [[upload-your-past-borrowers]].
 :::

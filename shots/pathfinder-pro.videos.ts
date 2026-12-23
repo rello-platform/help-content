@@ -2834,8 +2834,9 @@ export default {
       ],
     },
     {
-      // Prompt 377 no. 6: megan-signature-plain (prompt 410) with no banner. The dates stay true whenever it is watched: it starts the day it was recorded and ends
-      // years ahead, so the Preview really shows the banner. The words and the web address are made up; the wording states no rate.
+      // Prompt 377 no. 6: megan-signature-plain (prompt 410) with no banner. It runs for a few days, as the guide says (KA 261223-0837). For a
+      // later take, type dates around the day of the take, so the Preview really shows the banner. The words and the web address are made up;
+      // the wording states no rate.
       article: "run-a-banner-for-a-few-days",
       quiet: QUIET,
       scenes: [
@@ -2937,7 +2938,7 @@ export default {
             { scrollTo: "[data-testid='banner-days']" },
             { point: "[role='group'] :text-is('When it shows')", say: true },
             { type: "12222026", into: "[data-testid='banner-starts-on']" },
-            { type: "12312035", into: "[data-testid='banner-ends-on']" },
+            { type: "12282026", into: "[data-testid='banner-ends-on']" },
             // End shot and poster: the Preview with the banner, its dates set.
             { point: "[data-testid='signature-preview']", say: true, poster: true },
             { hold: 1, say: true },

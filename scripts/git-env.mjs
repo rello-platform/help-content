@@ -15,9 +15,16 @@ let names;
 
 /** Git's own list of the variables that say where the repository is. */
 function locationVars() {
-  names ??= execFileSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf8" })
-    .split("\n")
-    .filter((n) => n !== "" && !CARRIES_SETTINGS.has(n));
+  if (names) return names;
+  const listed = execFileSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf8" }).split("\n");
+  // A git that doesn't know the option can echo it back and succeed (HA-1641): a list without these two protects nothing.
+  const missing = ["GIT_DIR", "GIT_INDEX_FILE"].filter((n) => !listed.includes(n));
+  if (missing.length > 0) {
+    throw new Error(
+      `git rev-parse --local-env-vars did not list ${missing.join(" or ")}, so git can't safely be started in another folder. Check which git is first on PATH.`,
+    );
+  }
+  names = listed.filter((n) => n !== "" && !CARRIES_SETTINGS.has(n));
   return names;
 }
 

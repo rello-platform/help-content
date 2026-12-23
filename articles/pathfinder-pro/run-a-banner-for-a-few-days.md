@@ -2,6 +2,7 @@
 # FACTS-PFP-HELP-261209 H-4 (§2A Banner). Labels checked at PathfinderPro origin/main 3648dc36.
 # Second read (328 amended), PathfinderPro 2c7e09bb, check-your-rate f22c7230: src/signature/worker.js:492-513 (a blank link goes to the website);
 # SignatureEditor.tsx:366-374, :1567-1579 (the saved dates are cleared; the typed ones live only in the open editor).
+# Cut-off banner (420), check-your-rate 359a09f6: src/signature/render/banner.js:77-89; preview.js (the Preview draws the typed words).
 title: Run a banner for a few days
 type: how-to
 topic: email-signature
@@ -58,7 +59,7 @@ Press **Banner**.
 :::
 
 :::step{title="Type your banner" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}
-In **Banner wording**, type a short note. You have 120 characters.
+In **Banner wording**, type a short note. You have 120 characters. A long banner can be cut short and end in "...", for example when it holds a long web address, so read it in the **Preview**.
 :::
 
 :::step{title="Pick a color" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}

@@ -25,7 +25,7 @@
     },
     "rallyroo.availability.add-window": {
       "alt": "The window for adding hours, with Day of week, Start time, End time and the Add button.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:17:06.559Z",
       "markers": [
         {
           "kind": "box",
@@ -36,19 +36,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.availability.add-window.desktop.a04291de.webp",
+        "file": "rallyroo.availability.add-window.desktop.92dbc02a.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.availability.add-window.phone.5526a3e0.webp",
+        "file": "rallyroo.availability.add-window.phone.1ca9c148.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.availability.hours": {
       "alt": "The Availability tab, with the Add window button and the scheduling settings.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:17:16.204Z",
       "markers": [
         {
           "kind": "box",
@@ -59,19 +59,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.availability.hours.desktop.e034a537.webp",
+        "file": "rallyroo.availability.hours.desktop.95f019c5.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.availability.hours.phone.c2991bcb.webp",
+        "file": "rallyroo.availability.hours.phone.76a68938.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.availability.settings": {
       "alt": "Scheduling settings on the Availability tab. The hours are a draft, and Confirm hours is beside them.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:17:28.244Z",
       "markers": [
         {
           "kind": "box",
@@ -96,7 +96,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.availability.settings.desktop.df5efc71.webp",
+        "file": "rallyroo.availability.settings.desktop.71e3d045.webp",
         "w": 2880,
         "h": 2200
       },
@@ -108,7 +108,7 @@
     },
     "rallyroo.booking-links.checklist": {
       "alt": "The list at the top of Booking Links that shows what the booking page still needs.",
-      "shotAt": "2026-12-22T09:03:55.486Z",
+      "shotAt": "2026-12-23T00:17:56.961Z",
       "markers": [
         {
           "kind": "box",
@@ -119,7 +119,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.booking-links.checklist.desktop.2d771930.webp",
+        "file": "rallyroo.booking-links.checklist.desktop.13e893cd.webp",
         "w": 2880,
         "h": 1800
       },
@@ -161,7 +161,7 @@
     },
     "rallyroo.brand.logo": {
       "alt": "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to press.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:18:13.981Z",
       "markers": [
         {
           "kind": "box",
@@ -172,19 +172,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.brand.logo.desktop.9ee4389e.webp",
+        "file": "rallyroo.brand.logo.desktop.43697891.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.brand.logo.phone.3dd773ea.webp",
+        "file": "rallyroo.brand.logo.phone.436fd16b.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.brand.logo-empty": {
       "alt": "Brand Identity with no logo yet, and Upload primary logo under Primary logo.",
-      "shotAt": "2026-12-22T09:04:49.553Z",
+      "shotAt": "2026-12-23T00:18:22.716Z",
       "markers": [
         {
           "kind": "box",
@@ -195,12 +195,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.brand.logo-empty.desktop.b554685f.webp",
+        "file": "rallyroo.brand.logo-empty.desktop.52e6688b.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.brand.logo-empty.phone.e1f8acdd.webp",
+        "file": "rallyroo.brand.logo-empty.phone.5f658c63.webp",
         "w": 1170,
         "h": 2532
       }
@@ -253,7 +253,7 @@
     },
     "rallyroo.homeowner-page.book-a-call": {
       "alt": "A question on a homeowner's page, Want to talk something through with Maren?, open after they asked for a call. It says Call requested, and that they'll be in touch to confirm a time.",
-      "shotAt": "2026-12-22T11:40:19.116Z",
+      "shotAt": "2026-12-23T00:14:37.568Z",
       "markers": [
         {
           "kind": "box",
@@ -271,12 +271,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.homeowner-page.book-a-call.desktop.60ead33e.webp",
+        "file": "rallyroo.homeowner-page.book-a-call.desktop.c1c088bc.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.homeowner-page.book-a-call.phone.c4762150.webp",
+        "file": "rallyroo.homeowner-page.book-a-call.phone.53f24c16.webp",
         "w": 1170,
         "h": 3240
       }
@@ -440,7 +440,7 @@
     },
     "rallyroo.leads.agents-clients": {
       "alt": "The Home Insight tab with Agents’ clients pressed. The Whose column names each client's agent.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:40:40.184Z",
       "markers": [
         {
           "kind": "box",
@@ -451,7 +451,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.agents-clients.desktop.3af7f208.webp",
+        "file": "rallyroo.leads.agents-clients.desktop.efc5047e.webp",
         "w": 2880,
         "h": 1800
       },
@@ -463,7 +463,7 @@
     },
     "rallyroo.leads.home-insight": {
       "alt": "The Home Insight tab on Leads, with Upload borrowers, Send page invites and the list of homeowners.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T01:40:00.108Z",
       "markers": [
         {
           "kind": "box",
@@ -481,7 +481,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.home-insight.desktop.8cf8adea.webp",
+        "file": "rallyroo.leads.home-insight.desktop.6a90ffe2.webp",
         "w": 2880,
         "h": 1800
       },
@@ -493,7 +493,7 @@
     },
     "rallyroo.leads.page-activity": {
       "alt": "Page activity on the Home Insight tab, a list of what homeowners did and when.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:40:55.650Z",
       "markers": [
         {
           "kind": "box",
@@ -511,7 +511,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.page-activity.desktop.45c02d7c.webp",
+        "file": "rallyroo.leads.page-activity.desktop.5a4e0901.webp",
         "w": 2880,
         "h": 1800
       },
@@ -716,8 +716,8 @@
       }
     },
     "rallyroo.profile.photo-crop": {
-      "alt": "The Crop image window with a drawn portrait in it, the Zoom slider, Cancel and Save.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "alt": "The Crop image window with a photo in it, the Zoom slider, Cancel and Save.",
+      "shotAt": "2026-12-23T00:19:28.666Z",
       "markers": [
         {
           "kind": "box",
@@ -728,19 +728,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.profile.photo-crop.desktop.8fd96d0a.webp",
+        "file": "rallyroo.profile.photo-crop.desktop.d55e2623.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.profile.photo-crop.phone.8299e781.webp",
+        "file": "rallyroo.profile.photo-crop.phone.39087bf5.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.realtor-prospect.new": {
       "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
-      "shotAt": "2026-12-22T11:47:26.491Z",
+      "shotAt": "2026-12-23T00:15:58.516Z",
       "markers": [
         {
           "kind": "box",
@@ -779,7 +779,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.realtor-prospect.new.desktop.71f40383.webp",
+        "file": "rallyroo.realtor-prospect.new.desktop.be7179f8.webp",
         "w": 2880,
         "h": 1800
       },
@@ -791,7 +791,7 @@
     },
     "rallyroo.realtor-prospect.sponsor": {
       "alt": "An agent's record with the Sponsor button.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:16:06.928Z",
       "markers": [
         {
           "kind": "box",
@@ -802,19 +802,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.realtor-prospect.sponsor.desktop.87d06f5f.webp",
+        "file": "rallyroo.realtor-prospect.sponsor.desktop.3bbcef31.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.realtor-prospect.sponsor.phone.0eb6404f.webp",
+        "file": "rallyroo.realtor-prospect.sponsor.phone.77ddf7cb.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.team.realtor-prospects": {
       "alt": "Realtor Prospects on the Team page, with Add Realtor Prospect.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:16:16.487Z",
       "markers": [
         {
           "kind": "box",
@@ -825,19 +825,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.team.realtor-prospects.desktop.5fd81574.webp",
+        "file": "rallyroo.team.realtor-prospects.desktop.7391def3.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.team.realtor-prospects.phone.2baba2cf.webp",
+        "file": "rallyroo.team.realtor-prospects.phone.cea2a300.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.team.realtor-prospects-converted": {
       "alt": "Realtor Prospects with Converted pressed, showing the agent you sponsor.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-23T00:16:25.261Z",
       "markers": [
         {
           "kind": "box",
@@ -848,19 +848,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.team.realtor-prospects-converted.desktop.95335a59.webp",
+        "file": "rallyroo.team.realtor-prospects-converted.desktop.b130dc4c.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.team.realtor-prospects-converted.phone.05598ca8.webp",
+        "file": "rallyroo.team.realtor-prospects-converted.phone.6d8aec63.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.today.why-these-five": {
       "alt": "Today in Rallyroo, with the card that says why these five people are on the list and the first person to reach.",
-      "shotAt": "2026-12-22T13:21:00.270Z",
+      "shotAt": "2026-12-23T01:39:38.536Z",
       "markers": [
         {
           "kind": "box",
@@ -871,40 +871,40 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.today.why-these-five.desktop.ec17bd9d.webp",
+        "file": "rallyroo.today.why-these-five.desktop.f2395e3b.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.today.why-these-five.phone.b83c1e5b.webp",
+        "file": "rallyroo.today.why-these-five.phone.740fc4de.webp",
         "w": 1170,
         "h": 3846
       }
     },
     "rallyroo.trusted-pros.add": {
       "alt": "The Add service provider box with a made-up landscaper's name, category, phone, website and description filled in.",
-      "shotAt": "2026-12-22T15:56:26.161Z",
+      "shotAt": "2026-12-23T00:41:27.603Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.3396,
-          "y": 0.3033,
+          "y": 0.2789,
           "w": 0.3208,
-          "h": 0.04
+          "h": 0.0644
         },
         {
           "kind": "box",
           "x": 0.3396,
-          "y": 0.3856,
+          "y": 0.3611,
           "w": 0.3208,
-          "h": 0.04
+          "h": 0.0644
         },
         {
           "kind": "box",
           "x": 0.3396,
-          "y": 0.4678,
+          "y": 0.4433,
           "w": 0.3208,
-          "h": 0.0489
+          "h": 0.0733
         },
         {
           "kind": "box",
@@ -950,7 +950,7 @@
     },
     "rallyroo.upload.choose-file": {
       "alt": "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
-      "shotAt": "2026-12-22T12:35:13.017Z",
+      "shotAt": "2026-12-23T00:18:40.757Z",
       "markers": [
         {
           "kind": "box",
@@ -975,19 +975,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.choose-file.desktop.d920c3e0.webp",
+        "file": "rallyroo.upload.choose-file.desktop.3ad44d99.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.upload.choose-file.phone.b65f2d17.webp",
+        "file": "rallyroo.upload.choose-file.phone.f147ee26.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.upload.complete": {
       "alt": "Import complete, with everyone on the list imported and the Back to Rallyroo button.",
-      "shotAt": "2026-12-22T12:35:27.766Z",
+      "shotAt": "2026-12-23T00:18:57.667Z",
       "markers": [
         {
           "kind": "box",
@@ -998,19 +998,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.complete.desktop.50ea6694.webp",
+        "file": "rallyroo.upload.complete.desktop.cdb92cd1.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.upload.complete.phone.cd3b8148.webp",
+        "file": "rallyroo.upload.complete.phone.a045ecb4.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.upload.needs-attention": {
       "alt": "Import needs attention, with how many people are saved and the Retry button.",
-      "shotAt": "2026-12-22T12:35:22.662Z",
+      "shotAt": "2026-12-23T00:18:52.154Z",
       "markers": [
         {
           "kind": "box",
@@ -1021,19 +1021,19 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.needs-attention.desktop.1778289d.webp",
+        "file": "rallyroo.upload.needs-attention.desktop.d23da984.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.upload.needs-attention.phone.f5095f32.webp",
+        "file": "rallyroo.upload.needs-attention.phone.76d5c53f.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.upload.plan": {
       "alt": "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
-      "shotAt": "2026-12-22T12:53:09.970Z",
+      "shotAt": "2026-12-23T00:18:45.099Z",
       "markers": [
         {
           "kind": "box",
@@ -1044,7 +1044,7 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.plan.desktop.f065f8fa.webp",
+        "file": "rallyroo.upload.plan.desktop.d8084ace.webp",
         "w": 2880,
         "h": 1800
       }

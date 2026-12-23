@@ -60,7 +60,7 @@ describe("validateShotList: a list that names a local run", () => {
   });
 
   test("a step may pick a file from shots/, and only in a local list", () => {
-    const step = { upload: "[data-guide='section:profile-photo'] button", file: "shots/fixtures/demo-photo.png" };
+    const step = { upload: "[data-guide='section:profile-photo'] button", file: "shots/fixtures/demo-officer.jpg" };
     assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
     for (const file of ["/etc/passwd", "shots/../.env.png", "images/rello/x.png", "shots/fixtures/list.csv"]) {
       assert.match(errorsFor((l) => (l.shots[0].steps = [{ ...step, file }])), /steps\[0\]/, file);

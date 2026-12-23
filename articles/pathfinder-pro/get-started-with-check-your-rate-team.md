@@ -22,7 +22,15 @@ shots:
   - id: pfp.get-started.cyr-team-owner
   - id: pfp.settings.people
   - id: pfp.my-rates.team-choice
-video: coming-soon
+video:
+  src: get-started-with-check-your-rate-team.mp4
+  captions: get-started-with-check-your-rate-team.vtt
+  poster: get-started-with-check-your-rate-team.webp
+  chapters:
+    - { id: open-get-started, title: "Open Get started", startSeconds: 0 }
+    - { id: open-people, title: "Open People", startSeconds: 28 }
+    - { id: add-a-loan-officer, title: "Add a loan officer", startSeconds: 48 }
+    - { id: choose-who-sets-lenders-and-pay, title: "Choose who sets lenders and pay", startSeconds: 77 }
 related:
   - get-started-with-check-your-rate
   - put-your-check-your-rate-page-live-and-share-it

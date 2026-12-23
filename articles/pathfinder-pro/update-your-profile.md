@@ -18,7 +18,14 @@ quickAnswer: >-
 path: [Settings, My Profile]
 shots:
   - id: pfp.settings.my-profile
-video: coming-soon
+video:
+  src: update-your-profile.mp4
+  captions: update-your-profile.vtt
+  poster: update-your-profile.webp
+  chapters:
+    - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
+    - { id: change-your-details, title: "Change your details", startSeconds: 19 }
+    - { id: check-that-it-saved, title: "Check that it saved", startSeconds: 40 }
 related:
   - set-your-text-alerts-phone
   - save-your-nmls-and-licensed-states

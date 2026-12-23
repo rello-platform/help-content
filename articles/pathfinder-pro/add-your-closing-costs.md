@@ -24,7 +24,18 @@ shots:
   - id: pfp.settings.costs-defaults
   - id: pfp.closing-costs.company-fees
   - id: pfp.closing-costs.by-state
-video: coming-soon
+video:
+  src: add-your-closing-costs.mp4
+  captions: add-your-closing-costs.vtt
+  poster: add-your-closing-costs.webp
+  chapters:
+    - { id: open-costs-defaults, title: "Open Costs & Defaults", startSeconds: 0 }
+    - { id: fill-in-your-company-fees, title: "Fill in your company fees", startSeconds: 23 }
+    - { id: fill-in-the-other-company-fees, title: "Fill in the other company fees", startSeconds: 89 }
+    - { id: save-your-company-fees, title: "Save your company fees", startSeconds: 112 }
+    - { id: fill-in-each-state, title: "Fill in each state", startSeconds: 128 }
+    - { id: save-each-state, title: "Save each state", startSeconds: 172 }
+    - { id: check-what-borrowers-see, title: "Check what borrowers see", startSeconds: 192 }
 related:
   - what-borrowers-see-on-your-check-your-rate-page
   - get-started-with-check-your-rate

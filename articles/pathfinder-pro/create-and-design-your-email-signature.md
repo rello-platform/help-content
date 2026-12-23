@@ -25,7 +25,21 @@ shots:
   - id: pfp.email-signature.wording
   - id: pfp.email-signature.banner
   - id: pfp.email-signature.add-to-email
-video: coming-soon
+video:
+  src: create-and-design-your-email-signature.mp4
+  captions: create-and-design-your-email-signature.vtt
+  poster: create-and-design-your-email-signature.webp
+  chapters:
+    - { id: open-email-signature, title: "Open Email Signature", startSeconds: 0 }
+    - { id: start-a-new-signature, title: "Start a new signature", startSeconds: 15 }
+    - { id: pick-a-design, title: "Pick a design", startSeconds: 34 }
+    - { id: add-your-photo-and-logo, title: "Add your photo and logo", startSeconds: 53 }
+    - { id: pick-your-colors, title: "Pick your colors", startSeconds: 90 }
+    - { id: choose-your-loans, title: "Choose your loans", startSeconds: 115 }
+    - { id: add-your-buttons, title: "Add your buttons", startSeconds: 139 }
+    - { id: check-your-wording, title: "Check your wording", startSeconds: 162 }
+    - { id: add-a-banner-if-you-want-one, title: "Add a banner if you want one", startSeconds: 188 }
+    - { id: copy-it-into-your-email, title: "Copy it into your email", startSeconds: 212 }
 related:
   - choose-which-loans-show-in-your-signature
   - add-a-call-text-or-booking-button

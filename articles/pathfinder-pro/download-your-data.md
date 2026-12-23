@@ -25,18 +25,10 @@ video:
   poster: download-your-data.webp
   section: steps
   chapters:
-    - id: open-billing
-      title: "Open Billing"
-      startSeconds: 0
-    - id: find-your-data
-      title: "Find Your data"
-      startSeconds: 18
-    - id: download-it
-      title: "Download it"
-      startSeconds: 28
-    - id: open-the-zip-file
-      title: "Open the ZIP file"
-      startSeconds: 43
+    - { id: open-billing, title: "Open Billing", startSeconds: 0 }
+    - { id: find-your-data, title: "Find Your data", startSeconds: 18 }
+    - { id: download-it, title: "Download it", startSeconds: 28 }
+    - { id: open-the-zip-file, title: "Open the ZIP file", startSeconds: 43 }
 related:
   - cancel-or-manage-your-billing
   - change-your-plan

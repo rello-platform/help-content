@@ -35,13 +35,13 @@ video:
       startSeconds: 0
     - id: open-the-quotes-tab
       title: "Open the Quotes tab"
-      startSeconds: 19
+      startSeconds: 17
     - id: read-the-quote
       title: "Read the quote"
-      startSeconds: 31
+      startSeconds: 33
     - id: reach-out
       title: "Reach out"
-      startSeconds: 56
+      startSeconds: 63
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

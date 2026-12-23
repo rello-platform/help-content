@@ -39,19 +39,19 @@ video:
       startSeconds: 0
     - id: add-a-lender
       title: "Add a lender"
-      startSeconds: 13
+      startSeconds: 14
     - id: open-its-pay-settings
       title: "Open its pay settings"
-      startSeconds: 34
+      startSeconds: 35
     - id: pick-how-youre-paid
       title: "Pick how you're paid"
-      startSeconds: 49
+      startSeconds: 50
     - id: turn-the-lender-on
       title: "Turn the lender on"
-      startSeconds: 77
+      startSeconds: 81
     - id: add-the-rest-of-your-lenders
       title: "Add the rest of your lenders"
-      startSeconds: 103
+      startSeconds: 107
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made

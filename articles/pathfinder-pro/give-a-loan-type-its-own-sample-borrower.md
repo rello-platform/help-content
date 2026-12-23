@@ -41,19 +41,19 @@ video:
       startSeconds: 26
     - id: open-its-assumptions
       title: "Open its assumptions"
-      startSeconds: 42
+      startSeconds: 43
     - id: fill-it-in-and-save
       title: "Fill it in and save"
-      startSeconds: 64
+      startSeconds: 65
     - id: open-set-default
       title: "Open Set Default"
-      startSeconds: 95
+      startSeconds: 97
     - id: match-all-to-it
       title: "Match all to it"
-      startSeconds: 112
+      startSeconds: 114
     - id: confirm
       title: "Confirm"
-      startSeconds: 129
+      startSeconds: 131
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made

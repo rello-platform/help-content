@@ -32,13 +32,13 @@ video:
       startSeconds: 17
     - id: set-it-up
       title: "Set it up"
-      startSeconds: 39
+      startSeconds: 40
     - id: give-it-a-page-address
       title: "Give it a page address"
-      startSeconds: 61
+      startSeconds: 62
     - id: switch-it-on
       title: "Switch it on"
-      startSeconds: 85
+      startSeconds: 87
 related:
   - change-how-your-check-your-rate-page-looks
   - put-your-check-your-rate-page-live-and-share-it

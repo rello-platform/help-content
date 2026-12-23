@@ -121,6 +121,8 @@ export default {
     planEnded: "megan-plan-ended",
     cyrTwoPages: "megan-cyr-two-pages",
     cyrTexting: "megan-cyr-texting",
+    // Prompt 410: real estate agents already text her number; megan-cyr-texting above still waits for the carriers.
+    cyrRateChecks: "megan-cyr-rate-checks",
     signatureOfficers: "megan-signature-officers",
     ratesLenderRequest: "megan-rates-lender-request",
   },
@@ -1371,6 +1373,192 @@ export default {
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       allowRequest: { method: "POST", path: "/api/public/checkout" },
+    },
+    // 361: Legal wording, the last part of the Wording step.
+    // The Preview is a frame of its own, and the masks reach a frame only when a step names it. Its rate line is made up, and
+    // is greyed all the same.
+    // Prompt 410: the Preview's box is shorter than the signature, so it is scrolled to its end, where the legal line is. Taken with --home-scout (R-143).
+    {
+      id: "pfp.email-signature.legal-wording",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording'] fieldset" }, { frame: "Your signature, as it will look in an email", waitFor: { text: "6.412% APR" } }, { click: "text=as it looks in an email" }, { frame: "Your signature, as it will look in an email", scrollTo: { text: "Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" }, { press: "End" }],
+      alt: "The foot of the Wording step in the email signature editor. Legal wording has boxes for the words before, between and after your two NMLS numbers, with Swap the two NMLS pieces. The Preview shows the line at its end.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-wording'] fieldset" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1330 },
+    },
+    // 361: Rate Checks in the Pipeline. Six made-up rate checks, all with 555-01xx numbers.
+    {
+      id: "pfp.pipeline.rate-checks",
+      persona: "cyrRateChecks",
+      path: "/dashboard/pipeline?tab=rate_checks",
+      steps: [{ waitFor: "[data-testid='rate-check-usage']" }],
+      alt: "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
+      markers: [{ kind: "box", target: "#pipeline-panel-rate_checks" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1420 },
+    },
+    // 361: one rate check open. The list draws each row twice (a table from 640 px, cards below), so the step opens the one
+    // on screen.
+    {
+      id: "pfp.pipeline.rate-check-open",
+      persona: "cyrRateChecks",
+      path: "/dashboard/pipeline?tab=rate_checks",
+      steps: [{ waitFor: "[data-testid='rate-check-usage']" }, { click: "button[aria-label^='Open rate check R12 ']:visible" }, { waitFor: "[data-testid='rate-check-dialog']" }, { fill: "[data-testid='rate-check-dialog'] textarea", value: "Hi Avery, I'm working on this one. Can your buyer talk today?" }],
+      alt: "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",
+      markers: [{ kind: "box", target: "[data-testid='rate-check-dialog']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1150, phone: 1500 },
+    },
+    // 361: Costs & Defaults, where Closing costs opens.
+    {
+      id: "pfp.settings.costs-defaults",
+      persona: "cyr",
+      path: "/dashboard/settings?tab=closing",
+      steps: [{ waitFor: "a[href='/dashboard/settings/closing-costs']" }],
+      alt: "Settings & Billing on the Costs & Defaults tab. The Closing costs row at the top has the Open button.",
+      markers: [{ kind: "box", target: "a[href='/dashboard/settings/closing-costs']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: company fees (made-up amounts, saved on the demo branch, so the card reads Complete). One amount is typed over and
+    // not saved, so Save is live, as it is when a person gets to it.
+    {
+      id: "pfp.closing-costs.company-fees",
+      persona: "cyr",
+      path: "/dashboard/settings/closing-costs",
+      steps: [{ waitFor: "section[aria-labelledby='tenant-fees-heading']" }, { fill: "#tenant-fee-processing", value: "625" }],
+      alt: "The Closing costs page. Company fees reads Complete, with an amount in each fee: origination, underwriting, processing, credit report and more. Save is at the top of the card.",
+      markers: [{ kind: "box", target: "section[aria-labelledby='tenant-fees-heading']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1275, phone: 1912 },
+    },
+    // 361: By state, Utah alone (the persona's one licensed state).
+    {
+      id: "pfp.closing-costs.by-state",
+      persona: "cyr",
+      path: "/dashboard/settings/closing-costs",
+      steps: [{ waitFor: "section[aria-labelledby='market-fees-UT']" }, { fill: "#fee-UT-title_endorsements", value: "85" }],
+      alt: "Utah under By state on the Closing costs page. It reads Complete, with amounts for appraisal, settlement fee, title endorsements and closing protection letter, and its own Save button.",
+      markers: [{ kind: "box", target: "section[aria-labelledby='market-fees-UT']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: a team loan officer's own adjustments on one lender, saved (two rows), the list open to change. The first lender's
+    // buttons are the ones pressed: each lender row has its own.
+    {
+      id: "pfp.my-rates.my-adjustments",
+      persona: "teamMember",
+      path: "/dashboard/rates",
+      steps: [
+        { waitFor: "[data-help='my-rates-team-lenders']" },
+        { click: ":nth-match([data-help='my-rates-team-lenders'] button:text-is('My adjustments'), 1)" },
+        { waitFor: "form[aria-label='Your own adjustments for this lender']" },
+      ],
+      alt: "My adjustments open on one of the company's lenders. Each adjustment has a Type, a Name and Points, with Remove. Below are Add adjustment and Save my adjustments.",
+      markers: [{ kind: "box", target: "li[data-team-lender]:has(form[aria-label='Your own adjustments for this lender'])" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 968, phone: 1000 },
+    },
+    // 361: the officer's main rates page. "+ Rates Page" shows because the shoot's stand-in answers "serve" for a seeded Rates officer.
+    {
+      id: "pfp.rate-widget.rates-page",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "+ Rates Page" } },
+        { frame: "Rate widget designer", waitFor: { text: "Your main rates page" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Your main rates page" } },
+      ],
+      alt: "The top of Your main rates page: Your rates page address with a check mark under it, then Font, Colors and Title.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: one widget's own page, open in Add to Website, with its address saved.
+    {
+      id: "pfp.rate-widget.shareable-page",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
+        { frame: "Rate widget designer", click: { text: "Shareable rates page" } },
+        { frame: "Rate widget designer", waitFor: { text: "Page address" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Shareable rates page" } },
+      ],
+      alt: "Shareable rates page open in the widget's Add to Website step: the page is on, with its Page address filled in.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: a made-up cell number typed in, not saved. The box has no name of its own, so its id (the only phone box with one) finds it.
+    {
+      id: "pfp.settings.text-alerts-phone",
+      persona: "rates",
+      path: "/dashboard/settings?tab=profile",
+      steps: [{ waitFor: "input[id][type='tel'][placeholder='(801) 555-1234']" }, { click: "button:text-is('My Profile')" }, { fill: "input[id][type='tel'][placeholder='(801) 555-1234']", value: "(801) 555-0164" }],
+      alt: "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1080 },
+    },
+    // 361: the My Profile tab.
+    {
+      id: "pfp.settings.my-profile",
+      persona: "rates",
+      path: "/dashboard/settings?tab=profile",
+      steps: [{ waitFor: "input[id][type='tel'][placeholder='(801) 555-1234']" }, { click: "button:text-is('My Profile')" }],
+      alt: "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1080 },
+    },
+    // 361: the state boxes in Home Scout's licensing editor, none ticked.
+    {
+      id: "pfp.setup.state-disclosures",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { text: "State advertising disclosures" } },
+        { frame: "Licensing and logo editor", scrollTo: { text: "State advertising disclosures" } },
+      ],
+      alt: "State advertising disclosures: a box to tick for each state that needs extra wording. The boxes for Illinois and Texas come first.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: Utah ticked (not saved), its line and its wording. It starts with no state ticked: the seed ticks Utah, so untick it and save first.
+    {
+      id: "pfp.setup.state-disclosure-open",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { text: "State advertising disclosures" } },
+        { frame: "Licensing and logo editor", click: { role: "checkbox", name: "Utah" } },
+        { frame: "Licensing and logo editor", click: { role: "button", name: "See the wording for Utah" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+      ],
+      alt: "Utah's line starts with Ready. See the wording is open with the words filled in, and Save changes is below.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
     },
   ],
 } satisfies HelpShotList;

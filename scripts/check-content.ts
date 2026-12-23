@@ -1,10 +1,12 @@
 /**
  * `npm run check:content [-- --app <slug>]`: validates every app's content files and prints one line per issue as
  * `file:line  path  message`, then one summary line per app. Exit 1 when any issue exists. Run by .husky/pre-push.
+ * It also reads the app's picture and video lists: a mask that names a state is refused (R-145, state-masks.ts).
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listApps, loadApp, todayUtc } from "./load-content.js";
+import { checkMasks } from "./state-masks.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argIdx = process.argv.indexOf("--app");
@@ -31,7 +33,10 @@ try {
       `CONTENT ${app}: ${lib?.articles.length ?? 0} articles, ${lib?.glossary.terms.length ?? 0} terms, ` +
         `${lib?.topics.topics.length ?? 0} topics, ${own} synonyms (+${shared} shared), ${content.issues.length} refusals`,
     );
-    if (content.issues.length > 0) failed = true;
+    const { lists, masks, issues } = await checkMasks(root, app);
+    for (const i of issues) console.error(`${i.file}:${i.line}  ${i.path}  ${i.message}`);
+    console.log(`MASKS ${app}: ${masks} in ${lists} lists, ${issues.length} name a state`);
+    if (content.issues.length + issues.length > 0) failed = true;
   }
 } catch (err) {
   console.error(`check:content: could not read the content: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);

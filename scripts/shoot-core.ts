@@ -881,7 +881,7 @@ export async function waitForSettled(page: Page, inFlight: InFlight, limitMs: nu
     let loading = await loadingIndicator(page);
     // R-95 A-2: the shot's frames (the extra origin's, and any it names by title) must have stopped loading too.
     for (const f of loading === null ? await frames() : []) {
-      loading = await loadingIndicator(f).catch((err: unknown) => `the frame ${f.url()} is still changing (${message(err)})`);
+      loading = await loadingIndicator(f).catch((err: unknown) => `the frame ${addressOf(f)} is still changing (${message(err)})`);
       if (loading !== null) break;
     }
     const now = Date.now();
@@ -1110,7 +1110,7 @@ export async function shotFrames(page: Page, shot: HelpShot): Promise<Frame[]> {
     if (titles.size === 0) continue;
     const el = await f.frameElement().catch(() => null);
     const title = el ? await el.getAttribute("title").catch(() => null) : null;
-    await el?.dispose().catch((err: unknown) => console.error(`[shoot] releasing the iframe handle for ${f.url()} in ${shot.id} failed: ${message(err)}`));
+    await el?.dispose().catch((err: unknown) => console.error(`[shoot] releasing the iframe handle for ${addressOf(f)} in ${shot.id} failed: ${message(err)}`));
     if (title !== null && titles.has(title)) out.push(f);
   }
   return out;
@@ -1465,7 +1465,7 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
 async function refuseUnmaskedFrames(page: Page, masked: readonly Frame[]): Promise<void> {
   for (const f of page.frames()) {
     if (f === page.mainFrame() || masked.includes(f)) continue;
-    let name = `the frame at ${f.url()}`;
+    let name = `the frame at ${addressOf(f)}`;
     let held = 0;
     try {
       name = await nameOf(page, f);
@@ -1523,26 +1523,39 @@ function uncover({ ids, attr }: { ids: string[]; attr: string }): void {
   document.querySelectorAll(`[${attr}]`).forEach((e) => e.removeAttribute(attr));
 }
 
+/** HA-1591: a frame's address as a message may give it. A data: address is the frame's own words, and a query can hold a figure. */
+export function addressOf(f: Frame): string {
+  const url = f.url();
+  if (/^data:/i.test(url)) return "an inline document";
+  return url.replace(/[?#].*$/s, "") || "empty";
+}
+
 /** How a message names the page or one of its frames. */
 async function nameOf(page: Page, f: Frame): Promise<string> {
   if (f === page.mainFrame()) return "the page";
   const el = await f.frameElement();
   const title = await el.getAttribute("title");
   await el.dispose();
-  return title ? `the iframe "${title}"` : `an iframe with no title (${f.url()})`;
+  return title ? `the iframe "${title}"` : `an iframe with no title (${addressOf(f)})`;
 }
 
-/** Why a picture just taken can't be kept, or null. The watches are read last: what the other looks no longer find has left a record. */
-async function changedUnder(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
+/** What is open now, or null: a frame nobody named with a figure in it, a cover that is gone, or something a mask matches that has none. */
+async function openNow(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
   await refuseUnmaskedFrames(page, frames);
   for (const doc of [page.mainFrame(), ...frames]) {
-    // Loaded again after the covers and before the watch: only this look finds it.
     if (!(await masksPainted(doc))) return `${await nameOf(page, doc)}: it was loaded again`;
     for (const selector of shot.mask) {
       const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);
       if (open > 0) return `${await nameOf(page, doc)}: ${selector} was drawn again`;
     }
   }
+  return null;
+}
+
+/** Why a picture just taken can't be kept, or null. The watches are read last: what the look no longer finds has left a record. */
+async function changedUnder(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
+  const open = await openNow(page, shot, frames);
+  if (open !== null) return open;
   for (const f of page.frames().reverse()) { // a frame before the page round it, to name the right one
     const what = await f.evaluate(readWatch, WATCH_KEY);
     if (what !== null) return `${await nameOf(page, f)}: ${what}`;
@@ -1558,7 +1571,9 @@ const PICTURE_TRIES = 3;
  * is kept only when, from the covers to that look, no node came or went and no words changed in the page or in any frame, no
  * frame came, went or was loaded again, and nothing is open. It isn't asked what changed. Otherwise the picture is thrown away,
  * the covers come off and it is taken again, PICTURE_TRIES times in all; then the capture fails and says what kept changing.
- * The watches start when the covers are on, so nothing the tool adds is ever among the changes.
+ * The watches start when the covers are on, so nothing the tool adds is ever among the changes. HA-1590: what comes between the
+ * covers and the watches leaves no record, so the same look for something open is made once more before the picture. When it
+ * finds something, no picture is taken and the try is used.
  *
  * `ready` gets the page ready for each picture (`again` after the first) and gives the frames to mask; `take` takes it.
  */
@@ -1567,23 +1582,26 @@ export async function captureMasked(list: Pick<HelpShotList, "hide">, page: Page
   for (let n = 1; n <= PICTURE_TRIES; n++) {
     const frames = await ready(n > 1);
     const moved: string[] = [];
-    const came = (f: Frame): void => void moved.push(`a frame came (${f.url() || "empty"})`);
-    const went = (f: Frame): void => void moved.push(`a frame went (${f.url() || "empty"})`);
+    const came = (f: Frame): void => void moved.push(`a frame came (${addressOf(f)})`);
+    const went = (f: Frame): void => void moved.push(`a frame went (${addressOf(f)})`);
     page.on("frameattached", came);
     page.on("framedetached", went);
     try {
       const color = await paintMasks(list, page, shot, frames);
       // A frame that can't be watched has no watch to read, which throws the picture away.
-      for (const f of page.frames()) await f.evaluate(leaveWatch, WATCH_KEY).catch((err: unknown) => console.error(`[shoot] watching the frame at ${f.url()} failed: ${message(err)}`));
-      const png = await take();
-      const changed = await changedUnder(page, shot, frames).catch((err: unknown) => message(err));
-      if (changed === null && moved.length === 0) return { png, color, frames };
+      for (const f of page.frames()) await f.evaluate(leaveWatch, WATCH_KEY).catch((err: unknown) => console.error(`[shoot] watching the frame at ${addressOf(f)} failed: ${message(err)}`));
+      let changed = await openNow(page, shot, frames).catch((err: unknown) => message(err));
+      if (changed === null) {
+        const png = await take();
+        changed = await changedUnder(page, shot, frames).catch((err: unknown) => message(err));
+        if (changed === null && moved.length === 0) return { png, color, frames };
+      }
       for (const w of [...(changed === null ? [] : [changed]), ...moved]) why.add(w);
     } finally {
       page.off("frameattached", came);
       page.off("framedetached", went);
     }
-    for (const f of page.frames()) await f.evaluate(uncover, { ids: [MASK_STYLE_ID, MASK_FILTER_ID], attr: SHOT_MASK_ATTR }).catch((err: unknown) => console.error(`[shoot] uncovering the frame at ${f.url()} failed: ${message(err)}`));
+    for (const f of page.frames()) await f.evaluate(uncover, { ids: [MASK_STYLE_ID, MASK_FILTER_ID], attr: SHOT_MASK_ATTR }).catch((err: unknown) => console.error(`[shoot] uncovering the frame at ${addressOf(f)} failed: ${message(err)}`));
   }
   throw new ShotFailure(`the page changed under each of ${PICTURE_TRIES} pictures, so none is kept. What changed: ${[...why].join("; ")}`);
 }
@@ -1601,7 +1619,7 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
   // The shot's own mask selectors are tagged, so one style rule covers them and every [data-help-mask].
   // R-95 A-2: the same masks, hide list and mask style inside the shot's frames, in the page's mask colour.
   for (const doc of [page.mainFrame(), ...frames]) {
-    const where = doc === page.mainFrame() ? "" : ` in the frame ${doc.url()}`;
+    const where = doc === page.mainFrame() ? "" : ` in the frame ${addressOf(doc)}`;
     for (const selector of shot.mask) {
       try {
         await doc.locator(selector).evaluateAll((els, attr) => els.forEach((e) => e.setAttribute(attr, "")), SHOT_MASK_ATTR);

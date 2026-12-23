@@ -7,10 +7,10 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, afterEach, beforeEach, describe, test } from "node:test";
+import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
 import { runRecord, type HelpVideoScene } from "../scripts/record-core.js";
-import { runShoot } from "../scripts/shoot-core.js";
+import { Codec, runShoot } from "../scripts/shoot-core.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 
@@ -152,6 +152,52 @@ describe("a page that changes under the first two pictures: the third is kept", 
       assert.ok(v.frames?.[0] && w.frames?.[0] && v.frames[0].equals(w.frames[0]));
     });
   }
+});
+
+describe("HA-1590: what comes after the covers are on and before the watch is never open in what is kept", () => {
+  const MASK = [".rate:not([hidden])"];
+  let browser: Browser;
+  let codec: Codec;
+  before(async () => {
+    browser = await chromium.launch();
+    codec = await Codec.open(browser);
+  });
+  after(async () => {
+    await browser.close();
+  });
+  /** The figure on /gap is solid magenta until it is covered. */
+  const open = ({ rgba }: { rgba: Buffer }): number => {
+    let n = 0;
+    for (let i = 0; i < rgba.length; i += 4) if ((rgba[i] ?? 0) > 200 && (rgba[i + 1] ?? 255) < 90 && (rgba[i + 2] ?? 0) > 200) n += 1;
+    return n;
+  };
+  const HIDES: Moment = { before: "0", after: 'document.querySelector(".rate").hidden = true' };
+  for (const [what, path, m] of [
+    ["gapHide: a figure comes, and is hidden once the picture is taken", "/gap", HIDES],
+    ["gapStay: a figure comes and stays", "/gap", null],
+    ["gapText: words change and change back", "/gap?words", null],
+  ] as const) {
+    test(`a still: ${what}`, async () => {
+      const run = await still(path, m, MASK);
+      assert.equal(run.code, 0, run.said);
+      const pictures = Object.entries(kept()).filter(([f]) => f.endsWith(".webp"));
+      assert.equal(pictures.length, 1);
+      for (const [f, b64] of pictures) assert.equal(open(await codec.decode(Buffer.from(b64, "base64"))), 0, `${f} shows the figure`);
+      assert.equal(run.taken, 1, "a picture was taken with the figure open");
+    });
+    test(`a scene one frame long: ${what}`, async () => {
+      const run = await video(path, m, { mask: MASK });
+      assert.equal(run.code, 0, run.said);
+      assert.equal(run.frames?.length, 1);
+      for (const png of run.frames ?? []) assert.equal(open(await codec.encode(png)), 0, "the frame shows the figure");
+      assert.equal(run.taken, 1, "a frame was taken with the figure open");
+    });
+  }
+  test("control: the figure shows when nothing masks it", async () => {
+    assert.equal((await still("/gap")).code, 0);
+    const [picture] = Object.entries(kept()).filter(([f]) => f.endsWith(".webp")).map(([, b64]) => Buffer.from(b64, "base64"));
+    assert.ok(picture && open(await codec.decode(picture)) > 500);
+  });
 });
 
 test("a mark is measured again for the picture that is kept", async () => {

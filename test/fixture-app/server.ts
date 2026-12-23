@@ -80,6 +80,8 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /still   words of the page's own and an empty iframe "Quiet" where /frame-before has its covered rate; nothing moves;
  *   /moving  what moves on a page that stands still: a field with the caret in it, a CSS animation, a spinner turned by CSS and
  *            one turned by script. Typing in the field counts its characters.
+ *   /gap     what comes after the covers are on and before the watch (HA-1590), as the first mask style goes in: a bright figure
+ *            `.rate`, or with `?words` the page's own words change and change back.
  * Prompt 401 (HA-1471, HA-1472), covers the pictures' colours tell nothing about:
  *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
  *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
@@ -135,6 +137,15 @@ var field = document.getElementById("field"), wheel = document.getElementById("b
 field.oninput = function () { document.getElementById("count").textContent = field.value.length + " characters"; };
 (function turn() { a += 6; wheel.style.transform = "rotate(" + a + "deg)"; requestAnimationFrame(turn); })();
 field.focus();
+</script></body></html>`,
+  "/gap": `${WAIT_HEAD}<main><p id="own">Your page</p></main><script>
+new MutationObserver(function (rs, me) {
+  if (!document.getElementById("help-shot-mask-style")) return;
+  me.disconnect();
+  var words = document.getElementById("own").firstChild;
+  if (location.search) { words.data = "6.125%"; words.data = "Your page"; }
+  else document.querySelector("main").insertAdjacentHTML("beforeend", "<p class='rate' style='width:120px;background:#f0f;color:#f0f'>6.125%</p>");
+}).observe(document, { subtree: true, childList: true });
 </script></body></html>`,
   "/pale": `${WAIT_HEAD}<main><div id="value" style="display:flex;width:128px;height:48px;font:bold 28px/48px sans-serif;color:#dadada"><span id="left" style="width:64px">6.2</span><span id="right" style="width:64px">50%</span></div></main></body></html>`,
   "/grey": `${WAIT_HEAD}<main><div style="width:200px;height:60px;background:#E5E7EB"><span id="words"></span></div></main><script>if (location.search) document.getElementById("words").textContent = "Saved";</script></body></html>`,

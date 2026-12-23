@@ -49,7 +49,7 @@ video:
       startSeconds: 83
     - id: check-on-it
       title: "Check on it"
-      startSeconds: 99
+      startSeconds: 98
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

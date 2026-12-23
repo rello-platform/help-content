@@ -34,7 +34,11 @@ type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
 /** Marks the frame a scene ends an action on as the video's poster (exactly one per plan). */
 interface Marks {
-  /** Show the next caption of the step after this action, and hold for the time it takes to read. */
+  /**
+   * Show the next caption of the step with this action, and hold for the time it takes to read. It starts after the action,
+   * except on a click, a `type` or an `upload` whose caption tells the reader to do something ("Press Save."): that one
+   * starts with the pointer on the control, before the press, while the thing it names is on the screen (HA-1461).
+   */
   say?: true;
   poster?: true;
 }
@@ -289,13 +293,14 @@ function quoteMarks(text: string): { pairs: [number, number][]; strays: number[]
  * One caption a sentence. What the screen says inside quotation marks stays in one caption, however many sentences it
  * is, and the caption may end at its closing mark (prompt 370: `You see "Copied. Paste it …"` was cut after "Copied.").
  * A stray mark joins nothing: the text is split as if it weren't there (HA-1351). Prompt 377: so does what the screen says
- * in bold (`labels`: `It says **Saved. Checking that it reached your page…**.` was cut after "Saved.").
+ * in bold (`labels`: `It says **Saved. Checking that it reached your page…**.` was cut after "Saved."). HA-1430: a sentence
+ * may start with a web address ("https:// is added for you.").
  */
 function sentencesOf(text: string, labels: [number, number][]): string[] {
   const pairs = [...quoteMarks(text).pairs, ...labels];
   const out: string[] = [];
   let from = 0;
-  for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(])/g)) {
+  for (const m of text.matchAll(/(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“‘(]|https?:\/\/)/g)) {
     if (pairs.some(([a, b]) => a < m.index && m.index < b)) continue;
     out.push(text.slice(from, m.index));
     from = m.index + m[0].length;
@@ -338,6 +343,16 @@ export function strayQuotes(article: { body: HelpBlock[] }, section?: string): {
 
 /** How long a caption stays up: long enough to read at a steady pace, never under 2.2 s. */
 export const readingMs = (text: string): number => Math.max(2200, 700 + text.split(/\s+/).filter(Boolean).length * 330);
+
+/** What a caption asks of the reader's hands. "Check", "Wait" and "Look" are left out: they are about what a press did. */
+const HANDS = "open|click|press|choose|pick|tick|untick|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|give|go to|change|drag";
+/**
+ * The verb opens the caption (after its "3. "), or follows "then", "and", "so you can" (HA-1800) or a comma. "When you press
+ * it" and "You can't change it" are not orders.
+ */
+const TELLS = new RegExp(`(?:^(?:\\d+\\. )?|\\b(?:then|and|so you can) |, )(?:${HANDS})\\b`, "i");
+/** HA-1461: whether a caption tells the reader to do something, so it has to be up before that is done. */
+export const tellsToAct = (caption: string): boolean => TELLS.test(caption);
 
 // ─── Recording one scene ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -409,6 +424,14 @@ function say(run: SceneRun): void {
   if (text === undefined) return;
   run.cues.push({ startMs: run.t, endMs: run.t, text });
   hold(run, readingMs(text));
+}
+
+/** HA-1461: with the pointer on the control and nothing pressed yet, puts up the action's caption if it tells the reader to press. */
+async function sayBeforePress(run: SceneRun, a: { say?: true }): Promise<boolean> {
+  if (!a.say || run.pending[0] === undefined || !tellsToAct(run.pending[0])) return false;
+  await frame(run, 300);
+  say(run);
+  return true;
 }
 
 async function centre(target: Locator): Promise<{ x: number; y: number }> {
@@ -609,7 +632,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
       sceneAborted.length = 0;
       allowed.length = 0;
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
       const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
@@ -686,6 +709,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         await page.mouse.move(r.at.x, r.at.y);
         await frame(r, 900);
         for (const [k, a] of sc.actions.entries()) {
+          let said = false;
           try {
             if ("waitFor" in a) await page.locator(a.waitFor).waitFor({ state: "visible" });
             else if ("hold" in a) hold(r, a.hold * 1000);
@@ -693,9 +717,12 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               // R-112: click into the field, clear what is there, then type the made-up words a character at a time.
               const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
               await moveTo(r, await centre(field));
+              said = await sayBeforePress(r, a);
               await page.mouse.click(r.at.x, r.at.y);
               // A date field takes the part that was clicked: start at the month (prompt 377).
-              if ((await field.getAttribute("type")) === "date") for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
+              // Read before typing: the page may swap the field for something else once it is filled (HA-1431).
+              const isDate = (await field.getAttribute("type")) === "date";
+              if (isDate) for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
               await frame(r, 250);
               if ((await field.inputValue().catch(() => "")) !== "") {
                 await field.selectText();
@@ -707,10 +734,13 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                 await frame(r, TYPE_MS);
               }
               const typed = await field.inputValue().catch(() => null);
-              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones. A date is typed
-              // month, day, year and read back year first ("12222026" → "2026-12-22", prompt 377).
+              if (isDate && typed === null) throw new ShotFailure(`the date field can't be read after typing ${JSON.stringify(a.type)}, so the date it holds isn't known`);
+              // A field may format what was typed ("400000" → "400,000"); its digits must still be the typed ones. A date field is
+              // typed month, day, year and read back year first ("12222026" → "2026-12-22", prompt 377); no other field is
+              // reordered (HA-1432).
               const digits = (x: string): string => x.replace(/\D/g, "");
-              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(typed.replace(/^(\d{4})-(\d{2}-\d{2})$/, "$2-$1")) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
+              const asTyped = (x: string): string => (isDate ? x.replace(/^(\d{4})-(\d{2}-\d{2})$/, "$2-$1") : x);
+              if (typed !== null && typed !== a.type && (digits(a.type) === "" || digits(asTyped(typed)) !== digits(a.type))) throw new ShotFailure(`the field reads ${JSON.stringify(typed)} after typing ${JSON.stringify(a.type)}`);
               await settle(`typing into ${"frame" in a ? JSON.stringify(a.into) : a.into}`);
               await frame(r, 300);
             } else if ("upload" in a) {
@@ -719,6 +749,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               if (!existsSync(file)) throw new ShotFailure(`${a.upload} is not in the repo`);
               const control = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
               await moveTo(r, await centre(control));
+              said = await sayBeforePress(r, a);
               // A frame that has drawn its button but not yet wired it (Next dev still hydrating) drops the first
               // press; press once more, at the same spot, before calling the step failed.
               const press = async (waitMs: number) => {
@@ -742,6 +773,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               await frame(r, AFTER_CLICK_MS);
             } else if ("frame" in a && "click" in a) {
               await moveTo(r, await centre(frameLocator(page, a.frame, a.click)));
+              said = await sayBeforePress(r, a);
               await page.mouse.click(r.at.x, r.at.y);
               await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
               stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
@@ -751,6 +783,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               const sel = "click" in a ? a.click : (a as { point: string }).point;
               await moveTo(r, await centre(page.locator(sel)));
               if ("click" in a) {
+                said = await sayBeforePress(r, a);
                 const before = sceneAborted.length;
                 await page.mouse.click(r.at.x, r.at.y);
                 await settleAfterNav(page, () => settle(`clicking ${sel}`));
@@ -821,7 +854,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
             throw new ShotFailure(`action ${k + 1} ${JSON.stringify(a)} failed: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
           }
           if ("poster" in a && a.poster) r.poster = r.frames[r.frames.length - 1]?.file ?? null;
-          if ("say" in a && a.say) say(r);
+          if ("say" in a && a.say && !said) say(r);
         }
         while (r.pending.length > 0) say(r);
         const never = (sc.maskFrames ?? []).filter((title) => !painted.has(title));

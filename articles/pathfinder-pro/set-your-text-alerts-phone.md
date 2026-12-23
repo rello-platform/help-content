@@ -20,7 +20,14 @@ quickAnswer: >-
 path: [My Profile, Text alerts phone]
 shots:
   - id: pfp.settings.text-alerts-phone
-video: coming-soon
+video:
+  src: set-your-text-alerts-phone.mp4
+  captions: set-your-text-alerts-phone.vtt
+  poster: set-your-text-alerts-phone.webp
+  chapters:
+    - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
+    - { id: type-your-cell-number, title: "Type your cell number", startSeconds: 19 }
+    - { id: save-it, title: "Save it", startSeconds: 56 }
 related:
   - will-i-get-an-alert-when-a-borrower-prices-on-my-page
   - turn-on-rate-check-by-text

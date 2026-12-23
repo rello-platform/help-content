@@ -23,7 +23,16 @@ path: [Pipeline, Rate Checks]
 shots:
   - id: pfp.pipeline.rate-checks
   - id: pfp.pipeline.rate-check-open
-video: coming-soon
+video:
+  src: reply-to-a-rate-check.mp4
+  captions: reply-to-a-rate-check.vtt
+  poster: reply-to-a-rate-check.webp
+  chapters:
+    - { id: open-rate-checks, title: "Open Rate Checks", startSeconds: 0 }
+    - { id: find-one-that-needs-you, title: "Find one that needs you", startSeconds: 23 }
+    - { id: open-it-and-read-the-texts, title: "Open it and read the texts", startSeconds: 47 }
+    - { id: send-your-answer, title: "Send your answer", startSeconds: 79 }
+    - { id: close-it-when-youre-done, title: "Close it when you're done", startSeconds: 107 }
 related:
   - turn-on-rate-check-by-text
   - set-your-text-alerts-phone

@@ -26,7 +26,16 @@ path: [State advertising disclosures, Save changes]
 shots:
   - id: pfp.setup.state-disclosures
   - id: pfp.setup.state-disclosure-open
-video: coming-soon
+video:
+  src: turn-on-a-states-advertising-wording.mp4
+  captions: turn-on-a-states-advertising-wording.vtt
+  poster: turn-on-a-states-advertising-wording.webp
+  chapters:
+    - { id: open-your-licensing-page, title: "Open your licensing page", startSeconds: 0 }
+    - { id: tick-the-state, title: "Tick the state", startSeconds: 31 }
+    - { id: fill-in-what-it-asks-for, title: "Fill in what it asks for", startSeconds: 54 }
+    - { id: read-the-wording, title: "Read the wording", startSeconds: 73 }
+    - { id: save, title: "Save", startSeconds: 96 }
 related:
   - save-your-nmls-and-licensed-states
   - can-i-show-rates-in-states-im-not-licensed-in

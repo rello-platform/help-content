@@ -81,8 +81,9 @@ production or on a timer. Commit what it writes as a normal pull request.
   runner only prints the branch id; it never creates or deletes branches.
 - **Writes can't leave the browser.** Every request that isn't a GET is aborted and printed as `ABORTED …`, and every
   WebSocket is closed unconnected and printed as `ABORTED WEBSOCKET …` (a still picture needs none; a dev server's
-  reload socket is refused too). An address in an `ABORTED` line, and in a video's `scene.json`, comes without its query and
-  what follows a `#`: they can hold a figure.
+  reload socket is refused too). In a video the socket is left open but joined to nothing, and printed the same way: a
+  dev server's page reloads itself after 12 refused ones. An address in an `ABORTED` line, and in a video's `scene.json`,
+  comes without its query and what follows a `#`: they can hold a figure.
 - **Only the app the probe checked.** A request to any other origin (scheme, host and port) is aborted and printed,
   through every hop of a redirect chain: the runner walks the chain itself and checks each `Location` before it is
   requested. A hop to another origin, a loop or more than 10 redirects aborts the request and prints one

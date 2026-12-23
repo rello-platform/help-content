@@ -18,7 +18,14 @@ path: [Your name, My Rates, Lenders and pricing for your team]
 shots:
   - id: pfp.my-rates.team-choice
   - id: pfp.my-rates.team-lenders-member
-video: coming-soon
+video:
+  src: choose-locked-or-unlocked-lenders-for-your-team.mp4
+  captions: choose-locked-or-unlocked-lenders-for-your-team.vtt
+  poster: choose-locked-or-unlocked-lenders-for-your-team.webp
+  chapters:
+    - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
+    - { id: find-the-team-card, title: "Find the team card", startSeconds: 13 }
+    - { id: pick-locked-or-unlocked, title: "Pick Locked or Unlocked", startSeconds: 23 }
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - get-started-with-check-your-rate-team

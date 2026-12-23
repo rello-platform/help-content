@@ -3417,7 +3417,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
-            { click: "[role='menu'] a[href='/dashboard/settings']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
             { waitFor: "[role='tab']:text-is('Costs & Defaults')" },
             { click: "[role='tab']:text-is('Costs & Defaults')", say: true },
             { click: "a[href='/dashboard/settings/closing-costs']", say: true },
@@ -3568,7 +3568,7 @@ export default {
             { hold: 0.4, say: true },
             { point: "[data-help='get-started-list'] a:has-text('Invite your loan officers')", say: true },
             { click: "[data-help='account-menu-button']" },
-            { click: "[role='menu'] a[href='/dashboard/settings']", say: true },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']", say: true },
             { waitFor: "[role='tab']:text-is('Billing')" },
             { click: "[role='tab']:text-is('Billing')" },
             { scrollTo: "[data-help='team-people']" },
@@ -3629,7 +3629,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
-            { click: "[role='menu'] a[href='/dashboard/settings']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
             { waitFor: "[role='tab']:text-is('Billing')" },
             { click: "[role='tab']:text-is('Billing')", say: true },
             { hold: 1 },
@@ -3976,7 +3976,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
-            { click: "[role='menu'] a[href='/dashboard/settings']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
             { waitFor: "[role='tab']:text-is('My Profile')" },
             { click: "[role='tab']:text-is('My Profile')", say: true },
             { hold: 1 },
@@ -4289,7 +4289,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
-            { click: "[role='menu'] a[href='/dashboard/settings']" },
+            { click: "[role='menu'] a[href='/dashboard/settings?tab=billing']" },
             { waitFor: "[role='tab']:text-is('My Profile')" },
             { click: "[role='tab']:text-is('My Profile')", say: true },
             { hold: 1 },

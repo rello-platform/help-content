@@ -186,36 +186,50 @@ export async function pickFile(page: Page, step: UploadStep, root: string): Prom
   await picker.setFiles(file);
 }
 
+/** Set for a moment on what lies above a placed element. */
+const ABOVE_ATTR = "data-help-shot-above";
+
+/**
+ * HA-1384: whether what `selector` matches paints anything at that point. Its paint is turned all black for one picture and
+ * all white for another: the two are the same only where it paints nothing, whether it is a background, a border, a shadow or
+ * a gradient, and whatever its colour. The style is Playwright's own, there for the picture only.
+ */
+async function paintsAt(page: Page, selector: string, x: number, y: number): Promise<boolean> {
+  const as = (filter: string): Promise<Buffer> =>
+    page.screenshot({ clip: { x, y, width: 1, height: 1 }, animations: "disabled", style: `${selector} { filter: ${filter} !important; transition: none !important; }` });
+  return !(await as("brightness(0)")).equals(await as("brightness(0) invert(1)"));
+}
+
 /** Puts the element where the step says, and fails when the page can't scroll there or something covers its middle. */
 export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWidthName): Promise<void> {
   const wanted = step.top[width];
-  const r = await page.locator(step.place).evaluate((el, y) => {
-    window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
-    const box = el.getBoundingClientRect();
-    const x = box.left + box.width / 2;
-    const mid = box.top + box.height / 2;
-    const over = document.elementFromPoint(x, mid);
-    // HA-1291: that asks what a click would hit. A cover that lets clicks through hides the element all the same, so
-    // look again with every element clickable: nothing above this one may paint there.
-    // No named function here: tsx's keepNames would wrap it in a __name() the page doesn't have.
-    const all = document.createElement("style");
-    all.textContent = "*{pointer-events:auto!important}";
-    document.documentElement.append(all);
-    const stack = document.elementsFromPoint(x, mid);
-    all.remove();
-    const above = stack.slice(0, Math.max(0, stack.findIndex((e) => el.contains(e) || e.contains(el))));
-    const painted = above.some(
-      (e) =>
-        e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
-        (e.matches("img,canvas,video,iframe,picture,input,select,textarea,svg *") ||
-          [null, "::before", "::after"].some((part) => {
-            const s = getComputedStyle(e, part);
-            if (part !== null && s.content === "none") return false;
-            return s.backgroundImage !== "none" || !/^transparent$|[,/]\s*0(\.0+)?%?\)$/.test(s.backgroundColor);
-          })),
-    );
-    return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)) && !painted };
-  }, wanted);
+  const r = await page.locator(step.place).evaluate(
+    (el, [y, attr]) => {
+      window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
+      const box = el.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const mid = box.top + box.height / 2;
+      const over = document.elementFromPoint(x, mid);
+      // HA-1291: that asks what a click would hit. A cover that lets clicks through hides the element all the same, so
+      // look again with every element clickable, and mark what lies above this one.
+      const all = document.createElement("style");
+      all.textContent = "*{pointer-events:auto!important}";
+      document.documentElement.append(all);
+      const stack = document.elementsFromPoint(x, mid);
+      all.remove();
+      const above = stack.slice(0, Math.max(0, stack.findIndex((e) => el.contains(e) || e.contains(el))));
+      for (const e of above) e.setAttribute(attr, "");
+      return { top: Math.round(box.top), seen: over !== null && (el.contains(over) || over.contains(el)), above: above.length, x: Math.floor(x), y: Math.floor(mid) };
+    },
+    [wanted, ABOVE_ATTR] as const,
+  );
+  if (r.above > 0) {
+    try {
+      if (r.seen) r.seen = !(await paintsAt(page, `[${ABOVE_ATTR}]`, r.x, r.y));
+    } finally {
+      await page.locator(`[${ABOVE_ATTR}]`).evaluateAll((els, attr) => els.forEach((e) => e.removeAttribute(attr)), ABOVE_ATTR);
+    }
+  }
   if (Math.abs(r.top - wanted) > 1) throw new Error(`${step.place} is ${r.top} px from the top; the page can't scroll it to ${wanted}`);
   if (!r.seen) throw new Error(`${step.place} is covered at ${wanted} px from the top, or out of the view`);
 }

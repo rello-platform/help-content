@@ -138,6 +138,7 @@ const STARTERS: Record<string, "helper" | "own folder" | "no git"> = {
   "scripts/reach-core.ts": "helper",
   "scripts/reach.test.ts": "helper",
   "scripts/record-core.ts": "no git", // ffmpeg
+  "scripts/state-masks.test.ts": "no git", // node
   "scripts/strict-test.mjs": "own folder", // runs this repository's own suites
   "scripts/strict-test.test.ts": "no git", // node
   "test/fake-build.mjs": "helper",

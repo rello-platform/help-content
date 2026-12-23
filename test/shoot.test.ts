@@ -12,8 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
-import { runShoot, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
-import type { HelpShot, HelpShotList } from "../src/types.js";
+import { runShoot, validateShotList, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
+import { GUIDE_PICTURE_WIDTH, OUTLINE_CLEARANCE, outlinesClearOf } from "../src/build/outlines.js";
+import type { HelpMarker, HelpShot, HelpShotList } from "../src/types.js";
 import { FIXTURE_BRANCH, FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 
 const APP = "fixture";
@@ -208,6 +209,53 @@ describe("pictures, markers and the manifest", () => {
     assert.deepEqual(pictures(), files);
   });
 
+  // Prompt 365: "Day of week" and "Time zone" were half hidden by the outline round the box under them.
+  const field = (target: string, over: object = {}) => shot({ path: "/fields", steps: [], markers: [{ kind: "box", target, ...over }], mask: [] });
+
+  test("a box whose outline would run over the field's own label fails that shot, and names the label", async () => {
+    // The field itself, and a wrapper that holds the field without its label.
+    for (const target of ["#near", "#near-box"]) {
+      const run = await shoot({ list: list({}, [field(target)]) });
+      assert.equal(run.code, 1, target);
+      assert.match(run.failed[0]?.reason ?? "", /#near.*runs over the field's own label "Time zone"/, target);
+      assert.deepEqual(pictures(), []);
+    }
+  });
+
+  test("control: the field marked with its label, a label well clear of the box, and a label nobody sees all pass", async () => {
+    for (const target of ["#near-field", "#far", "#quiet"]) {
+      const run = await shoot({ list: list({}, [field(target)]) });
+      assert.deepEqual(run.failed, [], target);
+      assert.equal(run.code, 0, target);
+    }
+  });
+
+  test("a box marked `inside` is drawn on the thing's own edge, not on what lies behind it", async () => {
+    const drawn = async (over: object): Promise<HelpMarker> => {
+      const run = await shoot({ list: list({}, [field("#dialog", over)]) });
+      assert.deepEqual(run.failed, []);
+      return outlinesClearOf(manifest().shots[SHOT]?.markers as HelpMarker[], { w: 480, h: 300 })[0]!;
+    };
+    const near = (m: HelpMarker, left: number, top: number, right: number, bottom: number) => {
+      const got = [m.x * 480, m.y * 300, (m.x + m.w!) * 480, (m.y + m.h!) * 300];
+      [left, top, right, bottom].forEach((v, i) => assert.ok(Math.abs(v - got[i]!) < 0.2, `${String(i)}: ${String(got[i])}, not ${String(v)}`));
+    };
+    near(await drawn({ inside: true }), 340, 40, 460, 140);
+    const out = (OUTLINE_CLEARANCE * 480) / GUIDE_PICTURE_WIDTH;
+    near(await drawn({}), 340 - out, 40 - out, 460 + out, 140 + out); // control: without it, outside
+  });
+
+  test("`inside` is true or left out, and only a box takes it", () => {
+    const checked = (over: object) => validateShotList(list({}, [field("#dialog", over)]), APP);
+    for (const bad of [{ inside: false }, { inside: "yes" }, { kind: "circle", inside: true }]) {
+      const r = checked(bad);
+      assert.equal(r.ok, false, JSON.stringify(bad));
+      assert.match(r.ok ? "" : r.errors.join("; "), /inside: must be true, on a box/, JSON.stringify(bad));
+    }
+    const good = checked({ inside: true });
+    assert.doesNotMatch(good.ok ? "" : good.errors.join("; "), /markers/);
+  });
+
   test("a marker selector that matches nothing fails that shot and keeps the old file", async () => {
     assert.equal((await shoot()).code, 0);
     const before = manifestText();
@@ -228,7 +276,7 @@ describe("pictures, markers and the manifest", () => {
     assert.equal(run.diffs[`${SHOT}.phone`], 0);
     assert.deepEqual(run.needsALook, []);
     assert.equal(manifestText(), before);
-    assert.ok(!run.lines.some((l) => l.startsWith("WROTE")), run.lines.join("\n"));
+    assert.ok(!run.lines.some((l) => l.includes(": written")), run.lines.join("\n"));
   });
 
   test("a masked time change → 0 % diff (time is masked though the shot names only the rate)", async () => {
@@ -291,6 +339,136 @@ describe("pictures, markers and the manifest", () => {
     assert.notEqual(now.markers[1]?.x, old.markers[1]?.x);
     assert.notEqual(now.desktop.file, old.desktop.file);
     assert.equal(run.needsALook.filter((e) => e.width === "desktop").length, 0);
+  });
+
+  describe("prompt 365: a cover that changed is always written, however small the change", () => {
+    const later = () => new Date("2026-12-11T06:00:00Z");
+    // The headline stands for a figure: a few characters, well under 2 % of the picture.
+    const covered = (yes: boolean) => list({}, [shot(yes ? { mask: ["[data-help-mask='rate']", "h1"] } : {})]);
+    const said = (run: { lines: string[] }, width: string) => run.lines.filter((l) => l.startsWith(`PICTURE ${SHOT} ${width}: `));
+
+    for (const [what, before, after] of [["put over a figure", false, true], ["taken off", true, false]] as const) {
+      test(`a cover ${what}: both widths are written, and the run says so`, async () => {
+        fixture.state.headline = "6.1%";
+        assert.equal((await shoot({ list: covered(before) })).code, 0);
+        const old = manifest().shots[SHOT];
+        const run = await shoot({ list: covered(after), now: later });
+        assert.equal(run.code, 0, run.lines.join("\n"));
+        const now = manifest().shots[SHOT];
+        assert.ok(old?.phone && now?.phone);
+        for (const [width, a, b] of [["desktop", old.desktop, now.desktop], ["phone", old.phone, now.phone]] as const) {
+          const d = run.diffs[`${SHOT}.${width}`] ?? 1;
+          assert.ok(d > 0 && d <= 0.02, `${width}: ${d} is not a small change`);
+          assert.notEqual(b.file, a.file, `${width}: the old file was kept`);
+          assert.ok(!pictures().includes(a.file), `${width}: the old file is still there`);
+          assert.equal(said(run, width).length, 1, run.lines.join("\n"));
+          assert.match(said(run, width)[0] ?? "", /: written \([\d.]+ % changed, a cover changed\)/);
+        }
+        assert.equal(now.shotAt, "2026-12-11T06:00:00.000Z");
+        assert.match(run.lines.at(-1) ?? "", /pictures written 2, kept 0/);
+      });
+    }
+
+    test("control: the same picture again is kept, covers and all", async () => {
+      fixture.state.headline = "6.1%";
+      assert.equal((await shoot({ list: covered(true) })).code, 0);
+      const before = manifestText();
+      fixture.state.headline = "7.4%"; // under the cover
+      const run = await shoot({ list: covered(true), now: later });
+      assert.equal(run.code, 0, run.lines.join("\n"));
+      assert.equal(manifestText(), before);
+      for (const width of ["desktop", "phone"]) assert.deepEqual(said(run, width), [`PICTURE ${SHOT} ${width}: kept, 0 % changed`]);
+      assert.match(run.lines.at(-1) ?? "", /pictures written 0, kept 2/);
+    });
+
+    test("control: a small change with no cover in it is kept, and the run gives its share", async () => {
+      fixture.state.headline = "6.1%";
+      assert.equal((await shoot({ list: covered(false) })).code, 0);
+      const before = manifestText();
+      fixture.state.headline = "7.4%";
+      const run = await shoot({ list: covered(false), now: later });
+      assert.equal(run.code, 0, run.lines.join("\n"));
+      assert.ok((run.diffs[`${SHOT}.desktop`] ?? 0) > 0, "the change does show");
+      assert.equal(manifestText(), before);
+      assert.match(said(run, "desktop")[0] ?? "", /: kept, 0\.\d+ % changed$/);
+    });
+  });
+
+  describe("prompt 401 (HA-1471, HA-1472): the covers of each picture are remembered, not guessed from its colours", () => {
+    const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
+    const said = (run: { lines: string[] }) => run.lines.filter((l) => l.startsWith("PICTURE ")).map((l) => l.replace(/^PICTURE \S+ /, "").replace(/: images\/.*/, ""));
+    const files = () => [manifest().shots[SHOT]?.desktop.file, manifest().shots[SHOT]?.phone?.file];
+    const covers = () => join(dir(), "covers.json");
+
+    for (const [what, path, before, after] of [
+      ["put over a pale figure", "/pale", [], ["#value"]],
+      ["moved to the other half of a pale figure", "/pale", ["#left"], ["#right"]],
+      ["taken off a figure under a dialog's backdrop", "/dimmed", ["#figure"], []],
+    ] as const) {
+      test(`a cover ${what} is written, though the pictures hardly differ`, async () => {
+        assert.equal((await at(path, [...after])).code, 0);
+        const wanted = files(); // what a first picture with these covers is
+        rmSync(join(dir(), "manifest.json"));
+        for (const f of pictures()) rmSync(join(dir(), f));
+        assert.equal((await at(path, [...before])).code, 0);
+        assert.notDeepEqual(files(), wanted);
+        const run = await at(path, [...after]);
+        assert.equal(run.code, 0, run.lines.join("\n"));
+        for (const l of said(run)) assert.match(l, /: written \((under )?[\d.]+ % changed, a cover changed\)$/);
+        assert.deepEqual(files(), wanted, "the picture kept isn't the covered one");
+      });
+    }
+
+    test("words on a flat patch of the cover's own colour are no cover: a small change is kept", async () => {
+      assert.equal((await at("/grey")).code, 0);
+      const before = files();
+      const run = await at("/grey?words");
+      for (const l of said(run)) assert.match(l, /: kept, 0\.\d+ % changed$/);
+      assert.deepEqual(files(), before);
+    });
+
+    for (const [what, lose] of [["with nothing remembered", () => rmSync(covers(), { force: true })], ["whose memory can't be read", () => writeFileSync(covers(), "{ not json")]] as const) {
+      test(`a picture ${what} is written once, then kept`, async () => {
+        assert.equal((await at("/pale", ["#value"])).code, 0);
+        lose();
+        assert.deepEqual(said(await at("/pale", ["#value"])), ["desktop: written (0 % changed, its covers weren't known)", "phone: written (0 % changed, its covers weren't known)"]);
+        assert.deepEqual(said(await at("/pale", ["#value"])), ["desktop: kept, 0 % changed", "phone: kept, 0 % changed"]);
+      });
+    }
+  });
+
+  describe("prompt 401 (HA-1470): what comes after the look is in no picture", () => {
+    const at = (path: string, mask: string[] = []) => shoot({ list: list({}, [shot({ path, steps: [], markers: [], mask })]) });
+    for (const [what, path, mask, why] of [
+      ["a frame that comes with a figure", "/frame-comes", [], /iframe "Late" holds 1 data-help-mask element/],
+      ["a figure that comes in a frame that was there", "/frame-fills", [], /iframe "Late" holds 1 data-help-mask element/],
+    ] as const) {
+      test(`${what}: no picture is written and the shot fails`, async () => {
+        const run = await at(path, [...mask]);
+        assert.match(run.failed[0]?.reason ?? "", why, run.lines.join("\n"));
+        assert.equal(run.code, 1);
+        assert.deepEqual(pictures(), []);
+      });
+    }
+
+    test("a frame that comes with nothing to mask, and a masked thing the page draws again: the next picture is right", async () => {
+      assert.equal((await at("/frame-plain")).code, 0);
+      assert.equal((await at("/mask-remade", ["#figure"])).code, 0);
+      const covered = pictures();
+      assert.equal((await at("/mask-remade?other", ["#figure"])).code, 0);
+      assert.deepEqual(pictures(), covered, "two rates make two pictures, so the rate shows");
+    });
+
+    test("HA-1520: a late frame over a rate that used to be covered: the covered picture stays and the run fails", async () => {
+      assert.equal((await at("/frame-before")).code, 0);
+      const before = manifestText();
+      const covered = pictures();
+      const run = await at("/frame-comes");
+      assert.equal(manifestText(), before, run.lines.join("\n"));
+      assert.deepEqual(pictures(), covered);
+      assert.equal(run.code, 1);
+      assert.match(run.failed[0]?.reason ?? "", /iframe "Late" holds 1 data-help-mask element/);
+    });
   });
 
   test("a POST during a shoot is aborted: it never reaches the app", async () => {

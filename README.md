@@ -110,10 +110,10 @@ production or on a timer. Commit what it writes as a normal pull request.
   painted content can't change the picture either.
 - **Only a page that stands still is kept** (prompt 401, R-142). From the moment the masks are on until a look after the picture,
   any node added or removed and any words changed, in the page or in any frame, throw the picture away; so does a frame that
-  comes, goes or is loaded again, and any figure left open. The masks then go on afresh and it is taken again, 3 times in
-  all. After that the shot, or the video's step, fails and says where the page kept changing, and the old picture stays.
-  A CSS animation, a caret or a spinner that only turns is no change. A value inside a component's own shadow root is neither
-  masked nor watched.
+  comes, goes or is loaded again, and any figure left open. A figure already open just before the picture costs the try too, and
+  no picture is taken (R-145). The masks then go on afresh and it is taken again, 3 times in all. After that the
+  shot, or the video's step, fails and says where the page kept changing, and the old picture stays. A CSS animation, a caret
+  or a spinner that only turns is no change. A value inside a component's own shadow root is neither masked nor watched.
 - **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
   `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
 - **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).

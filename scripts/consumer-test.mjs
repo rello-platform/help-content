@@ -15,6 +15,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withoutGitLocation } from "./git-env.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PKG = "@rello-platform/help-content";
@@ -179,7 +180,7 @@ void validateFrontMatter;
 
 function run(cmd, args, opts) {
   try {
-    return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts });
+    return execFileSync(cmd, args, { env: withoutGitLocation(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts });
   } catch (err) {
     const how = err.status ?? err.signal ?? `${err.code ?? "spawn error"}: ${err.message}`;
     const out = [err.stdout, err.stderr].filter(Boolean).join("\n").trim();

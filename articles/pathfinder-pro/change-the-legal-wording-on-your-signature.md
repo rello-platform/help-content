@@ -17,6 +17,7 @@ quickAnswer: >-
 path: [Your name, Email Signature, Edit, Wording, Legal wording]
 shots:
   - id: pfp.email-signature.page
+  - id: pfp.email-signature.legal-wording
   - id: pfp.email-signature.copy-again
 video: coming-soon
 related:
@@ -36,11 +37,11 @@ shortLink: legal-wording
 Click your name in the top right corner and choose **Email Signature**. Press **Edit** on the signature.
 :::
 
-:::step{title="Find Legal wording" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Find Legal wording" shot="pfp.email-signature.legal-wording" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Choose the **Wording** step and scroll to the bottom. **Legal wording** is the last part.
 :::
 
-:::step{title="Change the words" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Change the words" shot="pfp.email-signature.legal-wording" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Type in **Words before**, **Words between** and **Words after**. Your two NMLS numbers sit between those boxes. They stay in the wording, and you can't type over them. **Swap the two NMLS pieces** trades only the numbers. If you press it, retype the words around them, so each name sits beside its own number.
 :::
 

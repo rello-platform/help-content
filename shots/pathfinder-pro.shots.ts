@@ -78,7 +78,14 @@ import type { HelpShotList, HelpShotStep } from "../src/types.js";
  * figures only when a step names the frame, so every picture of the editor ends with this wait: it also makes sure the line is
  * drawn before the cover goes on.
  */
+/** The Billing tab's extras print their price ("$5 a month · $50 a year") with no data-help-mask: covered like every other price. */
+const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
+
 const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
+/** Prompt 410: the Preview's box is shorter than Megan's signature, so a picture about the wording scrolls it to the end, where the legal line is. */
+const PREVIEW_LEGAL_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", scrollTo: { text: "Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" };
+/** Clicked first and End pressed last, so the page itself stops at its foot and the help button is below the Preview, not on the legal line (phone). */
+const PLAIN_WORDS: HelpShotStep = { click: "text=as it looks in an email" };
 
 export default {
   app: "pathfinder-pro",
@@ -114,6 +121,8 @@ export default {
     planEnded: "megan-plan-ended",
     cyrTwoPages: "megan-cyr-two-pages",
     cyrTexting: "megan-cyr-texting",
+    // Prompt 410: real estate agents already text her number; megan-cyr-texting above still waits for the carriers.
+    cyrRateChecks: "megan-cyr-rate-checks",
     signatureOfficers: "megan-signature-officers",
     ratesLenderRequest: "megan-rates-lender-request",
   },
@@ -335,7 +344,7 @@ export default {
       steps: [],
       alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       markers: [],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {
@@ -573,7 +582,7 @@ export default {
       id: "pfp.email-signature.style-colors",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-colors']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-colors']" }, PREVIEW_RATE_LINE],
       alt: "The Colors section on the Style step: Name and text, Buttons and links, Details and Divider.",
       markers: [{ kind: "box", target: "[data-help='email-signature-colors']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -583,7 +592,7 @@ export default {
       id: "pfp.email-signature.style-loans",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }, PREVIEW_RATE_LINE],
       alt: "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
       markers: [{ kind: "box", target: "[data-help='email-signature-loans']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -593,7 +602,7 @@ export default {
       id: "pfp.email-signature.rate-view",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-rate-view']" }],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-rate-view']" }, PREVIEW_RATE_LINE],
       alt: "How the rate line shows on the Style step: Fade, Still row and Headline.",
       markers: [{ kind: "box", target: "[data-help='email-signature-rate-view']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -616,8 +625,8 @@ export default {
       id: "pfp.email-signature.wording",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }, PREVIEW_RATE_LINE],
-      alt: "The email signature editor on Wording.",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording']" }, PREVIEW_RATE_LINE, PLAIN_WORDS, PREVIEW_LEGAL_LINE, { press: "End" }],
+      alt: "The email signature editor on Wording, from Name at the top down to Legal wording.",
       markers: [{ kind: "box", target: "[data-help='email-signature-wording']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -625,7 +634,8 @@ export default {
       // runner's 80 px of headroom. The phone picture keeps 844 and scrolls to its top.
       // HA-864 (prompt 238, measured on br-little-rice-afje2aqn): the phone target's own height plus the runner's 80 px headroom.
       // Down to Social links and below: the target is 2548 px at 390 wide.
-      height: { desktop: 1800, phone: 2660 },
+      // Prompt 410: 100 more on the phone, so the help button is below Next: Banner, not on it.
+      height: { desktop: 1800, phone: 2760 },
     },
     {
       id: "pfp.email-signature.banner",
@@ -660,11 +670,31 @@ export default {
       // signature copied (R-91 h; CopyPanel.tsx:518 then draws Copy again), so with that seed this wait fails and the runner
       // keeps the committed picture instead of writing a copied one.
       steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-add']" }, { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }, PREVIEW_RATE_LINE],
-      alt: "The Add to Email step: the Copy signature button and the line under it.",
+      alt: "The Add to Email step, with the Copy signature button.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // Prompt 387: the target ends at 895 px at 1440 wide, 5 px above the foot of a 900 px view, which leaves its outline no room; 980 adds the runner's 80.
+      height: { desktop: 980 },
+    },
+    // R-141 (HA-1550): the line beside the button when a change hasn't saved. The runner stops every save, so the job title typed
+    // here really is unsaved, and the app says so itself.
+    {
+      id: "pfp.email-signature.copy-line",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [
+        { click: "[data-help='email-signature-row-edit']" },
+        { click: "[data-help='email-signature-tab-wording']" },
+        { fill: "[data-help='email-signature-wording'] input[placeholder='For example: Senior Loan Officer']", value: "Loan Officer" },
+        { click: "[data-help='email-signature-tab-add']" },
+        { waitFor: "[data-help='email-signature-add-to-email'] span:text-is('Save your changes first, then copy.')" },
+        PREVIEW_RATE_LINE,
+      ],
+      alt: "The Add to Email step with a change that hasn't saved. The line beside the Copy signature button says: Save your changes first, then copy.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
       height: { desktop: 980 },
     },
     {
@@ -807,7 +837,7 @@ export default {
       steps: [],
       alt: "The Billing tab's Rate Watch line: your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends.",
       markers: [{ kind: "box", target: "[data-help='settings-rate-watch']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {
@@ -884,7 +914,8 @@ export default {
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27). Fifth shoot: the
       // widget row's "Saved <date>" is a date with no data-help-mask in Home Scout, so the shot masks it (prompt 252 D).
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
+      // Prompt 410: the small preview now draws the demo's made-up rates, so its rate, APR and points are covered too.
+      mask: [".hsrw-rate", ".hsrw-pts", ".hsrw-tnum", "text=/[0-9]\\.[0-9]{3}%/", "[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
       widths: ["desktop", "phone"],
     },
     {
@@ -1342,6 +1373,192 @@ export default {
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       allowRequest: { method: "POST", path: "/api/public/checkout" },
+    },
+    // 361: Legal wording, the last part of the Wording step.
+    // The Preview is a frame of its own, and the masks reach a frame only when a step names it. Its rate line is made up, and
+    // is greyed all the same.
+    // Prompt 410: the Preview's box is shorter than the signature, so it is scrolled to its end, where the legal line is. Taken with --home-scout (R-143).
+    {
+      id: "pfp.email-signature.legal-wording",
+      persona: "signature",
+      path: "/dashboard/email-signature",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording'] fieldset" }, { frame: "Your signature, as it will look in an email", waitFor: { text: "6.412% APR" } }, { click: "text=as it looks in an email" }, { frame: "Your signature, as it will look in an email", scrollTo: { text: "Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" }, { press: "End" }],
+      alt: "The foot of the Wording step in the email signature editor. Legal wording has boxes for the words before, between and after your two NMLS numbers, with Swap the two NMLS pieces. The Preview shows the line at its end.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-wording'] fieldset" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1330 },
+    },
+    // 361: Rate Checks in the Pipeline. Six made-up rate checks, all with 555-01xx numbers.
+    {
+      id: "pfp.pipeline.rate-checks",
+      persona: "cyrRateChecks",
+      path: "/dashboard/pipeline?tab=rate_checks",
+      steps: [{ waitFor: "[data-testid='rate-check-usage']" }],
+      alt: "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
+      markers: [{ kind: "box", target: "#pipeline-panel-rate_checks" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1420 },
+    },
+    // 361: one rate check open. The list draws each row twice (a table from 640 px, cards below), so the step opens the one
+    // on screen.
+    {
+      id: "pfp.pipeline.rate-check-open",
+      persona: "cyrRateChecks",
+      path: "/dashboard/pipeline?tab=rate_checks",
+      steps: [{ waitFor: "[data-testid='rate-check-usage']" }, { click: "button[aria-label^='Open rate check R12 ']:visible" }, { waitFor: "[data-testid='rate-check-dialog']" }, { fill: "[data-testid='rate-check-dialog'] textarea", value: "Hi Avery, I'm working on this one. Can your buyer talk today?" }],
+      alt: "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",
+      markers: [{ kind: "box", target: "[data-testid='rate-check-dialog']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1150, phone: 1500 },
+    },
+    // 361: Costs & Defaults, where Closing costs opens.
+    {
+      id: "pfp.settings.costs-defaults",
+      persona: "cyr",
+      path: "/dashboard/settings?tab=closing",
+      steps: [{ waitFor: "a[href='/dashboard/settings/closing-costs']" }],
+      alt: "Settings & Billing on the Costs & Defaults tab. The Closing costs row at the top has the Open button.",
+      markers: [{ kind: "box", target: "a[href='/dashboard/settings/closing-costs']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: company fees (made-up amounts, saved on the demo branch, so the card reads Complete). One amount is typed over and
+    // not saved, so Save is live, as it is when a person gets to it.
+    {
+      id: "pfp.closing-costs.company-fees",
+      persona: "cyr",
+      path: "/dashboard/settings/closing-costs",
+      steps: [{ waitFor: "section[aria-labelledby='tenant-fees-heading']" }, { fill: "#tenant-fee-processing", value: "625" }],
+      alt: "The Closing costs page. Company fees reads Complete, with an amount in each fee: origination, underwriting, processing, credit report and more. Save is at the top of the card.",
+      markers: [{ kind: "box", target: "section[aria-labelledby='tenant-fees-heading']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1275, phone: 1912 },
+    },
+    // 361: By state, Utah alone (the persona's one licensed state).
+    {
+      id: "pfp.closing-costs.by-state",
+      persona: "cyr",
+      path: "/dashboard/settings/closing-costs",
+      steps: [{ waitFor: "section[aria-labelledby='market-fees-UT']" }, { fill: "#fee-UT-title_endorsements", value: "85" }],
+      alt: "Utah under By state on the Closing costs page. It reads Complete, with amounts for appraisal, settlement fee, title endorsements and closing protection letter, and its own Save button.",
+      markers: [{ kind: "box", target: "section[aria-labelledby='market-fees-UT']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: a team loan officer's own adjustments on one lender, saved (two rows), the list open to change. The first lender's
+    // buttons are the ones pressed: each lender row has its own.
+    {
+      id: "pfp.my-rates.my-adjustments",
+      persona: "teamMember",
+      path: "/dashboard/rates",
+      steps: [
+        { waitFor: "[data-help='my-rates-team-lenders']" },
+        { click: ":nth-match([data-help='my-rates-team-lenders'] button:text-is('My adjustments'), 1)" },
+        { waitFor: "form[aria-label='Your own adjustments for this lender']" },
+      ],
+      alt: "My adjustments open on one of the company's lenders. Each adjustment has a Type, a Name and Points, with Remove. Below are Add adjustment and Save my adjustments.",
+      markers: [{ kind: "box", target: "li[data-team-lender]:has(form[aria-label='Your own adjustments for this lender'])" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 968, phone: 1000 },
+    },
+    // 361: the officer's main rates page. "+ Rates Page" shows because the shoot's stand-in answers "serve" for a seeded Rates officer.
+    {
+      id: "pfp.rate-widget.rates-page",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "+ Rates Page" } },
+        { frame: "Rate widget designer", waitFor: { text: "Your main rates page" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Your main rates page" } },
+      ],
+      alt: "The top of Your main rates page: Your rates page address with a check mark under it, then Font, Colors and Title.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: one widget's own page, open in Add to Website, with its address saved.
+    {
+      id: "pfp.rate-widget.shareable-page",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
+        { frame: "Rate widget designer", click: { text: "Shareable rates page" } },
+        { frame: "Rate widget designer", waitFor: { text: "Page address" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Shareable rates page" } },
+      ],
+      alt: "Shareable rates page open in the widget's Add to Website step: the page is on, with its Page address filled in.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: a made-up cell number typed in, not saved. The box has no name of its own, so its id (the only phone box with one) finds it.
+    {
+      id: "pfp.settings.text-alerts-phone",
+      persona: "rates",
+      path: "/dashboard/settings?tab=profile",
+      steps: [{ waitFor: "input[id][type='tel'][placeholder='(801) 555-1234']" }, { click: "button:text-is('My Profile')" }, { fill: "input[id][type='tel'][placeholder='(801) 555-1234']", value: "(801) 555-0164" }],
+      alt: "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1080 },
+    },
+    // 361: the My Profile tab.
+    {
+      id: "pfp.settings.my-profile",
+      persona: "rates",
+      path: "/dashboard/settings?tab=profile",
+      steps: [{ waitFor: "input[id][type='tel'][placeholder='(801) 555-1234']" }, { click: "button:text-is('My Profile')" }],
+      alt: "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { phone: 1080 },
+    },
+    // 361: the state boxes in Home Scout's licensing editor, none ticked.
+    {
+      id: "pfp.setup.state-disclosures",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { text: "State advertising disclosures" } },
+        { frame: "Licensing and logo editor", scrollTo: { text: "State advertising disclosures" } },
+      ],
+      alt: "State advertising disclosures: a box to tick for each state that needs extra wording. The boxes for Illinois and Texas come first.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    // 361: Utah ticked (not saved), its line and its wording. It starts with no state ticked: the seed ticks Utah, so untick it and save first.
+    {
+      id: "pfp.setup.state-disclosure-open",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { text: "State advertising disclosures" } },
+        { frame: "Licensing and logo editor", click: { role: "checkbox", name: "Utah" } },
+        { frame: "Licensing and logo editor", click: { role: "button", name: "See the wording for Utah" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+      ],
+      alt: "Utah's line starts with Ready. See the wording is open with the words filled in, and Save changes is below.",
+      markers: [],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
     },
   ],
 } satisfies HelpShotList;

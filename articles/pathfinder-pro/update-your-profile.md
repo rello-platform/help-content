@@ -16,6 +16,8 @@ quickAnswer: >-
   such as your name, title or phone. It saves by itself a moment after you stop typing. Only **Text alerts phone**, if
   you see it, has its own **Save** button.
 path: [Settings, My Profile]
+shots:
+  - id: pfp.settings.my-profile
 video: coming-soon
 related:
   - set-your-text-alerts-phone
@@ -26,15 +28,15 @@ shortLink: my-profile
 
 ## Steps
 
-:::step{title="Open My Profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+:::step{title="Open My Profile" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
 Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
 :::
 
-:::step{title="Change your details" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+:::step{title="Change your details" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
 Type over anything that's wrong. You can change your name, title, phone, licenses, website, tagline, bio and brand colors here.
 :::
 
-:::step{title="Check that it saved" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
+:::step{title="Check that it saved" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
 Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave. If a line under the box says "This change will apply shortly.", your change is kept, and we try it again. Come back later and check the box.
 :::
 

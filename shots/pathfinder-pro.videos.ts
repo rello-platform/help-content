@@ -2824,9 +2824,11 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { hold: 0.5, say: true },
+            // HA-1870: one caption asks for both presses, so it is up before the first one.
+            { point: "[data-help='email-signature-tab-add']", say: true },
             { click: "[data-help='email-signature-tab-add']" },
             { waitFor: "[data-help='email-signature-add-to-email'] button:text-is('Copy again')" },
-            { point: "[data-help='email-signature-add-to-email'] button:text-is('Copy again')", say: true },
+            { point: "[data-help='email-signature-add-to-email'] button:text-is('Copy again')" },
             { click: "[data-help='email-signature-add-to-email'] button:text-is('Copy again')" },
             { hold: 2 },
           ],

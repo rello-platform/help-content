@@ -51,6 +51,37 @@ test("a picture's mask and a video scene's are both read, by file and line; the 
   assert.match(issues[1]?.message ?? "", /":not\("/);
 });
 
+test("HA-1712: the line is the one that writes the mask, or none is given", async () => {
+  const root = tmp();
+  mkdirSync(join(root, "shots"));
+  writeFileSync(join(root, "shots/demo.shots.ts"), [
+    `// not "[hidden]", nor "#a[hidden]" here`, // 1
+    `const FAR = "#far[hidden] b", STATE = "[data-state=open]", TWICE = "#t:visible";`, // 2
+    `export default { shots: [`, // 3
+    `  { id: "demo.in.one", mask: ["#a[hidden]"] },`, // 4
+    `  { id: "demo.in.two",`, // 5
+    `    mask: ["#a[hidden]"] },`, // 6
+    `  { id: "demo.far", mask: ["#far", FAR] },`, // 7
+    `  { id: "demo.put.together", mask: ["#v" + STATE, \`#w\${STATE}\`] },`, // 8
+    `  { id: "demo.short", mask: [["[hid", "den]"].join("")] },`, // 9
+    `  { id: "demo.unsure", mask: [TWICE] }, { id: "demo.other", mask: [], alt: "#t:visible" },`, // 10
+    `] };`,
+  ].join("\n"));
+  writeFileSync(join(root, "shots/demo.videos.ts"), [
+    `export default { videos: [`, // 1
+    `  { article: "one", scenes: [{ step: 1, mask: ["#a[hidden]"] },`, // 2
+    `    { step: 2, mask: ["#a[hidden]"] }] },`, // 3
+    `  { article: "two", scenes: [`, // 4
+    `    { step: 2, mask: ["#a[hidden]"] }] },`, // 5
+    `] };`,
+  ].join("\n"));
+  const { issues } = await checkMasks(root, "demo");
+  assert.deepEqual(issues.map((i) => `${i.path} ${i.line ?? "-"}`), [
+    "demo.in.one mask 4", "demo.in.two mask 6", "demo.far mask 2", "demo.put.together mask -", "demo.put.together mask -", "demo.short mask -", "demo.unsure mask -",
+    "one step 1 mask 2", "one step 2 mask 3", "two step 2 mask 5",
+  ]);
+});
+
 test("a list that can't be read is an issue, never a clean one", async () => {
   const root = tmp();
   mkdirSync(join(root, "shots"));
@@ -77,4 +108,6 @@ test("check:content reads every list and refuses a made-up shot whose mask names
   const refused = run();
   assert.equal(refused.status, 1, refused.stdout);
   assert.match(refused.stderr, /^shots\/rello\.made-up\.shots\.ts:1 {2}rallyroo\.made\.up mask {2}.*:not\(/m);
+  writeFileSync(join(root, "shots/rello.made-up.shots.ts"), `export default { shots: [{ id: "rallyroo.made.up", mask: [".rate" + ":visible"] }] };\n`);
+  assert.match(run().stderr, /^shots\/rello\.made-up\.shots\.ts {2}rallyroo\.made\.up mask {2}.*:visible/m); // HA-1712: no line it doesn't know
 });

@@ -276,6 +276,14 @@ after(() => {
   for (const r of roots) rmSync(r, { recursive: true, force: true });
 });
 
+/** Each of `asked` was stopped, one entry each; the list gives an address without its query (HA-1711), so `/x` and `/x?a=1` are two of `/x`. */
+function abortedAll(aborted: string[], asked: string[]): void {
+  const count = (of: string[], what: string): number => of.filter((a) => a === what).length;
+  const plain = asked.map((r) => r.replace(/\?.*$/, ""));
+  for (const r of plain) assert.equal(count(aborted, r), count(plain, r), `${r}: ${JSON.stringify(aborted)}`);
+  assert.ok(aborted.every((a) => !a.includes("?")), JSON.stringify(aborted));
+}
+
 describe("HA-161: nothing leaves the probed origin", () => {
   test("a shot path that redirects to another local app fails, the other app is never reached, the old files stay", async () => {
     assert.equal((await shoot()).code, 0);
@@ -438,9 +446,7 @@ describe("R-89: the shot list's allowPost paths are the only non-GET requests th
     assert.deepEqual(apps.demo.nonGet.filter((r) => r !== "POST /api/dev/stand-in-302"), ["POST /api/dev/stand-in"], JSON.stringify(apps.demo.nonGet));
     assert.deepEqual(run.allowed, [`POST ${d}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in-302`], JSON.stringify(run.allowed));
     // HA-861: the same path with an empty query ("…/stand-in?") is not the listed path; it stays aborted.
-    for (const r of [`POST ${d}/api/save`, `POST ${d}/api/dev/stand-in?x=1`, `PUT ${d}/api/dev/stand-in`, `POST ${apps.other.origin}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in?`]) {
-      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
-    }
+    abortedAll(run.aborted, [`POST ${d}/api/save`, `POST ${d}/api/dev/stand-in?x=1`, `PUT ${d}/api/dev/stand-in`, `POST ${apps.other.origin}/api/dev/stand-in`, `POST ${d}/api/dev/stand-in?`]);
     assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
     assert.ok(run.lines.some((l) => l.startsWith(`ALLOWED POST ${d}/api/dev/stand-in `)), run.lines.join("\n"));
   });
@@ -563,9 +569,7 @@ describe("R-97: a shot's allowRequest lets out the one PATCH it names, during th
     assert.deepEqual(apps.demo.nonGet, ["PATCH /api/check-your-rate"], JSON.stringify(apps.demo.nonGet));
     assert.deepEqual(run.allowed, [`PATCH ${url}`], JSON.stringify(run.allowed));
     assert.ok(run.lines.includes(`ALLOWED PATCH ${url} (${SHOT} desktop): the shot's allowRequest names this path`), run.lines.join("\n"));
-    for (const r of [`POST ${url}`, `PUT ${url}`, `DELETE ${url}`, `PATCH ${url}?x=1`, `PATCH ${url}?`, `PATCH ${url}/`, `PATCH ${d}/api/other`, `PATCH ${apps.other.origin}/api/check-your-rate`, `PATCH ${d}/api/patch-redirect`]) {
-      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
-    }
+    abortedAll(run.aborted, [`POST ${url}`, `PUT ${url}`, `DELETE ${url}`, `PATCH ${url}?x=1`, `PATCH ${url}?`, `PATCH ${url}/`, `PATCH ${d}/api/other`, `PATCH ${apps.other.origin}/api/check-your-rate`, `PATCH ${d}/api/patch-redirect`]);
     assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
   });
 
@@ -631,9 +635,7 @@ describe("R-99: a shot's allowRequest may name one POST, during that shot only",
     assert.deepEqual(apps.demo.nonGet, ["POST /api/settings/extras/people"], JSON.stringify(apps.demo.nonGet));
     assert.deepEqual(run.allowed, [`POST ${url}`], JSON.stringify(run.allowed));
     assert.ok(run.lines.includes(`ALLOWED POST ${url} (${SHOT} desktop): the shot's allowRequest names this path`), run.lines.join("\n"));
-    for (const r of [`PUT ${url}`, `DELETE ${url}`, `PATCH ${url}`, `POST ${url}?`, `POST ${url}?x=1`, `POST ${url}/`, `POST ${d}/api/other`, `POST ${apps.other.origin}/api/settings/extras/people`]) {
-      assert.ok(run.aborted.includes(r), `${r} not aborted: ${JSON.stringify(run.aborted)}`);
-    }
+    abortedAll(run.aborted, [`PUT ${url}`, `DELETE ${url}`, `PATCH ${url}`, `POST ${url}?`, `POST ${url}?x=1`, `POST ${url}/`, `POST ${d}/api/other`, `POST ${apps.other.origin}/api/settings/extras/people`]);
     assert.deepEqual(apps.other.visits, [], "the non-demo app received a request");
   });
 

@@ -887,7 +887,8 @@ export default {
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27). Fifth shoot: the
       // widget row's "Saved <date>" is a date with no data-help-mask in Home Scout, so the shot masks it (prompt 252 D).
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
+      // Prompt 410: the small preview now draws the demo's made-up rates, so its rate, APR and points are covered too.
+      mask: [".hsrw-rate", ".hsrw-pts", ".hsrw-tnum", "text=/[0-9]\\.[0-9]{3}%/", "[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
       widths: ["desktop", "phone"],
     },
     {

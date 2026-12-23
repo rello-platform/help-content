@@ -828,15 +828,15 @@
     },
     "pfp.email-signature.page": {
       "alt": "The Email Signature page, with the New signature button and your signatures.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-23T00:04:35.963Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.email-signature.page.desktop.e896dd2b.webp",
+        "file": "pfp.email-signature.page.desktop.73232f98.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.page.phone.e9debebd.webp",
+        "file": "pfp.email-signature.page.phone.64bf06ed.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1546,15 +1546,15 @@
     },
     "pfp.rate-widget.list": {
       "alt": "The Rate Widget page listing your widget, Website rates, with Copy code, Copy link, Edit and + New rate widget.",
-      "shotAt": "2026-12-11T17:08:18.230Z",
+      "shotAt": "2026-12-23T00:13:29.508Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.list.desktop.36b1e454.webp",
+        "file": "pfp.rate-widget.list.desktop.9494c047.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.list.phone.1f9e869e.webp",
+        "file": "pfp.rate-widget.list.phone.34ebd838.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1851,7 +1851,7 @@
     },
     "pfp.setup.identity": {
       "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
-      "shotAt": "2026-12-11T17:08:04.821Z",
+      "shotAt": "2026-12-23T00:11:20.872Z",
       "markers": [
         {
           "kind": "box",
@@ -1862,12 +1862,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.setup.identity.desktop.372cff4a.webp",
+        "file": "pfp.setup.identity.desktop.95832cf6.webp",
         "w": 2880,
         "h": 2200
       },
       "phone": {
-        "file": "pfp.setup.identity.phone.7911053f.webp",
+        "file": "pfp.setup.identity.phone.b11f3558.webp",
         "w": 1170,
         "h": 3300
       }

@@ -192,6 +192,7 @@ export default {
           persona: "signature",
           path: "/dashboard/setup",
           mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },

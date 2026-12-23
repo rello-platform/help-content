@@ -67,8 +67,36 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /tall-below  a 900 px blue target 1,200 px down the page (R-59: a per-shot height fits it on desktop; on the phone
  *            its top is scrolled into view);
  *   /at-end  a 260 px target is the last thing on the page, so scrolling it to the top is clamped by the page's end and
- *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list).
+ *            it lands lower (the room for headroom above it is not there below it: a1-104's Get started list);
+ *   /fields  prompt 365: a field with its label right above it, one with its label well clear, one whose label only a
+ *            screen reader gets, and a dialog over the words of the page behind it.
+ *
+ * Prompt 401 (HA-1470): pages that change once, when the runner puts its mask in (it adds an <svg>), so after it has looked:
+ *   /frame-comes  an iframe "Late" with an open rate is added, where /frame-before has the same rate in the page, covered;
+ *   /frame-fills  the iframe "Late", there and empty from the start, gets its rate;
+ *   /frame-plain  an iframe is added with nothing to mask in it;
+ *   /mask-remade  the page draws #figure again, so the new one was never covered (`?other`: another rate).
+ * Prompt 401 (R-142), for test/still-page.test.ts:
+ *   /still   words of the page's own and an empty iframe "Quiet" where /frame-before has its covered rate; nothing moves;
+ *   /moving  what moves on a page that stands still: a field with the caret in it, a CSS animation, a spinner turned by CSS and
+ *            one turned by script. Typing in the field counts its characters.
+ *   /gap     what comes after the covers are on and before the watch (HA-1590), as the first mask style goes in: a bright figure
+ *            `.rate`, or with `?words` the page's own words change and change back.
+ * Prompt 401 (HA-1471, HA-1472), covers the pictures' colours tell nothing about:
+ *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
+ *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
+ *   /dimmed  a figure under a dialog's grey backdrop.
  */
+const ONCE_MASKED = (js: string): string => `<script>
+new MutationObserver(function (rs, me) {
+  if (!rs.some(function (r) { return [].some.call(r.addedNodes, function (n) { return n.nodeName.toLowerCase() === "svg"; }); })) return;
+  me.disconnect();
+  ${js}
+}).observe(document.body, { childList: true });
+</script>`;
+const LATE_PLACE = "border:0;margin:0;position:absolute;left:12px;top:60px;width:70px;height:24px";
+const LATE_RATE = `<span data-help-mask='rate'>6.125%</span>`;
+const lateFrame = (html: string): string => ONCE_MASKED(`var f = document.createElement("iframe"); f.title = "Late"; f.style.cssText = "${LATE_PLACE}"; document.body.append(f); f.contentDocument.body.style.margin = 0; f.contentDocument.body.innerHTML = "${html}";`);
 const WAIT_PAGES: Record<string, string> = {
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
 fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function (b) {
@@ -91,6 +119,37 @@ new IntersectionObserver(function (es, io) {
   fetch("/api/slow?ms=800").then(function (r) { return r.text(); }).then(function () { t.style.background = "#1d4ed8"; t.setAttribute("aria-busy", "false"); });
 }).observe(t);
 </script></body></html>`,
+  "/fields": `${WAIT_HEAD}<main style="font:14px/14px sans-serif">
+<div id="near-field" style="width:300px"><label for="near" style="display:block">Time zone</label><div id="near-box"><input id="near" style="display:block;width:300px;height:44px"></div></div>
+<div style="width:300px;margin-top:20px"><label for="far" style="display:block;margin-bottom:12px">Weekly hours</label><input id="far" style="display:block;width:300px;height:44px"></div>
+<div style="position:relative;margin-top:20px;width:300px"><label for="quiet" style="position:absolute;top:-6px;width:1px;height:1px;overflow:hidden">Search</label><input id="quiet" style="display:block;width:300px;height:44px"></div>
+<div id="dialog" role="dialog" aria-label="Confirm" style="position:absolute;box-sizing:border-box;left:340px;top:40px;width:120px;height:100px;background:#fff;border:1px solid #6b7280;padding:16px">Sure?</div>
+</main></body></html>`,
+  "/frame-before": `${WAIT_HEAD}<main>Your page</main><p data-help-mask="rate" style="${LATE_PLACE}">6.125%</p></body></html>`,
+  "/frame-comes": `${WAIT_HEAD}<main>Your page</main>${lateFrame(LATE_RATE)}</body></html>`,
+  "/frame-plain": `${WAIT_HEAD}<main>Your page</main>${lateFrame("Hello")}</body></html>`,
+  "/frame-fills": `${WAIT_HEAD}<main>Your page</main><iframe title="Late" style="${LATE_PLACE}"></iframe>${ONCE_MASKED(`document.querySelector("iframe").contentDocument.body.innerHTML = "${LATE_RATE}";`)}</body></html>`,
+  "/mask-remade": `${WAIT_HEAD}<main><p id="figure"></p></main><script>var rate = location.search ? "7.875%" : "6.125%"; document.getElementById("figure").textContent = rate;</script>${ONCE_MASKED('var p = document.createElement("p"); p.id = "figure"; p.textContent = rate; document.getElementById("figure").replaceWith(p);')}</body></html>`,
+  "/still": `${WAIT_HEAD}<main><p id="own">Your page</p></main><iframe title="Quiet" style="${LATE_PLACE}"></iframe></body></html>`,
+  "/moving": `${WAIT_HEAD}<style>@keyframes turn{to{transform:rotate(1turn)}}@keyframes glow{50%{opacity:.4}}.turn{width:24px;height:24px;border:4px solid #1d4ed8;border-top-color:transparent;border-radius:50%}</style>
+<main><input id="field" autofocus style="height:44px"><p id="count">0 characters</p><p style="animation:glow .7s infinite">Saved</p><div class="turn" style="animation:turn .6s linear infinite"></div><div class="turn" id="by-script"></div></main><script>
+var field = document.getElementById("field"), wheel = document.getElementById("by-script"), a = 0;
+field.oninput = function () { document.getElementById("count").textContent = field.value.length + " characters"; };
+(function turn() { a += 6; wheel.style.transform = "rotate(" + a + "deg)"; requestAnimationFrame(turn); })();
+field.focus();
+</script></body></html>`,
+  "/gap": `${WAIT_HEAD}<main><p id="own">Your page</p></main><script>
+new MutationObserver(function (rs, me) {
+  if (!document.getElementById("help-shot-mask-style")) return;
+  me.disconnect();
+  var words = document.getElementById("own").firstChild;
+  if (location.search) { words.data = "6.125%"; words.data = "Your page"; }
+  else document.querySelector("main").insertAdjacentHTML("beforeend", "<p class='rate' style='width:120px;background:#f0f;color:#f0f'>6.125%</p>");
+}).observe(document, { subtree: true, childList: true });
+</script></body></html>`,
+  "/pale": `${WAIT_HEAD}<main><div id="value" style="display:flex;width:128px;height:48px;font:bold 28px/48px sans-serif;color:#dadada"><span id="left" style="width:64px">6.2</span><span id="right" style="width:64px">50%</span></div></main></body></html>`,
+  "/grey": `${WAIT_HEAD}<main><div style="width:200px;height:60px;background:#E5E7EB"><span id="words"></span></div></main><script>if (location.search) document.getElementById("words").textContent = "Saved";</script></body></html>`,
+  "/dimmed": `${WAIT_HEAD}<main><p><span id="figure">6.1%</span></p></main><div style="position:fixed;inset:0;background:rgba(17,24,39,.5)"></div></body></html>`,
   "/taller": `${WAIT_HEAD}<main><div data-help="late-target" style="height:900px;background:#eee">A very tall card</div></main></body></html>`,
 };
 

@@ -19,8 +19,7 @@ quickAnswer: >-
   Utah homes only for now, and we find them by county and parcel number. When we can't find one, we leave it out instead of guessing.
 path: [Leads, Home Insight]
 shots:
-  - id: rallyroo.leads.home-insight-numbers
-    standIn: true
+  - id: rallyroo.leads.home-insight
   - id: rallyroo.profile.business
   - id: rallyroo.lead.contact-address
   - id: rallyroo.homeowner-page.loan
@@ -46,7 +45,7 @@ A homeowner's page has no home value, or no {{term:equity}}, balance or rate. On
 
 ## Fix it
 
-:::step{title="Find out how many homeowners it affects" shot="rallyroo.leads.home-insight-numbers" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+:::step{title="Find out how many homeowners it affects" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
 Open **Leads** and choose the **Home Insight** tab. Look down the **Value**, **Equity** and **Rate** columns. If one person is missing a number, start at step 3.
 :::
 

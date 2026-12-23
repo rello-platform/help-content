@@ -15,8 +15,6 @@ quickAnswer: >-
   NMLS number and your own NMLS number. Then press **Save** at the top.
 path: [Settings, My Profile, Business]
 shots:
-  - id: rallyroo.profile.business-tab
-    standIn: true
   - id: rallyroo.profile.business
 video: coming-soon
 related:
@@ -30,7 +28,7 @@ shortLink: add-nmls
 
 ## Steps
 
-:::step{title="Open the Business tab" shot="rallyroo.profile.business-tab" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
+:::step{title="Open the Business tab" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
 Open **Settings** in the menu, then **My Profile**, then the **Business** tab.
 :::
 

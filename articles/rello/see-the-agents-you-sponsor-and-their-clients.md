@@ -17,8 +17,6 @@ quickAnswer: >-
 path: [Team, Realtor Prospects, Converted]
 shots:
   - id: rallyroo.team.realtor-prospects-converted
-  - id: rallyroo.team.realtor-prospects-search
-    standIn: true
   - id: rallyroo.leads.agents-clients
 video: coming-soon
 related:
@@ -32,7 +30,7 @@ shortLink: your-agents
 Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Converted**.
 :::
 
-:::step{title="Find one agent" shot="rallyroo.team.realtor-prospects-search" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
+:::step{title="Find one agent" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
 Type a name or an email in **Search by name or email**. Press the agent to open their record.
 :::
 

@@ -9,6 +9,9 @@
 - A picture listed at a guide's top that no step or figure shows is refused. Twelve were: three now sit under
   their words, nine came off the list.
 - The picture tool's `place` step also refuses a target hidden by a cover that lets clicks through (HA-1291).
+- An outline no longer hides words beside what it marks. Eight Rallyroo pictures mark each field with its label, five
+  PathfinderPro pictures draw it on the dialog's or menu row's own edge (`inside: true`), and one marks the card alone. No
+  picture is retaken. The picture tool now refuses a box whose outline would run over the label of the field it marks.
 
 ## Unreleased (prompt 370: PathfinderPro videos, batch 1)
 
@@ -23,6 +26,19 @@
   PathfinderPro's list, tests and way of shooting are unchanged, and nothing an app imports changed.
 - Rallyroo's shot list and its first 28 pictures of 41. The other 13 are still stand-ins: 11 need Harvest Home, The Oven or
   The Home Scout, and 2 are held.
+- The picture tool and the video recorder refuse a picture when an iframe they don't mask holds a `data-help-mask` element
+  or can't be read, and name the iframe. Before, the figure showed and nothing was said (prompt 365).
+- The picture tool and the recorder keep a picture only when nothing in the page or in any frame came, went or changed its words
+  while it was taken. They take it up to 3 times, then fail and say where the page kept changing. Before, a figure that came
+  after the masks could be in a picture, and could replace a covered one (prompt 401, R-142: HA-1470, 1520, 1540, 1541).
+- Where a picture was covered is remembered in `images/<app>/covers.json`, not guessed from its colours, so a cover put on,
+  taken off or moved is always noticed, over pale words too (HA-1471, HA-1472). Each picture is written once at its next
+  shoot. Readers get none of it.
+- A picture's number counts when only its digit is bold, and the start of a phone number doesn't (HA-1380, HA-1383). Two
+  marks that share an edge no longer overlap (HA-1382). The `place` step looks at what is painted over its target, so a wide
+  border or an inset shadow is a cover and a clear gradient isn't (HA-1384).
+- The picture tool always writes a picture whose covers changed. Before, a change of 2 % or less kept the old file, so a
+  picture with an open figure stayed after the figure was covered. It says of each picture "written" or "kept, N % changed".
 
 ## Unreleased (prompt 340: Rallyroo's help, part 2)
 

@@ -135,7 +135,7 @@ export default {
       alt: "PathfinderPro with the account menu open in the top right. The menu lists Home, Get Started, My Rates, Rate Widget, Email Signature and more.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
-        { kind: "box", target: "[role='menu'] a[href='/dashboard/rate-widget']" },
+        { kind: "box", target: "[role='menu'] a[href='/dashboard/rate-widget']", inside: true },
       ],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -184,7 +184,7 @@ export default {
       path: "/dashboard/setup",
       steps: [],
       alt: "PathfinderPro's Get started page on the Rates plan. The Get set up card lists eight steps, each with a circle that checks off by itself.",
-      markers: [{ kind: "box", target: "[data-help='get-started-list']" }],
+      markers: [{ kind: "box", target: "[data-help='get-started-list'] > :first-child" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the list is 1430 px tall at 390 wide; the runner adds 80 px of headroom.
@@ -941,7 +941,7 @@ export default {
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='my-rates-set-default-open']" }, { waitFor: "[data-help='my-rates-set-default']" }],
       alt: "The Set Default Assumptions box, with Match all to Default, Cancel and Save Default.",
-      markers: [{ kind: "box", target: "[data-help='my-rates-set-default']" }],
+      markers: [{ kind: "box", target: "[data-help='my-rates-set-default']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // HA-853 (prompt 199, measured on br-weathered-feather-afzipidf): the box is 1398 px tall at 390 wide, so Match all to Default and Save Default fall below 844; the runner adds 80 px of headroom.
@@ -963,7 +963,7 @@ export default {
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='my-rates-request-lender-open']" }, { waitFor: "[data-help='my-rates-request-lender']" }],
       alt: "The Request a lender form: Lender name, where the rate sheets come from, a sample rate sheet, Notes and Send request.",
-      markers: [{ kind: "box", target: "[data-help='my-rates-request-lender']" }],
+      markers: [{ kind: "box", target: "[data-help='my-rates-request-lender']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },
@@ -1362,7 +1362,7 @@ export default {
         PREVIEW_RATE_LINE,
       ],
       alt: "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
-      markers: [{ kind: "box", target: "[data-help='email-signature-match-my-design-form']" }],
+      markers: [{ kind: "box", target: "[data-help='email-signature-match-my-design-form']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
       // The dialog grows with the view and scrolls inside below it: at 900 / 844 px it stops in the terms, before the tick
@@ -1459,7 +1459,7 @@ export default {
         { waitFor: "[data-help='upgrade-plan-confirm']" },
       ],
       alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. Behind it, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
-      markers: [{ kind: "box", target: "[data-help='upgrade-plan-confirm']" }],
+      markers: [{ kind: "box", target: "[data-help='upgrade-plan-confirm']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
       // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 / 844 px view. The view

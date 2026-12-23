@@ -565,17 +565,22 @@ export function usedShotIds(text: string): Set<string> {
 
 /**
  * The numbers a guide's words call a picture's marks by, written "number 2" or "numbers 1 and 2", in its body, step
- * titles and captions. A mark carries a number only when it is one of these (scripts/load-content.ts): its badge covers
+ * titles and captions. A block's words are read joined, as a person sees them, so "number **2**" counts (HA-1380); the start
+ * of a phone number, "number 1 800 555 0100", doesn't (HA-1383). A mark carries a number only when it is one of these (scripts/load-content.ts): its badge covers
  * the words beside the mark.
  */
 export function numbersInWords(text: string): Set<number> {
   const found = new Set<number>();
   const read = (words: string | null | undefined): void => {
-    for (const m of (words ?? "").matchAll(/\bnumbers?\s+(\d{1,2}(?:(?:\s*,\s*|\s*,?\s+(?:and|or)\s+)\d{1,2})*)(?![\w-])/gi)) for (const n of (m[1] ?? "").match(/\d+/g) ?? []) found.add(Number(n));
+    for (const m of (words ?? "").matchAll(/\bnumbers?\s+(\d{1,2}(?:(?:\s*,\s*|\s*,?\s+(?:and|or)\s+)\d{1,2})*)(?![\w-])(?!(?:\.|\s+)\(?\d{3})/gi)) for (const n of (m[1] ?? "").match(/\d+/g) ?? []) found.add(Number(n));
   };
+  const words = (n: RootContent): string => (n.type === "text" || n.type === "inlineCode" ? n.value : n.type === "break" ? " " : "children" in n ? (n.children as RootContent[]).map(words).join("") : "");
   const walk = (nodes: readonly RootContent[]): void => {
     for (const n of nodes) {
-      if (n.type === "text") read(n.value);
+      if (n.type === "paragraph" || n.type === "heading" || n.type === "tableCell") {
+        read(words(n));
+        continue;
+      }
       if (n.type === "containerDirective" || n.type === "leafDirective") for (const key of ["title", "caption"]) read(n.attributes?.[key]);
       if ("children" in n) walk(n.children as RootContent[]);
     }

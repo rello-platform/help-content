@@ -16,7 +16,9 @@
 import type { HelpVideoList } from "../scripts/record-core.js";
 import { EXTRA_PRICE } from "./pathfinder-pro.shots.js";
 
-const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"];
+/** Prompt 410: nearly every video opens on Home, whose cards show the newest quote's date and time and the two rates with no data-help-mask. */
+const HOME_FIGURES = ["[data-home-newest] time", "[data-home-rate] dd"];
+const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", ...HOME_FIGURES];
 const HS = "https://localhost:3004";
 const IDENTITY = "Licensing and logo editor";
 /** Sent by PathfinderPro on every page by itself; neither draws anything. Aborted outside a writes scene. */
@@ -101,7 +103,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -113,7 +115,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // The company NMLS is already the seed's 9950201: typing a change to it is sent up to Rello, which a local run
             // can't reach, so it is pointed at, not retyped (BLOCKER in a1-284: PathfinderPro's Rello double).
@@ -196,7 +198,8 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/email-signature']" },
             { click: "[data-help='email-signature'] button:has-text('New signature')" },
-            { click: "[data-help='email-signature-tab-style']", say: true },
+            { point: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-style']" },
             { click: "[data-help='email-signature-tab-buttons']" },
             { click: "[data-help='email-signature-tab-wording']" },
             { click: "[data-help='email-signature-tab-banner']" },
@@ -228,7 +231,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -240,7 +243,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -286,7 +289,8 @@ export default {
             { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
             { scrollTo: "[data-help='my-rates-set-default-open']" },
-            { click: "[data-help='my-rates-set-default-open']", say: true },
+            { point: "[data-help='my-rates-set-default-open']", say: true },
+            { click: "[data-help='my-rates-set-default-open']" },
             { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
@@ -364,13 +368,15 @@ export default {
           persona: "rates",
           path: "/dashboard/setup",
           mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/email-signature']" },
             { click: "[data-help='email-signature'] button:has-text('New signature')" },
-            { click: "[data-help='email-signature-tab-style']", say: true },
+            { point: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-style']" },
             { click: "[data-help='email-signature-tab-buttons']" },
             { click: "[data-help='email-signature-tab-wording']" },
             { click: "[data-help='email-signature-tab-banner']" },
@@ -398,7 +404,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -410,7 +416,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -458,7 +464,8 @@ export default {
             { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
             { scrollTo: "[data-help='my-rates-set-default-open']" },
-            { click: "[data-help='my-rates-set-default-open']", say: true },
+            { point: "[data-help='my-rates-set-default-open']", say: true },
+            { click: "[data-help='my-rates-set-default-open']" },
             { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
@@ -570,7 +577,7 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']" },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             { frame: IDENTITY, point: { role: "textbox", name: "Your NMLS number" }, say: true },
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -1371,7 +1378,8 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { type: "Keep the round photo, the serif name and the teal line at the top.", into: "[data-testid='match-my-design-notes']", say: true },
+            { point: "[data-testid='match-my-design-notes']", say: true },
+            { type: "Keep the round photo, the serif name and the teal line at the top.", into: "[data-testid='match-my-design-notes']" },
           ],
         },
         {
@@ -1399,7 +1407,10 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-testid='match-my-design-send']", say: true },
+            // "The button shows the price." is read while the button is there: the press comes after it.
+            { point: "[data-testid='match-my-design-send']", say: true },
+            { hold: 2.5, say: true },
+            { click: "[data-testid='match-my-design-send']" },
             { waitFor: "[data-testid='match-my-design-status']" },
             { scrollTo: "[data-testid='match-my-design-status']" },
             // End shot and poster (Growth): the card's "✓ Request sent. We charged …"; the pointer rests on the card's heading.
@@ -2118,7 +2129,8 @@ export default {
             { type: "720", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='740']", say: true },
             { type: "450000", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='$0']" },
             { type: "100", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='80']" },
-            { type: "41", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']", say: true },
+            { point: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']", say: true },
+            { type: "41", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { hold: 1, say: true },
             { point: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')", say: true },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
@@ -2710,7 +2722,7 @@ export default {
     },
     {
       // Prompt 377 no. 5: megan-signature-plain (prompt 410) with one signature, copied once and with no button. Its Preview is the shoot's stand-in, which draws the
-      // button as the real signature host does (PathfinderPro demo-signature-extras.ts). 801-555-0142 is the demo's made-up number.
+      // button as the real signature host does (PathfinderPro demo-signature-extras.ts). 435-555-0147 is megan-signature-plain's own made-up number.
       article: "add-a-call-text-or-booking-button",
       quiet: QUIET,
       scenes: [
@@ -2777,7 +2789,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: "[data-testid='button1-url']", say: true },
-            { type: "tel:801-555-0142", into: "[data-testid='button1-url']" },
+            { type: "tel:435-555-0147", into: "[data-testid='button1-url']" },
             { hold: 1, say: true },
             { hold: 1, say: true },
             { hold: 1, say: true }, // HA-1430: "https:// is added for you." is a caption of its own now
@@ -2822,8 +2834,9 @@ export default {
       ],
     },
     {
-      // Prompt 377 no. 6: megan-signature-plain (prompt 410) with no banner. The dates stay true whenever it is watched: it starts the day it was recorded and ends
-      // years ahead, so the Preview really shows the banner. The words and the web address are made up; the wording states no rate.
+      // Prompt 377 no. 6: megan-signature-plain (prompt 410) with no banner. It runs for a few days, as the guide says (KA 261223-0837). For a
+      // later take, type dates around the day of the take, so the Preview really shows the banner. The words and the web address are made up;
+      // the wording states no rate.
       article: "run-a-banner-for-a-few-days",
       quiet: QUIET,
       scenes: [
@@ -2907,7 +2920,7 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: "[data-testid='banner-url']", say: true },
-            { type: "www.canyonridge.example/first-home", into: "[data-testid='banner-url']" },
+            { type: "www.fishlakehomeloans.example/first-home", into: "[data-testid='banner-url']" },
             { hold: 1, say: true },
             { hold: 1 },
           ],
@@ -2925,7 +2938,7 @@ export default {
             { scrollTo: "[data-testid='banner-days']" },
             { point: "[role='group'] :text-is('When it shows')", say: true },
             { type: "12222026", into: "[data-testid='banner-starts-on']" },
-            { type: "12312035", into: "[data-testid='banner-ends-on']" },
+            { type: "12282026", into: "[data-testid='banner-ends-on']" },
             // End shot and poster: the Preview with the banner, its dates set.
             { point: "[data-testid='signature-preview']", say: true, poster: true },
             { hold: 1, say: true },
@@ -3896,7 +3909,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']" },
             { waitFor: "[data-help='get-started-list']" },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             { hold: 1, say: true },
             { frame: IDENTITY, scrollTo: { role: "heading", name: "State advertising disclosures" } },

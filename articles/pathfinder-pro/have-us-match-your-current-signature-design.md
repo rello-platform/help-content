@@ -28,22 +28,22 @@ video:
       startSeconds: 0
     - id: find-match-my-design
       title: "Find Match my design"
-      startSeconds: 14
+      startSeconds: 15
     - id: open-the-form
       title: "Open the form"
-      startSeconds: 29
+      startSeconds: 30
     - id: add-your-screenshot
       title: "Add your screenshot"
-      startSeconds: 37
+      startSeconds: 38
     - id: tell-us-what-to-keep
       title: "Tell us what to keep"
-      startSeconds: 47
+      startSeconds: 48
     - id: agree-to-the-charge
       title: "Agree to the charge"
-      startSeconds: 69
+      startSeconds: 70
     - id: send-it
       title: "Send it"
-      startSeconds: 79
+      startSeconds: 80
 related:
   - create-and-design-your-email-signature
   - duplicate-rename-or-delete-a-signature

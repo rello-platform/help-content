@@ -1,73 +1,77 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.740
+00:00:01.300 --> 00:00:04.340
 1. Open your signature
 
 2
-00:00:04.740 --> 00:00:11.330
+00:00:04.340 --> 00:00:11.630
 Choose Email Signature from the menu under your name.
 
 3
-00:00:11.330 --> 00:00:18.000
+00:00:11.630 --> 00:00:19.000
 Press Edit on the signature you want to change.
 
 4
-00:00:19.300 --> 00:00:22.340
+00:00:20.300 --> 00:00:23.340
 2. Go to Banner
 
 5
-00:00:22.340 --> 00:00:28.000
+00:00:23.340 --> 00:00:29.000
 Press Banner.
 
 6
-00:00:29.300 --> 00:00:32.340
+00:00:30.300 --> 00:00:33.340
 3. Type your banner
 
 7
-00:00:32.340 --> 00:00:41.620
+00:00:33.340 --> 00:00:42.620
 In Banner wording, type a short note.
 
 8
-00:00:41.620 --> 00:00:46.000
+00:00:42.620 --> 00:00:45.820
 You have 120 characters.
 
 9
-00:00:47.300 --> 00:00:50.340
-4. Pick a color
+00:00:45.820 --> 00:00:56.000
+A long banner can be cut short and end in "...", for example when it holds a long web address, so read it in the Preview.
 
 10
-00:00:50.340 --> 00:01:00.000
-Under Banner color, pick the color behind your words.
+00:00:57.300 --> 00:01:00.340
+4. Pick a color
 
 11
-00:01:01.300 --> 00:01:05.480
-5. Add a link if you want one
+00:01:00.340 --> 00:01:10.000
+Under Banner color, pick the color behind your words.
 
 12
-00:01:05.480 --> 00:01:17.620
-In Banner link (optional), type the web address a reader goes to when they click the banner.
+00:01:11.300 --> 00:01:15.480
+5. Add a link if you want one
 
 13
-00:01:17.620 --> 00:01:24.000
-If you leave it blank, a click opens your website.
+00:01:15.480 --> 00:01:28.280
+In Banner link (optional), type the web address a reader goes to when they click the banner.
 
 14
-00:01:25.300 --> 00:01:29.180
-6. Set the days
+00:01:28.280 --> 00:01:34.000
+If you leave it blank, a click opens your website.
 
 15
-00:01:29.180 --> 00:01:38.620
-Under When it shows, pick a Start date and an End date.
+00:01:35.300 --> 00:01:39.180
+6. Set the days
 
 16
-00:01:38.620 --> 00:01:42.630
-A blank start date starts it now.
+00:01:39.180 --> 00:01:48.620
+Under When it shows, pick a Start date and an End date.
 
 17
-00:01:42.630 --> 00:01:46.480
-A blank end date keeps it on.
+00:01:48.620 --> 00:01:52.630
+A blank start date starts it now.
 
 18
-00:01:46.480 --> 00:01:53.000
+00:01:52.630 --> 00:01:56.480
+A blank end date keeps it on.
+
+19
+00:01:56.480 --> 00:02:03.000
 To show it every day with no dates, tick Always on.

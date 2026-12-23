@@ -40,10 +40,10 @@ video:
       startSeconds: 44
     - id: start-the-delete
       title: "Start the delete"
-      startSeconds: 60
+      startSeconds: 61
     - id: confirm-it
       title: "Confirm it"
-      startSeconds: 74
+      startSeconds: 75
 related:
   - create-and-design-your-email-signature
   - have-us-match-your-current-signature-design

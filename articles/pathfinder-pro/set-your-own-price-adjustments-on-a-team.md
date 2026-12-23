@@ -20,7 +20,15 @@ path: [Your name, My Rates, Your company's lenders, My adjustments]
 shots:
   - id: pfp.my-rates.team-lenders-member
   - id: pfp.my-rates.my-adjustments
-video: coming-soon
+video:
+  src: set-your-own-price-adjustments-on-a-team.mp4
+  captions: set-your-own-price-adjustments-on-a-team.vtt
+  poster: set-your-own-price-adjustments-on-a-team.webp
+  chapters:
+    - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
+    - { id: press-my-adjustments, title: "Press My adjustments", startSeconds: 17 }
+    - { id: change-the-list, title: "Change the list", startSeconds: 38 }
+    - { id: save, title: "Save", startSeconds: 71 }
 related:
   - whose-rates-show-on-a-team
   - choose-locked-or-unlocked-lenders-for-your-team

@@ -21,7 +21,16 @@ shots:
   - id: pfp.email-signature.legal-wording-preview
     standIn: true
   - id: pfp.email-signature.copy-again
-video: coming-soon
+video:
+  src: change-the-legal-wording-on-your-signature.mp4
+  captions: change-the-legal-wording-on-your-signature.vtt
+  poster: change-the-legal-wording-on-your-signature.webp
+  chapters:
+    - { id: open-your-signature, title: "Open your signature", startSeconds: 0 }
+    - { id: find-legal-wording, title: "Find Legal wording", startSeconds: 17 }
+    - { id: change-the-words, title: "Change the words", startSeconds: 32 }
+    - { id: check-it, title: "Check it", startSeconds: 69 }
+    - { id: copy-your-signature-again, title: "Copy your signature again", startSeconds: 95 }
 related:
   - when-to-copy-your-signature-again
   - create-and-design-your-email-signature

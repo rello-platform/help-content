@@ -37,7 +37,20 @@ shots:
     standIn: true
   - id: pfp.email-signature.loan-officer-copy
     standIn: true
-video: coming-soon
+video:
+  src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.mp4
+  captions: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.vtt
+  poster: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.webp
+  chapters:
+    - { id: open-billing, title: "Open Billing", startSeconds: 0 }
+    - { id: choose-the-kind-of-person, title: "Choose the kind of person", startSeconds: 17 }
+    - { id: add-the-loan-officer, title: "Add the loan officer", startSeconds: 30 }
+    - { id: agree-to-the-charge-if-asked, title: "Agree to the charge, if asked", startSeconds: 60 }
+    - { id: open-their-signatures, title: "Open their signatures", startSeconds: 82 }
+    - { id: make-their-signature, title: "Make their signature", startSeconds: 98 }
+    - { id: check-the-name-the-phone-and-both-nmls-numbers, title: "Check the name, the phone and both NMLS numbers", startSeconds: 120 }
+    - { id: copy-it-and-send-it, title: "Copy it and send it", startSeconds: 221 }
+    - { id: go-back-to-your-own, title: "Go back to your own", startSeconds: 279 }
 related:
   - create-and-design-your-email-signature
   - add-your-signature-to-gmail-outlook-or-apple-mail

@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
-import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoAction, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 import videoPlans from "../shots/pathfinder-pro.videos.js";
 
@@ -235,6 +235,13 @@ describe("record: captions are the article's step words (R-88)", () => {
     assert.deepEqual(words(text("It says Saved. Checking it.")), ["It says Saved.", "Checking it."]);
     assert.deepEqual(words(text("Press "), ui("Save."), text(" Then press "), ui("Done"), text(".")), ["Press Save.", "Then press Done."]);
   });
+  test("HA-1430: a sentence that starts with a web address gets its own caption", () => {
+    const words = (t: string) => stepWords({ ...article, body: [{ t: "steps", items: [{ title: "Add it", body: [p(t)] }] }] } as unknown as HelpArticle)?.[0]?.sentences;
+    assert.deepEqual(words("For a booking link, type the address. https:// is added for you."), ["For a booking link, type the address.", "https:// is added for you."]);
+    assert.deepEqual(words("Type it. http://example.com opens."), ["Type it.", "http://example.com opens."]);
+    // Control: another small letter after a full stop starts no sentence.
+    assert.deepEqual(words("Ask for approx. https is safer."), ["Ask for approx. https is safer."]);
+  });
   test("HA-1351: strayQuotes names each step with such a mark, and none that closes", () => {
     const steps = ['Use 5" paper. Press Save.', 'You see "Saved. All done."', "You see “Copied. Press Save."].map((t, i) => ({ title: `Step ${i + 1}`, body: [p(t)] }));
     assert.deepEqual(strayQuotes({ ...article, body: [{ t: "steps", items: steps }] } as unknown as HelpArticle), [
@@ -383,6 +390,56 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.match(run.failed[0]?.reason ?? "", /clicking #save tried to write \(POST http:\/\/127\.0\.0\.1:\d+\/api\/save\), which the fence aborted; point at a control that saves/);
     assert.deepEqual(fixture.writes, []);
   });
+  describe("HA-1461: a caption that tells the reader to press something starts before the press", () => {
+    // The step's words decide it, so the article is swapped for one whose second caption is under test.
+    const saying = (sentence: string): HelpBundle => {
+      const steps = { t: "steps", items: [{ title: "Your name", body: [p("The menu.")] }, { title: "The settings", body: [p(sentence)] }] };
+      return { articles: [{ slug: SLUG, type: "how-to", body: [steps] }] } as unknown as HelpBundle;
+    };
+    /** When the second caption of step 2 starts, with `act` as the action that carries it, and the picture on screen at that moment. */
+    const startOf = async (sentence: string, act: HelpVideoAction): Promise<{ at: number; shown: string; last: string }> => {
+      const videos = plan([scene(1, { writes: "local", actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ hold: 0.2, say: true }, act] })]);
+      const run = await record({ videos, bundle: saying(sentence) });
+      assert.equal(run.code, 0, JSON.stringify(run.failed));
+      const dir = join(work, SLUG, "scene-2");
+      const rec = JSON.parse(readFileSync(join(dir, "scene.json"), "utf8")) as { frames: { file: string; ms: number }[]; cues: { startMs: number; text: string }[] };
+      const cue = rec.cues[1];
+      assert.equal(cue?.text, sentence);
+      let t = 0;
+      // The caption goes up on the last picture drawn before it.
+      const shown = rec.frames.filter((f) => (t += f.ms) <= cue!.startMs || t - f.ms < cue!.startMs).at(-1)!.file;
+      const hash = (f: string) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex");
+      return { at: cue!.startMs, shown: hash(shown), last: hash(rec.frames.at(-1)!.file) };
+    };
+    const MENU = "[data-help='account-menu-button']";
+    for (const sentence of ["Click your name.", "Then press your name.", "Under your photo, choose your name.", "Point at it and open the menu.", "Points is optional, so you can press Next: Add to Website ›."]) {
+      test(`"${sentence}" is up while the pointer is on the control, exactly as for a point`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: MENU, say: true });
+        const clicked = await startOf(sentence, { click: MENU, say: true });
+        assert.equal(clicked.at, pointed.at);
+        assert.equal(clicked.shown, pointed.shown, "the page as it was before the press");
+        assert.notEqual(clicked.last, clicked.shown, "and the press still happens, after it");
+      });
+    }
+    // HA-1800: "so you can press" asks for a press; "You can't change" doesn't.
+    for (const sentence of ["The menu opens.", "When you press it, the menu opens.", "You can't change the legal words, only your details."]) {
+      test(`control: "${sentence}" says what the press did, so it starts after it`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: MENU, say: true });
+        const clicked = await startOf(sentence, { click: MENU, say: true });
+        assert.ok(clicked.at > pointed.at, `${clicked.at} > ${pointed.at}`);
+        assert.equal(clicked.shown, clicked.last);
+      });
+    }
+    // HA-1803: "Give each button its words" asks for the typing as "Type" does.
+    for (const sentence of ["Type your name.", "Give each button its words and a link."]) {
+      test(`typing: "${sentence}" is up before the first letter`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: "#nickname", say: true });
+        const typed = await startOf(sentence, { type: "Megan", into: "#nickname", say: true });
+        assert.equal(typed.at, pointed.at);
+        assert.equal(typed.shown, pointed.shown);
+      });
+    }
+  });
   test("R-112: a writes scene lets its click's POST reach the local app, listed in allowed", async () => {
     const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]) });
     assert.equal(run.code, 0, JSON.stringify(run.failed));
@@ -438,6 +495,20 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     assert.equal(bad.code, 1);
     assert.match(bad.failed[0]?.reason ?? "", /the field reads "2026-12-22" after typing "13222026"/);
   });
+  test("HA-1431: a date field the page swaps away once it is filled fails the step: its date can't be read", async () => {
+    const typing = (type: string) => record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type, into: "#ends-on", say: true }] })]) });
+    const swapped = await typing("12312037");
+    assert.equal(swapped.code, 1);
+    assert.match(swapped.failed[0]?.reason ?? "", /the date field can't be read after typing "12312037"/);
+    // Control: the same field with a date it keeps is read, and the step records.
+    const kept = await typing("12312035");
+    assert.equal(kept.code, 0, JSON.stringify(kept.failed));
+  });
+  test("HA-1432: a text field that reads like a date is compared as typed, never as month, day, year", async () => {
+    const typing = (type: string) => record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ type, into: "#code", say: true }] })]) });
+    const ok = await typing("20261222");
+    assert.equal(ok.code, 0, JSON.stringify(ok.failed));
+  });
   test("continues: the next step starts on the page as the last one left it, so a typed value not saved yet is still there", async () => {
     const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", continues: true, actions: [{ hold: 0.2, say: true }, { click: "#save" }] })]);
     const run = await record({ videos: typed });
@@ -451,6 +522,13 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     const lastOf1 = h.filter((x) => x.startsWith("scene-1/")).pop()?.split(" ")[1];
     const firstOf2 = h.find((x) => x.startsWith("scene-2/"))?.split(" ")[1];
     assert.equal(firstOf2, lastOf1, "step 2 opens on step 1's last picture: the typed name, the pointer where it was");
+  });
+  test("prompt 410: a page that reloads itself after refused sockets keeps its place: the socket is held open, joined to nothing", { timeout: 60_000 }, async () => {
+    const actions: HelpVideoAction[] = [{ type: "Megan", into: "#n", say: true, poster: true }, { waitFor: "#kept" }, { hold: 1 }, { point: "#kept" }];
+    const run = await record({ videos: plan([scene(1, { path: "/dev-socket", writes: "local", actions }), scene(2)]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.equal(run.aborted.filter((x) => x === `WEBSOCKET ws://127.0.0.1:${fixture.port}/hmr`).length, 1, "one socket, never refused, so never tried again");
+    assert.equal(fixture.sockets, 0, "a WebSocket reached the app");
   });
   test("continues control: without it, the next step loads its path again and the typed value is gone", async () => {
     const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", actions: [{ hold: 0.2, say: true }] })]);

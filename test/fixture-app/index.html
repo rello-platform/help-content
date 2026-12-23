@@ -56,6 +56,10 @@
       <p>
         <input id="nickname" type="text" aria-label="Nickname" value="" />
         <input id="starts-on" type="date" aria-label="Start date" value="" />
+        <!-- HA-1431: the page swaps this date field for plain words once it holds the date it waits for. -->
+        <input id="ends-on" type="date" aria-label="End date" value="" oninput="if (this.value === '2037-12-31') { const s = document.createElement('span'); s.id = this.id; s.textContent = 'Not set'; this.replaceWith(s); }" />
+        <!-- HA-1432: a text field that puts hyphens into eight typed digits. -->
+        <input id="code" type="text" aria-label="Code" value="" oninput="const d = this.value.replace(/\D/g, ''); if (d.length === 8) this.value = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);" />
         <button id="off" type="button">Send elsewhere</button>
       </p>
     </main>

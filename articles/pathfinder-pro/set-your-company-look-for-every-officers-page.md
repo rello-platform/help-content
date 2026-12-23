@@ -34,10 +34,10 @@ video:
       startSeconds: 28
     - id: set-colors-and-fonts
       title: "Set colors and fonts"
-      startSeconds: 48
+      startSeconds: 49
     - id: save-it
       title: "Save it"
-      startSeconds: 74
+      startSeconds: 76
 related:
   - change-how-your-check-your-rate-page-looks
   - get-started-with-check-your-rate-team

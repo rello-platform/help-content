@@ -26,10 +26,13 @@ quickAnswer: >-
   tab, which buys one extra signature. Then make theirs on Email Signature.
 path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
-  - id: pfp.settings.people-signature
+  - id: pfp.settings.billing-tab
   - id: pfp.settings.people-no-login
   - id: pfp.settings.people-no-login-terms
   - id: pfp.email-signature.loan-officers
+  - id: pfp.email-signature.loan-officers-new
+  - id: pfp.email-signature.loan-officer-preview
+  - id: pfp.email-signature.loan-officer-copy
 video:
   src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.mp4
   captions: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.vtt
@@ -59,7 +62,7 @@ shortLink: signature-for-officer
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.people-signature" goTo="/dashboard/settings" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 
@@ -79,11 +82,11 @@ If terms open under **People**, read them, tick the box and press **Confirm**. N
 Choose **Email Signature** from the menu. Under **Your loan officers**, press the loan officer's name.
 :::
 
-:::step{title="Make their signature" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Make their signature" shot="pfp.email-signature.loan-officers-new" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Press **New signature**. Don't copy it yet: the next step comes first. Design it the way you design your own. See [[create-and-design-your-email-signature]].
 :::
 
-:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officer-preview" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Look at **Preview** and do every check here, even if the signature looks right.
 
 - **The name.** Read the name in two places: the signature itself and the small print at the bottom. Changing **Name** doesn't change the small print.
@@ -96,7 +99,7 @@ Look at **Preview** and do every check here, even if the signature looks right.
 When everything is right, look at **Preview** once more.
 :::
 
-:::step{title="Copy it and send it" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Copy it and send it" shot="pfp.email-signature.loan-officer-copy" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Is everything right? On **Add to Email**, press **Copy signature**. Wait until it says **Copied. Paste it into your mail app's signature settings.** If it says your browser didn't allow copying, the signature is selected for you. Press Ctrl+C, or Cmd+C on a Mac, and don't wait for **Copied**. It goes in their mail app, not yours. Paste it into an email to them, check that it's the right signature, and send it. If it says an NMLS number is missing, nothing was copied. Stop and contact us, as in the step before. If it says something else, see [[my-signature-wont-copy]].
 :::
 

@@ -409,7 +409,8 @@ per change of state.
 ## Write an article
 
 1. Add `articles/<app>/<slug>.md`. The file name is the slug: lowercase-hyphenated.
-2. Run `npm run check:content`. Every refusal prints `file:line  path  message`.
+2. Run `npm run check:content`. Every refusal prints `file:line  path  message`. A `LOOK` line refuses nothing: it names an
+   outlined picture that several steps show. Read each step beside the picture; a step whose thing isn't outlined needs its own.
 3. A how-to title starts with a verb in `HOW_TO_VERBS` (`src/schema.ts`); add a verb in the same PR if needed.
 4. Read it in the preview (below) at page, tab and phone size, then paste the `BUILD` line into the PR.
 

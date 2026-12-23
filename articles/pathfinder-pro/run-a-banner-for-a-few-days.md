@@ -18,6 +18,7 @@ quickAnswer: >-
 path: [Your name, Email Signature, Edit, Banner]
 shots:
   - id: pfp.email-signature.page
+  - id: pfp.email-signature.banner-step
   - id: pfp.email-signature.banner
 video:
   src: run-a-banner-for-a-few-days.mp4
@@ -54,7 +55,7 @@ shortLink: signature-banner
 Choose **Email Signature** from the menu under your name. Press **Edit** on the signature you want to change.
 :::
 
-:::step{title="Go to Banner" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Go to Banner" shot="pfp.email-signature.banner-step" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Press **Banner**.
 :::
 

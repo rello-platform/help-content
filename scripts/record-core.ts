@@ -626,7 +626,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
       sceneAborted.length = 0;
       allowed.length = 0;
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
       const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,

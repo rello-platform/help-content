@@ -1038,6 +1038,12 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
    * puts those bytes back. Nothing else about a let-out write changes (same origins, once, no redirect).
    */
   pickedFiles?: ReadonlyMap<string, Buffer>;
+  /**
+   * Prompt 410 (video scenes only; the picture runner never sets it): leave a page's WebSocket open and joined to nothing
+   * instead of closing it. Next's dev client counts refused reload sockets and reloads the page after 12 of them (about 40 s
+   * on one page), which emptied the rate widget designer in the middle of a step. Either way no WebSocket reaches the app.
+   */
+  holdWebSockets?: true;
 };
 
 /**
@@ -1207,10 +1213,11 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
   // R-49: the page's own requests in flight, so the runner can wait for them to settle before it captures.
   const inFlight: InFlight = new Set();
   try {
-    // HA-162: no WebSocket reaches the app. Each one is closed unconnected (never connectToServer) and printed.
+    // HA-162: no WebSocket reaches the app. Each one is closed (a video's is held open) unconnected, never connectToServer, and printed.
     await context.routeWebSocket(/.*/, async (ws) => {
       ctx.aborted.push(`WEBSOCKET ${ws.url()}`);
       ctx.log(`ABORTED WEBSOCKET ${ws.url()} (${shot.id} ${width}): the runner opens no WebSocket to the app`);
+      if (ctx.holdWebSockets) return;
       await ws.close().catch((err: unknown) => console.error(`[shoot] closing the WebSocket ${ws.url()} for ${shot.id} ${width} failed: ${message(err)}`));
     });
     // R-15 G-5: every request that is not a GET is aborted in the browser, so a click can never write. HA-161: so is

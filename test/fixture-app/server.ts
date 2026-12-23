@@ -48,6 +48,8 @@ export interface Fixture {
   probes: number;
   /** Every persona the sign-in route was asked for. */
   signIns: string[];
+  /** Every WebSocket handshake that reached the server: 0 always, the fence joins none. */
+  sockets: number;
   close(): Promise<void>;
 }
 
@@ -76,6 +78,11 @@ fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function
   m.innerHTML = '<button type="button" data-help="late-target">' + b.lenders[0] + "</button>";
   m.setAttribute("aria-busy", "false");
 });
+</script></body></html>`,
+  // Prompt 410: as Next's dev client does: a refused socket is tried again, and after 3 refusals the page reloads itself.
+  "/dev-socket": `${WAIT_HEAD}<main><input id="n" aria-label="Name" oninput="document.getElementById('kept').hidden = this.value !== 'Megan'"><button type="button" id="kept" hidden style="min-height:44px">Still here</button></main><script>var refused = 0;
+function connect() { var w = new WebSocket("ws://" + location.host + "/hmr"); w.onclose = function () { refused += 1; if (refused > 3) { location.replace(location.href); return; } setTimeout(connect, 100); }; }
+connect();
 </script></body></html>`,
   "/hang": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button></main><script>fetch("/api/hang").catch(function () {});</script></body></html>`,
   "/never": `${WAIT_HEAD}<main><button type="button" data-help="late-target">Lender A</button><div aria-busy="true"><p>Loading…</p></div></main></body></html>`,
@@ -131,7 +138,7 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
   const writes: string[] = [];
   const signIns: string[] = [];
   const uploads: Buffer[] = [];
-  const fixture = { state, writes, uploads, probes: 0, signIns } as Fixture;
+  const fixture = { state, writes, uploads, probes: 0, signIns, sockets: 0 } as Fixture;
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const send = (status: number, type: string, body: string, headers: Record<string, string> = {}) => {
@@ -197,6 +204,10 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => resolve());
+  });
+  server.on("upgrade", (_req, socket) => {
+    fixture.sockets += 1;
+    socket.destroy();
   });
   const port = (server.address() as AddressInfo).port;
   fixture.port = port;

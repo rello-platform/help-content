@@ -499,6 +499,13 @@ describe("record: the recorder against the fixture app (R-111)", () => {
     const firstOf2 = h.find((x) => x.startsWith("scene-2/"))?.split(" ")[1];
     assert.equal(firstOf2, lastOf1, "step 2 opens on step 1's last picture: the typed name, the pointer where it was");
   });
+  test("prompt 410: a page that reloads itself after refused sockets keeps its place: the socket is held open, joined to nothing", { timeout: 60_000 }, async () => {
+    const actions: HelpVideoAction[] = [{ type: "Megan", into: "#n", say: true, poster: true }, { waitFor: "#kept" }, { hold: 1 }, { point: "#kept" }];
+    const run = await record({ videos: plan([scene(1, { path: "/dev-socket", writes: "local", actions }), scene(2)]) });
+    assert.equal(run.code, 0, JSON.stringify(run.failed));
+    assert.equal(run.aborted.filter((x) => x === `WEBSOCKET ws://127.0.0.1:${fixture.port}/hmr`).length, 1, "one socket, never refused, so never tried again");
+    assert.equal(fixture.sockets, 0, "a WebSocket reached the app");
+  });
   test("continues control: without it, the next step loads its path again and the typed value is gone", async () => {
     const typed = plan([scene(1, { writes: "local", actions: [{ type: "Megan", into: "#nickname", say: true, poster: true }] }), scene(2, { writes: "local", actions: [{ hold: 0.2, say: true }] })]);
     const run = await record({ videos: typed });

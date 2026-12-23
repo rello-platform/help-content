@@ -64,7 +64,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261123.1",
     "@rello-platform/eslint-config": "github:rello-platform/eslint-config#v0.4.0",
-    "@rello-platform/ui": "github:rello-platform/rello-ui#v2.66.0",
+    "@rello-platform/ui": "github:rello-platform/rello-ui#v3.0.0",
     "@types/mdast": "4.0.4",
     "@types/node": "^22.20.7",
     "@types/react": "19.2.7",

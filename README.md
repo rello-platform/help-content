@@ -100,11 +100,21 @@ production or on a timer. Commit what it writes as a normal pull request.
   The build draws each box a little outside the measured place (`src/build/outlines.ts`), so its border doesn't cover the
   words it marks; the manifest keeps the measured place. A mark has a number (`n`) only when each guide that shows it calls
   it "number 2" in its words; the content check refuses any other, because a number's badge covers words.
+- **An outline must not hide a word** (prompt 365). A box whose outline would run over the label of the field it marks fails by
+  name: mark the element that holds both, `div:has(> label[for='email'])`. For a dialog or an open menu, which lies over the
+  page's own words, add `inside: true`: the outline is then drawn on its edge, not outside it. Only a field's own label is
+  checked; look at the picture for other words close to a mark.
 - **Masks.** Every `[data-help-mask]` element (`rate`, `date`, `count`, `time`; R-27) and every selector in the shot's
   `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
   A masked canvas, picture, video, frame, SVG or form control is filled the same colour by an SVG filter, so its own
   painted content can't change the picture either.
+- **Only a page that stands still is kept** (prompt 401, R-142). From the moment the masks are on until a look after the picture,
+  any node added or removed and any words changed, in the page or in any frame, throw the picture away; so does a frame that
+  comes, goes or is loaded again, and any figure left open. A figure already open just before the picture costs the try too, and
+  no picture is taken (R-145). The masks then go on afresh and it is taken again, 3 times in all. After that the
+  shot, or the video's step, fails and says where the page kept changing, and the old picture stays. A CSS animation, a caret
+  or a spinner that only turns is no change. A value inside a component's own shadow root is neither masked nor watched.
 - **Pictures** are WebP quality 80 from Chromium's own encoder: 2× for desktop and 3× for phone, named
   `<shotId>.<width>.<sha8>.webp`. The manifest's `w`/`h` are the picture's pixel size.
 - **"Changed a lot."** Each picture is compared with the committed one as decoded (pixelmatch, threshold 0.1).
@@ -112,6 +122,16 @@ production or on a timer. Commit what it writes as a normal pull request.
     `images/<app>/needs-a-look.json` with the articles that use it.
   - 2 % or less: the old file stays, unless a marker moved by more than 0.5 % of the picture. Then the new picture
     is written so that picture and markers agree, but it isn't listed.
+  - A cover that changed (a figure covered now that wasn't, or the other way round) is always written, however small the
+    change (prompt 365). It isn't listed either. Where each picture was covered is remembered in `images/<app>/covers.json`,
+    by picture file (prompt 401): commit it with the pictures. A picture it doesn't know is written once. Only the picture tool
+    reads it; it isn't in a bundle and isn't published.
+  - **If your branch has new pictures** (`covers.json`): 1. Merge main, then take your pictures again with the tool; each is
+    written once, because where the old one was covered isn't known. 2. Commit `images/<app>/covers.json` with the pictures and
+    the manifest. If it clashes in a merge, keep every line of both sides. 3. If you can't take them again now, change nothing:
+    a picture `covers.json` doesn't know is written at its next shoot.
+  - The run prints one line per picture, `PICTURE <shotId> <width>: written (<why>)` or `: kept, N % changed`, and counts
+    both in its last line.
   - The list holds this run's entries only. Files the manifest no longer names are deleted. On a full run, manifest
     entries for shots no longer in the shot list are dropped.
 - Exit 0 when every shot it ran was shot; 1 when refused or when a shot failed; 2 for bad arguments or a bad list.
@@ -212,6 +232,14 @@ local extra origin, never from the production host; any other path on that host 
 email"]`) when the masks must reach one that is on no origin of its own, such as PathfinderPro's signature Preview
 (`<iframe sandbox="" srcdoc>`). The same masks and hide list are painted in it before every frame; the scene fails if a
 named iframe appears in none of its frames, or reloads between the paint and the picture.
+
+**A mask names a thing, never its state (R-145).** `check:content` refuses `:not(`, `[hidden`, `:visible`, `[aria-` and
+`[data-state` in a `mask` of any list in `shots/`: the tool covers what a mask matches when the covers go on, and doesn't watch
+attributes. Mask the thing itself; a mask that matches something hidden does no harm.
+
+**A frame nobody named (prompt 365).** A picture or a video frame is refused when an iframe on the page holds a
+`data-help-mask` element and isn't one the masks reach, or can't be read; the message names the iframe. For a picture,
+add a step that names it (`{ frame: "<its title>", waitFor: … }`); for a video, add its title to `maskFrames`.
 
 Every scene loads its `path` afresh, unless it says `continues: true`: then it picks up the page the scene just before it
 left (same persona, extra origin and writes; recorded in the same run, so not with `--step`), and a value typed in one

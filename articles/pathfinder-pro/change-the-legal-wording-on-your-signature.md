@@ -45,7 +45,7 @@ Choose the **Wording** step and scroll to the bottom. **Legal wording** is the l
 Type in **Words before**, **Words between** and **Words after**. Your two NMLS numbers sit between those boxes. They stay in the wording, and you can't type over them. **Swap the two NMLS pieces** trades only the numbers. If you press it, retype the words around them, so each name sits beside its own number.
 :::
 
-:::step{title="Check it" shot="pfp.email-signature.legal-wording" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Check it" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Read the whole line in **Preview**. Check that your name is beside your NMLS number, and your company's name is beside its own. Then check the spaces and the periods. Wait until the top says **All changes saved**.
 :::
 

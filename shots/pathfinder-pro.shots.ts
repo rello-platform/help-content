@@ -1513,7 +1513,7 @@ export default {
         { frame: "Licensing and logo editor", waitFor: { text: "State advertising disclosures" } },
         { frame: "Licensing and logo editor", scrollTo: { text: "State advertising disclosures" } },
       ],
-      alt: "State advertising disclosures: a box to tick for each state that needs extra wording, such as Illinois, Texas, New York, Utah and Idaho.",
+      alt: "State advertising disclosures: a box to tick for each state that needs extra wording. The boxes for Illinois and Texas come first.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],

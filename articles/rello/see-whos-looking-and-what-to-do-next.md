@@ -18,7 +18,8 @@ quickAnswer: >-
 path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.today.why-these-five
-  - id: rallyroo.leads.home-insight
+  - id: rallyroo.today.person
+  - id: rallyroo.leads.home-insight-status
   - id: rallyroo.leads.page-activity
 video: coming-soon
 related:
@@ -35,12 +36,12 @@ shortLink: whos-looking
 Open **Today** in the menu. Each row is one person to reach. Some rows have a small tag by the name that says why, like **checking** or **loan updated**. The card **Why these five** counts the reasons.
 :::
 
-:::step{title="Open the person" shot="rallyroo.today.why-these-five"}
+:::step{title="Open the person" shot="rallyroo.today.person"}
 <!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
 Press their name to open their record. Read the line under the name first. It tells you why they're on the list.
 :::
 
-:::step{title="See everyone's pages" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+:::step{title="See everyone's pages" shot="rallyroo.leads.home-insight-status" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
 Open **Leads** and choose the **Home Insight** tab. **Last opened** shows when each person last looked at their page. **Status** shows where they stand.
 :::
 

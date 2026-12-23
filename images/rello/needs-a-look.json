@@ -25,8 +25,7 @@
       "changed": null,
       "file": "rallyroo.availability.hours.desktop.95f019c5.webp",
       "articles": [
-        "get-started-with-home-insight",
-        "set-your-booking-hours"
+        "get-started-with-home-insight"
       ]
     },
     {
@@ -35,8 +34,7 @@
       "changed": null,
       "file": "rallyroo.availability.hours.phone.76a68938.webp",
       "articles": [
-        "get-started-with-home-insight",
-        "set-your-booking-hours"
+        "get-started-with-home-insight"
       ]
     },
     {
@@ -44,6 +42,24 @@
       "width": "desktop",
       "changed": null,
       "file": "rallyroo.availability.settings.desktop.71e3d045.webp",
+      "articles": [
+        "set-your-booking-hours"
+      ]
+    },
+    {
+      "id": "rallyroo.availability.tab",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.availability.tab.desktop.95f019c5.webp",
+      "articles": [
+        "set-your-booking-hours"
+      ]
+    },
+    {
+      "id": "rallyroo.availability.tab",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.availability.tab.phone.248caca1.webp",
       "articles": [
         "set-your-booking-hours"
       ]
@@ -96,6 +112,24 @@
       ]
     },
     {
+      "id": "rallyroo.brand.tab",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.brand.tab.desktop.52e6688b.webp",
+      "articles": [
+        "add-your-logo"
+      ]
+    },
+    {
+      "id": "rallyroo.brand.tab",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.brand.tab.phone.5f658c63.webp",
+      "articles": [
+        "add-your-logo"
+      ]
+    },
+    {
       "id": "rallyroo.homeowner-page.book-a-call",
       "width": "desktop",
       "changed": null,
@@ -138,12 +172,28 @@
       "changed": null,
       "file": "rallyroo.leads.home-insight.desktop.6a90ffe2.webp",
       "articles": [
-        "a-homeowners-page-shows-no-value-or-a-number-is-missing",
         "get-started-with-home-insight",
-        "see-what-happens-when-a-homeowner-books-you",
-        "see-whos-looking-and-what-to-do-next",
         "send-your-homeowners-their-pages",
         "upload-your-past-borrowers"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.home-insight-numbers",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.leads.home-insight-numbers.desktop.be125941.webp",
+      "articles": [
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.home-insight-status",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.leads.home-insight-status.desktop.be125941.webp",
+      "articles": [
+        "see-what-happens-when-a-homeowner-books-you",
+        "see-whos-looking-and-what-to-do-next"
       ]
     },
     {
@@ -154,6 +204,24 @@
       "articles": [
         "see-what-happens-when-a-homeowner-books-you",
         "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.profile.business-tab",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.profile.business-tab.desktop.7cdd6bf1.webp",
+      "articles": [
+        "add-your-nmls-and-company"
+      ]
+    },
+    {
+      "id": "rallyroo.profile.business-tab",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.profile.business-tab.phone.3755c8c0.webp",
+      "articles": [
+        "add-your-nmls-and-company"
       ]
     },
     {
@@ -198,7 +266,16 @@
       "id": "rallyroo.realtor-prospect.new",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.realtor-prospect.new.desktop.be7179f8.webp",
+      "file": "rallyroo.realtor-prospect.new.desktop.3d2da2a8.webp",
+      "articles": [
+        "sponsor-an-agent"
+      ]
+    },
+    {
+      "id": "rallyroo.realtor-prospect.new",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.realtor-prospect.new.phone.5ff5bbc5.webp",
       "articles": [
         "sponsor-an-agent"
       ]
@@ -260,12 +337,65 @@
       ]
     },
     {
+      "id": "rallyroo.team.realtor-prospects-search",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.team.realtor-prospects-search.desktop.b130dc4c.webp",
+      "articles": [
+        "see-the-agents-you-sponsor-and-their-clients"
+      ]
+    },
+    {
+      "id": "rallyroo.team.realtor-prospects-search",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.team.realtor-prospects-search.phone.6d8aec63.webp",
+      "articles": [
+        "see-the-agents-you-sponsor-and-their-clients"
+      ]
+    },
+    {
+      "id": "rallyroo.today.person",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.today.person.desktop.2f8a8ab9.webp",
+      "articles": [
+        "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.today.person",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.today.person.phone.ed237818.webp",
+      "articles": [
+        "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.today.refinanced-tag",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.today.refinanced-tag.desktop.a05f0a30.webp",
+      "articles": [
+        "a-homeowner-refinanced-with-someone-else"
+      ]
+    },
+    {
+      "id": "rallyroo.today.refinanced-tag",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.today.refinanced-tag.phone.b49beee4.webp",
+      "articles": [
+        "a-homeowner-refinanced-with-someone-else"
+      ]
+    },
+    {
       "id": "rallyroo.today.why-these-five",
       "width": "desktop",
       "changed": null,
       "file": "rallyroo.today.why-these-five.desktop.f2395e3b.webp",
       "articles": [
-        "a-homeowner-refinanced-with-someone-else",
         "see-whos-looking-and-what-to-do-next"
       ]
     },
@@ -275,7 +405,6 @@
       "changed": null,
       "file": "rallyroo.today.why-these-five.phone.740fc4de.webp",
       "articles": [
-        "a-homeowner-refinanced-with-someone-else",
         "see-whos-looking-and-what-to-do-next"
       ]
     },
@@ -376,6 +505,15 @@
       "width": "desktop",
       "changed": null,
       "file": "rallyroo.upload.plan.desktop.d8084ace.webp",
+      "articles": [
+        "upload-your-past-borrowers"
+      ]
+    },
+    {
+      "id": "rallyroo.upload.plan-rows",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.upload.plan-rows.desktop.d8084ace.webp",
       "articles": [
         "upload-your-past-borrowers"
       ]

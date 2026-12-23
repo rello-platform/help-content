@@ -59,7 +59,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah and Florida, if we don't have both, we can use the full street address. In Idaho, your file needs both the county and the parcel number.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah and Florida, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

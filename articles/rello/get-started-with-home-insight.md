@@ -50,7 +50,7 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
+- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 - Keep your phone near you. We text it a code.
 :::
 

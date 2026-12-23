@@ -6,6 +6,9 @@
 # States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
 # and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
 # 261223-1104Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
+# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -56,7 +59,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. County and parcel number are the surest way to find a home's county value. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah and Florida, if we don't have both, we can use the full street address. In Idaho, your file needs both the county and the parcel number.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

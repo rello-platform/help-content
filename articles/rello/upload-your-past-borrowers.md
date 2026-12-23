@@ -12,6 +12,9 @@
 # States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
 # and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
 # 261223-1104Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
+# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -45,8 +48,9 @@ shortLink: upload-borrowers
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
-- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home.
-- We have county values for homes in Utah and Florida, and in some Idaho counties. County and parcel number are the surest way to find a home's county value. Idaho homes need both. In Utah and Florida, we can also use the full street address. So include the direction and street type (like 123 S Maple St), any unit number, and the ZIP. If that doesn't lead to one single home, we show no value. We never guess.
+- For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
+- Add the county and the parcel number if you have them. The parcel number is the county's own number for the home. Together they're the surest way to find a home's county value, and Idaho homes need both.
+- We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, if we don't have both, we look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
 :::
 
 ## Steps

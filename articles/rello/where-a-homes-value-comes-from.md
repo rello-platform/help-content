@@ -7,6 +7,9 @@
 # States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
 # and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
 # 261223-1104Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
+# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Where a home's value comes from
 type: explainer
 topic: homeowner-pages
@@ -30,7 +33,7 @@ shortLink: home-value
 
 ## How we work it out
 
-1. We find the home in the county's records by its county and parcel number. In Utah and Florida, we can also use its full street address. In Idaho, your file needs both the county and the parcel number. The parcel number is the county's own number for the home.
+1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home. In Utah and Florida, if we don't have both, we can use its full street address. In Idaho, we need both.
 2. We start with the market value in that record.
 3. We adjust it, because county values can sit below or above real sale prices.
 4. We bring it up to date with a home price index. An index tracks how home prices in an area go up and down.
@@ -52,8 +55,8 @@ It isn't an appraisal. No one visited the home, so the value doesn't know about 
 We have no county value when:
 
 - the home isn't in a place we have county values for
-- the home is in Idaho, and your file didn't have both the county and parcel number
-- the home is in Utah or Florida, your file didn't have both, and the address didn't lead to one single home
+- the home is in Idaho, and we don't have both the county and the parcel number
+- the home is in Utah or Florida, we don't have both, and the address didn't lead to one single home
 - the county and parcel number don't lead to one single home
 - the county's record has no value we can use
 - the home is in Box Elder County

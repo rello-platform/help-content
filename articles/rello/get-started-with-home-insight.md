@@ -11,6 +11,9 @@
 # States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
 # and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
 # 261223-1104Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
+# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -47,7 +50,7 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's full street address and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
+- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
 - Keep your phone near you. We text it a code.
 :::
 

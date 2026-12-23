@@ -1,6 +1,13 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 34. Short answers that point to the other guides: every sentence is one those guides already say.
+# The county lookup by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # Left out on purpose (prompt 340): prices, a sale date, a trial length, team accounts, the monthly email.
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
+# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Common questions about Home Insight
 type: faq
 topic: get-set-up
@@ -38,11 +45,11 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-They can come from Utah county records, brought up to date with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
+They can come from county records, brought up to date with a home price index. We have county values for homes in Utah and Florida, and in some Idaho counties. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 
-The home may be outside Utah, or your file may have no parcel number for it. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah and Florida, we use the county and parcel number we have for the home. If we don't have both, we use its full street address. In Idaho, we need both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
 ## How do I know who to call?
 

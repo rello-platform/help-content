@@ -6,6 +6,9 @@
 # HubBookingPanel.tsx, home/auth/page.tsx:207.
 # Property Engine 6003380e county-value.ts (Utah, low, high, date). Rello 9920c58fa YourHomeownerPagesCard.tsx:440-487
 # (Preview a page). The email parts are held until the Home Insight KA says it is live.
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: What your homeowner sees
 type: explainer
 topic: homeowner-pages
@@ -37,7 +40,7 @@ Below that, the page greets them by first name.
 
 ## Their home and their loan
 
-- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for Utah homes only for now.
+- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for homes in Utah and Florida, and in some Idaho counties.
 - **Your equity.** What's left after paying off the loan.
 - **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they press **Loan info not correct?** and fix it.
 - **You could save by refinancing.** This shows when we can work out a monthly saving.

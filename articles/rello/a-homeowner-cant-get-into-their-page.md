@@ -18,8 +18,6 @@ quickAnswer: >-
   invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
 path: [Leads, Home Insight, Send page invites]
 shots:
-  - id: rallyroo.leads.invites
-    standIn: true
   - id: rallyroo.homeowner-page.sign-in
   - id: rallyroo.lead.contact-address
 related:
@@ -46,7 +44,7 @@ A homeowner tells you their link doesn't work, or they can't sign in. The page m
 Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, press **Add**, type the right one and press **Add** again. Then press the star beside it. We send the link to the address whose star is filled in.
 :::
 
-:::step{title="Send a new link" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Send a new link" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 On the **Home Insight** tab, press **Send page invites**. Find their row and press **Send** or **Resend**. If they aren't in the list, open them in **Leads** and press **Send Hub Link** or **Resend** on the **Homeowner Hub** card.
 :::
 

@@ -156,6 +156,20 @@ export default {
       widths: ["desktop", "phone"],
     },
     {
+      // HA-1851: the team owner's guide opens the menu on the team owner's account, as its next picture shows.
+      id: "pfp.account-menu.my-rates-team",
+      persona: "cyrTeamOwner",
+      path: "/dashboard/rates",
+      steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
+      alt: "PathfinderPro's menu, open from the top right corner, with your name at its top. My Rates is near the top of the list.",
+      markers: [
+        { kind: "box", target: "[data-help='account-menu-button']" },
+        { kind: "box", target: "[role='menu'] a[href='/dashboard/rates']" },
+      ],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
       id: "pfp.account-menu.locked",
       persona: "rates",
       path: "/dashboard/rates",
@@ -339,6 +353,18 @@ export default {
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='cyr-main-page-edit']" }, { waitFor: "[data-help='cyr-page-on-switch']" }],
       alt: "The Check Your Rate editor. At the top right are the Live or Off badge and the Page on switch.",
+      markers: [{ kind: "box", target: "[data-help='cyr-page-on-switch']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      // HA-1852: the same officer and address as pfp.cyr.nmls-required, once her NMLS is saved and the page is on.
+      // The demo stores that page off: it is switched on in the demo's rows for this picture only.
+      id: "pfp.cyr.page-on-after-nmls",
+      persona: "noNmls",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { waitFor: "[data-help='cyr-page-on-switch']" }],
+      alt: "The Check Your Rate editor. At the top are the Live badge and the Page on switch, switched on.",
       markers: [{ kind: "box", target: "[data-help='cyr-page-on-switch']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -1056,7 +1082,7 @@ export default {
       steps: [],
       alt: "Your data on the Billing tab, with Download my data.",
       markers: [{ kind: "box", target: "[data-help='settings-data-export']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     // R-69 B: a running Check Your Rate trial.
@@ -1075,6 +1101,28 @@ export default {
       // R-95 A-2: Home Scout's licensing editor in PathfinderPro's frame (a real local Home Scout; see the note above).
       id: "pfp.setup.identity",
       persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      // R-104: every step using this shot ends with Save. The frame's view is 718 px and Logo (728) to Save changes (2246)
+      // spans 1518 px of the framed page (desktop; 900 to 3078 on phone, measured on br-bold-surf-afk0xe66), so the logo and
+      // Save can't share one view. The picture shows Save changes, the control those steps press, at the foot of the view.
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "button", name: "Save changes" }, align: "end" },
+      ],
+      alt: "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      markers: [{ kind: "box", target: "[data-help='setup-identity']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // Fifth shoot: the frame is a fixed 720 px (PathfinderPro HsEmbedFrame.tsx:134), so the page target (heading + frame)
+      // is about 900 px and was cut off in the 900 / 844 px views. The frame's own content still scrolls inside it.
+      height: { desktop: 1100, phone: 1100 },
+    },
+    {
+      // HA-1852: pfp.setup.identity on the account of pfp.cyr.nmls-required, for the guide that starts there.
+      // R-95 A-2: Home Scout's licensing editor in PathfinderPro's frame (a real local Home Scout; see the note above).
+      id: "pfp.setup.identity-no-nmls",
+      persona: "noNmls",
       path: "/dashboard/setup/identity",
       extraOrigin: "https://localhost:3004",
       // R-104: every step using this shot ends with Save. The frame's view is 718 px and Logo (728) to Save changes (2246)

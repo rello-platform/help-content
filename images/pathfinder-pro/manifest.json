@@ -120,6 +120,36 @@
         "h": 2532
       }
     },
+    "pfp.account-menu.my-rates-team": {
+      "alt": "PathfinderPro's menu, open from the top right corner, with your name at its top. My Rates is near the top of the list.",
+      "shotAt": "2026-12-23T15:12:25.908Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.834,
+          "y": 0.3328,
+          "w": 0.1542,
+          "h": 0.05
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.my-rates-team.desktop.43f92973.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.my-rates-team.phone.f75a4cfa.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.account-menu.open": {
       "alt": "PathfinderPro with the account menu open in the top right. The menu lists Home, Get Started, My Rates, Rate Widget, Email Signature and more.",
       "shotAt": "2026-12-22T23:44:18.969Z",
@@ -605,6 +635,29 @@
       },
       "phone": {
         "file": "pfp.cyr.page-on.phone.1d7e1111.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.page-on-after-nmls": {
+      "alt": "The Check Your Rate editor. At the top are the Live badge and the Page on switch, switched on.",
+      "shotAt": "2026-12-23T15:13:20.451Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8472,
+          "y": 0.1433,
+          "w": 0.0361,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.page-on-after-nmls.desktop.16e24827.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.page-on-after-nmls.phone.1d7e1111.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2149,15 +2202,15 @@
     },
     "pfp.rate-widget.add-to-website": {
       "alt": "The rate widget's Add to Website step, step 6 of 6: Copy code above the code to paste into your website. On a wide screen, lower down, Add to one of your Home Scout pages has a locked button.",
-      "shotAt": "2026-12-11T19:38:25.303Z",
+      "shotAt": "2026-12-23T15:13:56.473Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.rate-widget.add-to-website.desktop.dab3028c.webp",
+        "file": "pfp.rate-widget.add-to-website.desktop.4ec0e177.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.add-to-website.phone.337219c2.webp",
+        "file": "pfp.rate-widget.add-to-website.phone.3bfdb975.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2452,7 +2505,7 @@
     },
     "pfp.settings.data-export": {
       "alt": "Your data on the Billing tab, with Download my data.",
-      "shotAt": "2026-12-11T16:59:36.239Z",
+      "shotAt": "2026-12-23T15:12:52.418Z",
       "markers": [
         {
           "kind": "box",
@@ -2463,12 +2516,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.settings.data-export.desktop.cbd43033.webp",
+        "file": "pfp.settings.data-export.desktop.1869454e.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.data-export.phone.0b9eda7f.webp",
+        "file": "pfp.settings.data-export.phone.b05d28d9.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2660,6 +2713,29 @@
       },
       "phone": {
         "file": "pfp.setup.identity.phone.b11f3558.webp",
+        "w": 1170,
+        "h": 3300
+      }
+    },
+    "pfp.setup.identity-no-nmls": {
+      "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      "shotAt": "2026-12-23T15:14:36.693Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1444,
+          "y": 0.0809,
+          "w": 0.7111,
+          "h": 0.8073
+        }
+      ],
+      "desktop": {
+        "file": "pfp.setup.identity-no-nmls.desktop.97922c34.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "pfp.setup.identity-no-nmls.phone.1ca20984.webp",
         "w": 1170,
         "h": 3300
       }

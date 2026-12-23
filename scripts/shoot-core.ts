@@ -1536,6 +1536,7 @@ async function nameOf(page: Page, f: Frame): Promise<string> {
 async function changedUnder(page: Page, shot: Pick<HelpShot, "mask">, frames: readonly Frame[]): Promise<string | null> {
   await refuseUnmaskedFrames(page, frames);
   for (const doc of [page.mainFrame(), ...frames]) {
+    // Loaded again after the covers and before the watch: only this look finds it.
     if (!(await masksPainted(doc))) return `${await nameOf(page, doc)}: it was loaded again`;
     for (const selector of shot.mask) {
       const open = await doc.locator(selector).evaluateAll((els, attr) => els.filter((e) => !e.hasAttribute(attr)).length, SHOT_MASK_ATTR);

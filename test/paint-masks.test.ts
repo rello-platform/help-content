@@ -4,6 +4,7 @@
  * rules in with evaluate. Prompt 365: a frame it isn't given, but that holds a mask, is refused. Needs Chromium (npm run test:shoot), like shoot.test.ts.
  */
 import assert from "node:assert/strict";
+import type { EventEmitter } from "node:events";
 import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContext, type Frame, type Page } from "playwright";
 import { captureMasked, Codec, paintMasks, ShotFailure } from "../scripts/shoot-core.js";
@@ -165,6 +166,44 @@ describe("prompt 401 (R-142): what changes under a picture throws it away, and t
     });
   }
 
+  // What leaves no added or removed node and no changed word behind: each has its own look after the picture.
+  describe("after the covers went on and before the watch began", () => {
+    /** Does `what` once, at the moment the watch would start in this frame. */
+    const beforeWatch = (frame: Frame, what: string, where: Page | Frame = page): void => {
+      const evaluate = frame.evaluate.bind(frame);
+      const run = where.evaluate.bind(where) as (code: string) => Promise<unknown>;
+      let done = false;
+      frame.evaluate = (async (fn: unknown, arg: unknown) => {
+        if (String(fn).includes("new MutationObserver") && !done) {
+          done = true;
+          await run(what);
+        }
+        return evaluate(fn as () => unknown, arg as undefined);
+      }) as typeof frame.evaluate;
+    };
+    test("a masked frame is loaded again", { timeout: 15_000 }, async () => {
+      const frame = await previewFrame("6.250%");
+      beforeWatch(frame, load(`f.srcdoc + " "`));
+      assert.equal(await take(js("0"), undefined, { frames: [frame] }), 2);
+    });
+    test("a figure comes in a frame nobody named and the page can't reach, and stays: refused by name", { timeout: 15_000 }, async () => {
+      await page.setContent(`<iframe title="Quiet" sandbox="allow-scripts" srcdoc="<p>Hello</p>"></iframe>`);
+      await page.frameLocator("iframe").locator("p").waitFor();
+      const frame = page.frames()[1] as Frame;
+      beforeWatch(frame, `document.body.innerHTML = "<b data-help-mask=rate>6.250%</b>"`, frame);
+      await assert.rejects(take(js("0")), /the iframe "Quiet" holds 1 data-help-mask element/);
+    });
+  });
+  test("an element the shot's mask names only now", { timeout: 15_000 }, async () => {
+    await start();
+    assert.equal(await take(js(`document.getElementById("own").className = "figure"`), undefined, { mask: [".figure"] }), 2);
+  });
+  test("a frame that came and went inside a component's shadow root", { timeout: 15_000 }, async () => {
+    await start();
+    await page.evaluate(`document.getElementById("own").attachShadow({ mode: "open" }).append("Your page")`);
+    assert.equal(await take(js(ADD.replace("document.body.append(f)", `document.getElementById("own").shadowRoot.append(f)`)), js(`document.getElementById("own").shadowRoot.querySelector("iframe").remove()`)), 2);
+  });
+
   test("control: on a page that stands still the first picture is kept", { timeout: 15_000 }, async () => {
     await start();
     assert.equal(await take(js("0")), 1);
@@ -205,9 +244,11 @@ describe("prompt 401 (R-142): what changes under a picture throws it away, and t
 
   test("the watch and the covers leave nothing listening on the page", { timeout: 15_000 }, async () => {
     await start();
-    const before = [page.listenerCount("frameattached"), page.listenerCount("framedetached")];
+    const events = page as unknown as EventEmitter; // Playwright's page is one; its types don't say so
+    const count = (): number[] => ["frameattached", "framedetached"].map((e) => events.listenerCount(e));
+    const before = count();
     await take(js(`document.getElementById("own").remove()`));
-    assert.deepEqual([page.listenerCount("frameattached"), page.listenerCount("framedetached")], before);
+    assert.deepEqual(count(), before);
   });
 });
 

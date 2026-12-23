@@ -1747,6 +1747,9 @@ export default {
         { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
         { frame: "Rate widget designer", click: { role: "button", name: "+ Rates Page" } },
         { frame: "Rate widget designer", waitFor: { text: "Your main rates page" } },
+        // Prompt 446: once the page is saved, its preview has to load first, as in pfp.rate-widget.shareable-page-share.
+        { frame: "Rate widget designer", scrollTo: { text: "Rates on this page, in order" } },
+        { frame: "Rate widget designer", click: { text: "Rates on this page, in order" } },
         { frame: "Rate widget designer", scrollTo: { text: "Your main rates page" } },
       ],
       alt: "The top of Your main rates page: Your rates page address with a check mark under it, then Font, Colors and Title.",
@@ -1785,6 +1788,9 @@ export default {
         { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
         { frame: "Rate widget designer", click: { text: "Shareable rates page" } },
         { frame: "Rate widget designer", waitFor: { text: "Page address" } },
+        // Prompt 446: once the page is saved, its preview has to load first, as in pfp.rate-widget.shareable-page-share.
+        { frame: "Rate widget designer", scrollTo: { text: "Page preview" } },
+        { frame: "Rate widget designer", click: { text: "Page preview" } },
         { frame: "Rate widget designer", scrollTo: { text: "Shareable rates page" } },
       ],
       alt: "Shareable rates page open in the widget's Add to Website step: the page is on, with its Page address filled in.",

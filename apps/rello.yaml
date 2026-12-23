@@ -5,12 +5,12 @@ name: Rallyroo
 helpTitle: Rallyroo Help
 # Other apps' names an article may use. None yet: the KA decides which (FACTS-RELLO-HELP-261222 §7.7).
 otherBrandsAllowed: []
-# Keys and names are the hub's own plan slugs, checked at Rello 9920c58fa. Nothing is on sale yet (R-121 point 1): each
+# Keys and names are the hub's own plan slugs, checked at Rello 3545a0637. Nothing is on sale yet (R-121 point 1): each
 # plan turns to true on its sale day, and from the first one the build refuses an article naming only off-sale plans.
 plans:
-  # src/lib/home-insight/plans.ts:29-51 HOME_INSIGHT_PLANS (loan officers)
+  # src/lib/home-insight/plans.ts:33-58 HOME_INSIGHT_PLANS (loan officers). The first plan's key keeps 250; it holds 500
   home-insight-250:
-    name: "Home Insight 250"
+    name: "Home Insight 500"
     onSale: false
   home-insight-1000:
     name: "Home Insight 1,000"
@@ -18,9 +18,9 @@ plans:
   home-insight-2500:
     name: "Home Insight 2,500"
     onSale: false
-  # src/lib/home-insight/plans.ts HOME_INSIGHT_AGENT_PLANS (real estate agents; the hub gives them the same names)
+  # src/lib/home-insight/plans.ts:67-92 HOME_INSIGHT_AGENT_PLANS (real estate agents; the hub gives them the same names)
   home-insight-agent-250:
-    name: "Home Insight 250"
+    name: "Home Insight 500"
     onSale: false
   home-insight-agent-1000:
     name: "Home Insight 1,000"

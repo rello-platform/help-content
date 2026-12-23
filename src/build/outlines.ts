@@ -17,6 +17,12 @@ export const GUIDE_PICTURE_WIDTH = 662;
  * leaves the thing it marks and runs into the label above a form box (890 square px of text covered, against 388).
  */
 export const OUTLINE_CLEARANCE = 3.5;
+/**
+ * The same at the left and right of a box that gave room up above or below. The outline's corners are round (8 px), and
+ * with less room over a label its first letter lies under the corner: "Category" lost its C (HA-1770). Only those boxes:
+ * at the sides of every box it covers more of eight pictures.
+ */
+export const OUTLINE_SQUEEZED_SIDES = 5.5;
 /** How wide the guide draws the outline's border, in guide pixels; it lies inside the clearance. */
 export const OUTLINE_BORDER = 3;
 /** Guide pixels left between two outlines that share the space between them. */
@@ -64,19 +70,19 @@ export function outlinesClearOf(markers: readonly HelpMarker[], picture: Pick<He
       ? { left: side(m.x * width), top: side(m.y * height), right: side((m.x + m.w) * width), bottom: side((m.y + m.h) * height) }
       : null,
   );
-  boxes.forEach((a, i) => {
-    if (!a) return;
-    for (const b of boxes.slice(i + 1)) {
-      if (!b) continue;
-      const [l, r] = a.left.at <= b.left.at ? [a, b] : [b, a];
-      const [t, d] = a.top.at <= b.top.at ? [a, b] : [b, a];
-      const across = gapOf(r.left.at - l.right.at);
-      const down = gapOf(d.top.at - t.bottom.at);
-      // Apart on one axis is apart: the wider gap is the one to keep. Neither: they overlap already.
-      if (across >= down && across >= 0) share(l.right, r.left, across);
-      else if (down >= 0) share(t.bottom, d.top, down);
-    }
+  const pairs = boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap((b): [Box, Box][] => (a && b ? [[a, b]] : [])));
+  const gaps = pairs.map(([a, b]) => {
+    const [l, r] = a.left.at <= b.left.at ? [a, b] : [b, a];
+    const [t, d] = a.top.at <= b.top.at ? [a, b] : [b, a];
+    return { l, r, t, d, across: gapOf(r.left.at - l.right.at), down: gapOf(d.top.at - t.bottom.at) };
   });
+  // Apart on one axis is apart: the wider gap is the one to keep. Neither: they overlap already.
+  for (const g of gaps) if (g.down > g.across && g.down >= 0) share(g.t.bottom, g.d.top, g.down);
+  for (const b of boxes) {
+    if (b && Math.min(b.top.out, b.bottom.out) < OUTLINE_CLEARANCE) b.left.out = b.right.out = OUTLINE_SQUEEZED_SIDES;
+  }
+  // Sideways last, so that the room just given is shared too.
+  for (const g of gaps) if (g.across >= g.down && g.across >= 0) share(g.l.right, g.r.left, g.across);
   return markers.map((m, i) => {
     const b = boxes[i];
     if (!b) return { ...m };

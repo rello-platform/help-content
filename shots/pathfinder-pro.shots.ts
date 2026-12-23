@@ -1513,7 +1513,7 @@ export default {
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },
-    // 361: Utah ticked (not saved), its line and its wording.
+    // 361: Utah ticked (not saved), its line and its wording. It starts with no state ticked: the seed ticks Utah, so untick it and save first.
     {
       id: "pfp.setup.state-disclosure-open",
       persona: "rates",

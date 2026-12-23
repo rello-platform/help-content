@@ -19,6 +19,7 @@ quickAnswer: >-
   press **Save**. Press **Copy URL** to share it. You don't need a website.
 path: [Your name, Rate Widget, + Rates Page]
 shots:
+  - id: pfp.rate-widget.list
   - id: pfp.rate-widget.rates-page
   - id: pfp.rate-widget.shareable-page
 video:
@@ -49,7 +50,7 @@ shortLink: rates-page
 
 ## Steps
 
-:::step{title="Open Rate Widget" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Open Rate Widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Click your name in the top right corner and choose **Rate Widget**. Press **+ Rates Page**. **Your main rates page** opens.
 :::
 

@@ -27,6 +27,7 @@ shots:
   - id: pfp.setup.identity
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.assumptions-open
+  - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.lenders
   - id: pfp.settings.compliance
   - id: pfp.rate-widget.list
@@ -98,7 +99,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and press **Save**. Or press **Set Default**, then **Match all to Default**. Read the warning, then press **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
 :::
 
-:::step{title="Turn on your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
 Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
 :::
 

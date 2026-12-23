@@ -84,6 +84,12 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *            one turned by script. Typing in the field counts its characters.
  *   /gap     what comes after the covers are on and before the watch (HA-1590), as the first mask style goes in: a bright figure
  *            `.rate`, or with `?words` the page's own words change and change back.
+ * Prompt 426 (R-148):
+ *   /drawing  an SVG with a bright rate and a teal label beside it. `mark=` says what is marked: text (as it is when none is named),
+ *             part (a <tspan>), group (the <g> round it), id (nothing: the shot's own mask names #rate), none, or stubborn (it
+ *             insists on being seen). `v=2`: another rate. `gap`: the drawing comes as the first mask style goes in.
+ *   /asks     asks for things the runner stops, each with a figure in its address: another origin, a redirect to one, one that
+ *             goes round in a circle, and one whose target is no address.
  * Prompt 401 (HA-1471, HA-1472), covers the pictures' colours tell nothing about:
  *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
  *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
@@ -154,6 +160,16 @@ new MutationObserver(function (rs, me) {
   else document.querySelector("main").insertAdjacentHTML("beforeend", "<p class='rate' style='width:120px;background:#f0f;color:#f0f'>6.125%</p>");
 }).observe(document, { subtree: true, childList: true });
 </script></body></html>`,
+  "/drawing": `${WAIT_HEAD}<main><div id="chart" style="height:80px"></div></main><script>
+var q = new URLSearchParams(location.search), rate = q.get("v") === "2" ? "6.125%" : "7.875%", mark = "data-help-mask='rate'", m = q.get("mark") || "text";
+var on = { text: mark, id: "id='rate'", none: "", part: "", group: "", shown: "style='visibility:visible'", stubborn: mark + " style='visibility:visible !important'" }[m];
+var label = "<text x='12' y='44' font-size='36' fill='#f0f' stroke='#f0f' " + on + ">" + (m === "part" ? "<tspan " + mark + ">" + rate + "</tspan>" : rate) + "</text>";
+var drawing = "<svg width='400' height='60'><g " + (m === "group" || m === "shown" ? mark : "") + ">" + label + "</g><text x='220' y='44' font-size='36' fill='#0d9488'>Rate</text></svg>";
+var draw = function () { document.getElementById("chart").innerHTML = drawing; };
+if (q.has("gap")) new MutationObserver(function (rs, me) { if (document.getElementById("help-shot-mask-style")) { me.disconnect(); draw(); } }).observe(document, { subtree: true, childList: true });
+else draw();
+</script></body></html>`,
+  "/asks": `${WAIT_HEAD}<main>Your page</main><img alt="" src="http://192.0.2.1/panel?rate=7.875#7.875"><img alt="" src="/bounce/away?rate=7.875"><img alt="" src="/bounce/round?rate=7.875"><img alt="" src="/bounce/nowhere?rate=7.875"><img alt="" src="/bounce/drop?rate=7.875"></body></html>`,
   "/pale": `${WAIT_HEAD}<main><div id="value" style="display:flex;width:128px;height:48px;font:bold 28px/48px sans-serif;color:#dadada"><span id="left" style="width:64px">6.2</span><span id="right" style="width:64px">50%</span></div></main></body></html>`,
   "/grey": `${WAIT_HEAD}<main><div style="width:200px;height:60px;background:#E5E7EB"><span id="words"></span></div></main><script>if (location.search) document.getElementById("words").textContent = "Saved";</script></body></html>`,
   "/dimmed": `${WAIT_HEAD}<main><p><span id="figure">6.1%</span></p></main><div style="position:fixed;inset:0;background:rgba(17,24,39,.5)"></div></body></html>`,
@@ -240,6 +256,10 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
       setTimeout(() => send(200, "application/json", "{\"lenders\":[\"Lender A\"]}"), ms);
       return;
     }
+    // For /asks: one hangs up, the others answer a redirect the runner won't follow.
+    if (url.pathname === "/bounce/drop") return void req.socket.destroy();
+    const bounce = { "/bounce/away": "http://192.0.2.1/after?rate=7.875", "/bounce/round": "/bounce/round?rate=7.875", "/bounce/nowhere": "http://[?rate=7.875" }[url.pathname];
+    if (bounce !== undefined) return send(302, "text/plain", "", { Location: bounce });
     if (url.pathname === "/api/hang") return; // never answered: a request that does not settle
     // HA-1062: Check Your Rate's domain panel after a check it couldn't complete; the line carries the check's time.
     // Prompt 313: Home's Check Your Rate card as PathfinderPro draws it (GatewayHome.tsx CyrCard): one <time> in `data-home-newest`.

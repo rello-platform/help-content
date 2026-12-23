@@ -17,8 +17,8 @@ quickAnswer: >-
   Insight**, press **Upload borrowers** and drop the file in.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
-  - id: rallyroo.upload.choose-file
   - id: rallyroo.upload.needs-attention
+  - id: rallyroo.upload.choose-file
 related:
   - upload-your-past-borrowers
   - a-homeowners-page-shows-no-value-or-a-number-is-missing
@@ -51,7 +51,7 @@ If you see **Retry**, press that first. Nothing is saved twice. The line under *
 Open your list in your spreadsheet app and save it as a .csv file. Do this even if the screen says it takes .xlsx files.
 :::
 
-:::step{title="Check the first row" shot="rallyroo.upload.choose-file"}
+:::step{title="Check the first row"}
 The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below.
 :::
 

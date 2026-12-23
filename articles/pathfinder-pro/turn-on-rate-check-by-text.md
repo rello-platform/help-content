@@ -70,7 +70,7 @@ shortLink: rate-check-text
 Click your name in the top right corner and choose **Check Your Rate**. Open your main page and press the last step, **Rate Check by Text**.
 :::
 
-:::step{title="Start the setup" shot="pfp.cyr.rate-check-form" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
+:::step{title="Start the setup" shot="pfp.cyr.rate-check" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
 Press **Turn on Rate Check by text**.
 :::
 

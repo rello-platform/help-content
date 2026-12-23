@@ -22,6 +22,7 @@ quickAnswer: >-
 path: [Your name, Get Started]
 shots:
   - id: pfp.setup.still-setting-up
+  - id: pfp.setup.not-finished
 related:
   - your-account-didnt-finish-setting-up
   - get-started-with-signature
@@ -47,7 +48,7 @@ Work on another step in the meantime, like your lenders or your sample borrower.
 After a few minutes, reload the page. When it's ready, the page opens as usual.
 :::
 
-:::step{title="If it changes" shot="pfp.setup.still-setting-up"}
+:::step{title="If it changes" shot="pfp.setup.not-finished"}
 If it isn't ready 15 minutes after you bought, **Your licensing and logo** and **Rate Widget** say **Your account didn't finish setting up**. On **Get started**, the step says **Didn't finish setting up. Open it to try again or contact us**. Then follow [[your-account-didnt-finish-setting-up]].
 :::
 

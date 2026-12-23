@@ -61,7 +61,7 @@ Open the homeowner in **Leads**, then open the **Contact** tab. Read the city an
 :::
 
 :::step{title="Check the parcel number"}
-We match each home to one county record by its county and parcel number. The parcel number is the county's own number for the home. County and parcel number are the surest way. When your file has both, we use them. If your file didn't have both, we look for the full street address and ZIP. When we can't be sure which home it is, we show no value instead of guessing.
+We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When your file has both, we use them. If your file didn't have both, we look for the full street address and ZIP. When we can't be sure which home it is, we show no value instead of guessing.
 
 We look when a list is uploaded, not later. To have us look again, upload the homeowner again. In Box Elder County, we leave out the county value for now.
 :::

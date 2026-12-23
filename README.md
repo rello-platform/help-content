@@ -97,7 +97,8 @@ production or on a timer. Commit what it writes as a normal pull request.
   and so does a target that isn't visible (no size, `display: none`, `visibility: hidden`, or opacity 0 on it or an
   ancestor); its old pictures and manifest entry stay. The manifest holds one marker list per shot, measured at desktop.
   The build draws each box a little outside the measured place (`src/build/outlines.ts`), so its border doesn't cover the
-  words it marks; the manifest keeps the measured place. A mark has a number (`n`) only when each guide that shows it calls
+  words it marks; the manifest keeps the measured place. Where two boxes are close above and below, each gives up room there
+  and gets more at its sides, so its round corner stays off the first letter. A mark has a number (`n`) only when each guide that shows it calls
   it "number 2" in its words; the content check refuses any other, because a number's badge covers words.
 - **An outline must not hide a word** (prompt 365). A box whose outline would run over the label of the field it marks fails by
   name: mark the element that holds both, `div:has(> label[for='email'])`. For a dialog or an open menu, which lies over the

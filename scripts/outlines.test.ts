@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { numbersInWords, usedShotIds } from "../src/build/markdown.js";
-import { GUIDE_PICTURE_WIDTH, OUTLINE_CLEARANCE, OUTLINE_SLIT, outlinesClearOf } from "../src/build/outlines.js";
+import { GUIDE_PICTURE_WIDTH, OUTLINE_CLEARANCE, OUTLINE_SLIT, OUTLINE_SQUEEZED_SIDES, outlinesClearOf } from "../src/build/outlines.js";
 import { validateMarkers } from "../src/schema.js";
 import type { HelpBlock, HelpBundle, HelpMarker } from "../src/types.js";
 import { buildApp, readGit } from "./build.js";
@@ -55,17 +55,17 @@ describe("an outline is drawn clear of what it marks", () => {
     const gap = (OUTLINE_CLEARANCE * 1.2) / GUIDE_W; // less than two clearances
     const gapDown = (OUTLINE_CLEARANCE * 1.2) / guideH(PICTURE);
     const a: HelpMarker = { kind: "box", x: 0.3, y: 0.3, w: 0.1, h: 0.1 };
-    for (const b of [
-      { kind: "box", x: 0.4 + gap, y: 0.3, w: 0.1, h: 0.1 },
-      { kind: "box", x: 0.3, y: 0.4 + gapDown, w: 0.1, h: 0.1 },
-      { kind: "box", x: 0.4 + gap, y: 0.4 + gapDown, w: 0.1, h: 0.1 },
-    ] satisfies HelpMarker[]) {
+    for (const [b, left] of [
+      [{ kind: "box", x: 0.4 + gap, y: 0.3, w: 0.1, h: 0.1 }, OUTLINE_CLEARANCE],
+      [{ kind: "box", x: 0.3, y: 0.4 + gapDown, w: 0.1, h: 0.1 }, OUTLINE_SQUEEZED_SIDES],
+      [{ kind: "box", x: 0.4 + gap, y: 0.4 + gapDown / 2, w: 0.1, h: 0.1 }, OUTLINE_CLEARANCE], // apart sideways first
+    ] satisfies [HelpMarker, number][]) {
       for (const pair of [[a, b], [b, a]]) {
         const out = outlinesClearOf(pair, PICTURE);
         near(apart(edges(out[0]), edges(out[1])), OUTLINE_SLIT, "the slit left between them");
-        // Only the sides that face each other give way: the far sides keep the whole clearance.
+        // Only the sides that face each other give way: the far ones keep the whole clearance, or more beside a squeezed top.
         const first = out[pair.indexOf(a)];
-        near(edges(a).l - edges(first).l, OUTLINE_CLEARANCE, "far left");
+        near(edges(a).l - edges(first).l, left, "far left");
         near(edges(a).t - edges(first).t, OUTLINE_CLEARANCE, "far top");
       }
     }
@@ -153,6 +153,36 @@ describe("two marks that share an edge (HA-1382)", () => {
     const a = box(0.2, 0.3, 0.11, 0.1);
     const now = edges(outlinesClearOf([a, box(0.3, 0.3, 0.1, 0.1)], PICTURE)[0]);
     near(now.r - edges(a).r, OUTLINE_CLEARANCE, "right");
+  });
+});
+
+describe("an outline squeezed above or below has more room at its sides (HA-1770)", () => {
+  const field = (y: number, x = 0.3396, w = 0.3208): HelpMarker => ({ kind: "box", x, y, w, h: 0.0644 });
+  const room = (given: HelpMarker, drawn: HelpMarker | undefined) => [edges(given).l - edges(drawn).l, edges(drawn).r - edges(given).r] as const;
+
+  it("stacked fields: a label's first letter is not under the round corner", () => {
+    // The Category field of rallyroo.trusted-pros.add as measured, and where its C begins and is highest, in guide pixels.
+    const fields = [field(0.2789), field(0.3611), field(0.4433)];
+    const drawn = outlinesClearOf(fields, PICTURE);
+    fields.forEach((f, i) => room(f, drawn[i]).forEach((r) => near(r, OUTLINE_SQUEEZED_SIDES, `field ${i}`)));
+    const was = edges(fields[1]);
+    const now = edges(drawn[1]);
+    const letter = { x: was.l + 0.5, y: was.t + 2 };
+    const corner = { x: now.l + 8, y: now.t + 8 }; // the guide's 8 px radius; the border is its outer 3 px
+    assert.ok(Math.hypot(corner.x - letter.x, corner.y - letter.y) < 8 - 3, "the letter is under the corner");
+  });
+
+  it("a box with its whole room above and below keeps the plain clearance at its sides", () => {
+    for (const marks of [[field(0.3)], [field(0.3), field(0.6)]]) {
+      outlinesClearOf(marks, PICTURE).forEach((d, i) => room(marks[i] as HelpMarker, d).forEach((r) => near(r, OUTLINE_CLEARANCE, "side")));
+    }
+  });
+
+  it("shares the wider sides too when another mark is beside it", () => {
+    const beside: HelpMarker = { kind: "box", x: 0.3 + 8 / GUIDE_W, y: 0.3, w: 0.1, h: 0.05 }; // 8 px: room for two plain clearances
+    const marks = [field(0.3, 0.1, 0.2), field(0.3 + 0.0644 + 4 / guideH(PICTURE), 0.1, 0.2), beside];
+    const d = outlinesClearOf(marks, PICTURE).map((m) => edges(m));
+    assert.ok(apart(d[0] as Edges, d[2] as Edges) >= OUTLINE_SLIT - 0.02, "the slit is gone");
   });
 });
 

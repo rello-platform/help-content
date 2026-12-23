@@ -3,7 +3,8 @@
  * Rello's own scripts/help-demo starts the app, seeds the made-up people and writes the sign-in files; nothing for
  * pictures is in Rello's src/.
  *
- * The people: A is Maren Holloway, a loan officer who is set up. A-part is Nolan Ashgrove, partway through setup. Every
+ * The people: A is Maren Holloway, a loan officer who is set up. A-part is Nolan Ashgrove, partway through setup. A-new is
+ * Rowan Pell on their first day, for the videos (shots/rello.videos.ts); no picture shows them. Every
  * name, address, number and company is made up (Rello scripts/help-demo/people.ts).
  *
  * Targets are Rello's `data-guide` marks where a screen has one, then its `data-testid`, then role and name. The ones
@@ -36,7 +37,7 @@ export default {
   signInPath: null,
   localRun: { answerPort: 4391 },
   widths: { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } },
-  personas: { owner: "A", partway: "A-part", nobody: "signed-out" },
+  personas: { owner: "A", partway: "A-part", newcomer: "A-new", nobody: "signed-out" },
   // Next's dev badge, the closed setup guide, and the round help button: on every page, and no step is about them.
   hide: ["nextjs-portal", "aside[aria-label='Setup guide']", ".sg-pillbar", ".sg-pill", "[data-help-bubble-launcher]"],
   shots: [

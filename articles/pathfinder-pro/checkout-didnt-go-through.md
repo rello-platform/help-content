@@ -24,7 +24,6 @@ shots:
   - id: pfp.checkout.page
   - id: pfp.checkout.without-add-ons
   - id: pfp.checkout.retry-continue
-    standIn: true
   - id: pfp.settings.people
 related:
   - get-started-with-signature

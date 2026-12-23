@@ -22,11 +22,8 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Edit]
 shots:
   - id: pfp.cyr.live-badge
-    standIn: true
   - id: pfp.cyr.pages-list-copy-link
-    standIn: true
   - id: pfp.account-menu.locked
-    standIn: true
   - id: pfp.settings.billing
 related:
   - put-your-check-your-rate-page-live-and-share-it

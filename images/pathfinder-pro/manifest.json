@@ -1,5 +1,35 @@
 {
   "shots": {
+    "pfp.account-menu.check-your-rate": {
+      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate is near the top of the list.",
+      "shotAt": "2026-12-23T07:28:47.967Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.834,
+          "y": 0.2328,
+          "w": 0.1542,
+          "h": 0.05
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.check-your-rate.desktop.7c9b4f54.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.check-your-rate.phone.3c7cb80f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.account-menu.cyr": {
       "alt": "PathfinderPro's menu on the Check Your Rate plan. Check Your Rate, Pipeline (Quotes) and My Rates open; Rate Widget and Email Signature show a lock.",
       "shotAt": "2026-12-22T23:38:24.085Z",
@@ -30,6 +60,66 @@
         "h": 2532
       }
     },
+    "pfp.account-menu.locked": {
+      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
+      "shotAt": "2026-12-23T07:42:49.187Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.834,
+          "y": 0.4328,
+          "w": 0.1542,
+          "h": 0.05
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.locked.desktop.7e5dd72f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.locked.phone.a14cb9b9.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.account-menu.my-rates": {
+      "alt": "PathfinderPro's menu, open under your name in the top right corner. My Rates is near the top of the list.",
+      "shotAt": "2026-12-23T07:42:31.211Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.834,
+          "y": 0.2328,
+          "w": 0.1542,
+          "h": 0.05
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.my-rates.desktop.7e5dd72f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.my-rates.phone.a14cb9b9.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.account-menu.open": {
       "alt": "PathfinderPro with the account menu open in the top right. The menu lists Home, Get Started, My Rates, Rate Widget, Email Signature and more.",
       "shotAt": "2026-12-22T23:44:18.969Z",
@@ -56,6 +146,36 @@
       },
       "phone": {
         "file": "pfp.account-menu.open.phone.4526d2f7.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.account-menu.pipeline": {
+      "alt": "PathfinderPro's menu, open under your name in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
+      "shotAt": "2026-12-23T07:29:04.550Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8851,
+          "y": 0.0061,
+          "w": 0.1038,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.834,
+          "y": 0.2828,
+          "w": 0.1542,
+          "h": 0.05
+        }
+      ],
+      "desktop": {
+        "file": "pfp.account-menu.pipeline.desktop.7c9b4f54.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.account-menu.pipeline.phone.3c7cb80f.webp",
         "w": 1170,
         "h": 2532
       }
@@ -94,6 +214,29 @@
       },
       "phone": {
         "file": "pfp.checkout.retry.phone.001d33cd.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.checkout.retry-continue": {
+      "alt": "Checkout for Rates, with Continue to secure checkout. Under it: Checkout isn't available right now. Nothing was charged.",
+      "shotAt": "2026-12-23T07:27:56.471Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5507,
+          "y": 0.6609,
+          "w": 0.3069,
+          "h": 0.0533
+        }
+      ],
+      "desktop": {
+        "file": "pfp.checkout.retry-continue.desktop.e31ec856.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.checkout.retry-continue.phone.001d33cd.webp",
         "w": 1170,
         "h": 2532
       }
@@ -236,6 +379,52 @@
         "h": 2532
       }
     },
+    "pfp.cyr.editor-preview": {
+      "alt": "Live preview in the Check Your Rate editor: your page as you have it now.",
+      "shotAt": "2026-12-23T07:30:23.162Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5697,
+          "y": 0.3066,
+          "w": 0.3137,
+          "h": 0.6245
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.editor-preview.desktop.f3667046.webp",
+        "w": 2880,
+        "h": 2580
+      },
+      "phone": {
+        "file": "pfp.cyr.editor-preview.phone.2c36fbf3.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.editor-steps": {
+      "alt": "The Check Your Rate editor and its steps: Titles & Paragraph, Style, Loans, Go Live and Rate Check by Text.",
+      "shotAt": "2026-12-23T07:29:45.980Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1174,
+          "y": 0.4406,
+          "w": 0.4349,
+          "h": 0.0589
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.editor-steps.desktop.7c412207.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.editor-steps.phone.1d7e1111.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.cyr.editor-words": {
       "alt": "The Check Your Rate editor on the Titles & Paragraph step, with Title, Top paragraph, Card title, Card wording and Progress bar.",
       "shotAt": "2026-12-22T23:37:05.401Z",
@@ -282,16 +471,62 @@
         "h": 2532
       }
     },
-    "pfp.cyr.nmls-required": {
-      "alt": "Check Your Rate stays off: a box says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
-      "shotAt": "2026-12-22T23:45:55.168Z",
+    "pfp.cyr.go-live-step": {
+      "alt": "The Check Your Rate editor. Go Live is the fourth step, after Loans.",
+      "shotAt": "2026-12-23T07:29:59.008Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.587,
-          "y": 0.6561,
-          "w": 0.2789,
-          "h": 0.1444
+          "x": 0.3488,
+          "y": 0.4406,
+          "w": 0.0505,
+          "h": 0.0578
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.go-live-step.desktop.7c412207.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.go-live-step.phone.1d7e1111.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.live-badge": {
+      "alt": "The top of the Check Your Rate editor. The word Live is beside the Page on switch.",
+      "shotAt": "2026-12-23T07:30:10.704Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.7647,
+          "y": 0.1544,
+          "w": 0.0314,
+          "h": 0.0267
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.live-badge.desktop.7c412207.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.live-badge.phone.1d7e1111.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.nmls-required": {
+      "alt": "Check Your Rate stays off: a box says to add your personal NMLS in Setup → Identity first, with Go to Identity.",
+      "shotAt": "2026-12-23T07:43:39.929Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1167,
+          "y": 0.4394,
+          "w": 0.7667,
+          "h": 0.0689
         }
       ],
       "desktop": {
@@ -300,7 +535,7 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.nmls-required.phone.d6a5bda7.webp",
+        "file": "pfp.cyr.nmls-required.phone.3d15c9a4.webp",
         "w": 1170,
         "h": 2532
       }
@@ -393,6 +628,52 @@
       },
       "phone": {
         "file": "pfp.cyr.pages-list.phone.60778f7d.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.pages-list-copy-link": {
+      "alt": "Check Your Rate pages. The main page says Page on, and has the buttons Copy link, Open page and Edit.",
+      "shotAt": "2026-12-23T07:29:15.973Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.6417,
+          "y": 0.3072,
+          "w": 0.0667,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.pages-list-copy-link.desktop.0f763e30.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.pages-list-copy-link.phone.a45f294f.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.pages-list-open-page": {
+      "alt": "Check Your Rate pages. The main page has Open page between Copy link and Edit.",
+      "shotAt": "2026-12-23T07:29:25.791Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.7139,
+          "y": 0.3072,
+          "w": 0.0743,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.pages-list-open-page.desktop.0f763e30.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.pages-list-open-page.phone.a45f294f.webp",
         "w": 1170,
         "h": 2532
       }
@@ -573,6 +854,36 @@
         "h": 5850
       }
     },
+    "pfp.cyr.style-fonts": {
+      "alt": "The Style step of the Check Your Rate editor, with Heading font and Body font.",
+      "shotAt": "2026-12-23T07:30:36.070Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1368,
+          "y": 0.2106,
+          "w": 0.3961,
+          "h": 0.14
+        },
+        {
+          "kind": "box",
+          "x": 0.1368,
+          "y": 0.3728,
+          "w": 0.2222,
+          "h": 0.0778
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.style-fonts.desktop.ef9acdb7.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.style-fonts.phone.0885b4b3.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.cyr.style-header-links": {
       "alt": "The Check Your Rate editor on the Style step, with Header links and + Add link.",
       "shotAt": "2026-12-11T17:07:33.901Z",
@@ -661,6 +972,29 @@
       },
       "phone": {
         "file": "pfp.email-signature.banner.phone.8f6d7879.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.email-signature.banner-step": {
+      "alt": "The email signature editor. Banner is the fifth step, after Wording.",
+      "shotAt": "2026-12-23T07:34:07.305Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.3362,
+          "y": 0.4761,
+          "w": 0.0507,
+          "h": 0.0578
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.banner-step.desktop.573d6d1c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.banner-step.phone.83aeaebf.webp",
         "w": 1170,
         "h": 2532
       }
@@ -826,6 +1160,29 @@
         "h": 3990
       }
     },
+    "pfp.email-signature.legal-wording-preview": {
+      "alt": "Preview in the email signature editor. The legal wording is its last line: a name beside its NMLS number, then a company beside its own.",
+      "shotAt": "2026-12-23T07:34:26.255Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5997,
+          "y": 0.0872,
+          "w": 0.3037,
+          "h": 0.4667
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.legal-wording-preview.desktop.4bb85595.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.legal-wording-preview.phone.3cd1a80e.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.email-signature.list-more": {
       "alt": "The Email Signature page with a signature's ⋯ open: Duplicate and Delete.",
       "shotAt": "2026-12-22T23:49:23.354Z",
@@ -849,6 +1206,52 @@
         "h": 2532
       }
     },
+    "pfp.email-signature.loan-officer-copy": {
+      "alt": "Add to Email for a loan officer's signature, with the Copy signature button and a Preview of their photo, phone number and legal line.",
+      "shotAt": "2026-12-23T07:41:55.592Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1007,
+          "y": 0.6192,
+          "w": 0.0913,
+          "h": 0.0352
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.loan-officer-copy.desktop.c8334e94.webp",
+        "w": 2880,
+        "h": 2500
+      },
+      "phone": {
+        "file": "pfp.email-signature.loan-officer-copy.phone.789defe7.webp",
+        "w": 1170,
+        "h": 6450
+      }
+    },
+    "pfp.email-signature.loan-officer-preview": {
+      "alt": "Preview of a loan officer's signature: their photo and phone number, then the legal line with their name and both NMLS numbers.",
+      "shotAt": "2026-12-23T07:41:38.240Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5997,
+          "y": 0.1244,
+          "w": 0.3037,
+          "h": 0.4667
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.loan-officer-preview.desktop.b19690ec.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.loan-officer-preview.phone.a4ab50c5.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.email-signature.loan-officers": {
       "alt": "Email Signature with Your loan officers: Jordan Ellery chosen, with New signature for their signatures and My signatures to go back to your own.",
       "shotAt": "2026-12-22T23:48:53.839Z",
@@ -868,6 +1271,29 @@
       },
       "phone": {
         "file": "pfp.email-signature.loan-officers.phone.251fad07.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.email-signature.loan-officers-new": {
+      "alt": "Email Signature with a loan officer chosen, and New signature under their name.",
+      "shotAt": "2026-12-23T07:36:39.993Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.0979,
+          "y": 0.5156,
+          "w": 0.1147,
+          "h": 0.0533
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.loan-officers-new.desktop.fe7415cb.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.loan-officers-new.phone.251fad07.webp",
         "w": 1170,
         "h": 2532
       }
@@ -929,6 +1355,29 @@
       },
       "phone": {
         "file": "pfp.email-signature.page.phone.64bf06ed.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.email-signature.preview": {
+      "alt": "Preview in the email signature editor: the signature as it looks in an email, with its rate line.",
+      "shotAt": "2026-12-23T07:33:49.856Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5838,
+          "y": 0.0706,
+          "w": 0.3357,
+          "h": 0.5617
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.preview.desktop.1b599bd4.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.preview.phone.be5cfa87.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1486,25 +1935,25 @@
     },
     "pfp.my-rates.team-choice": {
       "alt": "My Rates for a Check Your Rate Team owner. Lenders and pricing for your team offers Locked and Unlocked, above Your lenders.",
-      "shotAt": "2026-12-11T16:50:22.832Z",
+      "shotAt": "2026-12-23T07:36:12.025Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1611,
-          "y": 0.0552,
+          "y": 0.2517,
           "w": 0.6778,
-          "h": 0.9338
+          "h": 0.1862
         }
       ],
       "desktop": {
-        "file": "pfp.my-rates.team-choice.desktop.363326bf.webp",
+        "file": "pfp.my-rates.team-choice.desktop.23017672.webp",
         "w": 2880,
         "h": 2900
       },
       "phone": {
-        "file": "pfp.my-rates.team-choice.phone.04a7fede.webp",
+        "file": "pfp.my-rates.team-choice.phone.bb2502f8.webp",
         "w": 1170,
-        "h": 2532
+        "h": 3300
       }
     },
     "pfp.my-rates.team-lenders": {
@@ -1765,6 +2214,21 @@
         "h": 2532
       }
     },
+    "pfp.rate-widget.rates-page-rates": {
+      "alt": "Your main rates page, further down: Rates on this page, in order, then Save, Preview, Copy URL and Text it to me.",
+      "shotAt": "2026-12-23T07:44:35.263Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.rates-page-rates.desktop.f5b93047.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.rates-page-rates.phone.ff86b8c3.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.rate-widget.shareable-page": {
       "alt": "Shareable rates page open in the widget's Add to Website step: the page is on, with its Page address filled in.",
       "shotAt": "2026-12-22T13:13:06.005Z",
@@ -1776,6 +2240,21 @@
       },
       "phone": {
         "file": "pfp.rate-widget.shareable-page.phone.b8307cfe.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.shareable-page-share": {
+      "alt": "The end of Shareable rates page in the widget's Add to Website step, with Preview and Copy URL.",
+      "shotAt": "2026-12-23T07:50:19.635Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.shareable-page-share.desktop.77636326.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.shareable-page-share.phone.aab010d1.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1797,23 +2276,46 @@
     },
     "pfp.settings.billing-manage": {
       "alt": "The Billing tab, with Manage billing.",
-      "shotAt": "2026-12-11T16:59:36.239Z",
+      "shotAt": "2026-12-23T07:27:35.458Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.1785,
-          "y": 0.0696,
-          "w": 0.6431,
-          "h": 0.8848
+          "x": 0.7011,
+          "y": 0.3589,
+          "w": 0.1058,
+          "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.settings.billing-manage.desktop.e56c6325.webp",
+        "file": "pfp.settings.billing-manage.desktop.8f6ab03a.webp",
         "w": 2880,
-        "h": 2500
+        "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.billing-manage.phone.b613f23f.webp",
+        "file": "pfp.settings.billing-manage.phone.d89f66d5.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.settings.billing-tab": {
+      "alt": "Settings, with the Billing tab chosen in the row of tabs.",
+      "shotAt": "2026-12-23T07:27:25.158Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.7942,
+          "y": 0.2278,
+          "w": 0.0447,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "pfp.settings.billing-tab.desktop.4ace40f5.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.settings.billing-tab.phone.a6556085.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1852,6 +2354,29 @@
       },
       "phone": {
         "file": "pfp.settings.compliance.phone.c85a9044.webp",
+        "w": 1170,
+        "h": 6450
+      }
+    },
+    "pfp.settings.compliance-save": {
+      "alt": "The licensing page after one more state is ticked: the Save your licensing button, under the list of states, can be pressed now.",
+      "shotAt": "2026-12-23T07:31:15.226Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2674,
+          "y": 0.9273,
+          "w": 0.11,
+          "h": 0.0308
+        }
+      ],
+      "desktop": {
+        "file": "pfp.settings.compliance-save.desktop.b65231aa.webp",
+        "w": 2880,
+        "h": 2860
+      },
+      "phone": {
+        "file": "pfp.settings.compliance-save.phone.55b816ef.webp",
         "w": 1170,
         "h": 6450
       }
@@ -2188,6 +2713,29 @@
       },
       "phone": {
         "file": "pfp.setup.still-setting-up.phone.2c359cb9.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.upgrade.change-your-plan": {
+      "alt": "Change your plan, lower on the plans page, with the other plans you can move to.",
+      "shotAt": "2026-12-23T07:33:34.413Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1611,
+          "y": 0.089,
+          "w": 0.6778,
+          "h": 0.7111
+        }
+      ],
+      "desktop": {
+        "file": "pfp.upgrade.change-your-plan.desktop.34046f71.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.upgrade.change-your-plan.phone.2f98e89a.webp",
         "w": 1170,
         "h": 2532
       }

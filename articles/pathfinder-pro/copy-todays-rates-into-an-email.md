@@ -16,7 +16,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Today's rates, Copy as email table]
 shots:
   - id: pfp.account-menu.my-rates
-    standIn: true
   - id: pfp.my-rates.todays-rates
 video:
   src: copy-todays-rates-into-an-email.mp4

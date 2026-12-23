@@ -25,10 +25,8 @@ shots:
   - id: pfp.cyr.style-logo
   - id: pfp.cyr.style-colors
   - id: pfp.cyr.style-fonts
-    standIn: true
   - id: pfp.cyr.style-header-links
   - id: pfp.cyr.editor-preview
-    standIn: true
 video:
   src: change-how-your-check-your-rate-page-looks.mp4
   captions: change-how-your-check-your-rate-page-looks.vtt

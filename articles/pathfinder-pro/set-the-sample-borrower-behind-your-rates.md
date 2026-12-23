@@ -20,7 +20,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
   - id: pfp.account-menu.my-rates
-    standIn: true
   - id: pfp.my-rates.sample-borrower
 video:
   src: set-the-sample-borrower-behind-your-rates.mp4

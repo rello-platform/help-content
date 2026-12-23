@@ -22,7 +22,6 @@ shots:
   - id: pfp.my-rates.lenders
   - id: pfp.plan-ended
   - id: pfp.email-signature.preview
-    standIn: true
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid

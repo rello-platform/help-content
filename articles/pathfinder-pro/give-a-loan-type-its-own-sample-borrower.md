@@ -21,7 +21,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Custom Assumptions]
 shots:
   - id: pfp.account-menu.my-rates
-    standIn: true
   - id: pfp.my-rates.custom-assumptions
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.set-default

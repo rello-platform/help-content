@@ -24,7 +24,6 @@ path: [Upgrade, Switch to]
 shots:
   - id: pfp.upgrade.signature
   - id: pfp.upgrade.change-your-plan
-    standIn: true
   - id: pfp.upgrade.plan-preview
   - id: pfp.upgrade.plan-confirm
 video:

@@ -17,7 +17,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Lenders and pricing for your team]
 shots:
   - id: pfp.account-menu.my-rates
-    standIn: true
   - id: pfp.my-rates.team-choice
   - id: pfp.my-rates.team-lenders-member
 video:

@@ -19,7 +19,6 @@ path: [Your name, Email Signature, Edit, Banner]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.banner-step
-    standIn: true
   - id: pfp.email-signature.banner
 video:
   src: run-a-banner-for-a-few-days.mp4

@@ -19,7 +19,6 @@ shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.legal-wording
   - id: pfp.email-signature.legal-wording-preview
-    standIn: true
   - id: pfp.email-signature.copy-again
 video:
   src: change-the-legal-wording-on-your-signature.mp4

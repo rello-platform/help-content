@@ -28,7 +28,6 @@ shots:
   - id: pfp.setup.identity
   - id: pfp.settings.compliance
   - id: pfp.settings.compliance-save
-    standIn: true
 video:
   src: save-your-nmls-and-licensed-states.mp4
   captions: save-your-nmls-and-licensed-states.vtt

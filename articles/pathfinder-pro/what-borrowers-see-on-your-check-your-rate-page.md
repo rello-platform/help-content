@@ -28,7 +28,6 @@ quickAnswer: >-
 shots:
   - id: pfp.pipeline.quotes
   - id: pfp.cyr.pages-list-open-page
-    standIn: true
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - find-the-borrowers-who-priced-a-loan-on-your-page

@@ -20,7 +20,6 @@ quickAnswer: >-
 path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
   - id: pfp.account-menu.my-rates
-    standIn: true
   - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.request-lender
   - id: pfp.my-rates.lender-requests

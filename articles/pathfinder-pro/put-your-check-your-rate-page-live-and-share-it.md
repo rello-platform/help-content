@@ -19,7 +19,6 @@ path: [Your name, Check Your Rate, Go Live, Page on]
 shots:
   - id: pfp.cyr.pages-list
   - id: pfp.cyr.go-live-step
-    standIn: true
   - id: pfp.cyr.go-live-address
   - id: pfp.cyr.page-on
   - id: pfp.cyr.share-it

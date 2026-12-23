@@ -15,10 +15,8 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, + New page]
 shots:
   - id: pfp.account-menu.check-your-rate
-    standIn: true
   - id: pfp.cyr.page-more
   - id: pfp.cyr.editor-steps
-    standIn: true
   - id: pfp.cyr.page-address
   - id: pfp.cyr.page-on
 video:

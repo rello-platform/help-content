@@ -26,7 +26,6 @@ shots:
   - id: pfp.upgrade.cyr-confirm
   - id: pfp.upgrade.cyr-started
   - id: pfp.account-menu.check-your-rate
-    standIn: true
 video:
   src: start-a-check-your-rate-free-trial-on-signature-or-rates.mp4
   captions: start-a-check-your-rate-free-trial-on-signature-or-rates.vtt

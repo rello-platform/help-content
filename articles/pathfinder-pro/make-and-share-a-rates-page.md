@@ -22,10 +22,8 @@ shots:
   - id: pfp.rate-widget.list
   - id: pfp.rate-widget.rates-page
   - id: pfp.rate-widget.rates-page-rates
-    standIn: true
   - id: pfp.rate-widget.shareable-page
   - id: pfp.rate-widget.shareable-page-share
-    standIn: true
 video:
   src: make-and-share-a-rates-page.mp4
   captions: make-and-share-a-rates-page.vtt

@@ -26,7 +26,6 @@ quickAnswer: >-
 shots:
   - id: pfp.account-menu.cyr
   - id: pfp.account-menu.locked
-    standIn: true
   - id: pfp.upgrade.signature
 related:
   - get-started-with-signature

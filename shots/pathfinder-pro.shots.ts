@@ -267,7 +267,7 @@ export default {
       // Utah ticked, so Idaho is ticked here; Save isn't pressed, so nothing is written.
       steps: [{ click: "input[aria-label='License Idaho']" }, { waitFor: "button:has-text('Save your licensing'):enabled" }],
       alt: "The licensing page after one more state is ticked: the Save your licensing button, under the list of states, can be pressed now.",
-      markers: [{ kind: "box", target: "button:has-text('Save your licensing')" }],
+      markers: [{ kind: "box", target: "section[aria-labelledby='individual-section'] > div > button" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // As pfp.settings.compliance, which this page is.
@@ -511,8 +511,9 @@ export default {
       widths: ["desktop", "phone"],
       // The view stays tall enough for the whole section, so Your lenders is under the card in the picture.
       // R-59: the owner's lenders section is 1128 px at 1440 wide (a1-145), 1334 px with lenders on (a1-185); 1450 fits it
-      // with the runner's 80 px of headroom (1414) and 36 px to spare. The phone picture keeps 844 and scrolls to its top.
-      height: { desktop: 1450 },
+      // with the runner's 80 px of headroom (1414) and 36 px to spare.
+      // Prompt 446: 1100 on the phone, so Your lenders, which the description names, is in that picture too (the card ends at 843).
+      height: { desktop: 1450, phone: 1100 },
     },
     {
       // R-69 D, R-76: the public checkout with no query (every plan). It reads no session (PathfinderPro
@@ -1532,7 +1533,7 @@ export default {
         PREVIEW_RATE_LINE,
         { frame: "Your signature, as it will look in an email", scrollTo: { text: "Jordan Ellery, NMLS #9900203. Bear Lake Ridge Mortgage, NMLS #9950201. Equal Housing Opportunity." }, align: "end" },
       ],
-      alt: "Preview of a loan officer's signature: their name and phone, then the legal line with both NMLS numbers.",
+      alt: "Preview of a loan officer's signature: their photo and phone number, then the legal line with their name and both NMLS numbers.",
       markers: [{ kind: "box", target: "[data-testid='signature-preview']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -1552,8 +1553,8 @@ export default {
         PREVIEW_RATE_LINE,
         { frame: "Your signature, as it will look in an email", scrollTo: { text: "Jordan Ellery, NMLS #9900203. Bear Lake Ridge Mortgage, NMLS #9950201. Equal Housing Opportunity." }, align: "end" },
       ],
-      alt: "Add to Email for a loan officer's signature, with the Copy signature button and a Preview of their name, phone and legal line.",
-      markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
+      alt: "Add to Email for a loan officer's signature, with the Copy signature button and a Preview of their photo, phone number and legal line.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email'] button[aria-describedby$='-status']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
       // Not measured: tall enough, as read from the code, for the button and the whole Preview, which sits under it on a phone.
@@ -1803,9 +1804,13 @@ export default {
         { frame: "Rate widget designer", click: { role: "button", name: "Add to Website" } },
         { frame: "Rate widget designer", click: { text: "Shareable rates page" } },
         { frame: "Rate widget designer", waitFor: { text: "Page address" } },
+        // Prompt 446: the page's preview loads only once it has been in view. Not loaded, the runner waits on it until the designer
+        // reloads (about 40 s) and says "Open it again from there". So: the preview, a click on its plain heading, then the buttons.
+        { frame: "Rate widget designer", scrollTo: { text: "Page preview" } },
+        { frame: "Rate widget designer", click: { text: "Page preview" } },
         { frame: "Rate widget designer", scrollTo: { role: "button", name: "Copy URL" }, align: "end" },
       ],
-      alt: "The end of Shareable rates page in the widget's Add to Website step, with Preview, Copy URL and Text it to me.",
+      alt: "The end of Shareable rates page in the widget's Add to Website step, with Preview and Copy URL.",
       markers: [],
       // The page's own preview draws the demo's made-up rates, so they are covered as in pfp.rate-widget.list.
       mask: [".hsrw-rate", ".hsrw-pts", ".hsrw-tnum", "text=/[0-9]\\.[0-9]{3}%/", "[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],

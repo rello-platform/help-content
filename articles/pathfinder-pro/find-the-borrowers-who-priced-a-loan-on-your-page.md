@@ -24,7 +24,6 @@ quickAnswer: >-
 path: [Pipeline, Quotes]
 shots:
   - id: pfp.account-menu.pipeline
-    standIn: true
   - id: pfp.pipeline.quotes
 video:
   src: find-the-borrowers-who-priced-a-loan-on-your-page.mp4

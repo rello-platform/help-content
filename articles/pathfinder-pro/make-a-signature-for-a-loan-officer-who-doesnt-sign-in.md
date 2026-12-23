@@ -27,16 +27,12 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
   - id: pfp.settings.billing-tab
-    standIn: true
   - id: pfp.settings.people-no-login
   - id: pfp.settings.people-no-login-terms
   - id: pfp.email-signature.loan-officers
   - id: pfp.email-signature.loan-officers-new
-    standIn: true
   - id: pfp.email-signature.loan-officer-preview
-    standIn: true
   - id: pfp.email-signature.loan-officer-copy
-    standIn: true
 video:
   src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.mp4
   captions: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.vtt

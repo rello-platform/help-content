@@ -22,7 +22,6 @@ quickAnswer: >-
 path: [Your name, Settings & Billing, Billing, Manage billing]
 shots:
   - id: pfp.settings.billing-tab
-    standIn: true
   - id: pfp.settings.billing-manage
   - id: pfp.settings.billing
 video:

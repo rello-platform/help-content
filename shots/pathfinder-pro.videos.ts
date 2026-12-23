@@ -3692,7 +3692,7 @@ export default {
           persona: "signatureOfficers",
           path: "/dashboard/scenarios",
           mask: SETTINGS_MASKS,
-          maskFrames: [SIG_PREVIEW],
+          // No Preview here yet: this officer has no signature until step 6.
           writes: "local",
           actions: [
             { hold: 0.4, say: true },

@@ -575,30 +575,30 @@
     },
     "pfp.email-signature.add-to-email": {
       "alt": "The email signature editor on Add to Email, with the Copy signature button.",
-      "shotAt": "2026-12-22T22:51:13.102Z",
+      "shotAt": "2026-12-23T00:43:46.148Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
           "y": 0.5179,
           "w": 0.4463,
-          "h": 0.3949
+          "h": 0.4184
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.add-to-email.desktop.7cbb09a7.webp",
+        "file": "pfp.email-signature.add-to-email.desktop.4bb11691.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.add-to-email.phone.007b59de.webp",
+        "file": "pfp.email-signature.add-to-email.phone.0d6289b8.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.banner": {
       "alt": "The email signature editor on Banner: Banner wording, Banner color, Banner link and When it shows.",
-      "shotAt": "2026-12-22T22:50:56.470Z",
+      "shotAt": "2026-12-23T00:43:22.162Z",
       "markers": [
         {
           "kind": "box",
@@ -609,19 +609,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.banner.desktop.90103440.webp",
+        "file": "pfp.email-signature.banner.desktop.964f5230.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.banner.phone.027c2821.webp",
+        "file": "pfp.email-signature.banner.phone.8f6d7879.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.buttons": {
       "alt": "The email signature editor on Buttons, with Button 1 and Button 2.",
-      "shotAt": "2026-12-22T22:50:40.347Z",
+      "shotAt": "2026-12-23T00:43:00.098Z",
       "markers": [
         {
           "kind": "box",
@@ -632,58 +632,81 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.buttons.desktop.4928085d.webp",
+        "file": "pfp.email-signature.buttons.desktop.24d97dec.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.buttons.phone.a0f15b47.webp",
+        "file": "pfp.email-signature.buttons.phone.99dee29c.webp",
         "w": 1170,
         "h": 3360
       }
     },
     "pfp.email-signature.copy-again": {
       "alt": "The email signature editor on Add to Email for a signature you copied before: the button says Copy again.",
-      "shotAt": "2026-12-22T22:49:44.349Z",
+      "shotAt": "2026-12-23T00:41:31.150Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
           "y": 0.5179,
           "w": 0.4463,
-          "h": 0.3949
+          "h": 0.4184
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.copy-again.desktop.43547e66.webp",
+        "file": "pfp.email-signature.copy-again.desktop.2d366e05.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.copy-again.phone.d1fcfc89.webp",
+        "file": "pfp.email-signature.copy-again.phone.069fe465.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.email-signature.copy-line": {
+      "alt": "The Add to Email step with a change that hasn't saved. The line beside the Copy signature button says: Save your changes first, then copy.",
+      "shotAt": "2026-12-23T00:45:50.209Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1007,
+          "y": 0.5046,
+          "w": 0.4463,
+          "h": 0.4184
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.copy-line.desktop.9042c78e.webp",
+        "w": 2880,
+        "h": 1960
+      },
+      "phone": {
+        "file": "pfp.email-signature.copy-line.phone.6164cbd6.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.copy-panel": {
-      "alt": "The Add to Email step: the Copy signature button and the line under it.",
-      "shotAt": "2026-12-22T22:51:24.131Z",
+      "alt": "The Add to Email step, with the Copy signature button.",
+      "shotAt": "2026-12-23T00:43:58.677Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
           "y": 0.5179,
           "w": 0.4463,
-          "h": 0.3949
+          "h": 0.4184
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.copy-panel.desktop.7cbb09a7.webp",
+        "file": "pfp.email-signature.copy-panel.desktop.4bb11691.webp",
         "w": 2880,
         "h": 1960
       },
       "phone": {
-        "file": "pfp.email-signature.copy-panel.phone.007b59de.webp",
+        "file": "pfp.email-signature.copy-panel.phone.0d6289b8.webp",
         "w": 1170,
         "h": 2532
       }
@@ -713,7 +736,7 @@
     },
     "pfp.email-signature.design": {
       "alt": "The email signature editor on Design, with the design tiles 01 to 10.",
-      "shotAt": "2026-12-22T22:50:04.122Z",
+      "shotAt": "2026-12-23T00:41:54.256Z",
       "markers": [
         {
           "kind": "box",
@@ -724,7 +747,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.design.desktop.d6538508.webp",
+        "file": "pfp.email-signature.design.desktop.0c91318d.webp",
         "w": 2880,
         "h": 1800
       },
@@ -782,7 +805,7 @@
     },
     "pfp.email-signature.match-my-design": {
       "alt": "The Match my design card on the Design step, with its button and its price.",
-      "shotAt": "2026-12-22T22:50:14.421Z",
+      "shotAt": "2026-12-23T00:42:05.351Z",
       "markers": [
         {
           "kind": "box",
@@ -793,19 +816,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.match-my-design.desktop.00d71dc5.webp",
+        "file": "pfp.email-signature.match-my-design.desktop.8709f9df.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.match-my-design.phone.39ff7ef6.webp",
+        "file": "pfp.email-signature.match-my-design.phone.02ee0ab3.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.match-my-design-form": {
       "alt": "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
-      "shotAt": "2026-12-22T22:50:26.726Z",
+      "shotAt": "2026-12-23T00:42:19.169Z",
       "markers": [
         {
           "kind": "box",
@@ -816,12 +839,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.match-my-design-form.desktop.0ca44957.webp",
+        "file": "pfp.email-signature.match-my-design-form.desktop.14bcfca7.webp",
         "w": 2880,
         "h": 3400
       },
       "phone": {
-        "file": "pfp.email-signature.match-my-design-form.phone.bc19afd6.webp",
+        "file": "pfp.email-signature.match-my-design-form.phone.2ebe5532.webp",
         "w": 1170,
         "h": 6600
       }
@@ -843,46 +866,46 @@
     },
     "pfp.email-signature.rate-view": {
       "alt": "How the rate line shows on the Style step: Fade, Still row and Headline.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-23T00:42:50.183Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
-          "y": 0.6513,
+          "y": 0.6515,
           "w": 0.4463,
           "h": 0.1833
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.rate-view.desktop.17780fbf.webp",
+        "file": "pfp.email-signature.rate-view.desktop.fa50e097.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.rate-view.phone.9815c86e.webp",
+        "file": "pfp.email-signature.rate-view.phone.cc697121.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.style-colors": {
       "alt": "The Colors section on the Style step: Name and text, Buttons and links, Details and Divider.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-23T00:42:30.130Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
-          "y": 0.1369,
+          "y": 0.137,
           "w": 0.4463,
           "h": 0.1739
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.style-colors.desktop.17780fbf.webp",
+        "file": "pfp.email-signature.style-colors.desktop.fa50e097.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.style-colors.phone.49f2e7bf.webp",
+        "file": "pfp.email-signature.style-colors.phone.c4b5a847.webp",
         "w": 1170,
         "h": 2532
       }
@@ -912,30 +935,30 @@
     },
     "pfp.email-signature.style-loans": {
       "alt": "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-23T00:42:40.605Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
-          "y": 0.3441,
+          "y": 0.3443,
           "w": 0.4463,
           "h": 0.2739
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.style-loans.desktop.17780fbf.webp",
+        "file": "pfp.email-signature.style-loans.desktop.fa50e097.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.style-loans.phone.28d9ccb8.webp",
+        "file": "pfp.email-signature.style-loans.phone.5e123722.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.email-signature.top-card": {
       "alt": "The email signature editor's top card, with Signature name.",
-      "shotAt": "2026-12-22T22:49:53.768Z",
+      "shotAt": "2026-12-23T00:41:41.462Z",
       "markers": [
         {
           "kind": "box",
@@ -946,7 +969,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.top-card.desktop.9f2b70c8.webp",
+        "file": "pfp.email-signature.top-card.desktop.573d6d1c.webp",
         "w": 2880,
         "h": 1800
       },
@@ -957,26 +980,26 @@
       }
     },
     "pfp.email-signature.wording": {
-      "alt": "The email signature editor on Wording.",
-      "shotAt": "2026-12-22T22:49:23.605Z",
+      "alt": "The email signature editor on Wording, from Name at the top down to Legal wording.",
+      "shotAt": "2026-12-23T00:46:04.026Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.1007,
-          "y": 0.0442,
+          "y": 0.0181,
           "w": 0.4463,
           "h": 0.94
         }
       ],
       "desktop": {
-        "file": "pfp.email-signature.wording.desktop.26cdb2c1.webp",
+        "file": "pfp.email-signature.wording.desktop.8981678c.webp",
         "w": 2880,
         "h": 3600
       },
       "phone": {
-        "file": "pfp.email-signature.wording.phone.92f8a5aa.webp",
+        "file": "pfp.email-signature.wording.phone.9e11c001.webp",
         "w": 1170,
-        "h": 7980
+        "h": 8280
       }
     },
     "pfp.get-started.cyr": {
@@ -1050,7 +1073,7 @@
     },
     "pfp.get-started.signature": {
       "alt": "PathfinderPro's Get started page on the Signature plan. The Get set up card lists six steps, each with a circle that checks off by itself.",
-      "shotAt": "2026-12-11T17:03:54.295Z",
+      "shotAt": "2026-12-23T00:47:10.870Z",
       "markers": [
         {
           "kind": "box",
@@ -1061,7 +1084,7 @@
         }
       ],
       "desktop": {
-        "file": "pfp.get-started.signature.desktop.48940fcd.webp",
+        "file": "pfp.get-started.signature.desktop.835d99f1.webp",
         "w": 2880,
         "h": 1800
       },
@@ -1652,15 +1675,15 @@
     },
     "pfp.settings.compliance": {
       "alt": "The licensing page. A note at the top says credit pull is part of Full PathfinderPro, which comes with every plan, with a link to see the plans. Below it, Individual NMLS ID, the Licensed US states list and the Save your licensing button.",
-      "shotAt": "2026-12-22T22:27:40.374Z",
+      "shotAt": "2026-12-23T00:44:46.213Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.compliance.desktop.f21bd9e9.webp",
+        "file": "pfp.settings.compliance.desktop.d607f66c.webp",
         "w": 2880,
         "h": 2860
       },
       "phone": {
-        "file": "pfp.settings.compliance.phone.d4c7e52b.webp",
+        "file": "pfp.settings.compliance.phone.c85a9044.webp",
         "w": 1170,
         "h": 6450
       }

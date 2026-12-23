@@ -153,6 +153,19 @@ describe("prompt 401 (R-142): what changes under a picture throws it away, and t
     return n;
   };
   const js = (code: string) => (): Promise<unknown> => page.evaluate(code);
+  /** Does `what` once, at the moment the watch would start in this frame. */
+  const beforeWatch = (frame: Frame, what: string, where: Page | Frame = page): void => {
+    const evaluate = frame.evaluate.bind(frame);
+    const run = where.evaluate.bind(where) as (code: string) => Promise<unknown>;
+    let done = false;
+    frame.evaluate = (async (fn: unknown, arg: unknown) => {
+      if (String(fn).includes("new MutationObserver") && !done) {
+        done = true;
+        await run(what);
+      }
+      return evaluate(fn as () => unknown, arg as undefined);
+    }) as typeof frame.evaluate;
+  };
 
   for (const [what, during, then] of [
     ["a frame that came and went", ADD, `document.getElementById("new").remove()`],
@@ -171,23 +184,12 @@ describe("prompt 401 (R-142): what changes under a picture throws it away, and t
 
   // What leaves no added or removed node and no changed word behind: each has its own look after the picture.
   describe("after the covers went on and before the watch began", () => {
-    /** Does `what` once, at the moment the watch would start in this frame. */
-    const beforeWatch = (frame: Frame, what: string, where: Page | Frame = page): void => {
-      const evaluate = frame.evaluate.bind(frame);
-      const run = where.evaluate.bind(where) as (code: string) => Promise<unknown>;
-      let done = false;
-      frame.evaluate = (async (fn: unknown, arg: unknown) => {
-        if (String(fn).includes("new MutationObserver") && !done) {
-          done = true;
-          await run(what);
-        }
-        return evaluate(fn as () => unknown, arg as undefined);
-      }) as typeof frame.evaluate;
-    };
     test("a masked frame is loaded again", { timeout: 15_000 }, async () => {
       const frame = await previewFrame("6.250%");
       beforeWatch(frame, load(`f.srcdoc + " "`));
-      assert.equal(await take(js("0"), undefined, { frames: [frame] }), 2);
+      let tries = 0;
+      const pictures = await take(js("0"), undefined, { frames: [frame], ready: () => void (tries += 1) });
+      assert.deepEqual({ tries, pictures }, { tries: 2, pictures: 1 }); // HA-1590: seen before the picture, so none is taken
     });
     test("a figure comes in a frame nobody named and the page can't reach, and stays: refused by name", { timeout: 15_000 }, async () => {
       await page.setContent(`<iframe title="Quiet" sandbox="allow-scripts" srcdoc="<p>Hello</p>"></iframe>`);
@@ -292,7 +294,7 @@ describe("prompt 401 (R-142): what changes under a picture throws it away, and t
       ["https://frames.test/panel?rate=7.875%25#7.875", "https://frames.test/panel"],
     ] as const) {
       for (const [then, why] of [
-        ["0", `: an iframe with no title (${name}): it came or was loaded again; `],
+        ["0", `: an iframe with no title (${name}): it came or was loaded again; a frame came (empty)`],
         [`document.getElementById("new").remove()`, `a frame went (${name})`],
       ] as const) {
         await start();

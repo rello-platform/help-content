@@ -9,6 +9,9 @@
 # parcel/county-address.ts:217-258, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
 # .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
 # The upload screens belong to another app; its name is left out on purpose (brand check, prompt 333 A.5).
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -43,7 +46,7 @@ shortLink: upload-borrowers
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
 - Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home.
-- County and parcel number are the surest way to find a home's county value. Without them, we look for the full street address. So include the direction and street type (like 123 S Maple St), any unit number, and the ZIP. If that doesn't lead to one single home, we show no value. We never guess.
+- We have county values for homes in Utah and Florida, and in some Idaho counties. County and parcel number are the surest way to find a home's county value. Idaho homes need both. In Utah and Florida, we can also use the full street address. So include the direction and street type (like 123 S Maple St), any unit number, and the ZIP. If that doesn't lead to one single home, we show no value. We never guess.
 :::
 
 ## Steps

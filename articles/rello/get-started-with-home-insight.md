@@ -8,6 +8,9 @@
 # v2.63.0 SetupGuide.tsx (Take me there, Do this later, Done, next step, Minimize).
 # The list's address and county columns: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # Left out by R-121 point 9: the monthly-limit step.
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -44,7 +47,7 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's full street address and ZIP. Add the county and parcel number if you have them.
+- Have a list of your past borrowers as a .csv file, with each home's full street address and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
 - Keep your phone near you. We text it a code.
 :::
 

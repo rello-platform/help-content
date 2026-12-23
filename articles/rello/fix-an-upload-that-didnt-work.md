@@ -3,6 +3,9 @@
 # order it checks), components/ExecutionPlan.tsx:1015-1033 (the four headings), :1430-1436 (what was saved), :1210-1240 (Retry).
 # County value by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # .xlsx files are read as text (DISCOVERED), so this guide says .csv only. The upload screens belong to another app: no name.
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -53,7 +56,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. County and parcel number are the surest way to find a home's county value. Without them, we look for the full street address.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. County and parcel number are the surest way to find a home's county value. In Utah and Florida, we can also use the full street address. In Idaho, your file needs both the county and the parcel number.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

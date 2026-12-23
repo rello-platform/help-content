@@ -2,6 +2,9 @@
 # FACTS-RELLO-HELP-261222 HI.6 34. Short answers that point to the other guides: every sentence is one those guides already say.
 # The county lookup by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # Left out on purpose (prompt 340): prices, a sale date, a trial length, team accounts, the monthly email.
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: Common questions about Home Insight
 type: faq
 topic: get-set-up
@@ -39,11 +42,11 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-They can come from Utah county records, brought up to date with a home price index. We have county values for Utah homes only for now. See [[where-a-homes-value-comes-from]].
+They can come from county records, brought up to date with a home price index. We have county values for homes in Utah and Florida, and in some Idaho counties. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 
-The home may be outside Utah. Or we couldn't find it in the county's records from your file's parcel number or address. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah and Florida, we use your file's county and parcel number, or the address. In Idaho, your file needs both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
 ## How do I know who to call?
 

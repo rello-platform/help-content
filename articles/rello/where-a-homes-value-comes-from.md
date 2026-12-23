@@ -4,6 +4,9 @@
 # lib/property-facts/county-value.ts:5-19, :483-487 (one county record, Box Elder left out), lib/parcel/county-address.ts:217-258
 # and found-number.ts (by address when a file lacks county or number); Rello 6154c206 home-figures.ts:573-576 (the uploaded
 # value only when there is no county one). Prompt 340: never "nationwide" or "updated monthly".
+# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
+# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
+# 261223-1104Z (production read by that seat, not by this one).
 title: Where a home's value comes from
 type: explainer
 topic: homeowner-pages
@@ -14,8 +17,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  It can come from Utah county records, brought up to date with a home price index. A county value has a low, a high and a date.
-  It's an estimate, not an appraisal. We have county values for Utah homes only for now.
+  It can come from county records, brought up to date with a home price index. A county value has a low, a high and a date.
+  It's an estimate, not an appraisal. We have county values for homes in Utah and Florida, and in some Idaho counties.
 shots:
   - id: rallyroo.homeowner-page.value
 related:
@@ -27,7 +30,7 @@ shortLink: home-value
 
 ## How we work it out
 
-1. We find the home in the county's records by its county and parcel number, or by its full street address. The parcel number is the county's own number for the home.
+1. We find the home in the county's records by its county and parcel number. In Utah and Florida, we can also use its full street address. In Idaho, your file needs both the county and the parcel number. The parcel number is the county's own number for the home.
 2. We start with the market value in that record.
 3. We adjust it, because county values can sit below or above real sale prices.
 4. We bring it up to date with a home price index. An index tracks how home prices in an area go up and down.
@@ -48,8 +51,9 @@ It isn't an appraisal. No one visited the home, so the value doesn't know about 
 
 We have no county value when:
 
-- the home isn't in Utah
-- your file didn't have both the county and parcel number, and the address didn't lead to one single home
+- the home isn't in a place we have county values for
+- the home is in Idaho, and your file didn't have both the county and parcel number
+- the home is in Utah or Florida, your file didn't have both, and the address didn't lead to one single home
 - the county and parcel number don't lead to one single home
 - the county's record has no value we can use
 - the home is in Box Elder County

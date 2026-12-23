@@ -1348,16 +1348,17 @@ export default {
     // 361: Legal wording, the last part of the Wording step.
     // The Preview is a frame of its own, and the masks reach a frame only when a step names it. Its rate line is made up, and
     // is greyed all the same.
+    // Prompt 410: the Preview's box is shorter than the signature, so it is scrolled to its end, where the legal line is. Taken with --home-scout (R-143).
     {
       id: "pfp.email-signature.legal-wording",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording'] fieldset" }, { frame: "Your signature, as it will look in an email", waitFor: { text: "6.412% APR" } }],
-      alt: "The foot of the Wording step in the email signature editor. Legal wording has boxes for the words before, between and after your two NMLS numbers, with Swap the two NMLS pieces.",
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-wording']" }, { waitFor: "[data-help='email-signature-wording'] fieldset" }, { frame: "Your signature, as it will look in an email", waitFor: { text: "6.412% APR" } }, { click: "text=as it looks in an email" }, { frame: "Your signature, as it will look in an email", scrollTo: { text: "Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" }, { press: "End" }],
+      alt: "The foot of the Wording step in the email signature editor. Legal wording has boxes for the words before, between and after your two NMLS numbers, with Swap the two NMLS pieces. The Preview shows the line at its end.",
       markers: [{ kind: "box", target: "[data-help='email-signature-wording'] fieldset" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      height: { phone: 1220 },
+      height: { phone: 1330 },
     },
     // 361: Rate Checks in the Pipeline. Six made-up rate checks, all with 555-01xx numbers.
     {

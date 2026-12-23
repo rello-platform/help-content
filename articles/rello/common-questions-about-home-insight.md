@@ -1,5 +1,6 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 34. Short answers that point to the other guides: every sentence is one those guides already say.
+# The county lookup by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # Left out on purpose (prompt 340): prices, a sale date, a trial length, team accounts, the monthly email.
 title: Common questions about Home Insight
 type: faq
@@ -42,7 +43,7 @@ They can come from Utah county records, brought up to date with a home price ind
 
 ## Why is there no value on someone's page?
 
-The home may be outside Utah, or your file may have no parcel number for it. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+The home may be outside Utah. Or we couldn't find it in the county's records from your file's parcel number or address. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
 ## How do I know who to call?
 

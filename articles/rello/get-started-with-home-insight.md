@@ -6,6 +6,7 @@
 # components/team/brand-white-label/sections/brand-identity-section.tsx:277, :290 (Primary logo, Save changes),
 # components/leads/home-insight/HomeInsightLeadsTab.tsx:173 (Upload borrowers). The guide's own buttons: rello-ui
 # v2.63.0 SetupGuide.tsx (Take me there, Do this later, Done, next step, Minimize).
+# The list's address and county columns: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # Left out by R-121 point 9: the monthly-limit step.
 title: Get started with Home Insight
 type: getting-started
@@ -45,7 +46,7 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's county and parcel number.
+- Have a list of your past borrowers as a .csv file, with each home's full street address and ZIP. Add the county and parcel number if you have them.
 - Keep your phone near you. We text it a code.
 :::
 

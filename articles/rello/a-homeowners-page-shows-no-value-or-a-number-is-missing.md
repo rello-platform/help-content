@@ -2,8 +2,9 @@
 # FACTS-RELLO-HELP-261222 HI.6 7 and HI.5 "Why a value or number is missing" (the six causes, in that order). Checked at
 # Rello origin/main 9920c58fa: lib/home-insight/figures-allowed.ts:1-25 (no NMLS, no numbers), home-figures.ts:17-20
 # (the last known number stays when a read fails), dashboard-words.ts ("—", "can't check right now",
-# "Last known"); Property Engine 6003380e src/lib/property-facts/county-value.ts:1-20 (Utah, one clear county match, low,
-# high and date, by county + parcel number and never the address, Box Elder left out); The Home Scout 1faa1ddb
+# "Last known"); Property Engine 39fbeb4 src/lib/property-facts/county-value.ts:5-19, :483-487 (one clear county match, low, high and date,
+# Box Elder left out; a file's county and parcel number win, else the ones found by address), src/lib/parcel/found-number.ts
+# and county-address.ts (#253 f376117c: exactly one single home or none, only when a list is uploaded); The Home Scout 1faa1ddb
 # lib/homeowner-hub/figures-words.ts ("Loan info not correct?", its fields, "Last checked", "Value as of").
 title: A homeowner's page shows no value, or a number is missing
 type: troubleshooting
@@ -16,7 +17,8 @@ lastChecked: "2026-12-22"
 checkedAt: "9920c58f"
 quickAnswer: >-
   Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. We have county values for
-  Utah homes only for now, and we find them by county and parcel number. When we can't find one, we leave it out instead of guessing.
+  Utah homes only for now. We find them by county and parcel number, or by the full street address. When we can't find one, we
+  leave it out instead of guessing.
 path: [Leads, Home Insight]
 shots:
   - id: rallyroo.leads.home-insight-numbers
@@ -38,8 +40,8 @@ A homeowner's page has no home value, or no {{term:equity}}, balance or rate. On
 
 1. Your NMLS number isn't saved. Then every page leaves out the value, equity, balance and rate.
 2. The home isn't in Utah. We have county values for Utah homes only for now.
-3. The home is in Utah, but we don't have its county or its parcel number.
-4. We have both, but no county value we trust for the home.
+3. The home is in Utah. Your file didn't have both the county and parcel number, and the address didn't lead to one single home.
+4. We found the home, but no county value we trust for it.
 5. Your file had no loan details for them.
 6. We couldn't read the number this time.
 
@@ -59,7 +61,9 @@ Open the homeowner in **Leads**, then open the **Contact** tab. Read the city an
 :::
 
 :::step{title="Check the parcel number"}
-We match each home to one county record by its county and its parcel number. The parcel number is the county's own number for the home. If your file had no county or no parcel number, we usually can't find the home's county value. In Box Elder County, we leave out the county value for now.
+We match each home to one county record by its county and parcel number. The parcel number is the county's own number for the home. These are the surest way. When your file has both, we use them. If it didn't have both, we look for the full street address and ZIP. When we can't be sure which home it is, we show no value instead of guessing.
+
+We look when you upload a list. For a home that was already in your list, upload it again to have us look. In Box Elder County, we leave out the county value for now.
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}
@@ -76,5 +80,6 @@ We couldn't read the number this time. Look again later.
 - A home's value can come from county records, with an {{term:as-of date}}. It may also show a low and a high.
 - When we don't have the loan balance, we can't show the equity.
 - Don't add a home value to your file. We use county records for it.
-- For your next upload, include the county and parcel number, and the loan amount, interest rate, closing date and loan term. See [[upload-your-past-borrowers]].
+- For your next upload, include the county and parcel number. Or at least include the full street address with direction, street type, unit and ZIP.
+- Include the loan amount, interest rate, closing date and loan term too. See [[upload-your-past-borrowers]].
 :::

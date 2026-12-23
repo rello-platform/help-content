@@ -5,7 +5,8 @@
 # file rules and every refusal), ExecutionPlan.tsx:923 and :1282-1286 (Execute N actions, Back to Rallyroo),
 # lib/execution-plan.ts (the rows; email rows start unticked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
 # is ticked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
-# The value is read by county + parcel number, never the address (Property Engine 6003380e county-value.ts:6-7, :171); an
+# The value is read by county + parcel number, else by the full address (Property Engine 39fbeb4 county-value.ts:483-487,
+# parcel/county-address.ts:217-258, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
 # .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
 # The upload screens belong to another app; its name is left out on purpose (brand check, prompt 333 A.5).
 title: Upload your past borrowers
@@ -41,7 +42,8 @@ shortLink: upload-borrowers
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
-- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home. If any of these is missing, we usually can't find the home's county value.
+- Put in the full address, the county and the parcel number for each home. Write the state as two letters, like UT. The parcel number is the county's own number for the home.
+- County and parcel number are the surest way to find a home's county value. Without them, we look for the full street address. So include the direction and street type (like 123 S Maple St), any unit number, and the ZIP. If that doesn't lead to one single home, we show no value. We never guess.
 :::
 
 ## Steps

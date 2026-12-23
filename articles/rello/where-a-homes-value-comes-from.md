@@ -1,7 +1,9 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 32. Checked at Property Engine 6003380e: lib/valuation/county-indexed.ts:6-8 (the county's market
-# value, the Tax Commission ratio, the FHFA index move, the date, the range), lib/property-facts/county-value.ts:4-15 (one county
-# record, Box Elder left out, the uploaded value shown only when there is none). Prompt 340: never "nationwide" or "updated monthly".
+# value, the Tax Commission ratio, the FHFA index move, the date, the range), Property Engine 39fbeb4
+# lib/property-facts/county-value.ts:5-19, :483-487 (one county record, Box Elder left out), lib/parcel/county-address.ts:217-258
+# and found-number.ts (by address when a file lacks county or number); Rello 6154c206 home-figures.ts:573-576 (the uploaded
+# value only when there is no county one). Prompt 340: never "nationwide" or "updated monthly".
 title: Where a home's value comes from
 type: explainer
 topic: homeowner-pages
@@ -25,7 +27,7 @@ shortLink: home-value
 
 ## How we work it out
 
-1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home.
+1. We find the home in the county's records by its county and parcel number, or by its full street address. The parcel number is the county's own number for the home.
 2. We start with the market value in that record.
 3. We adjust it, because county values can sit below or above real sale prices.
 4. We bring it up to date with a home price index. An index tracks how home prices in an area go up and down.
@@ -47,8 +49,8 @@ It isn't an appraisal. No one visited the home, so the value doesn't know about 
 We have no county value when:
 
 - the home isn't in Utah
-- we don't have its county or its parcel number
-- the county and parcel number don't lead to one record
+- your file didn't have both the county and parcel number, and the address didn't lead to one single home
+- the county and parcel number don't lead to one single home
 - the county's record has no value we can use
 - the home is in Box Elder County
 

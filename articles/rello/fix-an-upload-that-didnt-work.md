@@ -1,6 +1,7 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.5 and HI.6 35. Checked at Harvest Home 376b12bd: components/CsvUploadZone.tsx:199-250 (every message, in the
 # order it checks), components/ExecutionPlan.tsx:1015-1033 (the four headings), :1430-1436 (what was saved), :1210-1240 (Retry).
+# County value by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
 # .xlsx files are read as text (DISCOVERED), so this guide says .csv only. The upload screens belong to another app: no name.
 title: Fix an upload that didn't work
 type: troubleshooting
@@ -52,7 +53,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. County and parcel number are the surest way to find a home's county value. Without them, we look for the full street address.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

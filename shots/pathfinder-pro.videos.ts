@@ -16,7 +16,9 @@
 import type { HelpVideoList } from "../scripts/record-core.js";
 import { EXTRA_PRICE } from "./pathfinder-pro.shots.js";
 
-const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"];
+/** Prompt 410: nearly every video opens on Home, whose cards show the newest quote's date and time and the two rates with no data-help-mask. */
+const HOME_FIGURES = ["[data-home-newest] time", "[data-home-rate] dd"];
+const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", ...HOME_FIGURES];
 const HS = "https://localhost:3004";
 const IDENTITY = "Licensing and logo editor";
 /** Sent by PathfinderPro on every page by itself; neither draws anything. Aborted outside a writes scene. */

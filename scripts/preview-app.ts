@@ -2,7 +2,7 @@
  * The preview's pages (P-8), shared by the server render (scripts/preview-render.ts) and the browser
  * (scripts/preview-client.ts) so the page the server sends and the page React hydrates are the same tree.
  *
- * Every help surface is the published rello-ui component (`@rello-platform/ui/client`, pinned in package.json), fed
+ * Every help surface is the published rello-ui component (`@rello-platform/ui/help`, pinned in package.json), fed
  * the built bundle exactly as an app feeds it: HelpCenterHome (M1), HelpArticle variant="page" (M2), and HelpTab (M3)
  * in a 380 px frame with `articlesForPath` for the route. Whatever an app would do on a press (open the composer,
  * record feedback, go to a screen) is shown as a line in the preview's status bar instead: nothing is sent anywhere.
@@ -10,7 +10,8 @@
  * Plain `createElement`, no JSX: scripts/ is typechecked without a JSX setting.
  */
 import { createElement as h, useCallback, useMemo, useState, type ReactNode } from "react";
-import { HelpArticle, HelpCenterHome, HelpTab, type HelpBubbleTabApi } from "@rello-platform/ui/client";
+import type { HelpBubbleTabApi } from "@rello-platform/ui/client";
+import { HelpArticle, HelpCenterHome, HelpTab } from "@rello-platform/ui/help";
 import { articlesForPath } from "../src/routes.js";
 import type { HelpArticle as HelpArticleData, HelpBundle, HelpGoTo, HelpSearchHit } from "../src/types.js";
 import { PHONE_HEIGHT, PHONE_WIDTH, TAB_WIDTH, type PreviewPageData } from "./preview-page.js";

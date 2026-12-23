@@ -3321,6 +3321,8 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
+            // Prompt 410: the Preview's box is shorter than the signature, so it is scrolled to its end, where the new legal line is.
+            { frame: SIG_PREVIEW, scrollTo: { text: "Rates change daily. Megan Whitaker, NMLS #9900201. Canyon Ridge Home Loans, NMLS #9950201. Equal Housing Opportunity." }, align: "end" },
             { point: "[data-testid='signature-preview']", say: true, poster: true },
             { hold: 1, say: true },
             { hold: 1, say: true },

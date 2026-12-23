@@ -1,15 +1,15 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.740
+00:00:01.300 --> 00:00:04.340
 1. Open My Rates
 
 2
-00:00:04.740 --> 00:00:08.920
+00:00:04.340 --> 00:00:09.220
 Click your name in the top right corner.
 
 3
-00:00:08.920 --> 00:00:15.000
+00:00:09.220 --> 00:00:15.000
 In the menu, choose My Rates.
 
 4
@@ -21,93 +21,93 @@ In the menu, choose My Rates.
 Scroll down to Custom Assumptions, below your sample borrower.
 
 6
-00:00:27.300 --> 00:00:30.890
+00:00:27.300 --> 00:00:30.490
 3. Pick the loan type
 
 7
-00:00:30.890 --> 00:00:38.040
+00:00:30.490 --> 00:00:38.340
 Pick the kind of loan: press its tab, or on a phone choose it from the list.
 
 8
-00:00:38.040 --> 00:00:42.000
+00:00:38.340 --> 00:00:43.000
 Then find the loan type.
 
 9
-00:00:43.300 --> 00:00:47.580
+00:00:44.300 --> 00:00:48.180
 4. Open its assumptions
 
 10
-00:00:47.580 --> 00:00:52.090
+00:00:48.180 --> 00:00:53.390
 Press Assumptions for this rate on that loan type.
 
 11
-00:00:52.090 --> 00:00:58.170
+00:00:53.390 --> 00:00:59.470
 To start from your default borrower, press Set to Default.
 
 12
-00:00:58.170 --> 00:01:04.000
+00:00:59.470 --> 00:01:05.000
 That saves it for this loan type right away.
 
 13
-00:01:05.300 --> 00:01:09.650
+00:01:06.300 --> 00:01:09.820
 5. Fill it in and save
 
 14
-00:01:09.650 --> 00:01:18.880
+00:01:09.820 --> 00:01:19.460
 Fill in every box to fit this loan's usual borrower.
 
 15
-00:01:18.880 --> 00:01:22.560
+00:01:19.460 --> 00:01:24.700
 Only DTI (Debt-to-Income) can stay blank.
 
 16
-00:01:22.560 --> 00:01:27.070
+00:01:24.700 --> 00:01:29.210
 If another box is blank, this borrower isn't used.
 
 17
-00:01:27.070 --> 00:01:35.000
+00:01:29.210 --> 00:01:37.000
 Then press Save.
 
 18
-00:01:36.300 --> 00:01:40.180
+00:01:38.300 --> 00:01:42.180
 6. Open Set Default
 
 19
-00:01:40.180 --> 00:01:43.860
+00:01:42.180 --> 00:01:45.860
 In Custom Assumptions, press Set Default.
 
 20
-00:01:43.860 --> 00:01:52.000
+00:01:45.860 --> 00:01:54.000
 Once a default is saved, it reads Default set · Set Default.
 
 21
-00:01:53.300 --> 00:01:56.490
+00:01:55.300 --> 00:01:58.490
 7. Match all to it
 
 22
-00:01:56.490 --> 00:02:00.920
+00:01:58.490 --> 00:02:02.920
 Press Match all to Default.
 
 23
-00:02:00.920 --> 00:02:05.920
+00:02:02.920 --> 00:02:07.920
 A warning names any loan types your default doesn't fit.
 
 24
-00:02:05.920 --> 00:02:09.000
+00:02:07.920 --> 00:02:11.000
 Those are skipped.
 
 25
-00:02:10.300 --> 00:02:13.340
+00:02:12.300 --> 00:02:15.340
 8. Confirm
 
 26
-00:02:13.340 --> 00:02:17.620
+00:02:15.340 --> 00:02:19.620
 Press Proceed.
 
 27
-00:02:17.620 --> 00:02:22.620
+00:02:19.620 --> 00:02:24.620
 Your default is copied to every loan type it fits.
 
 28
-00:02:22.620 --> 00:02:29.000
+00:02:24.620 --> 00:02:31.000
 If one of them already had its own values, they are overwritten.

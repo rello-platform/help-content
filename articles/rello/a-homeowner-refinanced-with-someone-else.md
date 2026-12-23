@@ -15,7 +15,7 @@ quickAnswer: >-
   They told us so on their page. Don't pitch them a new loan. Check in and see how they're doing. They're still your client,
   and they still have their page.
 shots:
-  - id: rallyroo.today.why-these-five
+  - id: rallyroo.today.refinanced-tag
 related:
   - when-a-homeowner-says-their-loan-info-is-wrong
   - see-whos-looking-and-what-to-do-next
@@ -32,7 +32,7 @@ On their page, the homeowner pressed **Loan info not correct?** and ticked **I r
 - In **Page activity**, it says **Updated their loan: “refinanced elsewhere”**.
 - On **Today**, they may have the tag **refinanced elsewhere**.
 
-::figure{image="rallyroo.today.why-these-five"}
+::figure{image="rallyroo.today.refinanced-tag"}
 
 ## What to say when you call
 

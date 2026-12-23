@@ -52,6 +52,29 @@ export default {
       height: { phone: 1282 }, // down to the end of the first person's row, above the bar at the foot
     },
     {
+      id: "rallyroo.today.person",
+      persona: "owner",
+      path: "/today",
+      steps: [{ waitFor: "role=link[name='Open lead Priya Lindqvist'] >> visible=true >> nth=0" }],
+      alt: "Today in Rallyroo. The first person's name is a link, and the line under it says why they are on the list.",
+      // no mark: the name is a link, found by its own label
+      markers: [{ kind: "box", target: "role=link[name=\"Open lead Priya Lindqvist\"]" }],
+      mask: [],
+      widths: BOTH,
+      height: { phone: 1282 }, // as in rallyroo.today.why-these-five: down to the end of the first person's row
+    },
+    {
+      id: "rallyroo.today.refinanced-tag",
+      persona: "owner",
+      path: "/today",
+      steps: [{ waitFor: "[data-home-insight-reason='REFINANCED_ELSEWHERE']:visible" }],
+      alt: "Today in Rallyroo. One person has a tag by the name that says refinanced elsewhere, and a line under it that says what to do.",
+      markers: [{ kind: "box", target: "[data-home-insight-reason='REFINANCED_ELSEWHERE']" }],
+      mask: [],
+      widths: BOTH,
+      height: { desktop: 942 }, // down to the end of the third person's row, where the line says what to do
+    },
+    {
       id: "rallyroo.leads.home-insight",
       persona: "owner",
       path: HOME_INSIGHT,
@@ -63,6 +86,35 @@ export default {
       ],
       mask: [],
       widths: BOTH,
+    },
+    {
+      id: "rallyroo.leads.home-insight-numbers",
+      persona: "owner",
+      path: HOME_INSIGHT,
+      // Prompt 426, desktop only: these are columns of the table, and a phone draws a card for each person instead.
+      steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
+      alt: "The list of homeowners on the Home Insight tab, with the Value, Equity and Rate columns marked.",
+      markers: [
+        { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(3)" },
+        { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(4)" },
+        { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(5)" },
+      ],
+      mask: [],
+      widths: ["desktop"],
+    },
+    {
+      id: "rallyroo.leads.home-insight-status",
+      persona: "owner",
+      path: HOME_INSIGHT,
+      // Prompt 426, desktop only: these are columns of the table, and a phone draws a card for each person instead.
+      steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
+      alt: "The list of homeowners on the Home Insight tab, with the Last opened and Status columns marked.",
+      markers: [
+        { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(6)" },
+        { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(7)" },
+      ],
+      mask: [],
+      widths: ["desktop"],
     },
     {
       id: "rallyroo.leads.agents-clients",
@@ -125,6 +177,17 @@ export default {
       steps: [],
       alt: "The Availability tab, with the Add window button and the scheduling settings.",
       markers: [{ kind: "box", target: "button[aria-label='Add availability window']" }],
+      mask: [],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.availability.tab",
+      persona: "partway",
+      path: "/settings/communication/availability",
+      // Prompt 426: the tab is pressed so that its own row scrolls it into view on a phone.
+      steps: [{ click: "role=tab[name='Availability']" }, { waitFor: "button[aria-label='Add availability window']" }],
+      alt: "The tabs at the top of the page, with Availability chosen.",
+      markers: [{ kind: "box", target: "role=tab[name=\"Availability\"]" }],
       mask: [],
       widths: BOTH,
     },
@@ -295,12 +358,33 @@ export default {
       height: { desktop: 960, phone: 1240 },
     },
     {
+      id: "rallyroo.profile.business-tab",
+      persona: "owner",
+      path: "/settings/my-profile/profile?tab=business",
+      // Prompt 426: the tab is pressed so that its own row scrolls it into view on a phone.
+      steps: [{ click: "[data-guide='tab:profile-business']" }, { waitFor: "[data-guide='section:profile-licensing']" }],
+      alt: "My Profile, with the Business tab chosen.",
+      markers: [{ kind: "box", target: "[data-guide='tab:profile-business']" }],
+      mask: [],
+      widths: BOTH,
+    },
+    {
       id: "rallyroo.brand.logo-empty",
       persona: "partway",
       path: "/team-settings/brand-tenant/brand",
       steps: [{ waitFor: "text=Upload primary logo" }],
       alt: "Brand Identity with no logo yet, and Upload primary logo under Primary logo.",
       markers: [{ kind: "box", target: "[data-guide='section:brand-logo'] label:has(input[accept*='image/webp'])" }],
+      mask: [],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.brand.tab",
+      persona: "partway",
+      path: "/team-settings/brand-tenant/brand",
+      steps: [{ waitFor: "text=Upload primary logo" }],
+      alt: "Team Settings, with the Brand & White-Label tab chosen and Brand Identity under it.",
+      markers: [{ kind: "box", target: "role=tab[name=\"Brand & White-Label\"]" }],
       mask: [],
       widths: BOTH,
     },
@@ -335,6 +419,20 @@ export default {
       widths: BOTH,
     },
     {
+      id: "rallyroo.team.realtor-prospects-search",
+      persona: "owner",
+      path: "/team?tab=realtor-prospects",
+      steps: [{ click: "[data-guide='section:realtor-prospects-list'] >> role=tab[name='Converted']" }, { waitFor: "text=Tess Arrowood >> visible=true >> nth=0" }],
+      alt: "Realtor Prospects with Converted pressed, a box to search by name or email, and the agent you sponsor.",
+      // no mark: the search box, and the agent's row, which is the link
+      markers: [
+        { kind: "box", target: "[data-guide='section:realtor-prospects-list'] input[placeholder='Search by name or email']" },
+        { kind: "box", target: "[data-guide='section:realtor-prospects-list'] a[aria-label='View Tess Arrowood']" },
+      ],
+      mask: ["[role='row'] > [role='cell']:nth-child(6)"],
+      widths: BOTH,
+    },
+    {
       id: "rallyroo.realtor-prospect.new",
       persona: "owner",
       path: "/realtor-prospects/new",
@@ -345,17 +443,18 @@ export default {
         { fill: "#licenseNumber", value: "0000108-SA00" },
         { select: "#licenseState", value: "UT" },
       ],
-      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
+      alt: "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in, and the Create realtor prospect button at the end.",
       markers: [
         { kind: "box", target: "div:has(> label[for='firstName'])" },
         { kind: "box", target: "div:has(> label[for='lastName'])" },
         { kind: "box", target: "div:has(> label[for='email'])" },
         { kind: "box", target: "div:has(> label[for='licenseNumber'])" },
         { kind: "box", target: "div:has(> label[for='licenseState'])" },
+        { kind: "box", target: "main form button[type='submit']" },
       ],
       mask: [],
       widths: BOTH,
-      // Not down to Create realtor prospect: at any ordinary height the app's own build note above it is in the frame.
+      height: { desktop: 2115, phone: 2333 }, // down to Create realtor prospect; on a phone, above the bar at the foot
     },
     {
       id: "rallyroo.realtor-prospect.sponsor",
@@ -426,6 +525,18 @@ export default {
       mask: [],
       // Desktop only: on a phone the app's own box runs past the screen and Execute with it (Harvest Home, filed 2026-11-30).
       // Fixed there: both widths here, and the line about a computer comes out of the two upload guides.
+      widths: ["desktop"],
+    },
+    {
+      id: "rallyroo.upload.plan-rows",
+      persona: "owner",
+      path: "/apps/harvest-home/dashboard?resume=chelpdemouploadplan000001",
+      // Desktop only, as rallyroo.upload.plan is.
+      steps: [{ waitFor: "text=/^Execute \\d+ actions?$/" }],
+      alt: "The Execution Plan for a list of 30 people. Its four rows are marked, each with a tick, and one shows a cost.",
+      // no mark: the box that holds the rows is the one whose fourth child is a row
+      markers: [{ kind: "box", target: "[role='dialog'] div:has(> :nth-child(4) [data-testid^='action-target-'])" }],
+      mask: [],
       widths: ["desktop"],
     },
     {

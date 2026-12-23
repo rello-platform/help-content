@@ -106,6 +106,29 @@
         "h": 2880
       }
     },
+    "rallyroo.availability.tab": {
+      "alt": "The tabs at the top of the page, with Availability chosen.",
+      "shotAt": "2026-12-23T06:34:39.027Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.4645,
+          "y": 0.3275,
+          "w": 0.0563,
+          "h": 0.0511
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.availability.tab.desktop.95f019c5.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.availability.tab.phone.248caca1.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.booking-links.checklist": {
       "alt": "The list at the top of Booking Links that shows what the booking page still needs.",
       "shotAt": "2026-12-23T00:17:56.961Z",
@@ -201,6 +224,29 @@
       },
       "phone": {
         "file": "rallyroo.brand.logo-empty.phone.5f658c63.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.brand.tab": {
+      "alt": "Team Settings, with the Brand & White-Label tab chosen and Brand Identity under it.",
+      "shotAt": "2026-12-23T06:34:55.409Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.0861,
+          "y": 0.3383,
+          "w": 0.1028,
+          "h": 0.053
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.brand.tab.desktop.52e6688b.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.brand.tab.phone.5f658c63.webp",
         "w": 1170,
         "h": 2532
       }
@@ -491,6 +537,63 @@
         "h": 2532
       }
     },
+    "rallyroo.leads.home-insight-numbers": {
+      "alt": "The list of homeowners on the Home Insight tab, with the Value, Equity and Rate columns marked.",
+      "shotAt": "2026-12-23T06:34:27.656Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.268,
+          "y": 0.6066,
+          "w": 0.1154,
+          "h": 0.0447
+        },
+        {
+          "kind": "box",
+          "x": 0.3834,
+          "y": 0.6066,
+          "w": 0.0616,
+          "h": 0.0447
+        },
+        {
+          "kind": "box",
+          "x": 0.445,
+          "y": 0.6066,
+          "w": 0.0464,
+          "h": 0.0447
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.home-insight-numbers.desktop.be125941.webp",
+        "w": 2880,
+        "h": 1800
+      }
+    },
+    "rallyroo.leads.home-insight-status": {
+      "alt": "The list of homeowners on the Home Insight tab, with the Last opened and Status columns marked.",
+      "shotAt": "2026-12-23T06:34:31.644Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.4914,
+          "y": 0.6066,
+          "w": 0.0892,
+          "h": 0.0447
+        },
+        {
+          "kind": "box",
+          "x": 0.5806,
+          "y": 0.6066,
+          "w": 0.1365,
+          "h": 0.0447
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.home-insight-status.desktop.be125941.webp",
+        "w": 2880,
+        "h": 1800
+      }
+    },
     "rallyroo.leads.page-activity": {
       "alt": "Page activity on the Home Insight tab, a list of what homeowners did and when.",
       "shotAt": "2026-12-23T00:40:55.650Z",
@@ -632,6 +735,29 @@
         "h": 3720
       }
     },
+    "rallyroo.profile.business-tab": {
+      "alt": "My Profile, with the Business tab chosen.",
+      "shotAt": "2026-12-23T06:34:46.755Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2546,
+          "y": 0.4053,
+          "w": 0.0813,
+          "h": 0.0467
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.profile.business-tab.desktop.7cdd6bf1.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.profile.business-tab.phone.3755c8c0.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.profile.phone-check": {
       "alt": "The Profile tab, with Save at the top of the card, a saved mobile number in Phone and Send code under it.",
       "shotAt": "2026-12-22T13:48:16.361Z",
@@ -739,54 +865,61 @@
       }
     },
     "rallyroo.realtor-prospect.new": {
-      "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in.",
-      "shotAt": "2026-12-23T00:15:58.516Z",
+      "alt": "The new realtor prospect form with a made-up agent's name, email, license number and license state filled in, and the Create realtor prospect button at the end.",
+      "shotAt": "2026-12-23T06:55:02.582Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.3049,
-          "y": 0.3061,
+          "y": 0.1318,
           "w": 0.4431,
-          "h": 0.0786
+          "h": 0.0319
         },
         {
           "kind": "box",
           "x": 0.3049,
-          "y": 0.3944,
+          "y": 0.1694,
           "w": 0.4431,
-          "h": 0.0787
+          "h": 0.0319
         },
         {
           "kind": "box",
           "x": 0.3049,
-          "y": 0.4828,
+          "y": 0.207,
           "w": 0.4431,
-          "h": 0.1
+          "h": 0.0416
         },
         {
           "kind": "box",
           "x": 0.3049,
-          "y": 0.7561,
+          "y": 0.3232,
           "w": 0.4431,
-          "h": 0.0784
+          "h": 0.0319
         },
         {
           "kind": "box",
           "x": 0.3049,
-          "y": 0.8439,
+          "y": 0.3608,
           "w": 0.4431,
-          "h": 0.0789
+          "h": 0.0319
+        },
+        {
+          "kind": "box",
+          "x": 0.6294,
+          "y": 0.9678,
+          "w": 0.1303,
+          "h": 0.0208
         }
       ],
       "desktop": {
-        "file": "rallyroo.realtor-prospect.new.desktop.be7179f8.webp",
+        "file": "rallyroo.realtor-prospect.new.desktop.3d2da2a8.webp",
         "w": 2880,
-        "h": 1800
+        "h": 4230
       },
       "phone": {
-        "file": "rallyroo.realtor-prospect.new.phone.705a5694.webp",
+        "file": "rallyroo.realtor-prospect.new.phone.5ff5bbc5.webp",
         "w": 1170,
-        "h": 2532
+        "h": 6999
       }
     },
     "rallyroo.realtor-prospect.sponsor": {
@@ -854,6 +987,82 @@
       },
       "phone": {
         "file": "rallyroo.team.realtor-prospects-converted.phone.6d8aec63.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.team.realtor-prospects-search": {
+      "alt": "Realtor Prospects with Converted pressed, a box to search by name or email, and the agent you sponsor.",
+      "shotAt": "2026-12-23T06:55:17.778Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2866,
+          "y": 0.4511,
+          "w": 0.1667,
+          "h": 0.04
+        },
+        {
+          "kind": "box",
+          "x": 0.1243,
+          "y": 0.5799,
+          "w": 0.8042,
+          "h": 0.0622
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.team.realtor-prospects-search.desktop.b130dc4c.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.team.realtor-prospects-search.phone.6d8aec63.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.today.person": {
+      "alt": "Today in Rallyroo. The first person's name is a link, and the line under it says why they are on the list.",
+      "shotAt": "2026-12-23T06:34:13.835Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1299,
+          "y": 0.6558,
+          "w": 0.0794,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.today.person.desktop.2f8a8ab9.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.today.person.phone.ed237818.webp",
+        "w": 1170,
+        "h": 3846
+      }
+    },
+    "rallyroo.today.refinanced-tag": {
+      "alt": "Today in Rallyroo. One person has a tag by the name that says refinanced elsewhere, and a line under it that says what to do.",
+      "shotAt": "2026-12-23T06:55:11.293Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2655,
+          "y": 0.8872,
+          "w": 0.0972,
+          "h": 0.0212
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.today.refinanced-tag.desktop.a05f0a30.webp",
+        "w": 2880,
+        "h": 1884
+      },
+      "phone": {
+        "file": "rallyroo.today.refinanced-tag.phone.b49beee4.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1045,6 +1254,24 @@
       ],
       "desktop": {
         "file": "rallyroo.upload.plan.desktop.d8084ace.webp",
+        "w": 2880,
+        "h": 1800
+      }
+    },
+    "rallyroo.upload.plan-rows": {
+      "alt": "The Execution Plan for a list of 30 people. Its four rows are marked, each with a tick, and one shows a cost.",
+      "shotAt": "2026-12-23T06:35:26.260Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2813,
+          "y": 0.2775,
+          "w": 0.4375,
+          "h": 0.6089
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.upload.plan-rows.desktop.d8084ace.webp",
         "w": 2880,
         "h": 1800
       }

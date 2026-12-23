@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (prompt 388: nine new Rallyroo views)
+
+- Nine new Rallyroo pictures, each under the step it shows, and the new realtor prospect form down to its Create button.
+- An outline that gives up room above or below, because another is close, gets 5.5 guide pixels at its sides instead of 3.5.
+  Its round corner lay on the first letter of a label (HA-1770). It moves outlines in seven older pictures, one of them
+  PathfinderPro's (`pfp.pipeline.quotes`); none covers more than it did, and no picture is retaken for it.
+
 ## Unreleased (prompt 365: outlines clear of the words, and no picture that is never shown)
 
 - The build draws every box outline 3.5 guide pixels outside what it marks, kept inside the picture; two that would touch

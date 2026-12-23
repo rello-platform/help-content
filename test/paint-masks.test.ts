@@ -359,8 +359,9 @@ function act(what, where) {
       const steps = Array.from({ length: 1 + Math.floor(next() * 6) }, () => {
         const where = one(["page", "Named", "Quiet"] as const);
         // A shot's own mask names nothing in a frame it doesn't name, so only a data-help-mask figure goes there.
-        const what = one(["rate", where === "Quiet" ? "rate" : "figure", "remove figure", "remove figure", "hide figure", "hide figure", "remove box", "6.125%", "Your page"] as const);
-        return { when: one(["ready", "gap", "before", "after", "wait"] as const), what, where, ms: Math.floor(next() * 60) };
+        const what = one(["rate", "rate", where === "Quiet" ? "rate" : "figure", where === "Quiet" ? "rate" : "figure", "remove figure", "remove figure", "hide figure", "remove box", "6.125%", "Your page"] as const);
+        // Mostly at the picture itself: what comes sooner is covered, or (HA-1590) seen before there is a picture.
+        return { when: one(["ready", "gap", "before", "before", "before", "after", "after", "wait"] as const), what, where, ms: Math.floor(next() * 60) };
       });
       const busy = 1 + Math.floor(next() * 3); // how many pictures it goes on under
       await page.setContent(PAGE);

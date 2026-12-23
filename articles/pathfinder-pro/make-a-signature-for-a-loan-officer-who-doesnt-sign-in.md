@@ -30,7 +30,6 @@ shots:
   - id: pfp.settings.people-no-login
   - id: pfp.settings.people-no-login-terms
   - id: pfp.email-signature.loan-officers
-  - id: pfp.email-signature.add-to-email
 video: coming-soon
 related:
   - create-and-design-your-email-signature
@@ -84,7 +83,7 @@ Look at **Preview** and do every check here, even if the signature looks right.
 When everything is right, look at **Preview** once more.
 :::
 
-:::step{title="Copy it and send it" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Copy it and send it" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Is everything right? On **Add to Email**, press **Copy signature**. Wait until it says **Copied. Paste it into your mail app's signature settings.** If it says your browser didn't allow copying, the signature is selected for you. Press Ctrl+C, or Cmd+C on a Mac, and don't wait for **Copied**. It goes in their mail app, not yours. Paste it into an email to them, check that it's the right signature, and send it. If it says an NMLS number is missing, nothing was copied. Stop and contact us, as in the step before. If it says something else, see [[my-signature-wont-copy]].
 :::
 

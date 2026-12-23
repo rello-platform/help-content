@@ -3948,10 +3948,11 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { frame: IDENTITY, click: { role: "button", name: "See the wording for Utah" }, say: true },
-            // HA-1801: the words open below the edge of the screen, so they are brought up before the captions that say to read them.
-            { frame: IDENTITY, scrollTo: { text: "As it will print with your details as typed. A part in [brackets] has no value yet." }, align: "end" },
-            { hold: 1, say: true },
+            // HA-1801: the words open below the edge of the screen, so they are brought up to the middle, with the pointer just under
+            // them, before the captions that say to read them.
+            { frame: IDENTITY, scrollTo: { role: "checkbox", name: "Utah" } },
             { frame: IDENTITY, point: { text: "As it will print with your details as typed. A part in [brackets] has no value yet." }, say: true },
+            { hold: 1, say: true },
             { hold: 1, say: true },
             { hold: 1 },
           ],

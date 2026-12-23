@@ -45,10 +45,10 @@ video:
       startSeconds: 47
     - id: add-a-card-if-asked
       title: "Add a card if asked"
-      startSeconds: 73
+      startSeconds: 72
     - id: set-up-your-page
       title: "Set up your page"
-      startSeconds: 95
+      startSeconds: 93
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

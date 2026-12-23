@@ -712,7 +712,7 @@
       }
     },
     "pfp.email-signature.copy-line": {
-      "alt": "The Add to Email step with a change that hasn't saved. The line beside the Copy signature button says: Save your changes first, then copy.",
+      "alt": "The Add to Email step with a change that hasn't saved. The line beside or under the Copy signature button says: Save your changes first, then copy.",
       "shotAt": "2026-12-23T00:45:50.209Z",
       "markers": [
         {

@@ -72,7 +72,7 @@ async function still(path: string, m: Moment | null = null, mask: string[] = [])
   const { start, taken } = launch(m);
   const lines: string[] = [];
   const run = await runShoot({ root, list: list(path, mask), launch: start, log: (l) => lines.push(l), now: () => new Date("2026-12-22T06:00:00Z") });
-  return { code: run.code, why: run.failed[0]?.reason ?? "", taken: taken.count, said: lines.join("\n") };
+  return { code: run.code, why: run.failed[0]?.reason ?? "", taken: taken.count, said: lines.join("\n"), aborted: run.aborted };
 }
 const article = { slug: SLUG, type: "how-to", body: [{ t: "steps", items: [{ title: "Look", body: [{ t: "p", c: [{ t: "text", v: "Look at the page." }] }] }] }] } as unknown as HelpArticle;
 async function video(path: string, m: Moment | null = null, over: Partial<HelpVideoScene> = {}) {
@@ -81,7 +81,7 @@ async function video(path: string, m: Moment | null = null, over: Partial<HelpVi
   const scene: HelpVideoScene = { step: 1, persona: "officer", path, mask: [], actions: [{ hold: 0.2, say: true, poster: true }], ...over };
   const run = await runRecord({ root, work: root, list: { ...list(path, []), shots: [] }, videos: { app: "fixture", videos: [{ article: SLUG, scenes: [scene] }] }, article: SLUG, bundle: { articles: [article] } as unknown as HelpBundle, launch: start, log: (l) => lines.push(l) });
   const dir = join(root, SLUG, "scene-1");
-  return { code: run.code, why: run.failed[0]?.reason ?? "", taken: taken.count, frames: existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => readFileSync(join(dir, f))) : null, said: lines.join("\n") };
+  return { code: run.code, why: run.failed[0]?.reason ?? "", taken: taken.count, frames: existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => readFileSync(join(dir, f))) : null, said: lines.join("\n"), aborted: run.aborted };
 }
 /** Every file of the picture folder, by name. */
 const kept = (): Record<string, string> => {
@@ -154,23 +154,95 @@ describe("a page that changes under the first two pictures: the third is kept", 
   }
 });
 
+let eyes: Browser;
+let codec: Codec;
+before(async () => {
+  eyes = await chromium.launch();
+  codec = await Codec.open(eyes);
+});
+after(async () => {
+  await eyes.close();
+});
+/** How many pixels are a figure's magenta (`teal`: the label's beside it). A figure is solid magenta until it is covered. */
+const open = ({ rgba }: { rgba: Buffer }, teal = false): number => {
+  let n = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    const [r, g, b] = [rgba[i] ?? 0, rgba[i + 1] ?? 0, rgba[i + 2] ?? 0];
+    if (teal ? r < 60 && g > 110 && b > 100 && b < 190 : r > 200 && g < 90 && b > 200) n += 1;
+  }
+  return n;
+};
+/** The one picture the last still wrote. */
+const picture = (): Buffer => {
+  const all = Object.entries(kept()).filter(([f]) => f.endsWith(".webp"));
+  assert.equal(all.length, 1);
+  return Buffer.from(all[0]?.[1] ?? "", "base64");
+};
+
+describe("HA-1710 (R-148): a mark inside a drawing", () => {
+  /** What each runner saves of the page: the picture's bytes and its pixels. */
+  const saved = async (query: string, mask: string[] = []) => {
+    rmSync(join(root, "images"), { recursive: true, force: true });
+    const [s, v] = [await still(`/drawing?${query}`, null, mask), await video(`/drawing?${query}`, null, { mask })];
+    assert.deepEqual([s.code, v.code, v.frames?.length], [0, 0, 1], s.said + v.said);
+    const [webp, png] = [picture(), v.frames?.[0] as Buffer];
+    return [{ what: "the still", bytes: webp, ...(await codec.decode(webp)) }, { what: "the frame", bytes: png, ...(await codec.encode(png)) }];
+  };
+  for (const [what, query, mask] of [
+    ["a marked label", "mark=text", []],
+    ["a marked label that comes after the covers", "mark=text&gap", []],
+    ["a marked part of a label", "mark=part", []],
+    ["a label in a marked group", "mark=group", []],
+    ["a label that says it is visible, in a marked group", "mark=shown", []],
+    ["a label the shot's own mask names", "mark=id", ["#rate"]],
+  ] as const) {
+    test(`${what}: nothing of it shows, two rates save the same file, and the label beside it stays where it was`, async () => {
+      const [one, two, bare] = [await saved(query, [...mask]), await saved(`${query}&v=2`, [...mask]), await saved("mark=none")];
+      assert.deepEqual(one.map((p) => [p.what, open(p)]), [["the still", 0], ["the frame", 0]], "the rate shows");
+      for (const [i, p] of one.entries()) {
+        assert.ok(p.bytes.equals(two[i]?.bytes as Buffer), `${p.what}: two rates make two files`);
+        assert.ok(open(p, true) > 200 && Math.abs(open(p, true) - open(bare[i] as typeof p, true)) < 20, `${p.what}: the label beside it moved or went`);
+      }
+    });
+  }
+  test("control: a rate nobody marked shows, and two rates save two files", async () => {
+    const [one, two] = [await saved("mark=none"), await saved("mark=none&v=2")];
+    for (const [i, p] of one.entries()) {
+      assert.ok(open(p) > 500, `${p.what} shows no rate`);
+      assert.ok(!p.bytes.equals(two[i]?.bytes as Buffer));
+    }
+  });
+  test("a mark that can't be hidden: both runners refuse, name it, and save nothing", async () => {
+    const [s, v] = [await still("/drawing?mark=stubborn"), await video("/drawing?mark=stubborn")];
+    for (const run of [s, v]) {
+      assert.equal(run.code, 1, run.said);
+      assert.match(run.why, /the page: a marked <text> inside a drawing \(SVG\) can't be hidden/);
+      assert.doesNotMatch(run.said, /7\.875/);
+      assert.equal(run.taken, 0);
+    }
+    assert.deepEqual([kept(), v.frames], [{}, null]);
+  });
+});
+
+test("HA-1711: what the runner stops is printed and listed without its query, in both runners, and is still stopped", async (t) => {
+  const errors = t.mock.method(console, "error", () => {});
+  const [s, v] = [await still("/asks"), await video("/asks")];
+  const failed = errors.mock.calls.map((c) => c.arguments.join(" "));
+  assert.equal(failed.filter((l) => l.startsWith(`[shoot] routing GET http://127.0.0.1:${fixture.port}/bounce/drop for `)).length, 2, failed.join("\n"));
+  assert.doesNotMatch(failed.join("\n"), /7\.875/);
+  const at = `http://127.0.0.1:${fixture.port}/bounce`;
+  for (const run of [s, v]) {
+    assert.equal(run.code, 0, run.said);
+    assert.doesNotMatch(run.said, /7\.875|rate=/);
+    for (const line of ["ABORTED GET http://192.0.2.1/panel (", "ABORTED GET http://192.0.2.1/after (", `ABORTED GET ${at}/round (`, "ABORTED GET http://[ ("]) assert.ok(run.said.includes(line), `${line} is not in ${run.said}`);
+    assert.deepEqual([...run.aborted].sort(), ["GET http://192.0.2.1/after", "GET http://192.0.2.1/panel", "GET http://[", `GET ${at}/round`].sort());
+  }
+  assert.match(v.said, /RECORDED step 1 .*aborted 4 \(.*GET http:\/\/192\.0\.2\.1\/panel[,)]/);
+  assert.doesNotMatch(readFileSync(join(root, SLUG, "scene-1/scene.json"), "utf8"), /7\.875/);
+});
+
 describe("HA-1590: what comes after the covers are on and before the watch is never open in what is kept", () => {
   const MASK = [".rate:not([hidden])"];
-  let browser: Browser;
-  let codec: Codec;
-  before(async () => {
-    browser = await chromium.launch();
-    codec = await Codec.open(browser);
-  });
-  after(async () => {
-    await browser.close();
-  });
-  /** The figure on /gap is solid magenta until it is covered. */
-  const open = ({ rgba }: { rgba: Buffer }): number => {
-    let n = 0;
-    for (let i = 0; i < rgba.length; i += 4) if ((rgba[i] ?? 0) > 200 && (rgba[i + 1] ?? 255) < 90 && (rgba[i + 2] ?? 0) > 200) n += 1;
-    return n;
-  };
   const HIDES: Moment = { before: "0", after: 'document.querySelector(".rate").hidden = true' };
   for (const [what, path, m] of [
     ["gapHide: a figure comes, and is hidden once the picture is taken", "/gap", HIDES],
@@ -180,9 +252,7 @@ describe("HA-1590: what comes after the covers are on and before the watch is ne
     test(`a still: ${what}`, async () => {
       const run = await still(path, m, MASK);
       assert.equal(run.code, 0, run.said);
-      const pictures = Object.entries(kept()).filter(([f]) => f.endsWith(".webp"));
-      assert.equal(pictures.length, 1);
-      for (const [f, b64] of pictures) assert.equal(open(await codec.decode(Buffer.from(b64, "base64"))), 0, `${f} shows the figure`);
+      assert.equal(open(await codec.decode(picture())), 0, "the picture shows the figure");
       assert.equal(run.taken, 1, "a picture was taken with the figure open");
     });
     test(`a scene one frame long: ${what}`, async () => {
@@ -195,8 +265,7 @@ describe("HA-1590: what comes after the covers are on and before the watch is ne
   }
   test("control: the figure shows when nothing masks it", async () => {
     assert.equal((await still("/gap")).code, 0);
-    const [picture] = Object.entries(kept()).filter(([f]) => f.endsWith(".webp")).map(([, b64]) => Buffer.from(b64, "base64"));
-    assert.ok(picture && open(await codec.decode(picture)) > 500);
+    assert.ok(open(await codec.decode(picture())) > 500);
   });
 });
 

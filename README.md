@@ -82,11 +82,12 @@ production or on a timer. Commit what it writes as a normal pull request.
 - **Writes can't leave the browser.** Every request that isn't a GET is aborted and printed as `ABORTED …`, and every
   WebSocket is closed unconnected and printed as `ABORTED WEBSOCKET …` (a still picture needs none; a dev server's
   reload socket is refused too). In a video the socket is left open but joined to nothing, and printed the same way: a
-  dev server's page reloads itself after 12 refused ones.
+  dev server's page reloads itself after 12 refused ones. An address in an `ABORTED` line, and in a video's `scene.json`,
+  comes without its query and what follows a `#`: they can hold a figure.
 - **Only the app the probe checked.** A request to any other origin (scheme, host and port) is aborted and printed,
   through every hop of a redirect chain: the runner walks the chain itself and checks each `Location` before it is
   requested. A hop to another origin, a loop or more than 10 redirects aborts the request and prints one
-  `ABORTED GET <hop> … a redirect chain from <url> …` line. A navigation still ends on the chain's real final URL (the
+  `ABORTED GET <hop> … a redirect chain from <address> …` line. A navigation still ends on the chain's real final URL (the
   browser re-follows the hops the runner already checked); any other request gets the checked final answer.
   `data:`, `blob:` and `about:` stay in the page. After each navigation and step the page must still be on that origin, or the shot fails and its old
   files stay.
@@ -108,7 +109,8 @@ production or on a timer. Commit what it writes as a normal pull request.
   `mask` is painted as a flat box in the `--neutral-200` token colour (fallback `#E5E7EB`). It is painted by the page,
   in the element's own place in the stacking order, so a menu that opens over a masked value stays in the picture.
   A masked canvas, picture, video, frame, SVG or form control is filled the same colour by an SVG filter, so its own
-  painted content can't change the picture either.
+  painted content can't change the picture either. A masked part of a drawing (a label inside an SVG) is hidden whole instead,
+  and nothing moves; when the page keeps it visible all the same, no picture is taken and the shot fails and names it (R-148).
 - **Only a page that stands still is kept** (prompt 401, R-142). From the moment the masks are on until a look after the picture,
   any node added or removed and any words changed, in the page or in any frame, throw the picture away; so does a frame that
   comes, goes or is loaded again, and any figure left open. A figure already open just before the picture costs the try too, and

@@ -345,9 +345,12 @@ export function strayQuotes(article: { body: HelpBlock[] }, section?: string): {
 export const readingMs = (text: string): number => Math.max(2200, 700 + text.split(/\s+/).filter(Boolean).length * 330);
 
 /** What a caption asks of the reader's hands. "Check", "Wait" and "Look" are left out: they are about what a press did. */
-const HANDS = "open|click|press|choose|pick|tick|untick|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|go to|change|drag";
-/** The verb opens the caption (after its "3. "), or follows "then", "and" or a comma. "When you press it" is not an order. */
-const TELLS = new RegExp(`(?:^(?:\\d+\\. )?|\\b(?:then|and) |, )(?:${HANDS})\\b`, "i");
+const HANDS = "open|click|press|choose|pick|tick|untick|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|give|go to|change|drag";
+/**
+ * The verb opens the caption (after its "3. "), or follows "then", "and", "so you can" (HA-1800) or a comma. "When you press
+ * it" and "You can't change it" are not orders.
+ */
+const TELLS = new RegExp(`(?:^(?:\\d+\\. )?|\\b(?:then|and|so you can) |, )(?:${HANDS})\\b`, "i");
 /** HA-1461: whether a caption tells the reader to do something, so it has to be up before that is done. */
 export const tellsToAct = (caption: string): boolean => TELLS.test(caption);
 

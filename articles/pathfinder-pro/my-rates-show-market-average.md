@@ -21,6 +21,7 @@ quickAnswer: >-
 path: [Your name, My Rates, Today's rates]
 shots:
   - id: pfp.my-rates.lenders
+  - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.team-lenders
@@ -52,7 +53,7 @@ These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and 
 Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, check each lender says **On**. If none does, see [[my-lender-wont-turn-on]].
 :::
 
-:::step{title="Turn on more lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Turn on more lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
 Add more lenders and turn them on, so more lenders compete for that loan type. See [[turn-on-your-lenders-and-set-how-youre-paid]]. Is the lender you want missing from the list? See [[ask-us-to-add-a-lender]].
 :::
 

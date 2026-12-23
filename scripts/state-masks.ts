@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
 
 const STATES: readonly [form: string, find: RegExp][] = [
   [":not(", /:not\(/i],
@@ -22,12 +23,16 @@ export function stateIn(mask: string): string | null {
 
 export interface MaskIssue {
   file: string;
-  line: number;
+  /** Null when no one place in the file is sure to have written it (HA-1712). */
+  line: number | null;
   path: string;
   message: string;
 }
+/** The values that tell one shot or scene from the others, outermost first: `id`, or `article` and `step`. */
+type Within = readonly (readonly [key: string, value: string | number])[];
 interface Masked {
   at: string;
+  within: Within;
   mask: readonly string[];
 }
 
@@ -36,9 +41,38 @@ function masksOf(list: unknown): Masked[] {
   const { shots, videos } = (list ?? {}) as { shots?: { id: string; mask: string[] }[]; videos?: { article: string; scenes: { step: number; mask: string[] }[] }[] };
   if (!Array.isArray(shots) && !Array.isArray(videos)) throw new Error("its default export has no shots and no videos");
   return [
-    ...(shots ?? []).map((s) => ({ at: `${s.id} mask`, mask: s.mask })),
-    ...(videos ?? []).flatMap((v) => v.scenes.map((s) => ({ at: `${v.article} step ${s.step} mask`, mask: s.mask }))),
+    ...(shots ?? []).map((s) => ({ at: `${s.id} mask`, within: [["id", s.id]] as Within, mask: s.mask })),
+    ...(videos ?? []).flatMap((v) => v.scenes.map((s) => ({ at: `${v.article} step ${s.step} mask`, within: [["article", v.article], ["step", s.step]] as Within, mask: s.mask }))),
   ];
+}
+
+const textOf = (n: ts.Node): string | null => (ts.isStringLiteralLike(n) || ts.isNumericLiteral(n) ? n.text : null);
+
+/** Every node inside `node` that `is` wants. */
+function all<T extends ts.Node>(node: ts.Node, is: (n: ts.Node) => n is T): T[] {
+  const found: T[] = [];
+  const walk = (n: ts.Node): void => {
+    if (is(n)) found.push(n);
+    ts.forEachChild(n, walk);
+  };
+  walk(node);
+  return found;
+}
+
+/**
+ * HA-1712: the line that writes the mask: in the shot or scene itself or, when it isn't there, the one place in the file that
+ * writes it (a constant several share). Null when it is put together in code or could be in more than one place.
+ */
+function lineOf(file: ts.SourceFile, selector: string, within: Within): number | null {
+  let own: ts.Node | undefined = file;
+  for (const [key, value] of within) {
+    own = own && all(own, ts.isObjectLiteralExpression).find((o) => o.properties.some((p) => ts.isPropertyAssignment(p) && p.name.getText(file) === key && textOf(p.initializer) === String(value)));
+  }
+  const writes = (n: ts.Node): n is ts.StringLiteralLike => ts.isStringLiteralLike(n) && n.text === selector;
+  const mask = own && all(own, ts.isPropertyAssignment).find((p) => p.name.getText(file) === "mask");
+  const everywhere = all(file, writes);
+  const at = (mask && all(mask, writes)[0]) ?? (everywhere.length === 1 ? everywhere[0] : undefined);
+  return at ? file.getLineAndCharacterOfPosition(at.getStart(file)).line + 1 : null;
 }
 
 /** Reads the app's lists (`shots/<app>.shots.ts`, `<app>.<other app>.shots.ts`, `<app>.videos.ts`). A list that can't be read is an issue. */
@@ -50,14 +84,13 @@ export async function checkMasks(root: string, app: string): Promise<{ lists: nu
   for (const name of files) {
     const file = `shots/${name}`;
     try {
-      const lines = readFileSync(join(dir, name), "utf8").split("\n");
+      const source = ts.createSourceFile(name, readFileSync(join(dir, name), "utf8"), ts.ScriptTarget.Latest, true);
       const { default: list } = (await import(pathToFileURL(join(dir, name)).href)) as { default?: unknown };
-      for (const { at, mask } of masksOf(list)) {
+      for (const { at, within, mask } of masksOf(list)) {
         for (const selector of mask) {
           masks += 1;
           const form = stateIn(selector);
-          // The line that writes the selector, which can be a constant several shots share.
-          if (form !== null) issues.push({ file, line: Math.max(1, lines.findIndex((l) => l.includes(selector)) + 1), path: at, message: `the mask ${JSON.stringify(selector)} names a state (${JSON.stringify(form)}): name the thing itself, so it stays covered whatever its state (R-145)` });
+          if (form !== null) issues.push({ file, line: lineOf(source, selector, within), path: at, message: `the mask ${JSON.stringify(selector)} names a state (${JSON.stringify(form)}): name the thing itself, so it stays covered whatever its state (R-145)` });
         }
       }
     } catch (err) {

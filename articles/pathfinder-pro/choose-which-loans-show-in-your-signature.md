@@ -21,6 +21,7 @@ path: [Your name, Email Signature, Edit, Style, Loans in the rate line]
 shots:
   - id: pfp.email-signature.page
   - id: pfp.email-signature.style-loans
+  - id: pfp.email-signature.rate-view
 video:
   src: choose-which-loans-show-in-your-signature.mp4
   captions: choose-which-loans-show-in-your-signature.vtt
@@ -66,7 +67,7 @@ Open **Loan 1** and choose a loan. Loan 1 can't be empty, so your rate line alwa
 Open **Loan 2**, **Loan 3** and **Loan 4** and choose a loan in each. Leave one at **—** to show nothing there. A loan you picked in one box isn't offered in the others.
 :::
 
-:::step{title="Choose how the rate line shows" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Choose how the rate line shows" shot="pfp.email-signature.rate-view" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Under **How the rate line shows**, press **Fade**, **Still row** or **Headline**. The **Preview** changes as you press.
 :::
 

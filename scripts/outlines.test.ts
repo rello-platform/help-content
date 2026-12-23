@@ -209,7 +209,9 @@ describe("every guide in both apps", () => {
         measured.forEach((m, i) => {
           if (m.kind !== "box" || (m.w ?? 0) > 0.98) return;
           boxes++;
-          assert.ok((image.markers[i]?.w ?? 0) > (m.w ?? 0), `${image.id} outline ${i} is where it was measured`);
+          // Wider or taller: one between two that touch it (three columns of a table) has room only above and below.
+          const drawn = image.markers[i];
+          assert.ok((drawn?.w ?? 0) > (m.w ?? 0) || (drawn?.h ?? 0) > (m.h ?? 0), `${image.id} outline ${i} is where it was measured`);
         });
       }
     }

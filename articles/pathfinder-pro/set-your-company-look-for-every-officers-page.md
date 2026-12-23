@@ -21,11 +21,21 @@ video:
   captions: set-your-company-look-for-every-officers-page.vtt
   poster: set-your-company-look-for-every-officers-page.webp
   chapters:
-    - { id: open-billing, title: "Open Billing", startSeconds: 0 }
-    - { id: find-company-look, title: "Find Company look", startSeconds: 18 }
-    - { id: set-your-logo, title: "Set your logo", startSeconds: 28 }
-    - { id: set-colors-and-fonts, title: "Set colors and fonts", startSeconds: 49 }
-    - { id: save-it, title: "Save it", startSeconds: 76 }
+    - id: open-billing
+      title: "Open Billing"
+      startSeconds: 0
+    - id: find-company-look
+      title: "Find Company look"
+      startSeconds: 18
+    - id: set-your-logo
+      title: "Set your logo"
+      startSeconds: 28
+    - id: set-colors-and-fonts
+      title: "Set colors and fonts"
+      startSeconds: 49
+    - id: save-it
+      title: "Save it"
+      startSeconds: 76
 related:
   - change-how-your-check-your-rate-page-looks
   - get-started-with-check-your-rate-team

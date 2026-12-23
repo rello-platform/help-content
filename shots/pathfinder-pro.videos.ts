@@ -81,7 +81,7 @@ const RATES_PAGE_MASKS = [...WIDGET_MASKS, "[data-home-rate] dd", "[data-share-r
  * Prompt 387 (reply-to-a-rate-check): every date and time is a <time>, and Pipeline opens on In-Flight, whose figures are masked as in
  * QUOTES_MASKS. The rate checks' own table is left out of that rule: it holds loan amounts and the Open buttons, and no rate.
  */
-const RATE_CHECK_MASKS = [...MASKS, "time", "[data-home-rate] dd", "table:not([data-testid='rate-check-table']) td.text-right"];
+const RATE_CHECK_MASKS = [...MASKS, "time", "[data-home-rate] dd", "#pipeline-panel-in_flight td.text-right"];
 
 export default {
   app: "pathfinder-pro",

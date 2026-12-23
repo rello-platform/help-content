@@ -103,7 +103,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -115,7 +115,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // The company NMLS is already the seed's 9950201: typing a change to it is sent up to Rello, which a local run
             // can't reach, so it is pointed at, not retyped (BLOCKER in a1-284: PathfinderPro's Rello double).
@@ -198,7 +198,8 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/email-signature']" },
             { click: "[data-help='email-signature'] button:has-text('New signature')" },
-            { click: "[data-help='email-signature-tab-style']", say: true },
+            { point: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-style']" },
             { click: "[data-help='email-signature-tab-buttons']" },
             { click: "[data-help='email-signature-tab-wording']" },
             { click: "[data-help='email-signature-tab-banner']" },
@@ -230,7 +231,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -242,7 +243,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -288,7 +289,8 @@ export default {
             { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
             { scrollTo: "[data-help='my-rates-set-default-open']" },
-            { click: "[data-help='my-rates-set-default-open']", say: true },
+            { point: "[data-help='my-rates-set-default-open']", say: true },
+            { click: "[data-help='my-rates-set-default-open']" },
             { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
@@ -366,13 +368,15 @@ export default {
           persona: "rates",
           path: "/dashboard/setup",
           mask: MASKS,
+          maskFrames: [SIG_PREVIEW],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/email-signature']" },
             { click: "[data-help='email-signature'] button:has-text('New signature')" },
-            { click: "[data-help='email-signature-tab-style']", say: true },
+            { point: "[data-help='email-signature-tab-style']", say: true },
+            { click: "[data-help='email-signature-tab-style']" },
             { click: "[data-help='email-signature-tab-buttons']" },
             { click: "[data-help='email-signature-tab-wording']" },
             { click: "[data-help='email-signature-tab-banner']" },
@@ -400,7 +404,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']", say: true },
             { point: "[data-help='get-started-list']", say: true },
-            { point: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { point: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
           ],
         },
         {
@@ -412,7 +416,7 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             // As in the Signature video: the company NMLS is the seed's 9950201, pointed at, not retyped (KA ruling 286 item 1).
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -460,7 +464,8 @@ export default {
             { type: "36", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
             { scrollTo: "[data-help='my-rates-set-default-open']" },
-            { click: "[data-help='my-rates-set-default-open']", say: true },
+            { point: "[data-help='my-rates-set-default-open']", say: true },
+            { click: "[data-help='my-rates-set-default-open']" },
             { type: "36", into: "[data-help='my-rates-set-default'] input[placeholder='43']" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Match all to Default')" },
             { click: "[data-help='my-rates-set-default'] button:has-text('Proceed')", say: true },
@@ -572,7 +577,7 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']" },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             { frame: IDENTITY, point: { role: "textbox", name: "Your NMLS number" }, say: true },
             { frame: IDENTITY, type: "9900201", into: { role: "textbox", name: "Your NMLS number" }, say: true },
@@ -1373,7 +1378,8 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { type: "Keep the round photo, the serif name and the teal line at the top.", into: "[data-testid='match-my-design-notes']", say: true },
+            { point: "[data-testid='match-my-design-notes']", say: true },
+            { type: "Keep the round photo, the serif name and the teal line at the top.", into: "[data-testid='match-my-design-notes']" },
           ],
         },
         {
@@ -2120,7 +2126,8 @@ export default {
             { type: "720", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='740']", say: true },
             { type: "450000", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='$0']" },
             { type: "100", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='80']" },
-            { type: "41", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']", say: true },
+            { point: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']", say: true },
+            { type: "41", into: "[data-help='my-rates-custom-assumptions'] input[placeholder='43']" },
             { hold: 1, say: true },
             { point: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')", say: true },
             { click: "[data-help='my-rates-custom-assumptions'] button:text-is('Save')" },
@@ -3895,7 +3902,7 @@ export default {
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/setup']" },
             { waitFor: "[data-help='get-started-list']" },
-            { click: "[data-help='get-started-list'] a[href^='/dashboard/setup/identity']", say: true },
+            { click: "[data-help='get-started-list'] a[href='/dashboard/setup/identity?setup-step=identity']", say: true },
             { waitFor: "iframe[title='Licensing and logo editor']" },
             { hold: 1, say: true },
             { frame: IDENTITY, scrollTo: { role: "heading", name: "State advertising disclosures" } },

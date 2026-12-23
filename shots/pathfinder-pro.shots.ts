@@ -344,12 +344,24 @@ export default {
       widths: ["desktop", "phone"],
     },
     {
+      // HA-1850: the step is about a new page, so this is the second page ("VA loans", off), not the main one.
       id: "pfp.cyr.editor-steps",
-      persona: "cyr",
+      persona: "cyrTwoPages",
       path: "/dashboard/check-your-rate",
-      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { waitFor: "[data-help='cyr-step-words']" }],
+      steps: [{ click: "[data-help='cyr-extra-page-edit']" }, { waitFor: "[data-help='cyr-step-words']" }],
       alt: "The Check Your Rate editor and its steps: Titles & Paragraph, Style, Loans, Go Live and Rate Check by Text.",
       markers: [{ kind: "box", target: "[role='tablist'][aria-label='Check Your Rate steps']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      // HA-1850: the switch on the second page. pfp.cyr.page-on is the same switch on the main page, for the other guides.
+      id: "pfp.cyr.second-page-on",
+      persona: "cyrTwoPages",
+      path: "/dashboard/check-your-rate",
+      steps: [{ click: "[data-help='cyr-extra-page-edit']" }, { waitFor: "[data-help='cyr-page-on-switch']" }],
+      alt: "The editor for a second Check Your Rate page. At the top, the badge says Off beside the Page on switch.",
+      markers: [{ kind: "box", target: "[data-help='cyr-page-on-switch']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },

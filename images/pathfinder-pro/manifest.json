@@ -404,7 +404,7 @@
     },
     "pfp.cyr.editor-steps": {
       "alt": "The Check Your Rate editor and its steps: Titles & Paragraph, Style, Loans, Go Live and Rate Check by Text.",
-      "shotAt": "2026-12-23T07:29:45.980Z",
+      "shotAt": "2026-12-23T09:01:59.126Z",
       "markers": [
         {
           "kind": "box",
@@ -415,12 +415,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.cyr.editor-steps.desktop.7c412207.webp",
+        "file": "pfp.cyr.editor-steps.desktop.99b0f25a.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.editor-steps.phone.1d7e1111.webp",
+        "file": "pfp.cyr.editor-steps.phone.742693de.webp",
         "w": 1170,
         "h": 2532
       }
@@ -804,6 +804,29 @@
       },
       "phone": {
         "file": "pfp.cyr.ready-to-quote.phone.84407bdf.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.cyr.second-page-on": {
+      "alt": "The editor for a second Check Your Rate page. At the top, the badge says Off beside the Page on switch.",
+      "shotAt": "2026-12-23T09:02:17.012Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8472,
+          "y": 0.1433,
+          "w": 0.0361,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "pfp.cyr.second-page-on.desktop.99b0f25a.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.cyr.second-page-on.phone.742693de.webp",
         "w": 1170,
         "h": 2532
       }

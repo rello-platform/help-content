@@ -18,7 +18,7 @@ shots:
   - id: pfp.cyr.page-more
   - id: pfp.cyr.editor-steps
   - id: pfp.cyr.page-address
-  - id: pfp.cyr.page-on
+  - id: pfp.cyr.second-page-on
 video:
   src: add-another-check-your-rate-page.mp4
   captions: add-another-check-your-rate-page.vtt
@@ -68,7 +68,7 @@ Work through **Titles & Paragraph**, **Style** and **Loans**, as on your main pa
 Press the **Go Live** step. In **Page address**, type a short name, like va or jumbo-loans. Use lowercase letters, numbers and hyphens. Press **Save**.
 :::
 
-:::step{title="Switch it on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Switch it on" shot="pfp.cyr.second-page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 At the top, switch **Page on**.
 :::
 

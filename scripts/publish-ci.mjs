@@ -33,6 +33,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { withoutGitLocation } from "./git-env.mjs";
 import { APP_KEY, BUCKET, CACHE, CONTENT_TYPE, POINTER_CACHE_MS, SHA8, VIDEO_EXTS, bundleKey, imageKey, parseRecordKey, recordKey, videoKey } from "../worker/paths.mjs";
 import { validatePointer } from "../worker/pointer.mjs";
 
@@ -199,7 +200,7 @@ function ensureHistory(ctx) {
   /** @type {string[]} */
   const tried = [];
   for (const src of sources) {
-    const r = spawnSync("git", ["fetch", "--unshallow", "--quiet", src], { cwd: root, env: ctx.env, encoding: "utf8", timeout: WRANGLER_TIMEOUT_MS });
+    const r = spawnSync("git", ["fetch", "--unshallow", "--quiet", src], { cwd: root, env: withoutGitLocation(ctx.env), encoding: "utf8", timeout: WRANGLER_TIMEOUT_MS });
     if (r.status === 0 && git(root, ["rev-parse", "--is-shallow-repository"]) === "false") {
       ctx.log(`HISTORY: shallow clone deepened from ${src === "origin" ? "origin" : "the package.json repository"}`);
       return;
@@ -367,7 +368,7 @@ function wrangler(ctx, args, encoding = "utf8") {
 
 /** @param {string} cwd @param {string[]} args */
 function git(cwd, args) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd, env: withoutGitLocation(), encoding: "utf8" });
   if (r.status !== 0) throw new Refusal(`git ${args.join(" ")} exited ${r.status ?? r.signal}${tail(r.stderr)}`);
   return r.stdout.trim();
 }

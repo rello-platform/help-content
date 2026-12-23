@@ -19,9 +19,9 @@ quickAnswer: >-
   ended. It comes back by itself once your rates are current. Check your lenders on My Rates, then your plan.
 path: [Your name, My Rates, Your lenders]
 shots:
-  - id: pfp.email-signature.page
   - id: pfp.my-rates.lenders
-  - id: pfp.settings.billing
+  - id: pfp.plan-ended
+  - id: pfp.email-signature.page
 related:
   - how-the-rates-your-clients-see-are-made
   - turn-on-your-lenders-and-set-how-youre-paid
@@ -51,7 +51,7 @@ Click your name in the top right corner and choose **My Rates**. Under **Your le
 Turn on another lender whose sheets are current. If no lender is on, see [[my-lender-wont-turn-on]].
 :::
 
-:::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+:::step{title="Check your plan" shot="pfp.plan-ended" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 If you see a page that says **Your plan has ended**, or **Resubscribe** in your menu, your plan has ended. See [[what-happens-when-your-plan-ends]].
 :::
 

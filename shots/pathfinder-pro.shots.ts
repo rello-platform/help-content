@@ -691,7 +691,7 @@ export default {
         { waitFor: "[data-help='email-signature-add-to-email'] span:text-is('Save your changes first, then copy.')" },
         PREVIEW_RATE_LINE,
       ],
-      alt: "The Add to Email step with a change that hasn't saved. The line beside the Copy signature button says: Save your changes first, then copy.",
+      alt: "The Add to Email step with a change that hasn't saved. The line beside or under the Copy signature button says: Save your changes first, then copy.",
       markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],

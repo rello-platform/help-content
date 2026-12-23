@@ -123,25 +123,25 @@
     },
     "pfp.closing-costs.by-state": {
       "alt": "Utah under By state on the Closing costs page. It reads Complete, with amounts for appraisal, settlement fee, title endorsements and closing protection letter, and its own Save button.",
-      "shotAt": "2026-12-22T12:43:36.902Z",
+      "shotAt": "2026-12-23T01:25:16.369Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.25,
-          "y": 0.5889,
+          "y": 0.1467,
           "w": 0.5,
           "h": 0.3756
         }
       ],
       "desktop": {
-        "file": "pfp.closing-costs.by-state.desktop.e22c3309.webp",
+        "file": "pfp.closing-costs.by-state.desktop.3718ed34.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.closing-costs.by-state.phone.ff787be2.webp",
+        "file": "pfp.closing-costs.by-state.phone.fbba1337.webp",
         "w": 1170,
-        "h": 2532
+        "h": 3120
       }
     },
     "pfp.closing-costs.company-fees": {
@@ -1608,7 +1608,7 @@
     },
     "pfp.pipeline.rate-check-open": {
       "alt": "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",
-      "shotAt": "2026-12-23T00:06:11.224Z",
+      "shotAt": "2026-12-23T01:24:42.247Z",
       "markers": [
         {
           "kind": "box",
@@ -1619,19 +1619,19 @@
         }
       ],
       "desktop": {
-        "file": "pfp.pipeline.rate-check-open.desktop.e40fb393.webp",
+        "file": "pfp.pipeline.rate-check-open.desktop.9447b313.webp",
         "w": 2880,
         "h": 2300
       },
       "phone": {
-        "file": "pfp.pipeline.rate-check-open.phone.77fddcca.webp",
+        "file": "pfp.pipeline.rate-check-open.phone.dc944ff5.webp",
         "w": 1170,
         "h": 4500
       }
     },
     "pfp.pipeline.rate-checks": {
       "alt": "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
-      "shotAt": "2026-12-23T00:08:04.584Z",
+      "shotAt": "2026-12-23T01:24:25.537Z",
       "markers": [
         {
           "kind": "box",
@@ -1642,12 +1642,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.pipeline.rate-checks.desktop.67b440ff.webp",
+        "file": "pfp.pipeline.rate-checks.desktop.9908834f.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.pipeline.rate-checks.phone.82e5d6ed.webp",
+        "file": "pfp.pipeline.rate-checks.phone.b1977bba.webp",
         "w": 1170,
         "h": 4260
       }

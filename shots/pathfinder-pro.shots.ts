@@ -1450,6 +1450,9 @@ export default {
       markers: [{ kind: "box", target: "section[aria-labelledby='market-fees-UT']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // Prompt 410: taken with Megan licensed in Wyoming too (made up, on the demo branch), so another state follows Utah and
+      // the phone's help button isn't on Utah's last words: the page ends right under its last state.
+      height: { phone: 1040 },
     },
     // 361: a team loan officer's own adjustments on one lender, saved (two rows), the list open to change. The first lender's
     // buttons are the ones pressed: each lender row has its own.

@@ -1,10 +1,12 @@
 /**
  * `npm run check:content [-- --app <slug>]`: validates every app's content files and prints one line per issue as
  * `file:line  path  message`, then one summary line per app. Exit 1 when any issue exists. Run by .husky/pre-push.
+ * After the summary, a LOOK line per outlined picture that several steps show (shared-outlines.ts): a report, never an exit 1.
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listApps, loadApp, todayUtc } from "./load-content.js";
+import { sharedOutlineLines } from "./shared-outlines.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argIdx = process.argv.indexOf("--app");
@@ -31,6 +33,7 @@ try {
       `CONTENT ${app}: ${lib?.articles.length ?? 0} articles, ${lib?.glossary.terms.length ?? 0} terms, ` +
         `${lib?.topics.topics.length ?? 0} topics, ${own} synonyms (+${shared} shared), ${content.issues.length} refusals`,
     );
+    for (const line of sharedOutlineLines(root, content)) console.log(line);
     if (content.issues.length > 0) failed = true;
   }
 } catch (err) {

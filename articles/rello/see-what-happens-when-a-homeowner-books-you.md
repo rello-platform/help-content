@@ -22,7 +22,8 @@ path: [Leads, Home Insight, Page activity]
 shots:
   - id: rallyroo.booking-links.list
   - id: rallyroo.homeowner-page.book-a-call
-  - id: rallyroo.leads.home-insight
+  - id: rallyroo.leads.home-insight-status
+    standIn: true
   - id: rallyroo.leads.page-activity
 video: coming-soon
 related:
@@ -48,7 +49,7 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**
 On their page, they open a question and press **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
 :::
 
-:::step{title="You hear about it" shot="rallyroo.leads.home-insight"}
+:::step{title="You hear about it" shot="rallyroo.leads.home-insight-status"}
 <!-- The picture is Home Insight on Leads, for the Status column. No goTo: the news comes by email, text or alert; the next step opens Home Insight. -->
 We email you their name, and we can text you too. In {{app}}, your alerts say **Lead requested a call**. On **Leads**, under **Home Insight**, their **Status** says **Booked a call**.
 :::

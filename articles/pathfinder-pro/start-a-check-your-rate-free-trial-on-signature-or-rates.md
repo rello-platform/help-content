@@ -25,7 +25,8 @@ shots:
   - id: pfp.upgrade.signature
   - id: pfp.upgrade.cyr-confirm
   - id: pfp.upgrade.cyr-started
-  - id: pfp.cyr.pages-list
+  - id: pfp.account-menu.check-your-rate
+    standIn: true
 video:
   src: start-a-check-your-rate-free-trial-on-signature-or-rates.mp4
   captions: start-a-check-your-rate-free-trial-on-signature-or-rates.vtt
@@ -85,7 +86,7 @@ Press **Start your free 14-day trial** again to confirm. If your account already
 If your account has no card, the card page opens. Add your card. You come back to **Your card is saved and your free trial has started. Nothing is charged today.**
 :::
 
-:::step{title="Set up your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Set up your page" shot="pfp.account-menu.check-your-rate" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Choose **Check Your Rate** in your menu again. It opens now. See [[put-your-check-your-rate-page-live-and-share-it]].
 :::
 

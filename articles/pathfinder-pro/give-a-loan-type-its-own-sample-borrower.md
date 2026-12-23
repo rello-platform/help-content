@@ -20,6 +20,8 @@ quickAnswer: >-
   where it fits, or the standard one.
 path: [Your name, My Rates, Custom Assumptions]
 shots:
+  - id: pfp.account-menu.my-rates
+    standIn: true
   - id: pfp.my-rates.custom-assumptions
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.set-default
@@ -70,7 +72,7 @@ shortLink: loan-type-borrower
 
 ### Set one loan type
 
-:::step{title="Open My Rates" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 

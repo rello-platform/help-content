@@ -26,10 +26,15 @@ quickAnswer: >-
   tab, which buys one extra signature. Then make theirs on Email Signature.
 path: [Your name, Settings & Billing, Billing, People, Email Signature, Your loan officers]
 shots:
-  - id: pfp.settings.people-signature
+  - id: pfp.settings.billing-tab
+    standIn: true
   - id: pfp.settings.people-no-login
   - id: pfp.settings.people-no-login-terms
   - id: pfp.email-signature.loan-officers
+  - id: pfp.email-signature.loan-officers-new
+    standIn: true
+  - id: pfp.email-signature.loan-officer-preview
+    standIn: true
   - id: pfp.email-signature.add-to-email
 video: coming-soon
 related:
@@ -47,7 +52,7 @@ shortLink: signature-for-officer
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.people-signature" goTo="/dashboard/settings" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 
@@ -67,11 +72,11 @@ If terms open under **People**, read them, tick the box and press **Confirm**. N
 Choose **Email Signature** from the menu. Under **Your loan officers**, press the loan officer's name.
 :::
 
-:::step{title="Make their signature" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Make their signature" shot="pfp.email-signature.loan-officers-new" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Press **New signature**. Don't copy it yet: the next step comes first. Design it the way you design your own. See [[create-and-design-your-email-signature]].
 :::
 
-:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officers" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officer-preview" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Look at **Preview** and do every check here, even if the signature looks right.
 
 - **The name.** Read the name in two places: the signature itself and the small print at the bottom. Changing **Name** doesn't change the small print.

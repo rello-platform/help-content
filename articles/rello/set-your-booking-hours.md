@@ -17,8 +17,9 @@ quickAnswer: >-
   setup**, press it. Press **Add window** for each day you take calls. Then press **Confirm hours**.
 path: [Calendar, Settings, Availability]
 shots:
+  - id: rallyroo.availability.tab
+    standIn: true
   - id: rallyroo.availability.settings
-  - id: rallyroo.availability.hours
   - id: rallyroo.availability.add-window
 video: coming-soon
 related:
@@ -32,7 +33,7 @@ Your booking page is where people pick a time to meet with you. These hours set 
 
 ## Steps
 
-:::step{title="Open Availability" shot="rallyroo.availability.hours" goTo="/settings/communication/availability" guide="section:availability-hours"}
+:::step{title="Open Availability" shot="rallyroo.availability.tab" goTo="/settings/communication/availability" guide="section:availability-hours"}
 Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, press it. Your booking page then offers no times until you press **Confirm hours**, so finish every step here today.
 :::
 

@@ -24,8 +24,9 @@ quickAnswer: >-
   "Full PathfinderPro comes with every Rallyroo plan". You see each
   price before you buy.
 shots:
-  - id: pfp.account-menu.open
   - id: pfp.account-menu.cyr
+  - id: pfp.account-menu.locked
+    standIn: true
   - id: pfp.upgrade.signature
 related:
   - get-started-with-signature
@@ -81,7 +82,7 @@ Check Your Rate for a team of loan officers.
 - Refi Radar shows a lock and says "Coming soon".
 - {{term:Full PathfinderPro}}, which is the Starter, Pro and Team plans, isn't sold here. Those plans say **Full PathfinderPro comes with every Rallyroo plan**, with a **See Rallyroo plans** link and no button.
 
-::figure{image="pfp.account-menu.open" caption="Your menu. A screen in it that isn't on your plan has a lock."}
+::figure{image="pfp.account-menu.locked" caption="Your menu. A screen in it that isn't on your plan has a lock."}
 
 ## See the prices
 

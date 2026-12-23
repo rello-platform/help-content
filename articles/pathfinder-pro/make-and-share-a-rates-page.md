@@ -21,7 +21,11 @@ path: [Your name, Rate Widget, + Rates Page]
 shots:
   - id: pfp.rate-widget.list
   - id: pfp.rate-widget.rates-page
+  - id: pfp.rate-widget.rates-page-rates
+    standIn: true
   - id: pfp.rate-widget.shareable-page
+  - id: pfp.rate-widget.shareable-page-share
+    standIn: true
 video: coming-soon
 related:
   - put-your-rates-on-your-website
@@ -49,15 +53,15 @@ Under **Your rates page address**, keep the name in the box or type your own. Us
 Pick a **Font** and your **Colors**. Fill in **Title**, **Subtitle** and **Paragraph** if you want them. **Live preview** shows your changes before you save.
 :::
 
-:::step{title="Choose the rates it shows" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Choose the rates it shows" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Tick it, or leave it ticked, to show the card.
 :::
 
-:::step{title="Save it" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Save it" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Save** and wait for **Saved.** This page doesn't save by itself.
 :::
 
-:::step{title="Share it" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Share it" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Preview** to see the page as borrowers do. Then press **Copy URL** and paste the link anywhere. **Text it to me** starts a text with the link in it, on a device that can send texts.
 :::
 
@@ -73,7 +77,7 @@ Save your main page's address first. Then press **Edit** on the widget and go to
 Type a word under **Page address**, such as va, and click outside the box. The page turns on by itself. Changes to its look save by themselves too.
 :::
 
-:::step{title="Share the widget's page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Share the widget's page" shot="pfp.rate-widget.shareable-page-share" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Press **Copy URL**, or **Preview** to look first.
 :::
 

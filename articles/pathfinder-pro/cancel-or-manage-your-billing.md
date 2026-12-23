@@ -21,8 +21,10 @@ quickAnswer: >-
   for you. Only your account's owner or an admin can do this.
 path: [Your name, Settings & Billing, Billing, Manage billing]
 shots:
-  - id: pfp.settings.billing
+  - id: pfp.settings.billing-tab
+    standIn: true
   - id: pfp.settings.billing-manage
+  - id: pfp.settings.billing
 video:
   src: cancel-or-manage-your-billing.mp4
   captions: cancel-or-manage-your-billing.vtt
@@ -54,7 +56,7 @@ shortLink: billing
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 

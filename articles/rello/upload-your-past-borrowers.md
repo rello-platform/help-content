@@ -24,6 +24,8 @@ path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.leads.home-insight
   - id: rallyroo.upload.choose-file
+  - id: rallyroo.upload.plan-rows
+    standIn: true
   - id: rallyroo.upload.plan
   - id: rallyroo.upload.complete
 video: coming-soon
@@ -58,7 +60,7 @@ Open **Leads** in the menu and choose the **Home Insight** tab. Press **Upload b
 Drag your file onto **Drop your CSV here**, or click there to pick it.
 :::
 
-:::step{title="Read the Execution Plan" shot="rallyroo.upload.plan"}
+:::step{title="Read the Execution Plan" shot="rallyroo.upload.plan-rows"}
 The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. A row that costs money shows a cost. It looks up missing phone numbers and emails.
 :::
 

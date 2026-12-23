@@ -23,6 +23,8 @@ quickAnswer: >-
   loan type they chose.
 path: [Pipeline, Quotes]
 shots:
+  - id: pfp.account-menu.pipeline
+    standIn: true
   - id: pfp.pipeline.quotes
 video:
   src: find-the-borrowers-who-priced-a-loan-on-your-page.mp4
@@ -50,7 +52,7 @@ shortLink: quotes
 
 ## Steps
 
-:::step{title="Open Pipeline" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline" guide="tab:quotes"}
+:::step{title="Open Pipeline" shot="pfp.account-menu.pipeline" goTo="/dashboard/pipeline" guide="tab:quotes"}
 Click your name in the top right corner. Choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}.
 :::
 

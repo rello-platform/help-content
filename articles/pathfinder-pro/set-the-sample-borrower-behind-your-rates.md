@@ -19,6 +19,8 @@ quickAnswer: >-
   own plan, or as a team's owner, you need this before any lender can turn on.
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
+  - id: pfp.account-menu.my-rates
+    standIn: true
   - id: pfp.my-rates.sample-borrower
 video:
   src: set-the-sample-borrower-behind-your-rates.mp4
@@ -61,7 +63,7 @@ shortLink: sample-borrower
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
+:::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:sample-borrower"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 

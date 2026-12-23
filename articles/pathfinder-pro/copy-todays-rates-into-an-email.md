@@ -15,6 +15,8 @@ quickAnswer: >-
   rate, APR, points and the lender it came from. Paste it into any email.
 path: [Your name, My Rates, Today's rates, Copy as email table]
 shots:
+  - id: pfp.account-menu.my-rates
+    standIn: true
   - id: pfp.my-rates.todays-rates
 video:
   src: copy-todays-rates-into-an-email.mp4
@@ -50,7 +52,7 @@ shortLink: copy-rates
 
 ## Steps
 
-:::step{title="Open My Rates" shot="pfp.my-rates.todays-rates"}
+:::step{title="Open My Rates" shot="pfp.account-menu.my-rates"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 

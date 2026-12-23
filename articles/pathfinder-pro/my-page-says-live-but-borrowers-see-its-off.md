@@ -21,8 +21,12 @@ quickAnswer: >-
   editor's Live badge doesn't check your plan.
 path: [Your name, Check Your Rate, Edit]
 shots:
-  - id: pfp.cyr.pages-list
-  - id: pfp.cyr.page-on
+  - id: pfp.cyr.live-badge
+    standIn: true
+  - id: pfp.cyr.pages-list-copy-link
+    standIn: true
+  - id: pfp.account-menu.locked
+    standIn: true
   - id: pfp.settings.billing
 related:
   - put-your-check-your-rate-page-live-and-share-it
@@ -48,15 +52,15 @@ Your editor shows **Live**, but a borrower who opens your link sees that your pa
 
 ## Fix it
 
-:::step{title="Wait a minute" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Wait a minute" shot="pfp.cyr.live-badge" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Wait about a minute, then ask the borrower to reload the page.
 :::
 
-:::step{title="Check which page is live" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Check which page is live" shot="pfp.cyr.pages-list-copy-link" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check the page the borrower has says **Page on**. Press **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
 :::
 
-:::step{title="Check your plan" shot="pfp.settings.billing" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+:::step{title="Check your plan" shot="pfp.account-menu.locked" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 Click your name in the top right corner and look at your menu. A 🔒 beside **Check Your Rate** means it isn't on for your account. **Resubscribe**, or a page that says **Your plan has ended**, means your plan has ended. If you see any of these, contact us.
 :::
 

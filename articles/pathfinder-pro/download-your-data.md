@@ -17,6 +17,8 @@ quickAnswer: >-
   file, with a spreadsheet for each kind of record. After you cancel and your plan ends, you can still download it for 30 days.
 path: [Your name, Settings & Billing, Billing, Your data]
 shots:
+  - id: pfp.settings.billing-tab
+    standIn: true
   - id: pfp.settings.data-export
   - id: pfp.plan-ended
 video:
@@ -49,7 +51,7 @@ shortLink: download-data
 
 ## Steps
 
-:::step{title="Open Billing" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
+:::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
 Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
 :::
 

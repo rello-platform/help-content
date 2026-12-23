@@ -66,8 +66,8 @@ const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
  * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
  */
 const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p"];
-/** Prompt 410: the menu's Settings & Billing opens on Billing, where each extra prints its price ("You have 0. $5 a month"): covered too. */
-const SETTINGS_MASKS = [...BILLING_MASKS, "text=/^You have .*[$][0-9]/"];
+/** Prompt 410: the menu's Settings & Billing opens on Billing, where each extra prints its price ("You have 0. $5 a month"): covered too, as are the price lines of the terms under People. */
+const SETTINGS_MASKS = [...BILLING_MASKS, "text=/^You have .*[$][0-9]/", "[data-help='team-people'] li:has-text('plus applicable tax')"];
 /** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
 const APPLY_LINK_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", DOMAIN_CHECK_MASK];
 
@@ -2942,7 +2942,7 @@ export default {
           persona: "signature",
           path: "/dashboard/scenarios",
           mask: HOME_RATES_MASKS,
-          maskFrames: [SIG_PREVIEW],
+          // No Preview here yet: she has no signature until step 2.
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3814,7 +3814,7 @@ export default {
             { hold: 0.4, say: true },
             { click: "[data-help='account-menu-button']", say: true },
             { click: "[role='menu'] a[href='/dashboard/rates']" },
-            { waitFor: "[data-team-lender]" },
+            { waitFor: "[data-team-lender] >> nth=0" },
             { scrollTo: "[data-team-lender] >> nth=0" },
             { point: "h2:text-is(\"Your company's lenders\")", say: true },
             { hold: 1 },

@@ -78,6 +78,9 @@ import type { HelpShotList, HelpShotStep } from "../src/types.js";
  * figures only when a step names the frame, so every picture of the editor ends with this wait: it also makes sure the line is
  * drawn before the cover goes on.
  */
+/** The Billing tab's extras print their price ("$5 a month · $50 a year") with no data-help-mask: covered like every other price. */
+const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
+
 const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
 
 export default {
@@ -337,7 +340,7 @@ export default {
       steps: [],
       alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
       markers: [],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {
@@ -809,7 +812,7 @@ export default {
       steps: [],
       alt: "The Billing tab's Rate Watch line: your borrowers on Rate Watch stop getting their rate emails when Check Your Rate ends.",
       markers: [{ kind: "box", target: "[data-help='settings-rate-watch']" }],
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
     },
     {
@@ -886,7 +889,8 @@ export default {
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27). Fifth shoot: the
       // widget row's "Saved <date>" is a date with no data-help-mask in Home Scout, so the shot masks it (prompt 252 D).
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
+      // Prompt 410: the small preview now draws the demo's made-up rates, so its rate, APR and points are covered too.
+      mask: [".hsrw-rate", ".hsrw-pts", ".hsrw-tnum", "text=/[0-9]\\.[0-9]{3}%/", "[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^Saved [A-Z][a-z]{2} [0-9]{1,2}(, [0-9]{4})?$/"],
       widths: ["desktop", "phone"],
     },
     {

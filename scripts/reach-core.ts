@@ -22,6 +22,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { withoutGitLocation } from "./git-env.mjs";
 import ts from "typescript";
 import { articlesForPath } from "../src/routes.js";
 import type { HelpBundle, HelpPointer } from "../src/types.js";
@@ -546,7 +547,7 @@ function onSaleAccess(page: Page, rows: readonly RouteMapRow[]): { kind: "open" 
   return { kind: "closed", reason: `route-map row "${row.key}"${row.cellsName ? `, cells ${row.cellsName}` : ""}: ${cells}${ownOnly}` };
 }
 
-const git = (repo: string, args: string[]): string => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+const git = (repo: string, args: string[]): string => execFileSync("git", ["-C", repo, ...args], { env: withoutGitLocation(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
 
 /** Reads Y from `<repo>`'s `ref` (default origin/main; `fetch` first unless told not to). Throws when git can't. */
 export function appPages(repo: string, opts: { ref?: string; fetch?: boolean } = {}): AppPages {

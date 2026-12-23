@@ -22,8 +22,6 @@ quickAnswer: >-
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
 path: [Menu, Setup guide]
 shots:
-  - id: rallyroo.setup-guide.open
-    standIn: true
   - id: rallyroo.profile.business
   - id: rallyroo.profile.photo
   - id: rallyroo.brand.logo
@@ -52,7 +50,7 @@ shortLink: start-home-insight
 
 ## Steps
 
-:::step{title="Open the Setup guide" shot="rallyroo.setup-guide.open"}
+:::step{title="Open the Setup guide"}
 <!-- No goTo: the Setup guide opens from the menu on any screen; the menu item carries no data-guide key. -->
 In the menu, press **Setup guide**. If you see **Get set up**, press it. The guide shows one step at a time. Press **Take me there** and it marks what to press next. Press that, and keep going until you reach the part to fill in.
 :::

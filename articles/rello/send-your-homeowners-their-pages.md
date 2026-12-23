@@ -19,8 +19,6 @@ quickAnswer: >-
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.home-insight
-  - id: rallyroo.leads.invites
-    standIn: true
 video: coming-soon
 related:
   - what-your-homeowner-sees-and-the-monthly-email
@@ -40,15 +38,15 @@ shortLink: send-pages
 Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send page invites**. The **Invites** list opens.
 :::
 
-:::step{title="Find the homeowner" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Find the homeowner" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 Each row is one person. **Page** shows if they've signed in.
 :::
 
-:::step{title="Press Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Press Send" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. When **Page** says "Signed in", they've opened their page.
 :::
 
-:::step{title="Check back in a few days" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Check back in a few days" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 When **Page** says **Signed in**, they've opened their page. If it says **Not yet**, press **Resend** to send a new link.
 :::
 

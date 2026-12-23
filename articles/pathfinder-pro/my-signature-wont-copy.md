@@ -20,6 +20,7 @@ quickAnswer: >-
   Cmd+C on a Mac.
 path: [Your name, Email Signature, Add to Email]
 shots:
+  - id: pfp.email-signature.copy-line
   - id: pfp.email-signature.copy-panel
   - id: pfp.setup.identity
 related:
@@ -43,7 +44,7 @@ You press **Copy signature** or **Copy again** on **Add to Email**, and your sig
 
 ## Fix it
 
-:::step{title="Open Add to Email" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Open Add to Email" shot="pfp.email-signature.copy-line" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature, then the **Add to Email** step. Read the line beside or under the button.
 :::
 

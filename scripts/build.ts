@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { withoutGitLocation } from "./git-env.mjs";
 import { parse as yamlParse } from "yaml";
 import { buildBundle, COMPILER, type BuildResult, type Compiler, type ManifestShot } from "../src/build/bundle.js";
 import type { BuildRule } from "../src/build/markdown.js";
@@ -47,7 +48,7 @@ export interface AppBuild {
 }
 
 function git(root: string, args: string[]): string {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", args, { cwd: root, env: withoutGitLocation(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
 function utc(iso: string, what: string): string {

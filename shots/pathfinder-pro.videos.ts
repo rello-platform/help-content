@@ -62,6 +62,8 @@ const SETUP_FEE_MASKS = [...MASKS, "[data-texting-setup-fee] strong"];
  * nothing else (measured on megan-cyr: 1 of the page's 3 `<time>`; the other two are Recent Calls' rows, below the fold).
  */
 const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
+/** Prompt 410: a Check Your Rate Team owner's Home shows both cards: the newest quote's date and time, and the two rates. */
+const TEAM_HOME_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd"];
 /**
  * Prompt 374: the Billing tab. rello-ui's Usage & spend card prints this month's name with no data-help-mask (the shots mask the same
  * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
@@ -3364,7 +3366,7 @@ export default {
           step: 1,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: TEAM_HOME_MASKS,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -3378,7 +3380,7 @@ export default {
           step: 2,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: TEAM_HOME_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3392,7 +3394,7 @@ export default {
           step: 3,
           persona: "cyrTeamOwner",
           path: "/dashboard/scenarios",
-          mask: HOME_RATES_MASKS,
+          mask: TEAM_HOME_MASKS,
           writes: "local",
           continues: true,
           actions: [
@@ -3627,7 +3629,7 @@ export default {
       scenes: [
         {
           step: 1,
-          persona: "signature",
+          persona: "signatureOfficers",
           path: "/dashboard/scenarios",
           mask: SETTINGS_MASKS,
           writes: "local",
@@ -3642,7 +3644,7 @@ export default {
         },
         {
           step: 2,
-          persona: "signature",
+          persona: "signatureOfficers",
           path: "/dashboard/scenarios",
           mask: SETTINGS_MASKS,
           writes: "local",
@@ -3656,7 +3658,7 @@ export default {
         },
         {
           step: 3,
-          persona: "signature",
+          persona: "signatureOfficers",
           path: "/dashboard/scenarios",
           mask: SETTINGS_MASKS,
           writes: "local",
@@ -3668,7 +3670,7 @@ export default {
             { scrollTo: "[data-help='team-people']" },
             { type: "Jordan", into: "[data-help='team-people'] form[aria-label='Add a person'] input[name='firstName']", say: true },
             { type: "Ellery", into: "[data-help='team-people'] form[aria-label='Add a person'] input[name='lastName']" },
-            { type: "jordan.ellery@canyonridge.example", into: "[data-help='team-people'] form[aria-label='Add a person'] input[name='email']" },
+            { type: "jordan.ellery@bearlakeridge.example", into: "[data-help='team-people'] form[aria-label='Add a person'] input[name='email']" },
             { click: "[data-help='team-people'] form[aria-label='Add a person'] button[type='submit']" },
             { waitFor: "[data-help='team-people'] button:text-is('Confirm')" },
             { hold: 1 },
@@ -3676,7 +3678,7 @@ export default {
         },
         {
           step: 4,
-          persona: "signature",
+          persona: "signatureOfficers",
           path: "/dashboard/scenarios",
           mask: SETTINGS_MASKS,
           writes: "local",

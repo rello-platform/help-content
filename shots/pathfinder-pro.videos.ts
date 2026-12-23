@@ -3441,12 +3441,15 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: "#tenant-fees-heading", say: true },
+            // HA-1802: each fee's name goes up on its empty box, and "Type 0 …" before the 0 is typed.
+            { point: "#tenant-fee-origination", say: true },
             { type: "0", into: "#tenant-fee-origination", say: true },
-            { hold: 1, say: true },
-            { type: "1195", into: "#tenant-fee-underwriting", say: true },
-            { type: "120", into: "#tenant-fee-credit_report", say: true },
+            { point: "#tenant-fee-underwriting", say: true },
+            { type: "1195", into: "#tenant-fee-underwriting" },
+            { point: "#tenant-fee-credit_report", say: true },
+            { type: "120", into: "#tenant-fee-credit_report" },
+            { point: "#tenant-fee-verification_of_employment", say: true },
             { type: "0", into: "#tenant-fee-verification_of_employment", say: true },
-            { hold: 1, say: true },
             { point: "select[aria-label='Origination fee basis']", say: true },
             { point: "#tenant-fee-verification_of_employment >> xpath=../.. >> input[type='checkbox']", say: true },
             { hold: 1, say: true },
@@ -3945,8 +3948,10 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { frame: IDENTITY, click: { role: "button", name: "See the wording for Utah" }, say: true },
+            // HA-1801: the words open below the edge of the screen, so they are brought up before the captions that say to read them.
+            { frame: IDENTITY, scrollTo: { text: "As it will print with your details as typed. A part in [brackets] has no value yet." }, align: "end" },
             { hold: 1, say: true },
-            { hold: 1, say: true },
+            { frame: IDENTITY, point: { text: "As it will print with your details as typed. A part in [brackets] has no value yet." }, say: true },
             { hold: 1, say: true },
             { hold: 1 },
           ],

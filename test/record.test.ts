@@ -412,7 +412,7 @@ describe("record: the recorder against the fixture app (R-111)", () => {
       return { at: cue!.startMs, shown: hash(shown), last: hash(rec.frames.at(-1)!.file) };
     };
     const MENU = "[data-help='account-menu-button']";
-    for (const sentence of ["Click your name.", "Then press your name.", "Under your photo, choose your name.", "Point at it and open the menu."]) {
+    for (const sentence of ["Click your name.", "Then press your name.", "Under your photo, choose your name.", "Point at it and open the menu.", "Points is optional, so you can press Next: Add to Website ›."]) {
       test(`"${sentence}" is up while the pointer is on the control, exactly as for a point`, { timeout: 60_000 }, async () => {
         const pointed = await startOf(sentence, { point: MENU, say: true });
         const clicked = await startOf(sentence, { click: MENU, say: true });
@@ -421,7 +421,8 @@ describe("record: the recorder against the fixture app (R-111)", () => {
         assert.notEqual(clicked.last, clicked.shown, "and the press still happens, after it");
       });
     }
-    for (const sentence of ["The menu opens.", "When you press it, the menu opens."]) {
+    // HA-1800: "so you can press" asks for a press; "You can't change" doesn't.
+    for (const sentence of ["The menu opens.", "When you press it, the menu opens.", "You can't change the legal words, only your details."]) {
       test(`control: "${sentence}" says what the press did, so it starts after it`, { timeout: 60_000 }, async () => {
         const pointed = await startOf(sentence, { point: MENU, say: true });
         const clicked = await startOf(sentence, { click: MENU, say: true });
@@ -429,12 +430,15 @@ describe("record: the recorder against the fixture app (R-111)", () => {
         assert.equal(clicked.shown, clicked.last);
       });
     }
-    test("typing: \"Type your name.\" is up before the first letter", { timeout: 60_000 }, async () => {
-      const pointed = await startOf("Type your name.", { point: "#nickname", say: true });
-      const typed = await startOf("Type your name.", { type: "Megan", into: "#nickname", say: true });
-      assert.equal(typed.at, pointed.at);
-      assert.equal(typed.shown, pointed.shown);
-    });
+    // HA-1803: "Give each button its words" asks for the typing as "Type" does.
+    for (const sentence of ["Type your name.", "Give each button its words and a link."]) {
+      test(`typing: "${sentence}" is up before the first letter`, { timeout: 60_000 }, async () => {
+        const pointed = await startOf(sentence, { point: "#nickname", say: true });
+        const typed = await startOf(sentence, { type: "Megan", into: "#nickname", say: true });
+        assert.equal(typed.at, pointed.at);
+        assert.equal(typed.shown, pointed.shown);
+      });
+    }
   });
   test("R-112: a writes scene lets its click's POST reach the local app, listed in allowed", async () => {
     const run = await record({ videos: plan([scene(1, { actions: [{ hold: 0.2, poster: true }] }), scene(2, { writes: "local", actions: [{ click: "#save", say: true }] })]) });

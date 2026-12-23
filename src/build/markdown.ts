@@ -533,21 +533,34 @@ export function compileBody(text: string, ctx: CompileContext): HelpBlock[] {
   return body;
 }
 
-/**
- * The shot ids a body draws: every step's `shot` and every `::figure`'s `image`, found by the parser the compile uses.
- * A picture the front matter lists and this doesn't find is never shown (scripts/load-content.ts refuses it).
- */
-export function usedShotIds(text: string): Set<string> {
-  const ids = new Set<string>();
+/** One place a body draws a picture: a step (with its title) or a `::figure` (title null). `line` counts from the body's first. */
+export interface ShownShot {
+  id: string;
+  title: string | null;
+  line: number;
+}
+
+/** Every step's `shot` and every `::figure`'s `image`, in order, found by the parser the compile uses. */
+export function shownShots(text: string): ShownShot[] {
+  const shown: ShownShot[] = [];
   const walk = (nodes: readonly RootContent[]): void => {
     for (const n of nodes) {
-      const id = n.type === "containerDirective" && n.name === "step" ? n.attributes?.shot : n.type === "leafDirective" && n.name === "figure" ? n.attributes?.image : undefined;
-      if (id) ids.add(id);
+      const line = n.position?.start.line ?? 1;
+      if (n.type === "containerDirective" && n.name === "step" && n.attributes?.shot) shown.push({ id: n.attributes.shot, title: n.attributes.title ?? "", line });
+      if (n.type === "leafDirective" && n.name === "figure" && n.attributes?.image) shown.push({ id: n.attributes.image, title: null, line });
       if ("children" in n) walk(n.children as RootContent[]);
     }
   };
   walk(parseMarkdown(text, []).children);
-  return ids;
+  return shown;
+}
+
+/**
+ * The shot ids a body draws. A picture the front matter lists and this doesn't find is never shown
+ * (scripts/load-content.ts refuses it).
+ */
+export function usedShotIds(text: string): Set<string> {
+  return new Set(shownShots(text).map((s) => s.id));
 }
 
 /**

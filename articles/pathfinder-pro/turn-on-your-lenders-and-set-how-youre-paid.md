@@ -22,9 +22,10 @@ quickAnswer: >-
   company's lenders** instead.
 path: [Your name, My Rates, Add a lender, Your lenders, Save and turn on]
 shots:
-  - id: pfp.my-rates.lenders
+  - id: pfp.account-menu.my-rates
   - id: pfp.my-rates.add-lender
   - id: pfp.my-rates.pay-editor
+  - id: pfp.my-rates.lenders
   - id: pfp.my-rates.team-lenders
   - id: pfp.my-rates.team-lenders-member
 video:
@@ -71,7 +72,7 @@ shortLink: lenders
 
 These steps are for the Signature, Rates and Check Your Rate plans, and for the owner of a Check Your Rate Team.
 
-:::step{title="Open My Rates" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+:::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:lenders"}
 Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 

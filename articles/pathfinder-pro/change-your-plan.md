@@ -23,6 +23,7 @@ quickAnswer: >-
 path: [Upgrade, Switch to]
 shots:
   - id: pfp.upgrade.signature
+  - id: pfp.upgrade.change-your-plan
   - id: pfp.upgrade.plan-preview
   - id: pfp.upgrade.plan-confirm
 video:
@@ -67,7 +68,7 @@ shortLink: change-plan
 Press **Upgrade** at the top of the screen. If you don't see it, open **My Rates** from your menu and press **Compare plans** at the bottom.
 :::
 
-:::step{title="Find the plan you want" shot="pfp.upgrade.signature"}
+:::step{title="Find the plan you want" shot="pfp.upgrade.change-your-plan"}
 **Rates** and **Email signature** have their own cards if they aren't in your plan yet. Every other plan is under **Change your plan**, lower on the page.
 :::
 

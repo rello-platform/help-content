@@ -18,6 +18,7 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Go Live, Page on]
 shots:
   - id: pfp.cyr.pages-list
+  - id: pfp.cyr.go-live-step
   - id: pfp.cyr.go-live-address
   - id: pfp.cyr.page-on
   - id: pfp.cyr.share-it
@@ -61,7 +62,7 @@ shortLink: cyr-live
 Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on your main page.
 :::
 
-:::step{title="Go to Go Live" shot="pfp.cyr.go-live-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
+:::step{title="Go to Go Live" shot="pfp.cyr.go-live-step" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
 Press the **Go Live** step.
 :::
 

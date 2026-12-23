@@ -146,7 +146,7 @@
     },
     "pfp.closing-costs.company-fees": {
       "alt": "The Closing costs page. Company fees reads Complete, with an amount in each fee: origination, underwriting, processing, credit report and more. Save is at the top of the card.",
-      "shotAt": "2026-12-22T13:05:32.307Z",
+      "shotAt": "2026-12-23T00:05:29.057Z",
       "markers": [
         {
           "kind": "box",
@@ -157,12 +157,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.closing-costs.company-fees.desktop.dd522119.webp",
+        "file": "pfp.closing-costs.company-fees.desktop.1c749586.webp",
         "w": 2880,
         "h": 2550
       },
       "phone": {
-        "file": "pfp.closing-costs.company-fees.phone.2b83c88c.webp",
+        "file": "pfp.closing-costs.company-fees.phone.c369c01c.webp",
         "w": 1170,
         "h": 5736
       }
@@ -1325,7 +1325,7 @@
     },
     "pfp.my-rates.my-adjustments": {
       "alt": "My adjustments open on one of the company's lenders. Each adjustment has a Type, a Name and Points, with Remove. Below are Add adjustment and Save my adjustments.",
-      "shotAt": "2026-12-22T13:05:56.280Z",
+      "shotAt": "2026-12-23T00:06:43.442Z",
       "markers": [
         {
           "kind": "box",
@@ -1336,12 +1336,12 @@
         }
       ],
       "desktop": {
-        "file": "pfp.my-rates.my-adjustments.desktop.2734c651.webp",
+        "file": "pfp.my-rates.my-adjustments.desktop.98f8e49c.webp",
         "w": 2880,
         "h": 1936
       },
       "phone": {
-        "file": "pfp.my-rates.my-adjustments.phone.e78b1416.webp",
+        "file": "pfp.my-rates.my-adjustments.phone.ccf007b4.webp",
         "w": 1170,
         "h": 3000
       }
@@ -1585,7 +1585,7 @@
     },
     "pfp.pipeline.rate-check-open": {
       "alt": "A rate check open in the Pipeline. Scenario marks details that were assumed or worked out, The texts shows the messages, and Handle it has Reply from here, Send, Call and Close this rate check.",
-      "shotAt": "2026-12-22T12:51:48.233Z",
+      "shotAt": "2026-12-23T00:06:11.224Z",
       "markers": [
         {
           "kind": "box",
@@ -1596,37 +1596,37 @@
         }
       ],
       "desktop": {
-        "file": "pfp.pipeline.rate-check-open.desktop.2192516b.webp",
+        "file": "pfp.pipeline.rate-check-open.desktop.e40fb393.webp",
         "w": 2880,
         "h": 2300
       },
       "phone": {
-        "file": "pfp.pipeline.rate-check-open.phone.707f1e8b.webp",
+        "file": "pfp.pipeline.rate-check-open.phone.77fddcca.webp",
         "w": 1170,
         "h": 4500
       }
     },
     "pfp.pipeline.rate-checks": {
       "alt": "The Rate Checks tab in the Pipeline. Each rate check shows its status and what went back to the agent: handed to you, or quote link sent.",
-      "shotAt": "2026-12-22T12:51:40.237Z",
+      "shotAt": "2026-12-23T00:08:04.584Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.0667,
           "y": 0.1933,
           "w": 0.8667,
-          "h": 0.4511
+          "h": 0.6
         }
       ],
       "desktop": {
-        "file": "pfp.pipeline.rate-checks.desktop.28d5c913.webp",
+        "file": "pfp.pipeline.rate-checks.desktop.67b440ff.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.pipeline.rate-checks.phone.6e181002.webp",
+        "file": "pfp.pipeline.rate-checks.phone.82e5d6ed.webp",
         "w": 1170,
-        "h": 3690
+        "h": 4260
       }
     },
     "pfp.plan-ended": {
@@ -1835,23 +1835,23 @@
     },
     "pfp.settings.costs-defaults": {
       "alt": "Settings & Billing on the Costs & Defaults tab. The Closing costs row at the top has the Open button.",
-      "shotAt": "2026-12-22T12:43:19.323Z",
+      "shotAt": "2026-12-23T00:05:09.467Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.7493,
+          "x": 0.7495,
           "y": 0.3544,
-          "w": 0.0604,
+          "w": 0.0602,
           "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.settings.costs-defaults.desktop.0ebaad2b.webp",
+        "file": "pfp.settings.costs-defaults.desktop.4f0eb898.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.costs-defaults.phone.f7387a24.webp",
+        "file": "pfp.settings.costs-defaults.phone.705b4251.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1904,15 +1904,15 @@
     },
     "pfp.settings.my-profile": {
       "alt": "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
-      "shotAt": "2026-12-22T13:11:22.934Z",
+      "shotAt": "2026-12-23T00:07:20.037Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.my-profile.desktop.2a62f680.webp",
+        "file": "pfp.settings.my-profile.desktop.aa4fc95d.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.my-profile.phone.deec5c4e.webp",
+        "file": "pfp.settings.my-profile.phone.6eea0ed0.webp",
         "w": 1170,
         "h": 3240
       }
@@ -2057,15 +2057,15 @@
     },
     "pfp.settings.text-alerts-phone": {
       "alt": "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
-      "shotAt": "2026-12-22T13:11:14.521Z",
+      "shotAt": "2026-12-23T00:07:10.237Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.text-alerts-phone.desktop.a6e3351b.webp",
+        "file": "pfp.settings.text-alerts-phone.desktop.a70ebf98.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.text-alerts-phone.phone.d8abf16f.webp",
+        "file": "pfp.settings.text-alerts-phone.phone.63689d05.webp",
         "w": 1170,
         "h": 3240
       }

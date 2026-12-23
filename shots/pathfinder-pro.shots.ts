@@ -1369,7 +1369,7 @@ export default {
       markers: [{ kind: "box", target: "#pipeline-panel-rate_checks" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      height: { phone: 1230 },
+      height: { phone: 1420 },
     },
     // 361: one rate check open. The list draws each row twice (a table from 640 px, cards below), so the step opens the one
     // on screen.

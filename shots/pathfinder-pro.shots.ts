@@ -79,7 +79,7 @@ import type { HelpShotList, HelpShotStep } from "../src/types.js";
  * drawn before the cover goes on.
  */
 /** The Billing tab's extras print their price ("$5 a month · $50 a year") with no data-help-mask: covered like every other price. */
-const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
+export const EXTRA_PRICE = ":text-matches('\\\\$[0-9.]+ a month')";
 
 const PREVIEW_RATE_LINE: HelpShotStep = { frame: "Your signature, as it will look in an email", waitFor: { text: "30-Year Fixed" } };
 /** Prompt 410: the Preview's box is shorter than Megan's signature, so a picture about the wording scrolls it to the end, where the legal line is. */

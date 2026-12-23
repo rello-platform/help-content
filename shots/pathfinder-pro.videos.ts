@@ -14,6 +14,7 @@
  * (R-95 A-2), with rows for the video's own persona (PathfinderPro's home-scout-rows.ts writer, run on the branch).
  */
 import type { HelpVideoList } from "../scripts/record-core.js";
+import { EXTRA_PRICE } from "./pathfinder-pro.shots.js";
 
 const MASKS = ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"];
 const HS = "https://localhost:3004";
@@ -64,8 +65,9 @@ const HOME_NEWEST_MASKS = [...SETUP_FEE_MASKS, "[data-home-newest] time"];
 /**
  * Prompt 374: the Billing tab. rello-ui's Usage & spend card prints this month's name with no data-help-mask (the shots mask the same
  * line), and these videos open on Home, whose rates and "Newest: ... Received" time are masked as in the plans above.
+ * Prompt 410: each extra's price ("$5 a month") is covered too, with the pictures' own cover.
  */
-const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p"];
+const BILLING_MASKS = [...HOME_NEWEST_MASKS, "[data-home-rate] dd", "h3:text-is('Usage & spend') + p", EXTRA_PRICE];
 /** Prompt 410: the menu's Settings & Billing opens on Billing, where each extra prints its price ("You have 0. $5 a month"): covered too, as are the price lines of the terms under People. */
 const SETTINGS_MASKS = [...BILLING_MASKS, "text=/^You have .*[$][0-9]/", "[data-help='team-people'] li:has-text('plus applicable tax')"];
 /** Prompt 377: opens on Home ("Newest: ... Received" date and time, the two rates) and ends on Go Live (the domain check's time). */
@@ -4078,8 +4080,8 @@ export default {
             { frame: DESIGNER, point: { text: "Font" }, say: true },
             { frame: DESIGNER, type: "Today's rates", into: { role: "textbox", name: "Title" }, say: true },
             { frame: DESIGNER, type: "Updated every day", into: { role: "textbox", name: "Subtitle" } },
-            { frame: DESIGNER, scrollTo: { text: "Live preview" } },
-            { frame: DESIGNER, point: { text: "Live preview" }, say: true },
+            { frame: DESIGNER, scrollTo: { text: "Live preview · canyon-ridge-rates.currentrates.app" } },
+            { frame: DESIGNER, point: { text: "Live preview · canyon-ridge-rates.currentrates.app" }, say: true },
             { hold: 1.5 },
           ],
         },

@@ -92,7 +92,7 @@ Fill in every box to fit this loan's usual borrower. Only **DTI (Debt-to-Income)
 
 ### Copy your default to every loan type
 
-:::step{title="Open Set Default" shot="pfp.my-rates.set-default" goTo="/dashboard/rates" guide="section:rate-assumptions"}
+:::step{title="Open Set Default" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}
 In **Custom Assumptions**, press **Set Default**. Once a default is saved, it reads **Default set · Set Default**.
 :::
 

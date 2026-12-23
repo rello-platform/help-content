@@ -71,7 +71,7 @@ Press **Upgrade** at the top of the screen. If you don't see it, open **My Rates
 **Rates** and **Email signature** have their own cards if they aren't in your plan yet. Every other plan is under **Change your plan**, lower on the page.
 :::
 
-:::step{title="Add a discount code" shot="pfp.upgrade.plan-preview"}
+:::step{title="Add a discount code" shot="pfp.upgrade.signature"}
 If you have a code, type it in **Discount code**. You can skip this.
 :::
 

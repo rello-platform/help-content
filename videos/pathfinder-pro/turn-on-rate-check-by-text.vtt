@@ -1,97 +1,101 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:05.220
+00:00:01.300 --> 00:00:04.820
 1. Open Rate Check by Text
 
 2
-00:00:05.220 --> 00:00:11.450
+00:00:04.820 --> 00:00:11.350
 Click your name in the top right corner and choose Check Your Rate.
 
 3
-00:00:11.450 --> 00:00:20.000
+00:00:11.350 --> 00:00:21.000
 Open your main page and press the last step, Rate Check by Text.
 
 4
-00:00:21.300 --> 00:00:24.740
+00:00:22.300 --> 00:00:25.340
 2. Start the setup
 
 5
-00:00:24.740 --> 00:00:29.000
+00:00:25.340 --> 00:00:30.000
 Press Turn on Rate Check by text.
 
 6
-00:00:30.300 --> 00:00:33.820
+00:00:31.300 --> 00:00:34.820
 3. Fill in your business details
 
 7
-00:00:33.820 --> 00:00:43.310
+00:00:34.820 --> 00:00:41.730
 If the form says "Your team's business is already registered", there is nothing to fill in here.
 
 8
-00:00:43.310 --> 00:00:47.300
+00:00:41.730 --> 00:00:44.920
 Go to the next step.
 
 9
-00:00:47.300 --> 00:01:01.820
+00:00:44.920 --> 00:00:50.510
 Otherwise, choose your Business type.
 
 10
-00:01:01.820 --> 00:01:16.550
+00:00:50.510 --> 00:00:55.440
 Most types then ask Do you have an EIN?: answer it.
 
 11
-00:01:16.550 --> 00:01:20.220
+00:00:55.440 --> 00:00:59.950
 Sole proprietorship and Branch of a brokerage don't ask.
 
 12
-00:01:20.220 --> 00:01:25.000
+00:00:59.950 --> 00:01:28.000
 Then fill in each box the form shows.
 
 13
-00:01:26.300 --> 00:01:30.660
+00:01:29.300 --> 00:01:33.660
 4. Agree to the setup fee
 
 14
-00:01:30.660 --> 00:01:35.900
-If you see "Texting setup fee: paid by your company.
+00:01:33.660 --> 00:01:41.560
+If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is nothing to tick.
 
 15
-00:01:35.900 --> 00:01:39.900
-Nothing is charged to you.", there is nothing to tick.
-
-16
-00:01:39.900 --> 00:01:42.250
+00:01:41.560 --> 00:01:44.750
 Go to the next step.
 
-17
-00:01:42.250 --> 00:01:46.250
+16
+00:01:44.750 --> 00:01:49.450
 Otherwise, read the Texting setup fee box and tick it.
 
+17
+00:01:49.450 --> 00:01:55.760
+If a second box asks you to agree to the terms, read it and tick it too.
+
 18
-00:01:46.250 --> 00:01:50.000
-Submit stays off until you do.
+00:01:55.760 --> 00:02:00.000
+Submit stays off until every box is ticked.
 
 19
-00:01:51.300 --> 00:01:54.740
+00:02:01.300 --> 00:02:04.340
 5. Send it
 
 20
-00:01:54.740 --> 00:01:56.940
+00:02:04.340 --> 00:02:07.240
 Press Submit.
 
 21
-00:01:56.940 --> 00:02:02.000
+00:02:07.240 --> 00:02:12.000
 Your details go to the mobile carriers for review.
 
 22
-00:02:03.300 --> 00:02:07.180
+00:02:13.300 --> 00:02:17.180
 6. Watch the status
 
 23
-00:02:07.180 --> 00:02:14.020
+00:02:17.180 --> 00:02:24.020
 Come back to this step to see where it stands.
 
 24
-00:02:14.020 --> 00:02:21.000
-It starts at Sent to the carriers and ends at Live, with your new number.
+00:02:24.020 --> 00:02:30.330
+The words change as it moves along, from We have your details to Sent to the carriers.
+
+25
+00:02:30.330 --> 00:02:35.000
+It ends at Live, with your new number.

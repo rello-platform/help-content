@@ -258,6 +258,20 @@ export default {
       height: { desktop: 1430, phone: 2150 },
     },
     {
+      id: "pfp.settings.compliance-save",
+      persona: "rates",
+      path: "/dashboard/settings/compliance",
+      // Prompt 426 (HA-1751): the button is gray until something changes (ComplianceSettingsForm.tsx SaveRow, dirty). The demo has
+      // Utah ticked, so Idaho is ticked here; Save isn't pressed, so nothing is written.
+      steps: [{ click: "input[aria-label='License Idaho']" }, { waitFor: "button:has-text('Save your licensing'):enabled" }],
+      alt: "The licensing page after one more state is ticked: the Save your licensing button, under the list of states, can be pressed now.",
+      markers: [{ kind: "box", target: "button:has-text('Save your licensing')" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // As pfp.settings.compliance, which this page is.
+      height: { desktop: 1430, phone: 2150 },
+    },
+    {
       id: "pfp.email-signature.page",
       persona: "signature",
       path: "/dashboard/email-signature",
@@ -1522,6 +1536,28 @@ export default {
       widths: ["desktop", "phone"],
     },
     {
+      id: "pfp.email-signature.loan-officer-copy",
+      persona: "signatureOfficers",
+      path: "/dashboard/email-signature",
+      // Prompt 426 (HA-1750): after pfp.email-signature.loan-officer-preview, on the same branch: the signature made for that one.
+      // Jordan's name, phone and legal line must all show, with Copy signature (never copied: CopyPanel.tsx says Copy again once it is).
+      steps: [
+        { click: "[data-help='email-signature-loan-officers'] button:has-text('Jordan Ellery')" },
+        { waitFor: "[data-help='email-signature-loan-officers'] button[aria-pressed='true']:has-text('Jordan Ellery')" },
+        { click: "[data-help='email-signature-row-edit']" },
+        { click: "[data-help='email-signature-tab-add']" },
+        { waitFor: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" },
+        PREVIEW_RATE_LINE,
+        { frame: "Your signature, as it will look in an email", scrollTo: { text: "Jordan Ellery, NMLS #9900203. Bear Lake Ridge Mortgage, NMLS #9950201. Equal Housing Opportunity." }, align: "end" },
+      ],
+      alt: "Add to Email for a loan officer's signature, with the Copy signature button and a Preview of their name, phone and legal line.",
+      markers: [{ kind: "box", target: "[data-help='email-signature-add-to-email'] button:has-text('Copy signature')" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      // Not measured: tall enough, as read from the code, for the button and the whole Preview, which sits under it on a phone.
+      height: { desktop: 1250, phone: 2150 },
+    },
+    {
       id: "pfp.my-rates.lender-requests",
       persona: "ratesLenderRequest",
       path: "/dashboard/rates",
@@ -1676,6 +1712,9 @@ export default {
       markers: [{ kind: "box", target: "section[aria-labelledby='market-fees-UT']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      // Prompt 410: taken with Megan licensed in Wyoming too (made up, on the demo branch), so another state follows Utah and
+      // the phone's help button isn't on Utah's last words: the page ends right under its last state.
+      height: { phone: 1040 },
     },
     // 361: a team loan officer's own adjustments on one lender, saved (two rows), the list open to change. The first lender's
     // buttons are the ones pressed: each lender row has its own.

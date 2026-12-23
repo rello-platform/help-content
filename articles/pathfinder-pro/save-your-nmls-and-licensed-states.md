@@ -27,6 +27,8 @@ path: [Confirm your licensed states, Compliance, Save your licensing]
 shots:
   - id: pfp.setup.identity
   - id: pfp.settings.compliance
+  - id: pfp.settings.compliance-save
+    standIn: true
 video:
   src: save-your-nmls-and-licensed-states.mp4
   captions: save-your-nmls-and-licensed-states.vtt
@@ -77,7 +79,7 @@ Under **Your licensing**, type your number in **Individual NMLS ID**.
 Under **Licensed states**, tick every state you're licensed in.
 :::
 
-:::step{title="Save" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+:::step{title="Save" shot="pfp.settings.compliance-save" goTo="/dashboard/settings/compliance" guide="section:compliance"}
 Press **Save your licensing**. It says **Saved. Your licensing is up to date.**
 :::
 

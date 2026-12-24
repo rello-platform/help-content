@@ -621,11 +621,12 @@ export default {
           actions: [
             { hold: 0.4, say: true },
             { point: LOGO_PICTURE, say: true },
+            // Not pressed. It is there only until the logo is saved.
+            { point: `${LOGO} button:text-is('Cancel')`, say: true },
             { click: "role=button[name='Save changes']", say: true },
             // The button says Saved for 2 seconds (brand-identity-section.tsx:217).
             { waitFor: "role=button[name='Saved']" },
             { point: "role=button[name='Saved']", say: true, poster: true },
-            { point: LOGO_PICTURE, say: true },
           ],
         },
       ],

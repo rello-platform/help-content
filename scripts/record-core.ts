@@ -29,6 +29,7 @@ import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
 import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
+import { drawnPage } from "./drawn-page.js";
 import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Point } from "./record-pointer.js";
 import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 import { localRunErrors } from "./shoot-local.js";
@@ -721,6 +722,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
           await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: o }).catch((err: unknown) => console.error(`[record] clipboard permission for ${o} failed: ${err instanceof Error ? err.message : String(err)}`));
         }
       }
+      if (!kept) await context.addInitScript(drawnPage);
       if (!kept) await context.addInitScript(guardPresses, GUARD_ARGS); // in every page and frame it opens, before their own scripts
       const settle = (after: string): Promise<void> => waitForSettled(page, inFlight, opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS, after, () => shotFrames(page, shot));
       let n = 0;

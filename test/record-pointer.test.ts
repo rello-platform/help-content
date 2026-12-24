@@ -197,7 +197,7 @@ describe("the press itself goes to the target, or the page never hears of it (HA
     const swapped = await press("/swaps?down", [{ click: "#it" }]);
     assert.match(swapped.why, /the press was stopped halfway: it would have gone to <body>/);
     const card = await press("/card?goes", [{ click: "#star" }]);
-    assert.match(card.why, /the press was stopped halfway: it would have gone to <a id="card">/);
+    assert.match(card.why, /the press was stopped halfway: its release would have gone to <a id="card">/);
     assert.deepEqual(fixture.writes, []);
   });
   test("control: a list that opens over the button as the press starts is an ordinary press", async () => {

@@ -160,6 +160,27 @@ describe("the record command", { concurrency: true }, () => {
       }
     });
   }
+  for (const [what, args, says] of [
+    ["--step twice, the second with nothing after it", ["--step", "1", "--step"], "--step is given twice"],
+    ["--step twice, with two values", ["--step", "1", "--step", "2"], "--step is given twice"],
+    ["--step twice with the same value", ["--step", "1", "--step", "1"], "--step is given twice"],
+    ["--sessions twice", ["--sessions", "a", "--sessions", "b"], "--sessions is given twice"],
+    ["--db-branch twice", ["--db-branch", "br-a", "--db-branch", "br-b"], "--db-branch is given twice"],
+    ["--branch-expires twice", ["--branch-expires", "a", "--branch-expires", "b"], "--branch-expires is given twice"],
+    ["--app twice", ["--app", "rello"], "--app is given twice"],
+    ["--work twice", ["--work", tmpdir()], "--work is given twice"],
+    ["--article twice", ["--article", "a"], "--article is given twice"],
+    ["--https twice", ["--https", "--https"], "--https is given twice"],
+    ["--assemble twice", ["--assemble", "--assemble"], "--assemble is given twice"],
+    ["an unknown flag after one that takes no value", ["--https", "--stpe"], "unknown --stpe"],
+    ["a word that belongs to no flag", ["--step", "1", "2"], "unknown 2"],
+  ] as [string, string[], string][]) {
+    test(`${what} is a bad argument (HA-1955)`, async () => {
+      const r = await cli("--app", "pathfinder-pro", "--work", tmpdir(), ...args);
+      assert.equal(r.code, 2, r.said);
+      assert.ok(r.said.includes(`record: ${says}`), r.said);
+    });
+  }
   test("--sessions reaches the run: PathfinderPro, on a demo branch, refuses it", async () => {
     const r = await cli("--app", "pathfinder-pro", "--work", tmpdir(), "--sessions", tmpdir());
     assert.equal(r.code, 1, r.said);

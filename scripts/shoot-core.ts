@@ -42,6 +42,7 @@ import { chromium, type APIResponse, type Browser, type BrowserContext, type Fra
 import { GUIDE_PICTURE_WIDTH, OUTLINE_BORDER, OUTLINE_CLEARANCE, outlinesClearOf } from "../src/build/outlines.js";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
+import { drawnPage, type DrawnWindow } from "./drawn-page.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
 import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
@@ -1695,54 +1696,63 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
 /** Stands for the words under a cover. */
 const COVERED = "[covered]";
 
-/** What a person types in or picks from, and everything in it. */
-const HOLDS_TYPING = "textarea, select, [contenteditable]:not([contenteditable='false'])";
-
-/** How a frame's document is seen, through every iframe it lies in: hidden when one of them is, else covered when one of them is. */
-async function frameShown(doc: Frame): Promise<"seen" | "covered" | "hidden"> {
+/**
+ * How a frame's document is seen, through every iframe it lies in: hidden when one of them is, else covered when one of them is, else
+ * typed when one of them lies in something a person types in (a preview in a letter being written).
+ */
+async function frameShown(doc: Frame): Promise<"seen" | "typed" | "covered" | "hidden"> {
   let covered = false;
+  let typed = false;
   for (let f = doc, up = f.parentFrame(); up; f = up, up = f.parentFrame()) {
     const el = await f.frameElement();
+    await up.evaluate(drawnPage);
     const at = await el.evaluate((e, masked) => {
-      let cover: Element | null = null;
-      for (let n: Element | null = e as Element; n && !cover; n = n.parentElement ?? ((n.getRootNode() as Partial<ShadowRoot>).host ?? null)) if (n.matches(masked)) cover = n;
+      const drawn = (window as DrawnWindow).__helpDrawn!;
+      const all = drawn.up(e as Element);
+      const cover = all.find((n) => n.matches(masked)) ?? null;
       const box = (e as Element).getBoundingClientRect();
       const there = cover ? cover.checkVisibility() : (e as Element).checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-      return { covered: cover !== null, there: there && box.width > 0 && box.height > 0 };
+      return { covered: cover !== null, typed: all.some(drawn.types), there: there && box.width > 0 && box.height > 0 };
     }, MASKED);
     await el.dispose().catch((err: unknown) => console.error(`[shoot] releasing an iframe failed: ${message(err)}`));
     if (!at.there) return "hidden";
     covered ||= at.covered;
+    typed ||= at.typed;
   }
-  return covered ? "covered" : "seen";
+  return covered ? "covered" : typed ? "typed" : "seen";
 }
 
 /**
  * The words on the page and in `frames`, a line each, for a person to read beside a masked picture. Call it while the covers are
  * on (a `take` of captureMasked): what they cover is given as COVERED, and what is hidden is left out; so is a whole frame that is
- * covered or hidden, or lies in something that is. What a field holds, and a frame the covers don't reach, are left out too.
+ * covered or hidden, or lies in something that is. What a person types in or picks from is left out with everything in it, however the page
+ * makes it so, and so is a frame the covers don't reach.
  */
 export async function maskedWords(page: Page, frames: readonly Frame[]): Promise<string> {
   const out: string[] = [];
   for (const doc of [page.mainFrame(), ...frames]) {
     const shown = await frameShown(doc);
     if (shown === "hidden") continue;
-    const lines = shown === "covered" ? [COVERED] : await doc.evaluate(
-      ([masked, covered, field]) => {
+    await doc.evaluate(drawnPage);
+    const lines = shown === "covered" ? [COVERED] : shown === "typed" ? [] : await doc.evaluate(
+      ([masked, covered]) => {
+        const drawn = (window as DrawnWindow).__helpDrawn!;
         const said: string[] = [];
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
           const text = (n.nodeValue ?? "").replace(/\s+/g, " ").trim();
           const at = n.parentElement;
-          if (text === "" || !at || at.closest(field)) continue;
-          const cover = at.closest(masked);
+          if (text === "" || !at) continue;
+          const all = drawn.up(at);
+          if (all.some(drawn.types)) continue;
+          const cover = all.find((x) => x.matches(masked));
           if (cover ? !cover.checkVisibility() : !at.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
           const line = cover ? covered : text;
           if (!cover || said[said.length - 1] !== covered) said.push(line);
         }
         return said;
       },
-      [MASKED, COVERED, HOLDS_TYPING] as const,
+      [MASKED, COVERED] as const,
     );
     out.push(...(doc === page.mainFrame() ? [] : ["", `In the frame ${addressOf(doc)}:`]), ...lines);
   }

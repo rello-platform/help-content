@@ -46,6 +46,8 @@ export interface Fixture {
   uploads: Buffer[];
   /** Every request that reached the server, of any kind. */
   asked: number;
+  /** Pages a test gives itself, by path: what stands in the body. `tell(<what>)` is there, as on the pages below. */
+  pages: Record<string, string>;
   /** Every GET of the mode probe. */
   probes: number;
   /** Every persona the sign-in route was asked for. */
@@ -295,7 +297,7 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
   const writes: string[] = [];
   const signIns: string[] = [];
   const uploads: Buffer[] = [];
-  const fixture = { state, writes, uploads, asked: 0, probes: 0, signIns, sockets: 0 } as Fixture;
+  const fixture = { state, writes, uploads, pages: {}, asked: 0, probes: 0, signIns, sockets: 0 } as Fixture;
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     fixture.asked += 1;
@@ -359,6 +361,8 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
       );
     // A signature preview as PathfinderPro draws it: an iframe with scripts off, on no origin of its own.
     if (url.pathname === "/preview") return send(200, "text/html; charset=utf-8", previewPage(state));
+    const own = fixture.pages[url.pathname];
+    if (own !== undefined) return send(200, "text/html; charset=utf-8", `${WAIT_HEAD}<script>${TELL}</script>${own}</body></html>`);
     const waitPage = WAIT_PAGES[url.pathname];
     if (waitPage !== undefined) return send(200, "text/html; charset=utf-8", waitPage);
     send(404, "text/plain", "not found");

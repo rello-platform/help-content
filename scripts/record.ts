@@ -24,28 +24,59 @@ import { validateShotList } from "./shoot-core.js";
 
 const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--assemble]";
 
+/** The flags that take a value, and what that is. */
+const TAKES = new Map([
+  ["--app", "the app's name"],
+  ["--article", "the article's slug"],
+  ["--work", "a folder outside the repo"],
+  ["--db-branch", "the demo branch's id (br-…)"],
+  ["--branch-expires", "the time the branch ends"],
+  ["--step", "a step number"],
+  ["--sessions", "the folder the demo writes its sign-in files to"],
+]);
+const SWITCHES = ["--https", "--assemble"];
+
+/**
+ * Reads the command from left to right. Whatever would be passed over in silence is bad, wherever it stands: a run would start that
+ * the command didn't ask for. So a flag with no value or an empty one, a flag given twice, and a word that belongs to no flag.
+ */
+function readFlags(argv: readonly string[]): { given: Map<string, string>; bad: string[] } {
+  const given = new Map<string, string>();
+  const bad: string[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i] ?? "";
+    const what = TAKES.get(flag);
+    if (what === undefined && !SWITCHES.includes(flag)) {
+      bad.push(`unknown ${flag === "" ? "empty word" : flag}`);
+      continue;
+    }
+    if (seen.has(flag)) bad.push(`${flag} is given twice`);
+    seen.add(flag);
+    if (what === undefined) {
+      given.set(flag, "");
+      continue;
+    }
+    const value = argv[i + 1];
+    if (value === undefined || value.startsWith("--")) bad.push(`${flag} needs ${what}`);
+    else {
+      i += 1;
+      if (value.trim() === "") bad.push(`${flag} needs ${what}`);
+      else given.set(flag, value);
+    }
+  }
+  return { given, bad };
+}
+
 async function main(argv: string[]): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const arg = (name: string): string | undefined => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
-  const known = new Set(["--app", "--article", "--work", "--db-branch", "--branch-expires", "--https", "--step", "--sessions", "--assemble"]);
-  const bad = argv.filter((a, i) => a.startsWith("--") && !known.has(a) && !known.has(argv[i - 1] ?? ""));
+  const { given, bad } = readFlags(argv);
+  const arg = (name: string): string | undefined => given.get(name);
   const app = arg("--app");
   const article = arg("--article");
   const workArg = arg("--work");
   if (bad.length > 0 || !app || !article || !workArg) {
-    console.error(bad.length > 0 ? `record: unknown ${bad.join(" ")}` : "record: --app, --article and --work are required");
-    console.error(USAGE);
-    return 2;
-  }
-  // One of these with nothing after it is never taken as left out: a run would start that the command didn't ask for.
-  const needs = { "--sessions": "the folder the demo writes its sign-in files to", "--db-branch": "the demo branch's id (br-…)", "--branch-expires": "the time the branch ends", "--step": "a step number" };
-  for (const [flag, what] of Object.entries(needs)) {
-    const value = arg(flag);
-    if (!argv.includes(flag) || (value !== undefined && value.trim() !== "" && !known.has(value))) continue;
-    console.error(`record: ${flag} needs ${what}`);
+    for (const b of bad.length > 0 ? bad : ["--app, --article and --work are required"]) console.error(`record: ${b}`);
     console.error(USAGE);
     return 2;
   }
@@ -85,7 +116,7 @@ async function main(argv: string[]): Promise<number> {
     console.error(`record: ${article}: ${mismatch}`);
     return 2;
   }
-  if (argv.includes("--assemble")) {
+  if (given.has("--assemble")) {
     const plan = videos.value.videos.find((v) => v.article === article);
     const a = bundle.articles.find((x) => x.slug === article);
     if (!plan || !a) {
@@ -118,7 +149,7 @@ async function main(argv: string[]): Promise<number> {
     work,
     ...(dbBranch ? { dbBranch } : {}),
     ...(branchExpires ? { branchExpires } : {}),
-    https: argv.includes("--https"),
+    https: given.has("--https"),
     ...(sessions !== undefined ? { sessions: resolve(sessions) } : {}),
     ...(step !== undefined ? { step } : {}),
   });

@@ -10,6 +10,7 @@
  * and the words may be a figure the masks cover.
  */
 import type { ElementHandle, Frame, Locator, Page } from "playwright";
+import { drawnPage, type DrawnWindow } from "./drawn-page.js";
 
 export interface Point {
   x: number;
@@ -59,16 +60,51 @@ export async function stillCentre(page: Page, target: Locator): Promise<Point | 
 
 /** What an element is called in a message, nearest mark first. */
 const MARKS = ["data-guide", "data-help", "data-testid", "id", "role"] as const;
-/** A control: pressing one of these works it, whatever it lies in. */
-const WORKS_ITSELF = "a[href], button, input, select, textarea, summary, [role='button'], [role='link'], [role='checkbox'], [role='switch'], [role='radio'], [role='tab'], [role='option'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']";
-export const GUARD_ARGS = { marks: MARKS, worksItself: WORKS_ITSELF };
+/** What the browser itself makes work, and what holds a page of its own. (`*|href`: a link in a drawing may have its address in another namespace.) */
+const NATIVE = "a[*|href], area[href], button, input, select, textarea, summary, audio[controls], video[controls], iframe, frame, embed, object";
+/** What a page says a person can work. */
+const ROLES = ["button", "link", "checkbox", "switch", "radio", "tab", "option", "menuitem", "menuitemcheckbox", "menuitemradio", "treeitem", "combobox", "textbox", "searchbox", "spinbutton", "slider", "scrollbar"] as const;
+export const GUARD_ARGS = { marks: MARKS, native: NATIVE, roles: ROLES };
 
+type PressEvent = "pointerdown" | "mousedown" | "pointerup" | "mouseup" | "click";
+/** The press being made, in one document. */
+interface PressNow {
+  /** The target, or null in a document the target isn't in. */
+  el: Element | null;
+  /** The target and all that held it when the press started. */
+  held: Element[];
+  reached: boolean;
+  clicked: boolean;
+  /** The name of what would have got the press, or part of it, in place of the target. */
+  stopped: string | null;
+  /** What of the press was stopped, when the page has heard the part before it. */
+  part: "it" | "its release" | "its click" | null;
+}
 /** What the recorder keeps in each document: the one rule for what a press may meet, and what the press being made has met. */
 interface PressGuard {
-  /** The name of what `hit` is in place of `el`; null when a press there is a press of `el`. With no `el`, nothing is right. */
-  over(el: Element | null, hit: Element | null): string | null;
-  /** Null when no press is being made. `el`: the target, or null in a document the target isn't in. `late`: the page has heard part of it. */
-  now: { el: Element | null; reached: boolean; clicked: boolean; stopped: string | null; late: boolean } | null;
+  up(n: Element | null): Element[];
+  /** Whether the page set a handler of its own for `type` on `n` (`onclick`, …). React sets one wherever it is given an onClick. */
+  handles(n: Element, type: PressEvent): boolean;
+  /**
+   * Whether a person can work `n` by itself. `later`: the release or the click that is on its way there, after the page has changed.
+   * Then only what works by that alone counts, and what held the target from the start isn't another control for having a handler.
+   */
+  works(n: Element, held: readonly Element[], later?: PressEvent): boolean;
+  /** What a press on `hit` works: the target (its own label works it, and a label that is the target has a field of its own), another control, or nothing. */
+  met(el: Element | null, hit: Element | null, held: readonly Element[], later?: PressEvent): "target" | "other" | "nothing";
+  nameOf(hit: Element | null): string;
+  /**
+   * A release on its way to another control. A list that opens on the press may lie under the pointer when the button comes up. Radix's
+   * Select then calls that release off (preventDefault, in a listener on the document), so that a quick press opens the list and picks
+   * nothing. So the document hears the release, and it is stopped right below it: no control hears it, whatever the page says. The step
+   * fails unless the page has called it off.
+   */
+  release(e: Event, now: PressNow, name: string): void;
+  /** The name of what `hit` is in place of `el`; null when a press there is a press of `el`. */
+  over(el: Element, hit: Element | null): string | null;
+  /** Null when no press is being made. */
+  now: PressNow | null;
+  start(el: Element | null): void;
   hears: boolean;
   listen(): void;
   heard(e: Event): void;
@@ -79,68 +115,115 @@ type Guarded = Window & { __helpPress?: PressGuard };
  * Runs in every document, before its own scripts (so it hears a press first), and does nothing until a press is being made.
  * A press that meets something else than the target is stopped here: the page never hears of it. One that meets the target is
  * let through untouched. Only real input is looked at, never an event the page makes itself.
+ *
+ * The page may change under a press. So its release and its click are looked at as well, and neither gets to another control. When
+ * one would, the step fails; with one exception, a release the page itself calls off (`release` below).
  */
-export function guardPresses({ marks, worksItself }: { marks: readonly string[]; worksItself: string }): void {
-  const w = window as Guarded;
+export function guardPresses({ marks, native, roles }: { marks: readonly string[]; native: string; roles: readonly string[] }): void {
+  const w = window as Guarded & DrawnWindow;
   if (w.__helpPress) {
     w.__helpPress.listen();
     return;
   }
+  const PRESS: readonly PressEvent[] = ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
+  // No named function in here, only methods written as methods: tsx's keepNames would wrap one in a __name() the page doesn't have.
   const guard: PressGuard = {
     now: null,
-    hears: false,
-    listen() {
-      // A page that writes itself anew (document.open) loses its listeners and keeps its window. There, a listener of the page's own
-      // on the window comes before this one and still hears the press; nothing on the page itself does.
-      guard.hears = false;
-      window.dispatchEvent(new Event("help-press-ping"));
-      if (!guard.hears) for (const type of ["help-press-ping", "pointerdown", "mousedown", "pointerup", "mouseup", "click"]) window.addEventListener(type, guard.heard, true);
+    up(n) {
+      return w.__helpDrawn?.up(n) ?? [];
     },
-    heard(e) {
-      if (e.type === "help-press-ping") guard.hears = true;
-      const now = guard.now;
-      if (!now || !e.isTrusted) return;
-      const path = e.composedPath();
-      const hit = path[0] instanceof Element ? path[0] : null;
-      if (now.stopped === null && (e.type === "pointerdown" || e.type === "mousedown")) {
-        now.stopped = guard.over(now.el, hit);
-        if (now.stopped === null) now.reached = true;
-        else now.late = now.reached;
-      } else if (now.stopped === null && e.type === "click" && !now.clicked) {
-        now.clicked = true; // a label's press makes a second click, on its field
-        // The page may have drawn itself anew under the press (a list that opens): the click then goes to what holds both. That is
-        // the page's own affair, unless it would work another control.
-        const over = guard.over(now.el, hit);
-        if (over !== null && path.some((n) => n instanceof Element && n.matches(worksItself))) {
-          now.stopped = over;
-          now.late = true;
-        }
-      }
-      if (now.stopped === null) return;
-      e.stopImmediatePropagation();
-      if (e.type !== "pointerdown") e.preventDefault(); // a refused pointerdown sends no mousedown, whose own refusal keeps the focus away
+    handles(n, type) {
+      return typeof (n as unknown as Record<string, unknown>)[`on${type}`] === "function";
     },
-    over(el, hit) {
+    works(n, held, later) {
+      const focus = parseInt(n.getAttribute("tabindex") ?? "", 10); // the property says 0 for a link with no address
+      if (n.matches(native) || focus >= 0 || (n instanceof HTMLLabelElement && n.control !== null)) return true;
+      if ((n.getAttribute("role") ?? "").toLowerCase().split(/\s+/).some((r) => roles.includes(r))) return true;
+      if (later) return guard.handles(n, later) && !held.includes(n);
+      const drawn = w.__helpDrawn;
+      return focus < 0 || n.shadowRoot?.delegatesFocus === true || PRESS.some((t) => guard.handles(n, t)) || (drawn !== undefined && drawn.types(n) && !drawn.up(n).slice(1).some(drawn.types));
+    },
+    met(el, hit, held, later) {
+      const own: (Element | null)[] = el ? [el, ...((el as HTMLInputElement).labels ?? []), el instanceof HTMLLabelElement ? el.control : null] : [];
+      // Going up from what is under the pointer, the target has to come before any control that isn't the target.
+      const first = guard.up(hit).find((n) => own.includes(n) || guard.works(n, held, later));
+      return !first ? "nothing" : own.includes(first) ? "target" : "other";
+    },
+    nameOf(hit) {
       if (!hit) return "nothing (the pointer is outside the view)";
-      const up: Element[] = [];
-      for (let n: Element | null = hit; n; n = n.parentElement ?? ((n.getRootNode() as Partial<ShadowRoot>).host ?? null)) up.push(n);
-      if (el) {
-        // The target's own label works it, and a label that is the target has a field of its own.
-        const own: (Element | null)[] = [el, ...((el as HTMLInputElement).labels ?? []), el instanceof HTMLLabelElement ? el.control : null];
-        // Going up from what is under the pointer, the target has to come before any control that isn't the target.
-        const first = up.find((n) => own.includes(n) || n.matches(worksItself) || (n instanceof HTMLLabelElement && n.control !== null));
-        if (first && own.includes(first)) return null;
-      }
-      const named = up.flatMap((n) => {
+      const named = guard.up(hit).flatMap((n) => {
         const mark = marks.find((m) => n.getAttribute(m));
         return mark ? [{ n, name: `<${n.tagName.toLowerCase()} ${mark}="${n.getAttribute(mark) ?? ""}">` }] : [];
       })[0];
       const tag = `<${hit.tagName.toLowerCase()}>`;
       return !named ? tag : named.n === hit ? named.name : `${tag} in ${named.name}`;
     },
+    release(e, now, name) {
+      now.stopped = name;
+      now.part = "its release";
+      document.documentElement.addEventListener(
+        e.type,
+        (x) => {
+          if (x !== e) return;
+          x.stopImmediatePropagation();
+          if (!x.defaultPrevented) return;
+          now.stopped = null;
+          now.part = null;
+        },
+        { capture: true, once: true },
+      );
+    },
+    start(el) {
+      guard.now = { el, held: guard.up(el), reached: false, clicked: false, stopped: null, part: null };
+    },
+    hears: false,
+    listen() {
+      // A page that writes itself anew (document.open) loses its listeners and keeps its window. There, a listener of the page's own on
+      // the window comes before this one and hears the whole of a wrong press, to the click; nothing on the page itself does.
+      guard.hears = false;
+      window.dispatchEvent(new Event("help-press-ping"));
+      if (!guard.hears) for (const type of ["help-press-ping", ...PRESS]) window.addEventListener(type, guard.heard, true);
+    },
+    heard(e) {
+      if (e.type === "help-press-ping") guard.hears = true;
+      const now = guard.now;
+      if (!now || !e.isTrusted) return;
+      const type = e.type as PressEvent;
+      const hit = e.composedPath()[0];
+      const at = hit instanceof Element ? hit : null;
+      if (now.stopped === null) {
+        if (type === "pointerdown" || type === "mousedown") {
+          if (now.el && guard.met(now.el, at, now.held) === "target") now.reached = true;
+          else {
+            now.stopped = guard.nameOf(at);
+            now.part = now.reached ? "it" : null;
+          }
+        } else if (type !== "click" || !now.clicked) {
+          now.clicked = type === "click"; // a label's press makes a second click, on its field
+          // The page may have drawn itself anew under the press (a list that opens): the rest of it then goes to what lies there now, or to
+          // what holds both. That is the page's own affair, unless it would work another control.
+          if (guard.met(now.el, at, now.held, type) === "other") {
+            if (type !== "click") return guard.release(e, now, guard.nameOf(at));
+            now.stopped = guard.nameOf(at);
+            now.part = "its click";
+          }
+        }
+      }
+      if (now.stopped === null) return;
+      e.stopImmediatePropagation();
+      if (type !== "pointerdown") e.preventDefault(); // a refused pointerdown sends no mousedown, whose own refusal keeps the focus away
+    },
+    over(el, hit) {
+      return guard.met(el, hit, []) === "target" ? null : guard.nameOf(hit);
+    },
   };
   Object.defineProperty(w, "__helpPress", { value: guard });
   guard.listen();
+}
+/** Makes a document ready to be looked at and pressed in; again and again does no harm. */
+async function watchIn(doc: Frame): Promise<void> {
+  await doc.evaluate(drawnPage);
+  await doc.evaluate(guardPresses, GUARD_ARGS);
 }
 
 interface Look {
@@ -158,6 +241,16 @@ function lookAt(el: Element, at: Point): Look {
     if (!deeper || deeper === hit) break;
     hit = deeper;
   }
+  // Words put straight into a custom element are found as that element, though they are drawn in its slot, and a press there goes to the slot.
+  for (const n of hit?.childNodes ?? []) {
+    if (!(n instanceof Text) || !n.assignedSlot) continue;
+    const words = document.createRange();
+    words.selectNodeContents(n);
+    if ([...words.getClientRects()].some((r) => at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom)) {
+      hit = n.assignedSlot;
+      break;
+    }
+  }
   const box = el.getBoundingClientRect();
   const style = getComputedStyle(el);
   const wide = (el as HTMLElement).offsetWidth || box.width;
@@ -171,7 +264,7 @@ function lookAt(el: Element, at: Point): Look {
 }
 
 async function look(doc: Frame, el: ElementHandle<Element>, at: Point): Promise<Look> {
-  await doc.evaluate(guardPresses, GUARD_ARGS);
+  await watchIn(doc);
   return el.evaluate(lookAt, at);
 }
 
@@ -205,13 +298,13 @@ export async function insteadOf(handle: ElementHandle<Element>, at: Point): Prom
 /** The page went away under the read: the press was let through and did that. */
 const goneUnder = (err: unknown): boolean => /context was destroyed|frame (?:was|has been) detached|navigat/i.test(saidBy(err));
 
-type Met = { reached: boolean; stopped: string | null; late: boolean } | null;
+type Met = Pick<PressNow, "reached" | "stopped" | "part"> | null;
 /** What the press being made has met in one document; null when a new page has taken its place. */
 const metIn = (doc: Frame): Promise<Met> =>
   doc
     .evaluate(() => {
       const now = (window as Guarded).__helpPress?.now;
-      return now ? { reached: now.reached, stopped: now.stopped, late: now.late } : null;
+      return now ? { reached: now.reached, stopped: now.stopped, part: now.part } : null;
     })
     .catch((err: unknown) => {
       if (goneUnder(err)) return null;
@@ -230,7 +323,7 @@ export async function pressOnly(page: Page, handle: ElementHandle<Element>): Pro
   const wrong = async (): Promise<string | null> => {
     const all = await Promise.all(docs.map(async (doc) => ({ doc, met: await metIn(doc) })));
     const stopped = all.find((x) => x.met !== null && x.met.stopped !== null)?.met;
-    if (stopped) return stopped.late ? `the press was stopped halfway: it would have gone to ${stopped.stopped}, not the target` : `nothing was pressed: ${stopped.stopped} got the press, not the target`;
+    if (stopped) return stopped.part ? `the press was stopped halfway: ${stopped.part} would have gone to ${stopped.stopped}, not the target` : `nothing was pressed: ${stopped.stopped} got the press, not the target`;
     const there = all.find((x) => x.doc === own)?.met;
     return there && !there.reached ? "the press never got to the target" : null;
   };
@@ -238,14 +331,14 @@ export async function pressOnly(page: Page, handle: ElementHandle<Element>): Pro
     if (!own) return "nothing was pressed: the target is gone";
     for (const doc of docs) {
       try {
-        await doc.evaluate(guardPresses, GUARD_ARGS);
-        if (doc !== own) await doc.evaluate(() => void Object.assign((window as Guarded).__helpPress ?? {}, { now: { el: null, reached: false, clicked: false, stopped: null, late: false } }));
+        await watchIn(doc);
+        if (doc !== own) await doc.evaluate(() => (window as Guarded).__helpPress?.start(null));
       } catch (err) {
         if (doc === own) throw err;
         console.error(`[record] a frame can't be watched during the press: ${saidBy(err)}`);
       }
     }
-    await handle.evaluate((el) => void Object.assign((window as Guarded).__helpPress ?? {}, { now: { el, reached: false, clicked: false, stopped: null, late: false } }));
+    await handle.evaluate((el) => (window as Guarded).__helpPress?.start(el));
     await page.mouse.down();
     let atOnce: string | null = null;
     try {

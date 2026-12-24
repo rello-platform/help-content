@@ -775,6 +775,7 @@ export default {
             { waitFor: "text=No past clients yet." },
             { waitFor: "text=No agent data available" },
             { point: 'text="MLO Command Center" >> visible=true' },
+            { hold: 2 },
           ],
         },
       ],

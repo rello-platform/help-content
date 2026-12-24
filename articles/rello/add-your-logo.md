@@ -2,6 +2,9 @@
 # FACTS-RELLO-HELP-261222 HI.6 21. Checked at Rello 7a14fc7d: components/team/brand-white-label/sections/brand-identity-section.tsx,
 # shared.tsx:74-135 (Upload primary logo, Replace, Cancel, Remove), lib/branding/upload-logo.ts:6 (2 MB), lib/team-settings/tabs.ts:44,75,
 # lib/configurations/tabs.ts:30, lib/auth/role-gates.ts:22-33 (who has each menu).
+# Prompt 481, read at Rello 8e17ba33: step 3 only (brand-identity-section.tsx:294-295, brand-white-label/shared.tsx:108-115:
+# Cancel is there while a chosen file is not saved yet; after the save it is gone and Remove shows). So Cancel is told before
+# Save changes. The rest was not re-read.
 title: Add your logo
 type: how-to
 topic: get-set-up
@@ -9,8 +12,8 @@ topic: get-set-up
 plans: [home-insight-250, home-insight-1000, home-insight-2500, home-insight-agent-250, home-insight-agent-1000, home-insight-agent-2500, growth, professional, team, enterprise]
 routes: [/team-settings/brand-tenant/brand, /configurations/brand]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "8e17ba33"
 quickAnswer: >-
   Go to **Team Settings**, then **Brand & Tenant**, then **Brand & White-Label**. Add your logo under **Primary logo** and
   press **Save changes**. It isn't saved until you do.
@@ -42,7 +45,7 @@ Stay on the **Brand Identity** tab. Under **Primary logo**, press **Upload prima
 :::
 
 :::step{title="Press Save changes" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
-You see your new logo before it's saved. If it looks right, press **Save changes**. The button says **Saved**. If it looks wrong, press **Cancel** under the logo and pick another file.
+You see your new logo before it's saved. If it looks wrong, press **Cancel** under the logo and pick another file. If it looks right, press **Save changes**. The button says **Saved**.
 :::
 
 ## More about this

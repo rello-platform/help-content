@@ -242,7 +242,9 @@ fails the look: put a `scrollTo` before it. One under a link that covers its who
 named box): name the one to press. A control is what the browser makes work, what has a control's role, what takes the focus or can be
 typed in, and what has an `onclick` of its own. What holds an element is read as the page is drawn, so the words in a custom
 element's button belong to that button. A decorative icon in a button is part of it too, with `tabindex="-1"` on it or not: hidden from screen
-readers (`aria-hidden="true"`, on it or on a box round it in the button), with no role and no handler that can be seen. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
+readers (`aria-hidden="true"`, on it or on a box round it in the button), with no role and no handler that can be seen. Any part of the target that React gives a
+press handler of its own (`onPointerDown`, `onMouseDown`, `onPointerUp`, `onMouseUp`, `onClick` or a `Capture` form) is another control, icon or not, unless that handler
+does nothing or only stops the event (below): a press there would do both things. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
 
 **The release and the click are looked at too.** A page may change once it has heard the start of a press: a menu opens under the pointer, or the
 button goes and another lies there. When the release or the click would then go to another control, that control hears nothing and the
@@ -255,8 +257,11 @@ anything else that held the target, has a handler of its own for that release or
 `onClick`, `onPointerUp`, `onMouseUp` and their `Capture` forms), or takes the focus (`tabindex="-1"` too). It makes no difference whether that handler acts on
 its background only, or whether a list calls the release off. An ordinary click on the target that goes up through the card is as good as ever. Not counted:
 a menu, a list box, a dialog, a tab's panel and the page's `<main>` that take the focus only for what is in them, and a handler that does nothing or only stops the event.
-React puts an empty `onclick` on whatever is given an `onClick`, so the recorder reads React's own handler, by its text: when every statement in it is a
-`stopPropagation`, `stopImmediatePropagation` or `preventDefault`, it only stops the event, and what is further out isn't asked.
+React puts an empty `onclick` on whatever is given an `onClick`, so the recorder reads React's own handler, by its text. It only stops the event when it is a plain function
+whose every statement is `stopPropagation()` or `preventDefault()` on its only parameter, and every one is reached; what is further out isn't asked then. Accepted:
+`(e) => e.stopPropagation()`, `(e) => { e.preventDefault(); e.stopPropagation(); }`, the same as a `function`, with `return` before the last call, and as a minifier writes them. (`onclick`
+set by the page itself may call `stopImmediatePropagation()` too; React's event has no such call.) Anything else counts as a handler that acts, though it may be harmless: a stop on `e.nativeEvent`
+(React goes on all the same) or on another object, a condition, a statement after a `return`, a bracketed comma expression (`(e) => (e.preventDefault(), e.stopPropagation())`), and an `async` handler.
 
 What this can't do:
 
@@ -302,18 +307,20 @@ shown: "img[alt='Your photo']",
 ```
 
 GET, POST, PUT and PATCH, matched exactly by method and path on the app's own address: a query, a longer path or another address is another request. The
-status is always 200. `file` is a PNG or JPEG in `shots/`, for a GET. It is shown as it is: for a photo the scene has cropped or zoomed, give one that is cropped the same way. Two answers to the same request are given in their order. `times` is exact: the scene
+status is always 200. A path is `/api/…`, or `/apps/<app>/api/…` for an app shown inside this one, with no query. `times` is 1 to 20 for each entry. `file` is a PNG or JPEG in `shots/`, for a GET. It is shown as it is: for a photo the scene has cropped or zoomed, give one that is cropped the same way. Two answers to the same request are given in their order. `times` is exact: the scene
 fails when the page asks less often, never, or once too often (the app isn't asked then either). A request the scene doesn't name goes the way it always goes. Each one
 answered is printed as `ANSWERED` and listed in the scene's `scene.json`. A scene that continues has its own answers and none of the scene before.
-**An answer never stands in for a step the screen would contradict (R-131).** So `shown` has to say what the page shows once the step is done, and the scene fails when
-that isn't there at its end. The recorder can't know the rest: whoever writes the plan checks that the words are true in the real app, and that no later scene
+**An answer never stands in for a step the screen would contradict (R-131).** So `shown` has to say what the page shows once the step is done, and the scene fails when its
+last picture doesn't show that: some of it has to be in the view, not cut off by a box round it, and not see-through (less than a fifth of it left), just before that picture and just after it. `waitFor` takes no
+picture and `hold` only makes the last one longer, so after a `waitFor` for a result, point at that result (`{ point: … }`). What is drawn over it, a mask among them, isn't looked at: look at the
+last picture yourself. The recorder can't know the rest: whoever writes the plan checks that the words are true in the real app, and that no later scene
 shows the opposite, for the app has saved nothing. A page the browser goes to is never made up, nor anything outside `/api/`.
 
 **A file to upload may be a `.csv` too**, from `shots/` like the pictures, with made-up people only. No `.xlsx`.
 
 **`{ slide: "<selector>", to: 1.5 }` moves a slider (prompt 479)**, in a scene with `writes: "local"`: the pointer takes the knob, drags it and lets go, and the page hears what it
 hears from a hand. The step fails when the slider isn't on that value at the end, or when the value is outside its range or between its steps. Only the browser's
-own slider (`<input type="range">`), lying down, from left to right; none in an iframe, and none that a page draws itself. Its caption is up before it is taken.
+own slider (`<input type="range">`), lying down, from left to right; none in an iframe, and none that a page draws itself. With `say: true`, and a caption still waiting to be shown, that caption is up before the knob is taken.
 
 **A video from more than one of our demos (prompt 479).** Each scene says which demo draws it: `demo: "home-scout"`, `"harvest-home"`, `"the-oven"`, or the list's own app
 (`"rello"`). Once one scene says so, every scene does. The names are fixed in scripts/record-demos.ts; a plan can't bring an address. For each other demo the command takes
@@ -324,7 +331,7 @@ own slider (`<input type="range">`), lying down, from left to right; none in an 
 - **Harvest Home and The Oven** are shown inside Rallyroo at `/apps/<name>`, signed in as the same person, so a scene may continue into them. Rallyroo's own check comes first. Then
   the run that their `demo.sh start` left in that folder has to say it is ready, and what answers on their port has to say it is that app. They can't say which database they
   are on; that rests on `demo.sh`, which starts them on the demo's own and no other. A scene that comes to a page of theirs, or to an iframe of one, and doesn't name that
-  demo fails before a picture is taken.
+  demo fails before a picture is taken. The addresses of the page and its frames are looked at once more when a picture has been taken, before it is kept.
 
 **`unhide: ["aside[aria-label='Setup guide']"]`, beside `article`, shows what the shot list's `hide` hides**, in that video alone. Each selector is written as the list has it. The
 pictures and every other video hide it as before.

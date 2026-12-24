@@ -8,11 +8,12 @@ import { createServer, type Server } from "node:http";
 import { createServer as createSocket, type AddressInfo, type Server as SocketServer } from "node:net";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
+import type { Page } from "playwright";
 import { validateVideoList, type HelpVideoAction, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import type { DemoTable } from "../scripts/record-demos.js";
 import type { HelpShotList } from "../src/types.js";
 import { startFixture, type Fixture } from "./fixture-app/server.js";
-import { film, sceneFile, sceneOf, shotList, SLUG } from "./record-kit.js";
+import { film, sceneFile, sceneOf, shotList, SLUG, underPicture } from "./record-kit.js";
 
 interface Stand {
   app: Fixture;
@@ -132,6 +133,35 @@ describe("one video, more than one of our own demos", { concurrency: false }, ()
       assert.match(r.why, /the page is harvest's \(\/apps\/harvest\), and the scene doesn't say demo: "harvest"/);
     });
   }
+  describe("a page that goes there as the picture is taken (HA-1994)", { concurrency: false }, () => {
+    /** Goes to `to` as the recorder first draws its pointer in `doc`: after the look at the address, and before the covers. */
+    const turns = (to: string, doc = "document"): string =>
+      `<h1>Rallyroo</h1><script>const watch = new MutationObserver(() => { watch.disconnect(); history.pushState({}, "", "${to}"); document.querySelector("h1").textContent = "People"; }); watch.observe(${doc}.documentElement, { childList: true });</script>`;
+    for (const [what, page, framed] of [
+      ["the page itself", turns("/apps/harvest/people"), null],
+      ["an iframe in it", `<iframe title="Box" src="/turns-inside"></iframe>`, turns("/apps/harvest/people", "parent.document")],
+    ] as const) {
+      test(`${what}: the picture isn't kept, and the scene fails`, async () => {
+        main.app.pages["/turns"] = page;
+        if (framed !== null) main.app.pages["/turns-inside"] = framed;
+        const r = await run([ours({ path: "/turns", actions: [{ hold: 0.2 }] })], {}, { folders: {} });
+        assert.equal(r.code, 1, r.lines.join("\n"));
+        assert.match(r.why, /the page is harvest's \(\/apps\/harvest\), and the scene doesn't say demo: "harvest"/);
+        assert.equal(existsSync(join(work, SLUG, "failed-step-1.png")), false, "no picture of it is kept beside the scenes either");
+      });
+    }
+    test("it is there under the picture, and gone from there right after it: the picture isn't kept", async () => {
+      main.app.pages["/turns"] = `<h1>People</h1><script>history.replaceState({}, "", "/apps/harvest/people")</script>`;
+      const back = (page: Page) => page.evaluate(() => history.replaceState({}, "", "/turns"));
+      const r = await run([ours({ path: "/turns", actions: [{ hold: 0.2 }] })], { launch: underPicture(async () => {}, back) }, { folders: {} });
+      assert.match(r.why, /the page is harvest's/);
+    });
+    test("control: it goes to another page of the demo that was asked", async () => {
+      main.app.pages["/turns"] = turns("/leads");
+      const r = await run([ours({ path: "/turns", actions: [{ hold: 0.2 }] })], {}, { folders: {} });
+      assert.equal(r.code, 0, r.lines.join("\n"));
+    });
+  });
   test("control: a page whose address only begins the same way", async () => {
     const r = await run([ours({ path: "/apps/harvester", actions: [{ hold: 0.2 }] })], {}, { folders: {} });
     assert.equal(r.code, 0, r.lines.join("\n"));

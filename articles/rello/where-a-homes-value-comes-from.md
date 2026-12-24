@@ -13,7 +13,7 @@
 # found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 # Prompt 481, read at Property Engine 60d3a0fc: the "can't find one single home" item only (lib/parcel/found-number.ts:120-160,
-# :380-402; lib/property-facts/county-value.ts:572-586, :639, :726-733). A number that finds no home: the address is looked up
+# :380-402; lib/property-facts/county-value.ts:572-586, :639, :726-733). A number that finds no home: the address can be looked up
 # at the upload, in Utah, Florida and Texas, not in Idaho. A number that finds several homes: no value. The rest was not re-read.
 title: Where a home's value comes from
 type: explainer

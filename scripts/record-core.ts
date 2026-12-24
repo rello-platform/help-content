@@ -32,7 +32,7 @@ import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, Help
 import { drawnPage } from "./drawn-page.js";
 import { answerErrors, Answers, type SceneAnswer } from "./record-answers.js";
 import { checkInside, demoError, DEMOS, listNameOf, strangeDemo, type OtherDemos } from "./record-demos.js";
-import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Place, type Point } from "./record-pointer.js";
+import { canBeSeen, focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Place, type Point } from "./record-pointer.js";
 import { knobAt, onValue, readSlider } from "./record-slider.js";
 import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type Admitted, type FenceContext } from "./shoot-core.js";
 import { localRunErrors, localRunOf } from "./shoot-local.js";
@@ -119,10 +119,10 @@ export interface HelpVideoScene {
   /**
    * Prompt 479, in a list that names a local run: the made-up answers this scene's page gets (record-answers.ts). Everything it doesn't name goes
    * the way it always goes. R-131: an answer never stands in for a step that the screen would contradict, so `shown` says what is on the
-   * page once the step is done, and the scene fails when that isn't there at its end.
+   * page once the step is done, and the scene fails when its last picture doesn't show that.
    */
   answers?: SceneAnswer[];
-  /** What the page shows at the end of a scene with `answers`. */
+  /** What the last picture of a scene with `answers` shows: in the view, and not see-through. */
   shown?: string;
   actions: HelpVideoAction[];
 }
@@ -819,6 +819,19 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       const painted = new Set<string>();
       /** Why a picture of this scene was not kept, if one wasn't: the scene ends there. */
       let refused: unknown = null;
+      /** A demo that was not asked is never filmed: one shown inside this app is there without anybody having named it. */
+      const refuseStrange = (): void => {
+        const strange = admitted.localRun ? strangeDemo(page.frames().map((f) => f.url()), origin, sc.demo, table) : null;
+        if (strange !== null) throw new ShotFailure(`the page is ${strange}'s (/apps/${strange}), and the scene doesn't say demo: "${strange}"`);
+      };
+      /** HA-1993: whether the last picture taken shows the scene's `shown`: it could be seen just before that picture and just after it. */
+      let inPicture = false;
+      const showsIt = async (): Promise<boolean> =>
+        sc.shown !== undefined &&
+        (await canBeSeen(page.locator(sc.shown)).catch((err: unknown) => {
+          console.error(`[record] step ${sc.step}: looking for ${sc.shown} failed: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
+          return false; // the page went away under the look: the picture is taken again, or the step ends without it
+        }));
       /**
        * The one way the recorder takes a picture. Before each: the picture runner's masks and hide list, in the page, the shot's
        * frames and the scene's named iframes. `read` gets those frames while the covers are on.
@@ -828,9 +841,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         let covered: Frame[] = [];
         const ready = async (again: boolean): Promise<Frame[]> => {
           if (again) await page.waitForTimeout(AFTER_CHANGE_MS);
-          // A demo that was not asked is never filmed: one shown inside this app is there without anybody having named it.
-          const strange = admitted.localRun ? strangeDemo(page.frames().map((f) => f.url()), origin, sc.demo, table) : null;
-          if (strange !== null) throw new ShotFailure(`the page is ${strange}'s (/apps/${strange}), and the scene doesn't say demo: "${strange}"`);
+          refuseStrange();
           named = await framesTitled(page, sc.maskFrames ?? []);
           await placePointer(page, r.at); // before the covers: it adds a node the first time
           covered = [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)];
@@ -838,7 +849,11 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         };
         const { png } = await captureMasked(list, page, shot, ready, async () => {
           await read(covered);
-          return page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+          const before = await showsIt();
+          const taken = await page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+          inPicture = before && (await showsIt());
+          refuseStrange(); // HA-1994: the page may have gone there since the look before the picture
+          return taken;
         }).catch((err: unknown) => {
           refused = err;
           throw err;
@@ -1057,7 +1072,10 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         if (never.length > 0) throw new ShotFailure(`no iframe titled ${never.map((t) => `"${t}"`).join(", ")} appeared in any frame of this step, so nothing there was masked`);
         const unmet = answers.wrong();
         if (unmet !== null) throw new ShotFailure(unmet);
-        if (sc.shown !== undefined && !(await page.locator(sc.shown).filter({ visible: true }).count())) throw new ShotFailure(`the page doesn't show ${sc.shown} at the end of the step, so its made-up answers stood in for something the screen contradicts`);
+        if (sc.shown !== undefined && !inPicture) {
+          if (!(await page.locator(sc.shown).filter({ visible: true }).count())) throw new ShotFailure(`the page doesn't show ${sc.shown} at the end of the step, so its made-up answers stood in for something the screen contradicts`);
+          throw new ShotFailure(`the last picture of the step doesn't show ${sc.shown}: it came after that picture (waitFor and hold take none), or it is out of the view or see-through. Once it is there, point at it: { point: … }`);
+        }
         hold(r, 600);
         // Each cue lasts until the next starts; the last until the scene ends.
         r.cues.forEach((c, i) => (c.endMs = r.cues[i + 1]?.startMs ?? r.t));

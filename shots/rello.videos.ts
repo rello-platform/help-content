@@ -40,9 +40,10 @@ const CELESTE = "role=link[name='Open lead Celeste Okonjo']";
 /** On a homeowner's record: the day they were added, when each thing happened, and the day of their invite or last visit. */
 const RECORD_DATES = ["p:has-text('Lead since')", "p.truncate + p", "text=/^(Last visit|Sent) /"];
 
-/** The week in Calendar, on the way to its Settings tab: its dates, the hours beside it and the line at the present time. */
-const WEEK_TIMES = [".rbc-toolbar-label", ".rbc-header", ".rbc-time-gutter", ".rbc-current-time-indicator"];
-/** no mark: Calendar in the menu, and its two tabs' links to the settings. */
+/**
+ * no mark: Calendar in the menu, and its Settings tab. The two booking videos start on that tab and the pointer shows the way there:
+ * run for development, the demo's week in Calendar says for ever that it is loading, so no picture can be taken of it.
+ */
 const CALENDAR = "role=link[name='Calendar']";
 const CALENDAR_SETTINGS = "role=tab[name='Settings']";
 const START_SETUP = "role=button[name='Start scheduling setup']";
@@ -136,8 +137,10 @@ export default {
           writes: "local",
           continues: true,
           actions: [
-            { scrollTo: "[data-guide='tab:profile-business']", say: true },
-            { click: "role=button[name=\"Save\"]", say: true },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { scrollTo: "[data-guide='tab:profile-business']" },
+            { click: "role=button[name=\"Save\"]" },
             { waitFor: 'text="Saved"' },
             { point: 'text="Saved"', say: true },
           ],
@@ -151,7 +154,7 @@ export default {
           step: 1,
           persona: "owner",
           path: "/today",
-          mask: [PROSPECT_ADDED],
+          mask: [CALL_TIME, PROSPECT_ADDED],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -273,13 +276,13 @@ export default {
         {
           step: 1,
           persona: "newcomer",
-          path: "/today",
-          mask: WEEK_TIMES,
+          path: "/calendar?tab=settings",
+          mask: [],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: CALENDAR, say: true },
-            { click: CALENDAR_SETTINGS },
+            { point: CALENDAR, say: true },
+            { point: CALENDAR_SETTINGS },
             { click: "role=link[name=/^Availability/]" },
             { waitFor: START_SETUP },
             { click: START_SETUP, say: true },
@@ -295,7 +298,8 @@ export default {
           writes: "local",
           continues: true,
           actions: [
-            { scrollTo: HOURS_CARD, say: true },
+            { hold: 0.4, say: true },
+            { scrollTo: HOURS_CARD },
             { point: "#sched-tz", say: true },
             { click: "#sched-notice", say: true },
             { click: "role=option[name='1 day']" },
@@ -314,8 +318,9 @@ export default {
           writes: "local",
           continues: true,
           actions: [
-            { scrollTo: HOURS_TOP, say: true },
             { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { scrollTo: HOURS_TOP },
             { click: ADD_WINDOW, say: true },
             { waitFor: "#dow-select" },
             { click: "#dow-select", say: true },
@@ -341,7 +346,8 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            { scrollTo: HOURS_TOP, say: true },
+            { hold: 0.4, say: true },
+            { scrollTo: HOURS_TOP },
             { point: HOURS_STATE, say: true },
             { click: "role=button[name='Confirm hours']", say: true },
             { waitFor: `${HOURS_STATE}:has-text('Hours confirmed')` },
@@ -356,14 +362,14 @@ export default {
         {
           step: 1,
           persona: "newcomer",
-          path: "/today",
-          mask: WEEK_TIMES,
+          path: "/calendar?tab=settings",
+          mask: [],
           hide: [LINK_TABS],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { click: CALENDAR, say: true },
-            { click: CALENDAR_SETTINGS },
+            { point: CALENDAR, say: true },
+            { point: CALENDAR_SETTINGS },
             { click: "role=link[name=/^Booking links/]" },
             { waitFor: START_SETUP },
             { click: START_SETUP, say: true },
@@ -385,8 +391,9 @@ export default {
           writes: "local",
           continues: true,
           actions: [
-            { scrollTo: LINKS_TOP, say: true },
             { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { scrollTo: LINKS_TOP },
             { point: TEN_MINUTES, say: true },
             { click: "button[aria-label='Switch on 10-Minute Call']", say: true },
             { waitFor: "button[aria-label='Make 10-Minute Call your default meeting type']" },

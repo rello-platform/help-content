@@ -1,10 +1,13 @@
 /**
  * R-111: `npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>]`
+ *        `npm run record -- --app <app> --article <slug> --work <dir> --sessions <folder> [--step <n>]`
  *        `npm run record -- --app <app> --article <slug> --work <dir> --assemble`
  *
  * Records the article's video from `shots/<app>.videos.ts` (the recorder is scripts/record-core.ts): run it once per
  * persona the plan names, with the app running locally on its demo branch as for the pictures (never production, never
- * on a timer), then once with --assemble to write videos/<app>/<slug>.{mp4,vtt,webp} and print the front matter.
+ * on a timer). The second form is for an app filmed from its own local demo (Rallyroo): one run takes every persona, signed
+ * in from the files the demo writes to that folder. A step that fails leaves a covered picture and the page's words beside
+ * the scenes. Then once with --assemble to write videos/<app>/<slug>.{mp4,vtt,webp} and print the front matter.
  * Needs ffmpeg with libx264 for --assemble (macOS: brew install ffmpeg). The work folder holds the frames; keep it out
  * of the repo.
  *
@@ -19,24 +22,65 @@ import { loadApp, todayUtc } from "./load-content.js";
 import { assembleVideo, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList } from "./record-core.js";
 import { validateShotList } from "./shoot-core.js";
 
-const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--assemble]";
+const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--assemble]";
+
+/** The flags that take a value, and what that is. */
+const TAKES = new Map([
+  ["--app", "the app's name"],
+  ["--article", "the article's slug"],
+  ["--work", "a folder outside the repo"],
+  ["--db-branch", "the demo branch's id (br-…)"],
+  ["--branch-expires", "the time the branch ends"],
+  ["--step", "a step number"],
+  ["--sessions", "the folder the demo writes its sign-in files to"],
+]);
+const SWITCHES = ["--https", "--assemble"];
+
+/**
+ * Reads the command from left to right. Whatever would be passed over in silence is bad, wherever it stands: a run would start that
+ * the command didn't ask for. So a flag with no value or an empty one, a flag given twice, and a word that belongs to no flag.
+ */
+function readFlags(argv: readonly string[]): { given: Map<string, string>; bad: string[] } {
+  const given = new Map<string, string>();
+  const bad: string[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i] ?? "";
+    const what = TAKES.get(flag);
+    if (what === undefined && !SWITCHES.includes(flag)) {
+      bad.push(`unknown ${flag === "" ? "empty word" : flag}`);
+      continue;
+    }
+    if (seen.has(flag)) bad.push(`${flag} is given twice`);
+    seen.add(flag);
+    if (what === undefined) {
+      given.set(flag, "");
+      continue;
+    }
+    const value = argv[i + 1];
+    if (value === undefined || value.startsWith("--")) bad.push(`${flag} needs ${what}`);
+    else {
+      i += 1;
+      if (value.trim() === "") bad.push(`${flag} needs ${what}`);
+      else given.set(flag, value);
+    }
+  }
+  return { given, bad };
+}
 
 async function main(argv: string[]): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const arg = (name: string): string | undefined => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
-  const known = new Set(["--app", "--article", "--work", "--db-branch", "--branch-expires", "--https", "--step", "--assemble"]);
-  const bad = argv.filter((a, i) => a.startsWith("--") && !known.has(a) && !known.has(argv[i - 1] ?? ""));
+  const { given, bad } = readFlags(argv);
+  const arg = (name: string): string | undefined => given.get(name);
   const app = arg("--app");
   const article = arg("--article");
   const workArg = arg("--work");
   if (bad.length > 0 || !app || !article || !workArg) {
-    console.error(bad.length > 0 ? `record: unknown ${bad.join(" ")}` : "record: --app, --article and --work are required");
+    for (const b of bad.length > 0 ? bad : ["--app, --article and --work are required"]) console.error(`record: ${b}`);
     console.error(USAGE);
     return 2;
   }
+  const sessions = arg("--sessions");
   const work = resolve(workArg);
   if (work === root || work.startsWith(`${root}/`)) {
     console.error("record: --work must be outside the repo (the frames are not committed)");
@@ -72,7 +116,7 @@ async function main(argv: string[]): Promise<number> {
     console.error(`record: ${article}: ${mismatch}`);
     return 2;
   }
-  if (argv.includes("--assemble")) {
+  if (given.has("--assemble")) {
     const plan = videos.value.videos.find((v) => v.article === article);
     const a = bundle.articles.find((x) => x.slug === article);
     if (!plan || !a) {
@@ -105,7 +149,8 @@ async function main(argv: string[]): Promise<number> {
     work,
     ...(dbBranch ? { dbBranch } : {}),
     ...(branchExpires ? { branchExpires } : {}),
-    https: argv.includes("--https"),
+    https: given.has("--https"),
+    ...(sessions !== undefined ? { sessions: resolve(sessions) } : {}),
     ...(step !== undefined ? { step } : {}),
   });
   return run.code;

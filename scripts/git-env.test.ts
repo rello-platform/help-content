@@ -149,6 +149,7 @@ const STARTERS: Record<string, Starts> = {
   "scripts/strict-test.test.ts": "no git", // node
   "test/fake-build.mjs": "helper",
   "test/pause-wrangler.mjs": "no git",
+  "test/record-local.test.ts": "no git", // node
   "test/record.test.ts": "no git", // ffmpeg
   "test/shoot-extra-origin.test.ts": "no git", // openssl
 };

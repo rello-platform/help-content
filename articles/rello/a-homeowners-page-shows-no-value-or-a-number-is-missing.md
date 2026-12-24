@@ -2,15 +2,17 @@
 # FACTS-RELLO-HELP-261222 HI.6 7 and HI.5 "Why a value or number is missing" (the six causes, in that order). Checked at
 # Rello origin/main 9920c58fa: lib/home-insight/figures-allowed.ts:1-25 (no NMLS, no numbers), home-figures.ts:17-20
 # (the last known number stays when a read fails), dashboard-words.ts ("—", "can't check right now",
-# "Last known"); Property Engine 39fbeb4 src/lib/property-facts/county-value.ts:5-19, :483-487 (one clear county match, low, high and date,
-# Box Elder left out; a file's county and parcel number win, else the ones found by address), src/lib/parcel/found-number.ts
+# "Last known"); Property Engine ae2de4bb src/lib/property-facts/county-value.ts:5-27, :681-707 (one clear county match, low, high and date,
+# Box Elder left out; a file's county and parcel number come first, else the ones found by address), src/lib/parcel/found-number.ts
 # and county-address.ts (#253 f376117c: exactly one single home or none, only when a list is uploaded); The Home Scout 1faa1ddb
 # lib/homeowner-hub/figures-words.ts ("Loan info not correct?", its fields, "Last checked", "Value as of").
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: A homeowner's page shows no value, or a number is missing
 type: troubleshooting
@@ -19,12 +21,12 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "ae2de4bb"
 quickAnswer: >-
   Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. We have county values for
-  homes in Utah and Florida, and in some Idaho counties. We find them by county and parcel number. In Utah and
-  Florida, the full street address can work too. When we can't find one, we leave it out.
+  homes in Utah, Florida, many Texas counties and some Idaho counties. We find them by county and parcel number. In
+  Utah, Florida and Texas, the full street address can work too. When we find none, we show none.
 path: [Leads, Home Insight]
 shots:
   - id: rallyroo.leads.home-insight-numbers
@@ -46,7 +48,7 @@ A homeowner's page has no home value, or no {{term:equity}}, balance or rate. On
 
 1. Your NMLS number isn't saved. Then every page leaves out the value, equity, balance and rate.
 2. The home isn't in a place we have county values for.
-3. We don't have both the county and the parcel number for the home. In Utah and Florida, the address didn't lead to one single home either.
+3. We don't have both the county and the parcel number for the home. In Utah, Florida and Texas, the address didn't lead to one single home either.
 4. We found the home, but no county value we trust for it.
 5. Your file had no loan details for them.
 6. We couldn't read the number this time.
@@ -63,11 +65,11 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 
 :::step{title="Check where the home is" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
-Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, check that your file has the street, city, state and ZIP. We have county values for homes in Utah and Florida, and in some Idaho counties. A home anywhere else has no county value. There is nothing for you to fix.
+Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, check that your file has the street, city, state and ZIP. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. A home anywhere else has no county value. There is nothing for you to fix.
 :::
 
 :::step{title="Check the parcel number"}
-We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we use them. They can come from an earlier upload. In Utah and Florida, if we don't have both, we look for the full street address and ZIP. In Idaho, we need both. When we can't tell which home it is, we leave out the county value instead of guessing.
+We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we start with them. They can come from an earlier upload. In Utah, Florida and Texas, if we don't have both, we can look for the full street address and ZIP. In Idaho, we need both. When we can't find one single home, we leave out the county value.
 
 We look when a list is uploaded, not later. If we don't have both for a home, upload the homeowner again to have us look again. In Box Elder County, we leave out the county value for now.
 :::

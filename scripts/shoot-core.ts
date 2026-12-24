@@ -42,6 +42,7 @@ import { chromium, type APIResponse, type Browser, type BrowserContext, type Fra
 import { GUIDE_PICTURE_WIDTH, OUTLINE_BORDER, OUTLINE_CLEARANCE, outlinesClearOf } from "../src/build/outlines.js";
 import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
+import { drawnPage, type DrawnWindow } from "./drawn-page.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
 import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
@@ -555,6 +556,41 @@ export async function probeMode(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** What a run may start with: the probe's answer, each person's sign-in (a local run's only) and the end of its mode line. */
+export interface Admitted {
+  probe: Extract<Probe, { ok: true }>;
+  /** By the value `personas` gives a persona key. null: nobody is signed in. Empty when the list names no local run. */
+  sessions: ReadonlyMap<string, SessionState | null>;
+  localRun: boolean;
+  mode: string;
+}
+
+/**
+ * What both runners, the pictures' and the videos', ask before a browser opens: the flags fit the list, the app says it is
+ * its demo, and (prompt 345) a local run has a good sign-in file for every person in `personas` (keys of the list's). A
+ * local run is asked on 127.0.0.1 at its own answer port. The caller has checked the list and its base address.
+ */
+export async function admitRun(list: HelpShotList, origin: string, opts: { dbBranch?: string; branchExpires?: string; https?: boolean; sessions?: string; fetch?: typeof fetch }, personas: readonly string[], now: () => Date): Promise<Checked<Admitted>> {
+  const no = (...errors: string[]): Checked<Admitted> => ({ ok: false, errors });
+  const localRun = localRunOf(list);
+  if (localRun && (opts.dbBranch !== undefined || opts.branchExpires !== undefined || opts.https === true)) return no("--db-branch, --branch-expires and --https are for an app on a demo branch; this list names a local run");
+  if (localRun && opts.sessions === undefined) return no("this list names a local run: --sessions <folder> must say where the demo writes its sign-in files");
+  if (!localRun && opts.sessions !== undefined) return no("--sessions is for a list that names a local run");
+  const probe = localRun
+    ? await probeMode(localProbeUrl({ modeProbePath: "", localRun }), list.modeProbePath, opts.fetch ?? fetch, undefined, (url, status, body) => checkLocalProbe(url, status, body, { app: servedBy({ app: list.app, localRun }), port: list.port }))
+    : await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
+  if (!probe.ok) return no(probe.reason);
+  const sessions = new Map<string, SessionState | null>();
+  const bad: string[] = [];
+  for (const persona of localRun ? new Set(personas.map((key) => list.personas[key] ?? "")) : []) {
+    const r = readSession(opts.sessions ?? "", persona, now()); // the time now: the demo may have taken long to answer
+    if (r.ok) sessions.set(persona, r.value);
+    else bad.push(...r.errors);
+  }
+  if (bad.length > 0) return no(...bad);
+  return { ok: true, value: { probe, sessions, localRun: localRun !== null, mode: `db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=${localRun ? "local-demo" : "demo-branch"}` } };
 }
 
 function checkProbe(url: string, status: number, body: unknown, dbBranch: string | undefined): Probe {
@@ -1657,6 +1693,72 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
   return maskColor;
 }
 
+/** Stands for the words under a cover. */
+const COVERED = "[covered]";
+
+/**
+ * How a frame's document is seen, through every iframe it lies in: hidden when one of them is, else covered when one of them is, else
+ * typed when one of them lies in something a person types in (a preview in a letter being written).
+ */
+async function frameShown(doc: Frame): Promise<"seen" | "typed" | "covered" | "hidden"> {
+  let covered = false;
+  let typed = false;
+  for (let f = doc, up = f.parentFrame(); up; f = up, up = f.parentFrame()) {
+    const el = await f.frameElement();
+    await up.evaluate(drawnPage);
+    const at = await el.evaluate((e, masked) => {
+      const drawn = (window as DrawnWindow).__helpDrawn!;
+      const all = drawn.up(e as Element);
+      const cover = all.find((n) => n.matches(masked)) ?? null;
+      const box = (e as Element).getBoundingClientRect();
+      const there = cover ? cover.checkVisibility() : (e as Element).checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      return { covered: cover !== null, typed: all.some(drawn.types), there: there && box.width > 0 && box.height > 0 };
+    }, MASKED);
+    await el.dispose().catch((err: unknown) => console.error(`[shoot] releasing an iframe failed: ${message(err)}`));
+    if (!at.there) return "hidden";
+    covered ||= at.covered;
+    typed ||= at.typed;
+  }
+  return covered ? "covered" : typed ? "typed" : "seen";
+}
+
+/**
+ * The words on the page and in `frames`, a line each, for a person to read beside a masked picture. Call it while the covers are
+ * on (a `take` of captureMasked): what they cover is given as COVERED, and what is hidden is left out; so is a whole frame that is
+ * covered or hidden, or lies in something that is. What a person types in or picks from is left out with everything in it, however the page
+ * makes it so, and so is a frame the covers don't reach.
+ */
+export async function maskedWords(page: Page, frames: readonly Frame[]): Promise<string> {
+  const out: string[] = [];
+  for (const doc of [page.mainFrame(), ...frames]) {
+    const shown = await frameShown(doc);
+    if (shown === "hidden") continue;
+    await doc.evaluate(drawnPage);
+    const lines = shown === "covered" ? [COVERED] : shown === "typed" ? [] : await doc.evaluate(
+      ([masked, covered]) => {
+        const drawn = (window as DrawnWindow).__helpDrawn!;
+        const said: string[] = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+          const text = (n.nodeValue ?? "").replace(/\s+/g, " ").trim();
+          const at = n.parentElement;
+          if (text === "" || !at) continue;
+          const all = drawn.up(at);
+          if (all.some(drawn.types)) continue;
+          const cover = all.find((x) => x.matches(masked));
+          if (cover ? !cover.checkVisibility() : !at.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+          const line = cover ? covered : text;
+          if (!cover || said[said.length - 1] !== covered) said.push(line);
+        }
+        return said;
+      },
+      [MASKED, COVERED] as const,
+    );
+    out.push(...(doc === page.mainFrame() ? [] : ["", `In the frame ${addressOf(doc)}:`]), ...lines);
+  }
+  return `${out.join("\n")}\n`;
+}
+
 /** The covers in the page and `frames` as painted now, as far as `size` (the picture) shows them. */
 async function readCovers(page: Page, frames: readonly Frame[], color: string, scale: number, size: { width: number; height: number }): Promise<Covers> {
   const boxes: number[][] = [];
@@ -1815,25 +1917,11 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   const dir = join(root, "images", list.app);
   const previous = readManifest(dir);
   if (!previous.ok) return refuse(previous.errors.join("; "), origin);
-  // Prompt 345: a local run is asked on 127.0.0.1 at its own answer port, and signs each persona in from a file.
-  const localRun = localRunOf(list);
-  if (localRun && (opts.dbBranch !== undefined || opts.branchExpires !== undefined || opts.https === true)) return refuse("--db-branch, --branch-expires and --https are for an app on a demo branch; this list names a local run", origin);
-  if (localRun ? opts.sessions === undefined : opts.sessions !== undefined) {
-    return refuse(localRun ? "this list names a local run: --sessions <folder> must say where the demo writes its sign-in files" : "--sessions is for a list that names a local run", origin);
-  }
-  const probe = localRun
-    ? await probeMode(localProbeUrl({ modeProbePath: "", localRun }), list.modeProbePath, opts.fetch ?? fetch, undefined, (url, status, body) => checkLocalProbe(url, status, body, { app: servedBy({ app: list.app, localRun }), port: list.port }))
-    : await probeMode(origin, list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
-  if (!probe.ok) return refuse(probe.reason, origin);
-  const sessions = new Map<string, SessionState | null>();
-  if (localRun) {
-    const wanted = [...new Set(shots.map((s) => list.personas[s.persona] ?? ""))].map((persona) => [persona, readSession(opts.sessions ?? "", persona, now())] as const);
-    const bad = wanted.flatMap(([, r]) => (r.ok ? [] : r.errors));
-    if (bad.length > 0) return refuse(bad.join("; "), origin);
-    for (const [persona, r] of wanted) if (r.ok) sessions.set(persona, r.value);
-  }
+  const admitted = await admitRun(list, origin, opts, shots.map((s) => s.persona), now);
+  if (!admitted.ok) return refuse(admitted.errors.join("; "), origin);
+  const { probe, sessions, localRun } = admitted.value;
 
-  run.modeLine = `SHOOT app=${list.app} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=${localRun ? "local-demo" : "demo-branch"}`;
+  run.modeLine = `SHOOT app=${list.app} base=${origin} ${admitted.value.mode}`;
   log(run.modeLine);
 
   // signInPath null: the app signed itself in as one persona for the whole run (R-15 G-5); other personas wait.

@@ -221,6 +221,44 @@ every frame. Run it once per persona the plan names, then with `--assemble` to w
 the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
 the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at.
 
+**An app filmed from its own local demo (Rallyroo, prompt 469).** Start the demo as for the pictures ("Shoot an app from its own
+local demo") and add `--sessions <that clone>/node_modules/.cache/help-demo`; leave out `--db-branch`, `--branch-expires` and
+`--https`, which such a run refuses. A flag given twice, a flag with nothing after it and a word that belongs to no flag are bad arguments. The demo is asked the same questions as for the pictures, and every person the plan names
+(with `--step`, that step's) needs a good sign-in file, before a browser opens. One run films everyone. `writes: "local"` lets
+a scene save in the demo's own database, and nothing else is reached.
+
+**A page that moves under the pointer (prompt 469).** Rallyroo's side menu narrows when the pointer leaves it, and everything beside
+it moves. So a place counts once the target has stood there a quarter of a second, and when the pointer arrives the target is
+measured again: if it is somewhere else, the pointer moves on to it, in the film too, at most four times. Just before every
+press (a click, a tick, a picked file, a field typed in, in an iframe too) what lies under the pointer has to be the target,
+something inside it or its own label. If not, nothing is pressed and the step fails, naming what was there. The press itself is looked at once
+more as the browser hands it over, and stopped before the page hears of it when something else got it. A target under a sticky bar
+fails that way: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
+
+**Another control inside the target is not the target** (a link in a tick box's label, a button on a card that is one link, a list's button in a
+named box): name the one to press. A control is what the browser makes work, what has a control's role, what takes the focus or can be
+typed in, and what has an `onclick` of its own. What holds an element is read as the page is drawn, so the words in a custom
+element's button belong to that button. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
+
+**The release and the click are looked at too.** A page may change once it has heard the start of a press: a menu opens under the pointer, or the
+button goes and another lies there. When the release or the click would then go to another control, that control hears nothing and the
+step fails ("the press was stopped halfway"). One exception: a list that opens on the press and calls that release off itself, as
+Radix's Select does with `preventDefault` on the document, is an ordinary press; its option hears nothing either way. What this can't do:
+
+- A page that works its controls from a listener on the window or the document hears the release before it is stopped.
+- A suggestion that is picked as the button goes down and is gone at once fails the step when another control lies right under it. Type
+  the whole value instead, where the field takes it.
+- On a page that rewrites itself whole (`document.open`), a listener of the page's own on the window hears the whole of a wrong press,
+  from its start to its click, and may act on it. The button that was pressed hears nothing, and the step fails.
+
+`{ press: "Enter" }` presses Enter in the field that has the focus, in a scene with `writes: "local"`, and fails when no field a person
+can type in has it (a read-only one doesn't count). No other key can be named. The film shows it as it shows typing, by what it does; no key is drawn. A caption that says
+to press Enter is up before it is pressed.
+
+A step that fails leaves `<work>/<article>/failed-step-<n>.png` and `.txt`: the page as it was and its words, with the same covers
+as every frame (`[covered]` in the words, for a covered iframe as a whole too). What a person can type in or pick from is left out with everything in it, however
+the page makes it so: a field, editable text, a document in `designMode`, and an iframe that lies in one of them. When the page can't be covered, neither is kept and the run says why.
+
 **R-112: a brand-new account doing each step.** A scene with `writes: "local"` lets the page's own writes (any method but
 GET) reach the local app it records: the probed origin (localhost or 127.0.0.1 only) and the shot's local extra origin
 (the local Home Scout). Each is sent once, never redirected, printed as `ALLOWED` and listed in the run's `allowed`. Every

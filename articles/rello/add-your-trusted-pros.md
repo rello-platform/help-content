@@ -3,6 +3,10 @@
 # word). The Home Scout 1faa1ddb components/homeowner-hub/ServiceProviders.tsx (Who to call: six trades, More, the empty trade).
 # The Oven's name, and the words around it: Rallyroo KA, 261222-1521Z point 3. Rello's Setup guide says the same way in
 # (src/lib/home-insight/dashboard-words.ts:48 at 34c4c349).
+# Prompt 472, 2026-12-24: the line about a pro you take off was read at The Oven 95429b59
+# (components/service-providers/ServiceProvidersManager.tsx:448-450 the word "Hidden"; app/(dashboard)/service-providers/
+# page.tsx:23 and api/agent/service-providers/[id]/route.ts, kept and listed last) and seen on its demo at 5b90f1d. checkedAt is
+# that The Oven version. The words about Rallyroo's own screens were not re-read.
 title: Add your trusted pros
 type: how-to
 topic: get-set-up
@@ -10,8 +14,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/apps]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "95429b59"
 quickAnswer: >-
   In the menu, press **Apps**. Open **The Oven**, then **Service Providers**. Press **Add provider** and fill in a name, a
   category and a phone number. They show on your homeowner pages.
@@ -56,7 +60,7 @@ On their page, your pros are under **Who to call**. Each trade has its own tab, 
 
 :::callout{kind="good-to-know"}
 - To change a pro, press the pencil beside their name. Then press **Save changes**.
-- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them.
+- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them. They stay at the end of your own list, marked **Hidden**.
 :::
 
 :::callout{kind="troubleshooting"}

@@ -616,17 +616,16 @@ export default {
             },
             { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
           ],
-          // Remove takes the place of Cancel only once the logo is saved.
-          shown: "button[aria-label='Remove Primary logo']",
+          // The button says Saved for 2 seconds (brand-identity-section.tsx:217), so nothing moves after the press: the picture of
+          // the press itself has it, with the pointer on it, or the take fails.
+          shown: "role=button[name='Saved']",
           actions: [
             { hold: 0.4, say: true },
             { point: LOGO_PICTURE, say: true },
             // Not pressed. It is there only until the logo is saved.
             { point: `${LOGO} button:text-is('Cancel')`, say: true },
             { click: "role=button[name='Save changes']", say: true },
-            // The button says Saved for 2 seconds (brand-identity-section.tsx:217).
-            { waitFor: "role=button[name='Saved']" },
-            { point: "role=button[name='Saved']", say: true, poster: true },
+            { hold: 0.4, say: true, poster: true },
           ],
         },
       ],
@@ -649,7 +648,7 @@ export default {
             { type: "8015550104", into: `${PHONE} input[aria-label='Phone']`, say: true },
             { click: PROFILE_SAVE },
             { waitFor: `${PHONE_CHECK} >> role=button[name='Send code']` },
-            { point: `${PHONE_CHECK} >> text=/^Not verified yet/` },
+            { point: `${PHONE_CHECK} >> text=/^\\s*Not verified yet/` },
           ],
         },
         {
@@ -746,12 +745,11 @@ export default {
           mask: [],
           writes: "local",
           answers: [
-            // auth/verify/route.ts:52, with the account as magic-link.ts:239-261 gives it. Twice: the demo runs for development,
-            // which mounts a page twice.
+            // auth/verify/route.ts:52, with the account as magic-link.ts:239-261 gives it.
             {
               method: "POST",
               path: "/api/auth/verify",
-              times: 2,
+              times: 1,
               body: {
                 success: true,
                 user: {
@@ -765,13 +763,18 @@ export default {
               },
             },
           ],
-          shown: "[data-guide='nav:settings']",
+          shown: 'text="MLO Command Center" >> visible=true',
           actions: [
             { waitFor: "role=heading[name=\"You're signed in!\"]" },
             { hold: 0.4, say: true, poster: true },
             { hold: 0.4, say: true },
-            { waitFor: "[data-guide='nav:settings']" },
-            { point: "[data-guide='nav:settings']" },
+            // The dashboard's cards load one by one, and no picture is taken of a page that is still changing: their last words.
+            { waitFor: "text=/\\d+ of \\d+ done/" },
+            { waitFor: "text=No favorable rate movement this week" },
+            { waitFor: "text=No scored leads yet." },
+            { waitFor: "text=No past clients yet." },
+            { waitFor: "text=No agent data available" },
+            { point: 'text="MLO Command Center" >> visible=true' },
           ],
         },
       ],

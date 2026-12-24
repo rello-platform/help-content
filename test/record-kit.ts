@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { chromium, type Browser, type Page } from "playwright";
 import { runRecord, type HelpVideoAction, type HelpVideoScene, type RecordOptions, type RecordRun } from "../scripts/record-core.js";
 import type { HelpBundle, HelpShotList } from "../src/types.js";
 import { FIXTURE_PERSONA } from "./fixture-app/server.js";
@@ -27,6 +28,26 @@ export async function film(work: string, list: HelpShotList, scenes: HelpVideoSc
   const run = await runRecord({ root: join(work, "repo"), list, videos: { app: "fixture", videos: [{ article: SLUG, scenes }] }, article: SLUG, bundle: bundleOf(scenes.length), work, log: (l) => void lines.push(l), settleTimeoutMs: 6_000, ...over });
   return { ...run, lines, why: run.failed[0]?.reason ?? "" };
 }
+
+/** A browser whose pages do `before` as a picture is about to be taken and `after` as soon as it has been: what no look round the picture sees by itself. */
+export const underPicture = (before: (page: Page) => Promise<unknown>, after: (page: Page) => Promise<unknown>) => async (): Promise<Browser> => {
+  const browser = await chromium.launch();
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const context = await open(o);
+    context.on("page", (page) => {
+      const take = page.screenshot.bind(page);
+      page.screenshot = async (how) => {
+        await before(page);
+        const png = await take(how);
+        await after(page);
+        return png;
+      };
+    });
+    return context;
+  };
+  return browser;
+};
 
 export interface SceneFile {
   frames: { file: string; ms: number }[];

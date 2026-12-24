@@ -24,7 +24,7 @@ export interface Filmed extends RecordRun {
 }
 export async function film(work: string, list: HelpShotList, scenes: HelpVideoScene[], over: Partial<RecordOptions> = {}): Promise<Filmed> {
   const lines: string[] = [];
-  const run = await runRecord({ root: work, list, videos: { app: "fixture", videos: [{ article: SLUG, scenes }] }, article: SLUG, bundle: bundleOf(scenes.length), work, log: (l) => void lines.push(l), settleTimeoutMs: 6_000, ...over });
+  const run = await runRecord({ root: join(work, "repo"), list, videos: { app: "fixture", videos: [{ article: SLUG, scenes }] }, article: SLUG, bundle: bundleOf(scenes.length), work, log: (l) => void lines.push(l), settleTimeoutMs: 6_000, ...over });
   return { ...run, lines, why: run.failed[0]?.reason ?? "" };
 }
 

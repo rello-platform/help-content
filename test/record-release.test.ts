@@ -57,6 +57,7 @@ describe("the rest of a press goes to the target too, or to no other control (HA
     ["what comes has a handler for the release and nothing else", `${STACK}<button class="on" id="it" onmousedown="document.getElementById('bare').hidden = false">Menu</button><div class="on" id="bare" hidden onpointerup="tell('bare')">Delete</div>`, /its release would have gone to <div id="bare">/, []],
     ["the target goes on pointerup, and the card round it gets the mouseup", `${STACK}<div class="on" id="card" role="button" onmouseup="tell('card')"><button class="on" style="left:0;top:0" id="it" onpointerup="tell('saved'); this.remove()">Save</button></div>`, /its release would have gone to <div id="card">/, ["saved"]],
     ["a list in a card calls the release off, and the click goes to the card", `<div id="card" role="button" style="position:absolute;inset:0" onclick="tell('card')">${LIST("tell('picked')")}</div>`, /its click would have gone to <div id="card">/, ["opened"]],
+    ["the target goes on the press, and the box that held it acts on a release (HA-1970)", `${STACK}<div class="on" id="box" onpointerup="tell('box')"><button id="it" style="position:absolute;inset:0" onmousedown="tell('saved'); this.style.display = 'none'">Save</button></div>`, /its release would have gone to <div id="box">/, ["saved"]],
     ["the page takes the release for itself on the document, and doesn't call it off", LIST("tell('picked')", "e.stopPropagation()"), /its release would have gone to <div id="option">/, ["opened"]],
   ] as [string, string, RegExp, string[]][]) {
     test(`${what}: it hears nothing and the step fails`, async () => {
@@ -88,7 +89,6 @@ describe("the rest of a press goes to the target too, or to no other control (HA
   });
   for (const [what, html, heard] of [
     ["a dialog that opens on the press lies under the release, with no control there", `${STACK}<button class="on" id="it" onmousedown="tell('opened'); document.getElementById('box').hidden = false">Open</button><div class="on" id="box" role="dialog" tabindex="-1" hidden>Words</div>`, ["opened"]],
-    ["the target goes on the press, and what is left has a handler of its own but held the target from the start", `${STACK}<div class="on" onpointerup="tell('box')"><button id="it" style="position:absolute;inset:0" onmousedown="tell('saved'); this.style.display = 'none'">Save</button></div>`, ["saved", "box"]],
     ["the target takes itself away on its click", `${STACK}<button class="on" id="other" ${RELEASED}>Cancel</button><button class="on" id="it" onclick="tell('saved'); this.remove()">Save</button>`, ["saved"]],
   ] as [string, string, string[]][]) {
     test(`control: ${what}: an ordinary press`, async () => {

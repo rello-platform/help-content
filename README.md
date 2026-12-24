@@ -231,15 +231,18 @@ a scene save in the demo's own database, and nothing else is reached.
 it moves. So a place counts once the target has stood there a quarter of a second, and when the pointer arrives the target is
 measured again: if it is somewhere else, the pointer moves on to it, in the film too, at most four times. Just before every
 press (a click, a tick, a picked file, a field typed in, in an iframe too) what lies under the pointer has to be the target,
-something inside it or its own label. If not, nothing is pressed and the step fails, naming what was there. A target under a sticky bar
+something inside it or its own label. If not, nothing is pressed and the step fails, naming what was there. The press itself is looked at once
+more as the browser hands it over, and stopped before the page hears of it when something else got it. A target under a sticky bar
 fails that way: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
+**Another control inside the target is not the target** (a link in a tick box's label, a button on a card that is one link, a button in a named
+box): name the one to press.
 
-`{ press: "Enter" }` presses Enter in the field that has the focus, in a scene with `writes: "local"`, and fails when no field has
-it. No other key can be named. The film shows it as it shows typing, by what it does; no key is drawn. A caption that says
+`{ press: "Enter" }` presses Enter in the field that has the focus, in a scene with `writes: "local"`, and fails when no field a person
+can type in has it (a read-only one doesn't count). No other key can be named. The film shows it as it shows typing, by what it does; no key is drawn. A caption that says
 to press Enter is up before it is pressed.
 
 A step that fails leaves `<work>/<article>/failed-step-<n>.png` and `.txt`: the page as it was and its words, with the same covers
-as every frame (`[covered]` in the words). When the page can't be covered, neither is kept and the run says why.
+as every frame (`[covered]` in the words, for a covered iframe as a whole too). What fields hold is left out. When the page can't be covered, neither is kept and the run says why.
 
 **R-112: a brand-new account doing each step.** A scene with `writes: "local"` lets the page's own writes (any method but
 GET) reach the local app it records: the probed origin (localhost or 127.0.0.1 only) and the shot's local extra origin

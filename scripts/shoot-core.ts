@@ -571,7 +571,7 @@ export interface Admitted {
  * its demo, and (prompt 345) a local run has a good sign-in file for every person in `personas` (keys of the list's). A
  * local run is asked on 127.0.0.1 at its own answer port. The caller has checked the list and its base address.
  */
-export async function admitRun(list: HelpShotList, origin: string, opts: { dbBranch?: string; branchExpires?: string; https?: boolean; sessions?: string; fetch?: typeof fetch }, personas: readonly string[], now: Date): Promise<Checked<Admitted>> {
+export async function admitRun(list: HelpShotList, origin: string, opts: { dbBranch?: string; branchExpires?: string; https?: boolean; sessions?: string; fetch?: typeof fetch }, personas: readonly string[], now: () => Date): Promise<Checked<Admitted>> {
   const no = (...errors: string[]): Checked<Admitted> => ({ ok: false, errors });
   const localRun = localRunOf(list);
   if (localRun && (opts.dbBranch !== undefined || opts.branchExpires !== undefined || opts.https === true)) return no("--db-branch, --branch-expires and --https are for an app on a demo branch; this list names a local run");
@@ -584,7 +584,7 @@ export async function admitRun(list: HelpShotList, origin: string, opts: { dbBra
   const sessions = new Map<string, SessionState | null>();
   const bad: string[] = [];
   for (const persona of localRun ? new Set(personas.map((key) => list.personas[key] ?? "")) : []) {
-    const r = readSession(opts.sessions ?? "", persona, now);
+    const r = readSession(opts.sessions ?? "", persona, now()); // the time now: the demo may have taken long to answer
     if (r.ok) sessions.set(persona, r.value);
     else bad.push(...r.errors);
   }
@@ -1695,22 +1695,46 @@ export async function paintMasks(list: Pick<HelpShotList, "hide">, page: Page, s
 /** Stands for the words under a cover. */
 const COVERED = "[covered]";
 
+/** What a person types in or picks from, and everything in it. */
+const HOLDS_TYPING = "textarea, select, [contenteditable]:not([contenteditable='false'])";
+
+/** How a frame's document is seen, through every iframe it lies in: hidden when one of them is, else covered when one of them is. */
+async function frameShown(doc: Frame): Promise<"seen" | "covered" | "hidden"> {
+  let covered = false;
+  for (let f = doc, up = f.parentFrame(); up; f = up, up = f.parentFrame()) {
+    const el = await f.frameElement();
+    const at = await el.evaluate((e, masked) => {
+      let cover: Element | null = null;
+      for (let n: Element | null = e as Element; n && !cover; n = n.parentElement ?? ((n.getRootNode() as Partial<ShadowRoot>).host ?? null)) if (n.matches(masked)) cover = n;
+      const box = (e as Element).getBoundingClientRect();
+      const there = cover ? cover.checkVisibility() : (e as Element).checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      return { covered: cover !== null, there: there && box.width > 0 && box.height > 0 };
+    }, MASKED);
+    await el.dispose().catch((err: unknown) => console.error(`[shoot] releasing an iframe failed: ${message(err)}`));
+    if (!at.there) return "hidden";
+    covered ||= at.covered;
+  }
+  return covered ? "covered" : "seen";
+}
+
 /**
  * The words on the page and in `frames`, a line each, for a person to read beside a masked picture. Call it while the covers are
- * on (a `take` of captureMasked): what they cover is given as COVERED, and what is hidden is left out. What a field holds, and
- * a frame the covers don't reach, are left out too.
+ * on (a `take` of captureMasked): what they cover is given as COVERED, and what is hidden is left out; so is a whole frame that is
+ * covered or hidden, or lies in something that is. What a field holds, and a frame the covers don't reach, are left out too.
  */
 export async function maskedWords(page: Page, frames: readonly Frame[]): Promise<string> {
   const out: string[] = [];
   for (const doc of [page.mainFrame(), ...frames]) {
-    const lines = await doc.evaluate(
-      ([masked, covered]) => {
+    const shown = await frameShown(doc);
+    if (shown === "hidden") continue;
+    const lines = shown === "covered" ? [COVERED] : await doc.evaluate(
+      ([masked, covered, field]) => {
         const said: string[] = [];
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
           const text = (n.nodeValue ?? "").replace(/\s+/g, " ").trim();
           const at = n.parentElement;
-          if (text === "" || !at) continue;
+          if (text === "" || !at || at.closest(field)) continue;
           const cover = at.closest(masked);
           if (cover ? !cover.checkVisibility() : !at.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
           const line = cover ? covered : text;
@@ -1718,7 +1742,7 @@ export async function maskedWords(page: Page, frames: readonly Frame[]): Promise
         }
         return said;
       },
-      [MASKED, COVERED] as const,
+      [MASKED, COVERED, HOLDS_TYPING] as const,
     );
     out.push(...(doc === page.mainFrame() ? [] : ["", `In the frame ${addressOf(doc)}:`]), ...lines);
   }
@@ -1883,7 +1907,7 @@ export async function runShoot(opts: ShootOptions): Promise<ShootRun> {
   const dir = join(root, "images", list.app);
   const previous = readManifest(dir);
   if (!previous.ok) return refuse(previous.errors.join("; "), origin);
-  const admitted = await admitRun(list, origin, opts, shots.map((s) => s.persona), now());
+  const admitted = await admitRun(list, origin, opts, shots.map((s) => s.persona), now);
   if (!admitted.ok) return refuse(admitted.errors.join("; "), origin);
   const { probe, sessions, localRun } = admitted.value;
 

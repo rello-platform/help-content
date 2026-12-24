@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import type { HelpVideoAction, RecordOptions } from "../scripts/record-core.js";
+import { runShoot } from "../scripts/shoot-core.js";
 import { SIGNED_OUT } from "../scripts/shoot-local.js";
 import type { HelpShotList } from "../src/types.js";
 import { startFixture, type Fixture } from "./fixture-app/server.js";
@@ -120,6 +121,20 @@ describe("refused before the app is asked for anything or a browser opens", { co
   }
 });
 
+describe("a sign-in that runs out while the demo is answering (HA-1944)", { concurrency: false }, () => {
+  withDemo();
+  for (const runner of ["the video recorder", "the picture runner"]) {
+    test(`${runner} reads the time after the answer, and starts no browser`, async () => {
+      let clock = Date.UTC(2026, 11, 24);
+      signIn("owner", { expires: clock / 1000 + 1 });
+      const slow = { now: () => new Date(clock), fetch: async () => { clock += 2_000; return Response.json({ helpShoot: good() }); }, launch: () => Promise.reject(new Error("no browser may start")) } as const;
+      const list = local({ shots: [{ id: "fixture.home", persona: "officer", path: "/", steps: [], alt: "The page.", markers: [], mask: [], widths: ["desktop"] }] });
+      const { refused } = runner === "the picture runner" ? await runShoot({ root: work, list, sessions, log: () => {}, ...slow }) : await run(list, slow);
+      assert.match(refused ?? "", /session-owner\.json: the sign-in has run out/);
+    });
+  }
+});
+
 describe("the record command", { concurrency: true }, () => {
   const cli = (...args: string[]): Promise<{ code: number | null; said: string }> =>
     new Promise((resolve, reject) => {
@@ -136,6 +151,15 @@ describe("the record command", { concurrency: true }, () => {
       assert.match(r.said, /--sessions needs the folder[^]*usage: .*\[--sessions <folder>\]/);
     }
   });
+  for (const [flag, what] of [["--db-branch", "the demo branch's id"], ["--branch-expires", "the time the branch ends"], ["--step", "a step number"], ["--sessions", "the folder"]] as const) {
+    test(`${flag} with nothing after it, or with an empty value, is a bad argument (HA-1948)`, async () => {
+      for (const args of [[flag], [flag, ""], [flag, "--https"]]) {
+        const r = await cli("--app", "pathfinder-pro", "--work", tmpdir(), ...args);
+        assert.equal(r.code, 2, `${JSON.stringify(args)}: ${r.said}`);
+        assert.ok(r.said.includes(`record: ${flag} needs ${what}`), r.said);
+      }
+    });
+  }
   test("--sessions reaches the run: PathfinderPro, on a demo branch, refuses it", async () => {
     const r = await cli("--app", "pathfinder-pro", "--work", tmpdir(), "--sessions", tmpdir());
     assert.equal(r.code, 1, r.said);

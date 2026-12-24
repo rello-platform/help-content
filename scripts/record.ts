@@ -40,12 +40,16 @@ async function main(argv: string[]): Promise<number> {
     console.error(USAGE);
     return 2;
   }
-  const sessions = arg("--sessions");
-  if (argv.includes("--sessions") && (sessions === undefined || known.has(sessions))) {
-    console.error("record: --sessions needs the folder the demo writes its sign-in files to");
+  // One of these with nothing after it is never taken as left out: a run would start that the command didn't ask for.
+  const needs = { "--sessions": "the folder the demo writes its sign-in files to", "--db-branch": "the demo branch's id (br-…)", "--branch-expires": "the time the branch ends", "--step": "a step number" };
+  for (const [flag, what] of Object.entries(needs)) {
+    const value = arg(flag);
+    if (!argv.includes(flag) || (value !== undefined && value.trim() !== "" && !known.has(value))) continue;
+    console.error(`record: ${flag} needs ${what}`);
     console.error(USAGE);
     return 2;
   }
+  const sessions = arg("--sessions");
   const work = resolve(workArg);
   if (work === root || work.startsWith(`${root}/`)) {
     console.error("record: --work must be outside the repo (the frames are not committed)");

@@ -108,7 +108,12 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /boxed      an iframe with a border and padding, 90 px down, whose buttons are 12 px high (`?covered`: under a bar; `?scaled`: drawn
  *               1.4 times as large);
  *   /shadow     a button in a shadow root (`?covered`: under a bar in the same root);
- *   /labelled   a tick box under its own label (`?link`: the label holds a link there);
+ *   /labelled   a tick box under its own label (`?link`: the label holds a link there; `?inside`: the box is in the middle of the label);
+ *   /swaps      Save, with Cancel exactly under it: `?move` Save goes at the second mouse move on one spot, `?look` right after it was looked
+ *               at, `?down` when the press starts, `?rewritten` as ?look on a page that wrote itself anew; `?list` a list opens over Save;
+ *   /card       a card that is one link, with a button on it (`?goes`: the button goes when the press starts);
+ *   /typed      what a person types in or picks from, with words in it, and two fields that are read-only;
+ *   /framed     words in an iframe in a box: `?covered` a cover on the box, `?hidden` the box is hidden, `?clear` it is see-through;
  *   /smooth     a button 1,200 px down a page that scrolls smoothly, with another above it;
  *   /states     a field that Enter adds a state from, a button that takes the focus, and the same field in an iframe.
  */
@@ -149,6 +154,7 @@ var n = 0; document.onmousemove = function () { n += 1; if (n !== 5) return; var
 </script></body></html>`,
   "/covered": `${WAIT_HEAD}<div data-help="top-bar" id="bar" style="position:fixed;left:0;right:0;top:0;height:60px;background:#d1d5db;z-index:2"><span>7.875%</span></div><button type="button" id="it" style="${SQUARE};left:40px;top:8px;padding:0" onclick="tell('it')"><b style="display:block;line-height:40px">Save</b></button><script>${TELL} if (location.search) document.getElementById("bar").style.pointerEvents = "none";</script></body></html>`,
   "/boxed": `${WAIT_HEAD}<iframe title="Box" style="position:absolute;left:60px;top:90px;width:260px;height:120px;border:9px solid #6b7280;padding:11px" srcdoc="<body style='margin:0'><style>button{display:block;width:200px;height:12px;border:0;padding:0;font:9px sans-serif}</style><script>${TELL.replace(/"/g, "'")}</script><button onclick='tell(1)'>One</button><button onclick='tell(2)'>Two</button><button onclick='tell(3)'>Three</button></body>"></iframe><div data-help="top-bar" id="bar" hidden style="position:absolute;left:0;right:0;top:80px;height:100px;background:#d1d5db"></div><script>if (location.search === "?covered") document.getElementById("bar").hidden = false;
+if (location.search === "?late") { var from = document.elementFromPoint; document.elementFromPoint = function (x, y) { var hit = from.call(document, x, y); document.getElementById("bar").hidden = false; return hit; }; }
 if (location.search === "?scaled") document.querySelector("iframe").style.cssText += ";transform-origin:0 0;transform:scale(1.4)";</script></body></html>`,
   "/shadow": `${WAIT_HEAD}<div id="host"></div><script>${TELL}
 var root = document.getElementById("host").attachShadow({ mode: "open" });
@@ -157,8 +163,29 @@ root.getElementById("it").onclick = function () { tell("it"); };
 if (!location.search) root.getElementById("bar").remove();
 </script></body></html>`,
   "/labelled": `${WAIT_HEAD}<input type="checkbox" id="it" style="position:absolute;left:40px;top:60px;width:24px;height:24px;margin:0" onchange="tell('it')"><label for="it" id="words" style="position:absolute;left:30px;top:50px;width:200px;height:44px;background:#e5e7eb">I agree</label><script>${TELL}
-if (location.search) document.getElementById("words").innerHTML = "<a id='terms' href='#terms' style='display:block;height:44px'>The terms</a>";
+if (location.search === "?inside") { var box = document.getElementById("it"); box.style.left = "88px"; box.style.top = "10px"; document.getElementById("words").append(box); }
+if (location.search === "?link") document.getElementById("words").innerHTML = "<a id='terms' href='#terms' style='display:block;height:44px'>The terms</a>";
 </script></body></html>`,
+  "/swaps": `${WAIT_HEAD}<button type="button" id="other" style="${SQUARE};left:100px;top:100px">Cancel</button><button type="button" id="it" style="${SQUARE};left:100px;top:100px">Save</button><div id="list" hidden style="position:absolute;left:90px;top:90px;width:200px;height:150px;background:#fff">Utah</div><script>${TELL}
+var it = document.getElementById("it"), other = document.getElementById("other"), how = location.search, last = "", from = Document.prototype.elementFromPoint;
+["pointerdown", "mousedown", "click"].forEach(function (t) { other.addEventListener(t, function () { tell("other-" + t); }); });
+it.addEventListener("click", function () { tell("it"); });
+if (location.search === "?look") window.addEventListener("pointerdown", function (e) { if (e.target === other) tell("window"); }, true);
+if (how === "?move") document.onmousemove = function (e) { var at = e.clientX + "," + e.clientY; if (at === last) it.remove(); last = at; };
+if (how === "?look") document.elementFromPoint = function (x, y) { var hit = from.call(document, x, y); it.remove(); return hit; };
+if (how === "?down") it.addEventListener("pointerdown", function () { it.remove(); });
+if (how === "?list") it.addEventListener("pointerdown", function () { tell("opened"); document.getElementById("list").hidden = false; });
+if (how === "?rewritten") onload = function () { var html = document.documentElement.outerHTML.replace("location.search", "'?look'"); document.open(); document.write(html); document.close(); };
+</script></body></html>`,
+  "/card": `${WAIT_HEAD}<a id="card" href="#card" style="position:absolute;left:40px;top:40px;width:200px;height:100px;background:#e5e7eb">Granite Arch</a><div id="wrap" style="position:absolute;left:90px;top:68px"><button type="button" id="star" style="width:100px;height:44px">Star</button></div><script>${TELL}
+var card = document.getElementById("card"), star = document.getElementById("star"); card.append(document.getElementById("wrap")); document.getElementById("wrap").style.cssText = "position:absolute;left:50px;top:28px";
+card.onclick = function (e) { tell(e.target === star ? "star" : "card"); };
+if (location.search === "?goes") star.addEventListener("mousedown", function () { star.style.display = "none"; });
+</script></body></html>`,
+  "/typed": `${WAIT_HEAD}<p>Notes</p><textarea id="area" style="height:30px">AreaWords</textarea><div id="edit" contenteditable style="min-height:20px">EditWords <span contenteditable="false">ChipWords</span></div><select size="2"><option>PickWords</option></select><input id="it" readonly value="InputWords" style="height:30px"><textarea id="locked" readonly style="height:30px">LockedWords</textarea><script>${TELL}
+document.onkeydown = function (e) { if (e.key === "Enter") tell("enter"); };</script></body></html>`,
+  "/framed": `${WAIT_HEAD}<p>Above</p><div id="box"><iframe id="preview" title="Preview" style="width:260px;height:80px" srcdoc="<p>FrameWords</p>"></iframe></div><script>
+var box = document.getElementById("box"); if (location.search === "?hidden") box.style.visibility = "hidden"; if (location.search === "?clear") box.style.opacity = 0;</script></body></html>`,
   "/smooth": `${WAIT_HEAD}<style>html{scroll-behavior:smooth}</style><main><div style="height:1150px">Top of the page</div><button type="button" style="min-height:44px;display:block" onclick="tell('above')">Above</button><button type="button" id="it" style="min-height:44px;display:block" onclick="tell('it')">Save</button><div style="height:600px"></div></main><script>${TELL}</script></body></html>`,
   "/states": `${WAIT_HEAD}<main>${STATE_FIELD("state", "added")}<button type="button" id="other" style="min-height:44px">Other</button></main><iframe title="Box" style="width:260px;height:80px" srcdoc="${STATE_FIELD("inner", "inner").replace(/"/g, "&quot;")}"></iframe></body></html>`,
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>

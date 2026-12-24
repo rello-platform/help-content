@@ -4,13 +4,14 @@
  * reached the app is what was pressed, whatever the film looks like.
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
-import type { Locator, Page } from "playwright";
+import { chromium, type ElementHandle, type Locator, type Page } from "playwright";
 import type { HelpVideoAction, HelpVideoScene } from "../scripts/record-core.js";
-import { stillCentre } from "../scripts/record-pointer.js";
+import { pressOnly, stillCentre } from "../scripts/record-pointer.js";
+import { maskedWords } from "../scripts/shoot-core.js";
 import { startFixture, type Fixture } from "./fixture-app/server.js";
 import { bundleOf, film, sceneFile, sceneOf, sha, shotList, SLUG } from "./record-kit.js";
 
@@ -147,6 +148,79 @@ describe("just before a press, what lies under the pointer is the target", { con
     assert.match(linked.why, /nothing was pressed: <a id="terms"> lies under the pointer/);
     assert.deepEqual(pressed(), ["it"]);
   });
+  test("a label that is itself the target ticks its box; a link in it still isn't the label (HA-1941)", async () => {
+    for (const path of ["/labelled", "/labelled?inside"]) {
+      const ticked = await press(path, [{ click: "#words" }]);
+      assert.equal(ticked.code, 0, ticked.why);
+    }
+    assert.deepEqual(pressed(), ["it", "it"]);
+    const linked = await press("/labelled?link", [{ click: "#words" }]);
+    assert.match(linked.why, /nothing was pressed: <a id="terms"> lies under the pointer/);
+    assert.deepEqual(pressed(), ["it", "it"]);
+  });
+  test("a card that is one link, with a button in its middle: neither the card nor a box is the button (HA-1941)", async () => {
+    for (const named of ["#card", "#wrap"]) {
+      const run = await press("/card", [{ click: named }]);
+      assert.match(run.why, /nothing was pressed: <button id="star"> lies under the pointer/, named);
+    }
+    assert.deepEqual(fixture.writes, []);
+    const star = await press("/card", [{ click: "#star" }]);
+    assert.equal(star.code, 0, star.why);
+    assert.deepEqual(pressed(), ["star"]);
+  });
+});
+
+describe("the press itself goes to the target, or the page never hears of it (HA-1940)", { concurrency: false }, () => {
+  test("the pointer isn't moved once more: a button that goes at such a move is pressed, not the one under it", async () => {
+    const run = await press("/swaps?move", [{ click: "#it" }]);
+    assert.equal(run.code, 0, run.why);
+    assert.deepEqual(pressed(), ["it"]);
+  });
+  for (const [what, path] of [
+    ["the target goes between the last look and the press", "/swaps?look"],
+    ["the same, on a page that wrote itself anew", "/swaps?rewritten"],
+  ] as const) {
+    test(`${what}: the button under it hears nothing`, async () => {
+      const run = await press(path, [{ click: "#it" }]);
+      assert.equal(run.code, 1);
+      assert.match(run.why, /nothing was pressed: <button id="other"> got the press, not the target \(at 150, 122\)/);
+      assert.deepEqual(fixture.writes, []);
+    });
+  }
+  test("an iframe that is covered between the last look and the press is not pressed into, nor the cover", async () => {
+    const run = await press("/boxed?late", [{ frame: "Box", click: { role: "button", name: "Two" } }]);
+    assert.equal(run.code, 1);
+    assert.match(run.why, /nothing was pressed: <div data-help="top-bar"> got the press/);
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("the target goes as the press starts: what comes out from under it isn't worked", async () => {
+    const swapped = await press("/swaps?down", [{ click: "#it" }]);
+    assert.match(swapped.why, /the press was stopped halfway: it would have gone to <body>/);
+    const card = await press("/card?goes", [{ click: "#star" }]);
+    assert.match(card.why, /the press was stopped halfway: it would have gone to <a id="card">/);
+    assert.deepEqual(fixture.writes, []);
+  });
+  test("control: a list that opens over the button as the press starts is an ordinary press", async () => {
+    const run = await press("/swaps?list", [{ click: "#it" }]);
+    assert.equal(run.code, 0, run.why);
+    assert.deepEqual(pressed(), ["opened"]);
+  });
+  test("a press that no document has heard of is not taken for a press of the target", async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.setContent("<button>Save</button>");
+      const button = await page.locator("button").elementHandle();
+      assert.ok(button);
+      const unheard = { frames: () => page.frames(), mouse: { down: async () => {}, up: async () => {} } } as unknown as Page;
+      assert.equal(await pressOnly(unheard, button as ElementHandle<Element>), "the press never got to the target");
+      const box = await button.boundingBox();
+      await page.mouse.move((box?.x ?? 0) + 5, (box?.y ?? 0) + 5);
+      assert.equal(await pressOnly(page, button as ElementHandle<Element>), null);
+    } finally {
+      await browser.close();
+    }
+  });
 });
 
 describe("press: Enter", { concurrency: false }, () => {
@@ -173,6 +247,16 @@ describe("press: Enter", { concurrency: false }, () => {
     const button = await press("/states", [{ click: "#other" }, { press: "Enter" }]);
     assert.match(button.why, /Enter was not pressed: <button id="other"> has the focus, not a field/);
     assert.deepEqual(fixture.writes, []);
+  });
+  test("a field that is read-only isn't one a person types in; control: editable text is (HA-1945)", async () => {
+    for (const id of ["it", "locked"]) {
+      const run = await press("/typed", [{ click: `#${id}` }, { press: "Enter" }]);
+      assert.match(run.why, new RegExp(`Enter was not pressed: <(?:input|textarea) id="${id}"> has the focus, not a field`));
+    }
+    assert.deepEqual(fixture.writes, []);
+    const text = await press("/typed", [{ click: "#edit" }, { press: "Enter" }]);
+    assert.equal(text.code, 0, text.why);
+    assert.deepEqual(pressed(), ["enter"]);
   });
 });
 
@@ -204,6 +288,53 @@ describe("a step that fails leaves a covered picture and the page's words", { co
     const run = await failing("/preview", []);
     assert.match(run.lines.join("\n"), /LOOK step 1: no picture of the page was kept \(the iframe "Preview" holds 1 data-help-mask element/);
     assert.equal(existsSync(kept("png")) || existsSync(kept("txt")), false);
+  });
+  test("what fields hold is not among the words, neither what they start with nor what was typed (HA-1943)", async () => {
+    const run = await press("/typed", [{ type: "TypedWords", into: "#area" }, { click: "#it" }, { press: "Enter" }]);
+    assert.match(run.why, /has the focus/);
+    assert.equal(readFileSync(kept("txt"), "utf8"), "Notes\n");
+    await press("/typed", [{ type: "TypedWords", into: "#edit" }, { click: "#it" }, { press: "Enter" }]);
+    assert.equal(readFileSync(kept("txt"), "utf8"), "Notes\n");
+  });
+  for (const [what, path, mask, says] of [
+    ["control: one that is seen gives its words", "/framed", [], /^Above\n\nIn the frame [^\n]*:\nFrameWords\n$/],
+    ["one that is covered gives [covered]", "/framed", ["#preview"], /^Above\n\nIn the frame [^\n]*:\n\[covered\]\n$/],
+    ["one in a box that is covered, too", "/framed", ["#box"], /^Above\n\nIn the frame [^\n]*:\n\[covered\]\n$/],
+    ["one in a hidden box gives nothing", "/framed?hidden", [], /^Above\n$/],
+    ["one in a see-through box gives nothing", "/framed?clear", [], /^Above\n$/],
+  ] as const) {
+    test(`a frame's words (HA-1942): ${what}`, async () => {
+      const run = await press(path, [{ press: "Enter" }], { mask: [...mask], maskFrames: ["Preview"] });
+      assert.match(run.why, /nothing has the focus/);
+      assert.match(readFileSync(kept("txt"), "utf8"), says, run.lines.join("\n"));
+    });
+  }
+  test("a frame in a frame that is covered or hidden gives no words either (HA-1942)", async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.setContent(`<div id="box"><iframe srcdoc="<p>Outer</p><iframe srcdoc='<p>InnerWords</p>'></iframe>"></iframe></div>`);
+      await page.frameLocator("iframe").frameLocator("iframe").locator("p").waitFor();
+      const inner = page.frames().filter((f) => f.parentFrame()?.parentFrame());
+      assert.match(await maskedWords(page, inner), /InnerWords/);
+      await page.locator("#box").evaluate((el) => el.setAttribute("data-help-mask", "x"));
+      assert.match(await maskedWords(page, inner), /:\n\[covered\]\n$/);
+      await page.locator("#box").evaluate((el) => el.setAttribute("style", "display:none"));
+      assert.equal(await maskedWords(page, inner), "\n");
+    } finally {
+      await browser.close();
+    }
+  });
+  test("the old picture goes before anything can end the step: a step that can't continue, a browser that doesn't start (HA-1949)", async () => {
+    mkdirSync(join(work, SLUG));
+    const old = () => ["png", "txt"].map((ext) => join(work, SLUG, `failed-step-2.${ext}`));
+    const scenes = [sceneOf("/", [{ hold: 0.2 }]), sceneOf("/", [{ hold: 0.2 }], { step: 2, continues: true })];
+    for (const [over, why] of [[{ step: 2 }, /it continues step 1, which was not recorded/], [{ launch: () => Promise.reject(new Error("not today")) }, /Chromium did not start/]] as const) {
+      for (const f of old()) writeFileSync(f, "old");
+      const run = await film(work, shotList(fixture.port), scenes, over);
+      assert.match(run.lines.join("\n"), why);
+      assert.deepEqual(old().filter(existsSync), []);
+    }
   });
   test("a step that is filmed after all takes the old picture away", async () => {
     await failing("/", []);

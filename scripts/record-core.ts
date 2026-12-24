@@ -24,12 +24,12 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
+import { chromium, type Browser, type ElementHandle, type Frame, type Locator, type Page } from "playwright";
 import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
 import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
-import { focusElsewhere, insteadOf, samePlace, stillCentre, type Point } from "./record-pointer.js";
+import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Point } from "./record-pointer.js";
 import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 import { localRunErrors } from "./shoot-local.js";
 
@@ -502,14 +502,24 @@ async function goTo(run: SceneRun, target: Locator): Promise<void> {
 
 /**
  * Every press of the recorder goes through here: the page may have moved while the caption went up, so the pointer follows once
- * more, and then the press is made only when it would meet the target. `watch` starts just before it, and its answer is returned.
+ * more, and then the press is made only when it would meet the target. The page can still change between that look and the press,
+ * so the press itself is watched and stopped when something else gets it. `watch` starts just before it, and its answer is returned.
  */
 async function press<T>(run: SceneRun, target: Locator, watch: () => Promise<T>): Promise<T> {
   await follow(run, target);
-  const instead = await insteadOf(target, run.at);
+  const it = (await target.elementHandle()) as ElementHandle<Element>;
+  const instead = await insteadOf(it, run.at);
   if (instead !== null) throw new ShotFailure(`nothing was pressed: ${instead} lies under the pointer at ${run.at.x}, ${run.at.y}, not the target`);
-  const [seen] = await Promise.all([watch(), run.page.mouse.click(run.at.x, run.at.y)]);
-  return seen;
+  const pressing = async (): Promise<void> => {
+    const wrong = await pressOnly(run.page, it);
+    if (wrong !== null) throw new ShotFailure(`${wrong} (at ${run.at.x}, ${run.at.y})`);
+  };
+  try {
+    const [seen] = await Promise.all([watch(), pressing()]);
+    return seen;
+  } finally {
+    await letGo([it]);
+  }
 }
 const nothingToWatch = async (): Promise<void> => {};
 
@@ -612,7 +622,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   const localErrors = localRunErrors(opts.list as unknown as Record<string, unknown>);
   if (localErrors.length > 0) return refuse(localErrors.join("; "));
   const wanted = plan.scenes.filter((sc) => opts.step === undefined || sc.step === opts.step).map((sc) => sc.persona);
-  const admitted = await admitRun(opts.list, origin, opts, wanted, now());
+  const admitted = await admitRun(opts.list, origin, opts, wanted, now);
   if (!admitted.ok) return refuse(admitted.errors.join("; "));
   const { probe, sessions, localRun } = admitted.value;
   run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} ${admitted.value.mode}`;
@@ -640,6 +650,9 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     log(`RECORD DONE ${opts.article}: nothing recorded (0 of ${plan.scenes.length})`);
     return run;
   }
+  // What an earlier run left of these steps goes first, so nothing old can pass for this run's.
+  const failureOf = (n: number): string => join(opts.work, opts.article, `failed-step-${n}`);
+  for (const sc of todo) for (const ext of ["png", "txt"]) rmSync(`${failureOf(sc.step)}.${ext}`, { force: true });
   let browser: Browser;
   try {
     browser = await (opts.launch ?? (() => chromium.launch()))();
@@ -697,8 +710,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       const dir = join(opts.work, opts.article, `scene-${sc.step}`);
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
-      const failedAt = join(opts.work, opts.article, `failed-step-${sc.step}`);
-      for (const ext of ["png", "txt"]) rmSync(`${failedAt}.${ext}`, { force: true });
+      const failedAt = failureOf(sc.step);
       const size = opts.list.widths.desktop;
       const opened: FencedPage = kept ? kept.context : await openFencedPage(ctx, shot, "desktop", size, 1);
       const { context, page, inFlight, stayOn } = opened;
@@ -709,6 +721,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
           await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: o }).catch((err: unknown) => console.error(`[record] clipboard permission for ${o} failed: ${err instanceof Error ? err.message : String(err)}`));
         }
       }
+      if (!kept) await context.addInitScript(guardPresses, GUARD_ARGS); // in every page and frame it opens, before their own scripts
       const settle = (after: string): Promise<void> => waitForSettled(page, inFlight, opts.settleTimeoutMs ?? SETTLE_TIMEOUT_MS, after, () => shotFrames(page, shot));
       let n = 0;
       const step = words[sc.step - 1];

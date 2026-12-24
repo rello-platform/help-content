@@ -1,12 +1,14 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.6 34. Short answers that point to the other guides: every sentence is one those guides already say.
-# The county lookup by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
+# The county lookup by number or address: Property Engine ae2de4bb lib/parcel/found-number.ts, county-address.ts:221-257.
 # Left out on purpose (prompt 340): prices, a sale date, a trial length, team accounts, the monthly email.
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Common questions about Home Insight
 type: faq
@@ -15,8 +17,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "ae2de4bb"
 quickAnswer: >-
   Home Insight gives each of your past borrowers a page about their home, with your name on it. You upload your list,
   send the pages, and see who's looking. Here are short answers to what people ask most.
@@ -45,11 +47,11 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-They can come from county records, brought up to date with a home price index. We have county values for homes in Utah and Florida, and in some Idaho counties. See [[where-a-homes-value-comes-from]].
+They can come from county records, brought up to date with a home price index. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 
-The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah and Florida, we use the county and parcel number we have for the home. If we don't have both, we use its full street address. In Idaho, we need both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah, Florida and Texas, we start with the county and parcel number we have for the home. If we don't have both, we can use its full street address. In Idaho, we need both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
 ## How do I know who to call?
 

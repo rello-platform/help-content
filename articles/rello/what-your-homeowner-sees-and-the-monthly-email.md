@@ -4,11 +4,12 @@
 # text and call; the person's photo, initials only when there is none: HubTopBar.tsx:19,93 at c276a043), PropertySnapshot.tsx:112-147, MortgageFiguresCard.tsx, RefiPanel.tsx:161,
 # RecentlySold.tsx:56, ServiceProviders.tsx:623, CareTip.tsx:83, CtaAccordion.tsx:238, LocalEventsCard.tsx:96,
 # HubBookingPanel.tsx, home/auth/page.tsx:207.
-# Property Engine 6003380e county-value.ts (Utah, low, high, date). Rello 9920c58fa YourHomeownerPagesCard.tsx:440-487
+# Property Engine ae2de4bb county-value.ts (low, high, date). Rello 9920c58fa YourHomeownerPagesCard.tsx:440-487
 # (Preview a page). The email parts are held until the Home Insight KA says it is live.
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
 title: What your homeowner sees
 type: explainer
 topic: homeowner-pages
@@ -16,8 +17,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "ae2de4bb"
 quickAnswer: >-
   Each homeowner has a page with their home's value, equity, loan and nearby sales, under your name. To see a page
   yourself, open a homeowner in **Leads** and press **Preview Hub**.
@@ -40,7 +41,7 @@ Below that, the page greets them by first name.
 
 ## Their home and their loan
 
-- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for homes in Utah and Florida, and in some Idaho counties.
+- **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties.
 - **Your equity.** What's left after paying off the loan.
 - **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they press **Loan info not correct?** and fix it.
 - **You could save by refinancing.** This shows when we can work out a monthly saving.

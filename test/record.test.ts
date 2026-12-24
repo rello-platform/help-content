@@ -67,7 +67,7 @@ function plan(scenes: HelpVideoScene[] = [scene(1, { actions: [{ click: "[data-h
 
 async function record(over: Partial<RecordOptions> = {}) {
   const lines: string[] = [];
-  const run = await runRecord({ root: work, list: shots(), videos: plan(), article: SLUG, bundle, work, log: (l) => lines.push(l), now: () => new Date("2026-12-11T06:00:00Z"), ...over });
+  const run = await runRecord({ root: join(work, "repo"), list: shots(), videos: plan(), article: SLUG, bundle, work, log: (l) => lines.push(l), now: () => new Date("2026-12-11T06:00:00Z"), ...over });
   return { ...run, lines };
 }
 
@@ -477,9 +477,9 @@ describe("record: the recorder against the fixture app (R-111)", () => {
   });
   test("prompt 310: a picked file's bytes reach the app in the upload's body (the route is shown it empty)", async () => {
     const rel = "shots/fixtures/demo-company-logo.png";
-    mkdirSync(join(work, "shots", "fixtures"), { recursive: true });
+    mkdirSync(join(work, "repo", "shots", "fixtures"), { recursive: true });
     const bytes = readFileSync(new URL(`../${rel}`, import.meta.url));
-    writeFileSync(join(work, rel), bytes);
+    writeFileSync(join(work, "repo", rel), bytes);
     const upload = plan([scene(1, { path: "/upload", writes: "local", actions: [{ upload: rel, into: "#pick", say: true, poster: true }, { click: "#send", say: true }] }), scene(2, { path: "/upload", actions: [{ hold: 0.2, say: true }] })]);
     const run = await record({ videos: upload });
     assert.equal(run.code, 0, JSON.stringify(run.failed));
@@ -622,9 +622,9 @@ describe("record: assembling the video (R-111)", () => {
     const run = await record();
     assert.equal(run.code, 0, run.lines.join("\n"));
     const p0 = plan().videos[0] as HelpVideoPlan;
-    const r = await assembleVideo({ root: work, app: APP, article: SLUG, plan: p0, titles: ["Open the menu", "Find Save changes"], work });
+    const r = await assembleVideo({ root: join(work, "repo"), app: APP, article: SLUG, plan: p0, titles: ["Open the menu", "Find Save changes"], work });
     assert.equal(r.code, 0, r.lines.join("\n"));
-    const mp4 = readMp4(new Uint8Array(readFileSync(join(work, "videos", APP, `${SLUG}.mp4`))));
+    const mp4 = readMp4(new Uint8Array(readFileSync(join(work, "repo", "videos", APP, `${SLUG}.mp4`))));
     assert.equal(mp4.ok, true, mp4.ok ? "" : mp4.reason);
     assert.equal(mp4.ok && mp4.value.durationSeconds, r.durationSeconds);
     assert.equal(r.chapters[0]?.startSeconds, 0);
@@ -633,14 +633,14 @@ describe("record: assembling the video (R-111)", () => {
       ["open-the-menu", "find-save-changes"],
     );
     assert.ok(Number.isInteger(r.chapters[1]?.startSeconds) && (r.chapters[1]?.startSeconds ?? 0) > 0);
-    const vtt = readFileSync(join(work, "videos", APP, `${SLUG}.vtt`));
+    const vtt = readFileSync(join(work, "repo", "videos", APP, `${SLUG}.vtt`));
     assert.equal(isWebVtt(new Uint8Array(vtt)), true);
     assert.match(vtt.toString("utf8"), /00:00:0\d\.\d{3} --> .*\n1\. Open the menu\n/);
     assert.match(vtt.toString("utf8"), /\n2\. Find Save changes\n/);
-    assert.equal(isWebP(new Uint8Array(readFileSync(join(work, "videos", APP, `${SLUG}.webp`)))), true);
+    assert.equal(isWebP(new Uint8Array(readFileSync(join(work, "repo", "videos", APP, `${SLUG}.webp`)))), true);
     // R-113: no section, no section line; a plan with a section prints it in the front matter, before the chapters.
     assert.equal(r.lines.some((l) => /^  section:/.test(l)), false);
-    const s = await assembleVideo({ root: work, app: APP, article: SLUG, plan: { ...p0, section: "for-the-owner" }, titles: ["Open the menu", "Find Save changes"], work });
+    const s = await assembleVideo({ root: join(work, "repo"), app: APP, article: SLUG, plan: { ...p0, section: "for-the-owner" }, titles: ["Open the menu", "Find Save changes"], work });
     assert.equal(s.code, 0, s.lines.join("\n"));
     const fm = s.lines.slice(s.lines.indexOf("FRONT MATTER:") + 1);
     assert.deepEqual(fm.slice(0, 6), ["video:", `  src: ${SLUG}.mp4`, `  captions: ${SLUG}.vtt`, `  poster: ${SLUG}.webp`, "  section: for-the-owner", "  chapters:"]);

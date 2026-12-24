@@ -44,6 +44,7 @@ import { SHOT_ID_PATTERN, validateMarkers } from "../src/schema.js";
 import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList, HelpShotStep, HelpShotWidthName } from "../src/types.js";
 import { drawnPage, type DrawnWindow } from "./drawn-page.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
+import type { Answers } from "./record-answers.js";
 import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
@@ -1182,6 +1183,8 @@ export type FenceContext = Pick<ShotContext, "browser" | "origin" | "list" | "ab
    * on one page), which emptied the rate widget designer in the middle of a step. Either way no WebSocket reaches the app.
    */
   holdWebSockets?: true;
+  /** Prompt 479 (video scenes only; the picture runner never sets it): the scene's own made-up answers, given here; the app is not asked. */
+  answers?: Pick<Answers, "take">;
 };
 
 /**
@@ -1427,6 +1430,19 @@ export async function openFencedPage(ctx: FenceContext, shot: HelpShot, width: H
           }
           stopped(req.method(), req.url(), extra === "refused-method" ? `the runner lets only GET out to the extra origin ${shot.extraOrigin ?? ""}` : `not the probed origin ${probed}`);
           await route.abort("blockedbyclient");
+          return;
+        }
+        // Prompt 479: a video scene's made-up answers. Never to a page the browser goes to: what a viewer sees is the app's own.
+        const told = req.isNavigationRequest() ? null : (ctx.answers?.take(req.method(), req.url()) ?? null);
+        if (told === "spent") {
+          stopped(req.method(), req.url(), "the scene has given its made-up answers to this already");
+          await route.abort("blockedbyclient");
+          return;
+        }
+        if (told !== null) {
+          ctx.log(`ANSWERED ${req.method()} ${req.url()} (${shot.id} ${width}): in the browser, from the video plan; the app was not asked`);
+          await route.fulfill({ status: 200, contentType: told.contentType, body: told.body });
+          if (req.method() !== "GET") inFlight.delete(req); // as below
           return;
         }
         // Prompt 345: a local shot's one made-up answer. The page gets it here; the app is not asked.

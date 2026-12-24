@@ -3,6 +3,9 @@
  *        `npm run record -- --app <app> --article <slug> --work <dir> --sessions <folder> [--step <n>]`
  *        `npm run record -- --app <app> --article <slug> --work <dir> --assemble`
  *
+ * A video that is filmed from more than one demo takes one more folder for each other demo it names: `--demo-<name> <folder>`
+ * (scripts/record-demos.ts has the names), where that demo's own clone writes to: node_modules/.cache/help-demo in it.
+ *
  * Records the article's video from `shots/<app>.videos.ts` (the recorder is scripts/record-core.ts): run it once per
  * persona the plan names, with the app running locally on its demo branch as for the pictures (never production, never
  * on a timer). The second form is for an app filmed from its own local demo (Rallyroo): one run takes every persona, signed
@@ -17,12 +20,15 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { HelpShotList } from "../src/types.js";
 import { buildApp, readGit } from "./build.js";
 import { loadApp, todayUtc } from "./load-content.js";
+import { DEMOS } from "./record-demos.js";
 import { assembleVideo, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList } from "./record-core.js";
 import { validateShotList } from "./shoot-core.js";
+import { workFolderError } from "./work-folder.js";
 
-const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--assemble]";
+const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--demo-<name> <folder>] [--assemble]";
 
 /** The flags that take a value, and what that is. */
 const TAKES = new Map([
@@ -33,6 +39,7 @@ const TAKES = new Map([
   ["--branch-expires", "the time the branch ends"],
   ["--step", "a step number"],
   ["--sessions", "the folder the demo writes its sign-in files to"],
+  ...Object.keys(DEMOS).map((name): [string, string] => [`--demo-${name}`, `the folder the ${name} demo writes to`]),
 ]);
 const SWITCHES = ["--https", "--assemble"];
 
@@ -82,8 +89,9 @@ async function main(argv: string[]): Promise<number> {
   }
   const sessions = arg("--sessions");
   const work = resolve(workArg);
-  if (work === root || work.startsWith(`${root}/`)) {
-    console.error("record: --work must be outside the repo (the frames are not committed)");
+  const badFolder = workFolderError(root, work, article);
+  if (badFolder) {
+    console.error(`record: ${badFolder}`);
     return 2;
   }
   const shotFile = join(root, "shots", `${app}.shots.ts`);
@@ -97,6 +105,18 @@ async function main(argv: string[]): Promise<number> {
     for (const e of list.errors) console.error(`shots/${app}.shots.ts: ${e}`);
     return 2;
   }
+  // The other demos whose screens have a shot list of their own (the pictures of them are taken from it too).
+  const lists: Record<string, HelpShotList> = {};
+  for (const [name, demo] of Object.entries(DEMOS)) {
+    const file = `shots/${app}.${name}.shots.ts`;
+    if (!("ownList" in demo) || !existsSync(join(root, file))) continue;
+    const other = validateShotList(((await import(pathToFileURL(join(root, file)).href)) as { default?: unknown }).default, app);
+    if (!other.ok) {
+      for (const e of other.errors) console.error(`${file}: ${e}`);
+      return 2;
+    }
+    lists[name] = other.value;
+  }
   const built = buildApp(root, app, { today: todayUtc(), git: readGit(root) });
   if (!built.bundle) {
     for (const i of built.issues) console.error(`${i.file}:${i.line}  ${i.rule}  ${i.message}`);
@@ -104,7 +124,7 @@ async function main(argv: string[]): Promise<number> {
     return 1;
   }
   const bundle = built.bundle;
-  const videos = validateVideoList(((await import(pathToFileURL(videoFile).href)) as { default?: unknown }).default, list.value, stepCounter(bundle.articles));
+  const videos = validateVideoList(((await import(pathToFileURL(videoFile).href)) as { default?: unknown }).default, list.value, stepCounter(bundle.articles), { lists });
   if (!videos.ok) {
     for (const e of videos.errors) console.error(`shots/${app}.videos.ts: ${e}`);
     return 2;
@@ -140,6 +160,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const dbBranch = arg("--db-branch");
   const branchExpires = arg("--branch-expires");
+  const folders = Object.fromEntries(Object.keys(DEMOS).flatMap((name) => (given.has(`--demo-${name}`) ? [[name, resolve(given.get(`--demo-${name}`) ?? "")]] : [])));
   const run = await runRecord({
     root,
     list: list.value,
@@ -152,6 +173,7 @@ async function main(argv: string[]): Promise<number> {
     https: given.has("--https"),
     ...(sessions !== undefined ? { sessions: resolve(sessions) } : {}),
     ...(step !== undefined ? { step } : {}),
+    demos: { lists, folders },
   });
   return run.code;
 }

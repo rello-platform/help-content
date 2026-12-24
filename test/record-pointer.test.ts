@@ -68,7 +68,7 @@ describe("the page moved while the pointer was on its way", { concurrency: false
     // By a clock of its own, so a busy machine changes nothing: the target moves 112 px left after 120 ms.
     t.mock.timers.enable({ apis: ["Date"] });
     const page = { waitForTimeout: async (ms: number) => t.mock.timers.tick(ms) } as unknown as Page;
-    const button = { waitFor: async () => {}, scrollIntoViewIfNeeded: async () => {}, boundingBox: async () => ({ x: Date.now() < 120 ? 112 : 0, y: 50, width: 100, height: 40 }) } as unknown as Locator;
+    const button = { waitFor: async () => {}, scrollIntoViewIfNeeded: async () => {}, boundingBox: async () => ({ x: Date.now() < 120 ? 112 : 0, y: 50, width: 100, height: 40 }), evaluate: async () => ({ x: 0.5, y: 0.5 }) } as unknown as Locator;
     assert.deepEqual(await stillCentre(page, button), { x: 50, y: 70 });
     assert.ok(Date.now() >= 120 + 250, `it was taken for still after ${Date.now()} ms`);
   });
@@ -167,6 +167,46 @@ describe("just before a press, what lies under the pointer is the target", { con
     const star = await press("/card", [{ click: "#star" }]);
     assert.equal(star.code, 0, star.why);
     assert.deepEqual(pressed(), ["star"]);
+  });
+});
+
+describe("a target partly out of view is pressed where it can be seen (HA-1946)", { concurrency: false }, () => {
+  /** A button that stays where it is put (it can't be scrolled into view), 120 by 40. The view is 480 by 300. */
+  const fixed = (at: string, more = ""): string => `<button id="it" style="position:fixed;width:120px;height:40px;margin:0;${at}" onclick="tell(event.clientX + '-' + event.clientY)">Save</button>${more}`;
+  const own = (html: string): string => {
+    fixture.pages["/given"] = html;
+    return "/given";
+  };
+  for (const [what, html, at] of [
+    ["off the left edge", fixed("left:-70px;top:50px"), "25-70"],
+    ["off the right edge", fixed("left:440px;top:50px"), "460-70"],
+    ["off the top", fixed("left:50px;top:-30px"), "110-5"],
+    ["off the foot", fixed("left:50px;top:280px"), "110-290"],
+    ["cut by the box it is in", `<div style="position:fixed;left:100px;top:100px;width:50px;height:60px;overflow:clip">${fixed("position:absolute;left:0;top:0")}</div>`, "125-120"],
+    ["control: wholly in view, its middle", fixed("left:50px;top:50px"), "110-70"],
+    ["control: a box round it that cuts nothing of it", `<div style="position:fixed;left:10px;top:10px;width:300px;height:200px;overflow:clip">${fixed("position:absolute;left:20px;top:20px")}</div>`, "90-50"],
+  ] as const) {
+    test(`${what}`, async () => {
+      const run = await press(own(html), [{ click: "#it" }]);
+      assert.equal(run.code, 0, run.why);
+      assert.deepEqual(pressed(), [at]);
+    });
+  }
+  for (const [what, frame, button] of [
+    ["cut by the iframe it is in", "left:50px;top:50px;width:100px;height:100px", "left:60px;top:20px"],
+    ["in an iframe that is itself partly out of view", "left:-100px;top:50px;width:200px;height:100px", "left:20px;top:20px"],
+  ] as const) {
+    test(`${what}`, async () => {
+      const inner = `<body style='margin:0'><script>function tell(w) { fetch('/api/pressed/' + w, { method: 'POST' }); }</script><button style='position:fixed;width:120px;height:40px;margin:0;${button}' onclick='tell(1)'>Save</button>`;
+      const run = await press(own(`<iframe title="Box" style="position:fixed;border:0;${frame}" srcdoc="${inner}"></iframe>`), [{ frame: "Box", click: { role: "button", name: "Save" } }]);
+      assert.equal(run.code, 0, run.why);
+      assert.deepEqual(pressed(), ["1"]);
+    });
+  }
+  test("control: one that can't be seen at all isn't pressed", async () => {
+    const run = await press(own(fixed("left:-200px;top:50px")), [{ click: "#it" }]);
+    assert.match(run.why, /nothing was pressed: nothing \(the pointer is outside the view\) lies under the pointer/);
+    assert.deepEqual(pressed(), []);
   });
 });
 

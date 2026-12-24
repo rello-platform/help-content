@@ -283,11 +283,51 @@ the page makes it so: a field, editable text, a document in `designMode`, and an
 GET) reach the local app it records: the probed origin (localhost or 127.0.0.1 only) and the shot's local extra origin
 (the local Home Scout). Each is sent once, never redirected, printed as `ALLOWED` and listed in the run's `allowed`. Every
 other origin stays refused, every method (R-102), and the plan's `quiet` paths stay aborted on both. Only such a scene may
-`type` (made-up text, at most 80 characters, one frame per character), `upload` a picture from `shots/` (the file picker
+`type` (made-up text, at most 80 characters, one frame per character), `slide`, `upload` a file from `shots/` (the file picker
 opens and the repo's file is chosen) or `click` inside a frame. In every video scene a production-host read that a
 local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core.ts: today Home Scout's uploaded-logo
 path, a name ending in .png, .jpg, .jpeg or .gif, with no dot segment as written) is answered from the same path on the
 local extra origin, never from the production host; any other path on that host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
+
+**Made-up answers in a scene (prompt 479), for an app filmed from its own local demo.** Some things can't happen on this Mac: a text that would be sent, a
+photo put into storage. The scene gives the page the answer itself, and the app isn't asked:
+
+```ts
+answers: [
+  { method: "POST", path: "/api/uploads/presign", times: 1, body: { uploadUrl: "/api/made-up/photo.jpg", publicUrl: "/api/made-up/photo.jpg" } },
+  { method: "PUT", path: "/api/made-up/photo.jpg", times: 1, body: {} },
+  { method: "GET", path: "/api/made-up/photo.jpg", times: 1, file: "shots/fixtures/demo-megan-photo.jpg" },
+],
+shown: "img[alt='Your photo']",
+```
+
+GET, POST, PUT and PATCH, matched exactly by method and path on the app's own address: a query, a longer path or another address is another request. The
+status is always 200. `file` is a PNG or JPEG in `shots/`, for a GET. It is shown as it is: for a photo the scene has cropped or zoomed, give one that is cropped the same way. Two answers to the same request are given in their order. `times` is exact: the scene
+fails when the page asks less often, never, or once too often (the app isn't asked then either). A request the scene doesn't name goes the way it always goes. Each one
+answered is printed as `ANSWERED` and listed in the scene's `scene.json`. A scene that continues has its own answers and none of the scene before.
+**An answer never stands in for a step the screen would contradict (R-131).** So `shown` has to say what the page shows once the step is done, and the scene fails when
+that isn't there at its end. The recorder can't know the rest: whoever writes the plan checks that the words are true in the real app, and that no later scene
+shows the opposite, for the app has saved nothing. A page the browser goes to is never made up, nor anything outside `/api/`.
+
+**A file to upload may be a `.csv` too**, from `shots/` like the pictures, with made-up people only. No `.xlsx`.
+
+**`{ slide: "<selector>", to: 1.5 }` moves a slider (prompt 479)**, in a scene with `writes: "local"`: the pointer takes the knob, drags it and lets go, and the page hears what it
+hears from a hand. The step fails when the slider isn't on that value at the end, or when the value is outside its range or between its steps. Only the browser's
+own slider (`<input type="range">`), lying down, from left to right; none in an iframe, and none that a page draws itself. Its caption is up before it is taken.
+
+**A video from more than one of our demos (prompt 479).** Each scene says which demo draws it: `demo: "home-scout"`, `"harvest-home"`, `"the-oven"`, or the list's own app
+(`"rello"`). Once one scene says so, every scene does. The names are fixed in scripts/record-demos.ts; a plan can't bring an address. For each other demo the command takes
+`--demo-<name> <that clone>/node_modules/.cache/help-demo`, and every demo the run films is asked before a browser opens:
+
+- **Home Scout** has a shot list of its own, `shots/<app>.home-scout.shots.ts`. Its address, its people (`persona` is a key of that list), its hide list and its check are
+  used, and its sign-in files are read from the folder given. No scene continues from one address to the other.
+- **Harvest Home and The Oven** are shown inside Rallyroo at `/apps/<name>`, signed in as the same person, so a scene may continue into them. Rallyroo's own check comes first. Then
+  the run that their `demo.sh start` left in that folder has to say it is ready, and what answers on their port has to say it is that app. They can't say which database they
+  are on; that rests on `demo.sh`, which starts them on the demo's own and no other. A scene that comes to a page of theirs, or to an iframe of one, and doesn't name that
+  demo fails before a picture is taken.
+
+**`unhide: ["aside[aria-label='Setup guide']"]`, beside `article`, shows what the shot list's `hide` hides**, in that video alone. Each selector is written as the list has it. The
+pictures and every other video hide it as before.
 
 **An iframe with scripts off.** A scene may name iframes by title (`maskFrames: ["Your signature, as it will look in an
 email"]`) when the masks must reach one that is on no origin of its own, such as PathfinderPro's signature Preview

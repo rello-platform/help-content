@@ -30,9 +30,12 @@ import { sectionBody, stepSections } from "../src/build/bundle.js";
 import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
 import { drawnPage } from "./drawn-page.js";
-import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Point } from "./record-pointer.js";
-import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
-import { localRunErrors } from "./shoot-local.js";
+import { answerErrors, Answers, type SceneAnswer } from "./record-answers.js";
+import { checkInside, demoError, DEMOS, listNameOf, strangeDemo, type OtherDemos } from "./record-demos.js";
+import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Place, type Point } from "./record-pointer.js";
+import { knobAt, onValue, readSlider } from "./record-slider.js";
+import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type Admitted, type FenceContext } from "./shoot-core.js";
+import { localRunErrors, localRunOf } from "./shoot-local.js";
 import { workFolderError } from "./work-folder.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
@@ -67,12 +70,14 @@ export type HelpVideoAction =
   | ({ frame: string; upload: string; into: HelpFrameTarget } & Marks)
   // Prompt 469: a key the guide tells the reader to press, in the field that has the focus. Shown as a typed character is: by
   // what it does on the page. No key is drawn over the app; the caption names it, and is up before it is pressed.
-  | ({ press: "Enter" } & Marks);
+  | ({ press: "Enter" } & Marks)
+  // Prompt 479: takes a slider's knob and drags it to a value (record-slider.ts).
+  | ({ slide: string; to: number } & Marks);
 
 /** R-112: the actions that make the account's own writes, allowed only in a scene with `writes: "local"`. */
-const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload", "press"]);
-/** R-112: a picked file: a PNG or JPEG under the repo's shots/ folder (made-up demo art only). */
-const UPLOAD_PATH = /^shots\/[a-z0-9][a-z0-9\-/]*\.(png|jpe?g)$/;
+const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload", "press", "slide,to"]);
+/** R-112: a picked file: a PNG, a JPEG or (prompt 479) a CSV under the repo's shots/ folder (made-up art and made-up people only). */
+const UPLOAD_PATH = /^shots\/[a-z0-9][a-z0-9\-/]*\.(png|jpe?g|csv)$/;
 /** R-112: typed words are short made-up demo values (an NMLS, a phone, a company, an amount). */
 const TYPE_MAX = 80;
 
@@ -106,6 +111,19 @@ export interface HelpVideoScene {
    * run, with the same persona, extra origin and writes; never on the first scene.
    */
   continues?: true;
+  /**
+   * Prompt 479, in a list that names a local run: the demo that draws this scene, by its name in record-demos.ts, or the list's own app. Left
+   * out: the list's own. Once one scene of a video names a demo, every scene does. `persona` is then a key of that demo's own list, when it has one.
+   */
+  demo?: string;
+  /**
+   * Prompt 479, in a list that names a local run: the made-up answers this scene's page gets (record-answers.ts). Everything it doesn't name goes
+   * the way it always goes. R-131: an answer never stands in for a step that the screen would contradict, so `shown` says what is on the
+   * page once the step is done, and the scene fails when that isn't there at its end.
+   */
+  answers?: SceneAnswer[];
+  /** What the page shows at the end of a scene with `answers`. */
+  shown?: string;
   actions: HelpVideoAction[];
 }
 
@@ -123,6 +141,8 @@ export interface HelpVideoPlan {
    * nothing. A click whose window aborts any other non-GET fails its scene. They stay aborted either way.
    */
   quiet?: string[];
+  /** Prompt 479: selectors of the shot list's own `hide` that this video shows after all (the setup guide, in the video about it). */
+  unhide?: string[];
   scenes: HelpVideoScene[];
 }
 
@@ -159,8 +179,9 @@ export function stepCounter(articles: { slug: string; type: string; body: HelpBl
 /** R-113: a section id is a `##` heading's id: lowercase words joined by hyphens. */
 const SECTION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Checks a plan against the shot list (personas, extra origin) and the article's step count. Unknown keys are errors. */
-export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: StepCount): Checked<HelpVideoList> {
+/** Checks a plan against the shot list (personas, extra origin), the other demos' lists and the article's step count. Unknown keys are errors. */
+export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: StepCount, others: OtherDemos = {}): Checked<HelpVideoList> {
+  const listName = (sc: Record<string, unknown>): string => listNameOf(typeof sc.demo === "string" ? sc.demo : undefined, shots.app, others.table ?? DEMOS);
   const errors: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ["the video list must be { app, videos }"] };
   for (const k of Object.keys(raw)) if (!["app", "videos"].includes(k)) errors.push(`unknown key "${k}"`);
@@ -169,8 +190,9 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
   raw.videos.forEach((v, i) => {
     const at = `videos[${i}]`;
     if (!isObj(v)) return void errors.push(`${at} must be { article, scenes }`);
-    for (const k of Object.keys(v)) if (!["article", "quiet", "section", "scenes"].includes(k)) errors.push(`${at}: unknown key "${k}"`);
+    for (const k of Object.keys(v)) if (!["article", "quiet", "unhide", "section", "scenes"].includes(k)) errors.push(`${at}: unknown key "${k}"`);
     if (v.quiet !== undefined && (!Array.isArray(v.quiet) || !v.quiet.every((q) => typeof q === "string" && /^\/[^?#\s]*$/.test(q)))) errors.push(`${at}.quiet must be a list of app paths (no query)`);
+    if (v.unhide !== undefined && (!Array.isArray(v.unhide) || v.unhide.length === 0 || !v.unhide.every((h) => typeof h === "string" && shots.hide?.includes(h)))) errors.push(`${at}.unhide must be a non-empty list of selectors, each as the shot list's hide has it`);
     if (v.section !== undefined && (typeof v.section !== "string" || !SECTION_ID.test(v.section))) return void errors.push(`${at}.section must be the id of a ## heading: lowercase words joined by hyphens (got ${JSON.stringify(v.section)})`);
     const section = v.section as string | undefined;
     const counted = typeof v.article === "string" ? stepCount(v.article, section) : null;
@@ -185,17 +207,26 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
     v.scenes.forEach((sc, j) => {
       const sat = `${at}.scenes[${j}]`;
       if (!isObj(sc)) return void errors.push(`${sat} must be a scene`);
-      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "maskFrames", "writes", "continues", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
+      for (const k of Object.keys(sc)) if (!["step", "persona", "path", "extraOrigin", "mask", "hide", "maskFrames", "writes", "continues", "demo", "answers", "shown", "actions"].includes(k)) errors.push(`${sat}: unknown key "${k}" (a scene names no request to let out: there is no allowRequest; writes: "local" lets the local app's own writes through)`);
       if (sc.writes !== undefined && sc.writes !== "local") errors.push(`${sat}.writes must be "local" or left out`);
       if (sc.continues !== undefined) {
         const prev: unknown = j > 0 ? (v.scenes as unknown[])[j - 1] : undefined;
         if (sc.continues !== true) errors.push(`${sat}.continues must be true or left out`);
         else if (!isObj(prev)) errors.push(`${sat}.continues: the first scene has no page to continue`);
+        else if (listName(prev) !== listName(sc)) errors.push(`${sat}.continues: the previous scene is another demo's, at another address`);
         else if (prev.persona !== sc.persona || prev.extraOrigin !== sc.extraOrigin || prev.writes !== sc.writes) errors.push(`${sat}.continues: a scene that continues keeps the previous scene's persona, extraOrigin and writes`);
       }
       if (typeof sc.step !== "number" || !Number.isInteger(sc.step) || sc.step < 1 || sc.step > steps) errors.push(`${sat}.step must be a step of ${covers} (1 to ${steps})`);
       else seen.push(sc.step);
-      if (typeof sc.persona !== "string" || shots.personas[sc.persona] === undefined) errors.push(`${sat}.persona must be a persona key of the shot list`);
+      const badDemo = sc.demo === undefined ? null : demoError(sc.demo, shots, others);
+      if (badDemo) errors.push(`${sat}.demo ${badDemo}`);
+      const its = listName(sc) === shots.app ? shots : others.lists?.[listName(sc)];
+      if (!badDemo && (typeof sc.persona !== "string" || its?.personas[sc.persona] === undefined)) errors.push(`${sat}.persona must be a persona key of the shot list`);
+      if (sc.answers !== undefined) {
+        if (!localRunOf(shots)) errors.push(`${sat}.answers is for an app filmed from its own local demo`);
+        for (const e of answerErrors(sc.answers)) errors.push(`${sat}.answers${e.startsWith("[") ? "" : " "}${e}`);
+      }
+      if ((sc.answers !== undefined || sc.shown !== undefined) && (sc.answers === undefined || !nonEmpty(sc.shown))) errors.push(`${sat}: answers and shown go together: shown is a selector of what the page shows once the step is done (R-131)`);
       if (typeof sc.path !== "string" || !sc.path.startsWith("/")) errors.push(`${sat}.path must start with /`);
       if (sc.extraOrigin !== undefined && sc.extraOrigin !== shots.extraOrigins?.[0]) errors.push(`${sat}.extraOrigin must be the shot list's extraOrigins entry`);
       if (!Array.isArray(sc.mask) || !sc.mask.every(nonEmpty)) errors.push(`${sat}.mask must be a list of selectors`);
@@ -219,15 +250,17 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
           (shape === "frame,point" && nonEmpty(a.frame) && frameTargetOk(a.point)) ||
           ((shape === "frame,scrollTo" || shape === "align,frame,scrollTo") && nonEmpty(a.frame) && frameTargetOk(a.scrollTo) && (a.align === undefined || a.align === "start" || a.align === "end")) ||
           (shape === "press" && a.press === "Enter") ||
+          (shape === "slide,to" && nonEmpty(a.slide) && typeof a.to === "number" && Number.isFinite(a.to)) ||
           (shape === "into,type" && nonEmpty(a.into) && typeOk(a.type)) ||
           (shape === "frame,into,type" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeOk(a.type)) ||
           (shape === "click,frame" && nonEmpty(a.frame) && frameTargetOk(a.click)) ||
           (shape === "into,upload" && nonEmpty(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes("..")) ||
           (shape === "frame,into,upload" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes(".."));
-        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, press (Enter, no other key), type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
+        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, press (Enter, no other key), slide + to, type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
         else if (WRITE_SHAPES.has(shape) && sc.writes !== "local") errors.push(`${aat}: ${shape.replace(/,/g, " + ")} writes, so its scene needs writes: "local" (R-112)`);
       });
     });
+    if (v.scenes.some((sc) => isObj(sc) && sc.demo !== undefined) && !v.scenes.every((sc) => isObj(sc) && sc.demo !== undefined)) errors.push(`${at}: once one scene names its demo, every scene does`);
     if (section !== undefined && v.scenes.length !== steps) errors.push(`${at}: ${v.scenes.length} scenes, but ${covers} has ${steps} steps: one scene per step of the section (R-113)`);
     for (let s = 1; s <= steps; s++) {
       const n = seen.filter((x) => x === s).length;
@@ -399,6 +432,8 @@ export interface SceneRecord {
   aborted: string[];
   /** R-112: every write let out to the local app (or the local extra origin) during the scene. */
   allowed?: string[];
+  /** Prompt 479: every request the page got a made-up answer to, "METHOD /path". */
+  answered?: string[];
   recordedAt: string;
 }
 
@@ -438,15 +473,15 @@ function say(run: SceneRun): void {
 }
 
 /** HA-1461: with the pointer on the control and nothing pressed yet, puts up the action's caption if it tells the reader to press. */
-async function sayBeforePress(run: SceneRun, a: { say?: true }): Promise<boolean> {
-  if (!a.say || run.pending[0] === undefined || !tellsToAct(run.pending[0])) return false;
+async function sayBeforePress(run: SceneRun, a: { say?: true }, always = false): Promise<boolean> {
+  if (!a.say || run.pending[0] === undefined || !(always || tellsToAct(run.pending[0]))) return false;
   await frame(run, 300);
   say(run);
   return true;
 }
 
-async function centre(run: SceneRun, target: Locator): Promise<Point> {
-  const at = await stillCentre(run.page, target);
+async function centre(run: SceneRun, target: Locator, place?: Place): Promise<Point> {
+  const at = await stillCentre(run.page, target, place);
   if ("never" in at) throw new ShotFailure(at.never);
   return at;
 }
@@ -487,9 +522,9 @@ async function moveTo(run: SceneRun, to: Point): Promise<void> {
 const MAX_FOLLOWS = 4;
 
 /** Measures again, and moves the pointer on (never jumps it) for as long as the target turns out to be somewhere else. */
-async function follow(run: SceneRun, target: Locator): Promise<void> {
+async function follow(run: SceneRun, target: Locator, place?: Place): Promise<void> {
   for (let i = 0; ; i++) {
-    const now = await centre(run, target);
+    const now = await centre(run, target, place);
     if (samePlace(now, run.at)) return;
     if (i === MAX_FOLLOWS) throw new ShotFailure(`the target never held still: it was somewhere else each of the ${MAX_FOLLOWS + 1} times the pointer got to it, last at ${now.x}, ${now.y}`);
     await moveTo(run, now);
@@ -497,23 +532,24 @@ async function follow(run: SceneRun, target: Locator): Promise<void> {
 }
 
 /** Moves the pointer to the target and stays with it. */
-async function goTo(run: SceneRun, target: Locator): Promise<void> {
-  await moveTo(run, await centre(run, target));
-  await follow(run, target);
+async function goTo(run: SceneRun, target: Locator, place?: Place): Promise<void> {
+  await moveTo(run, await centre(run, target, place));
+  await follow(run, target, place);
 }
 
 /**
  * Every press of the recorder goes through here: the page may have moved while the caption went up, so the pointer follows once
  * more, and then the press is made only when it would meet the target. The page can still change between that look and the press,
  * so the press itself is watched and stopped when something else gets it. `watch` starts just before it, and its answer is returned.
+ * A drag is a press too: `place` is where on the target it starts, and `whileDown` what the pointer does before the button comes up.
  */
-async function press<T>(run: SceneRun, target: Locator, watch: () => Promise<T>): Promise<T> {
-  await follow(run, target);
+async function press<T>(run: SceneRun, target: Locator, watch: () => Promise<T>, place?: Place, whileDown?: () => Promise<void>): Promise<T> {
+  await follow(run, target, place);
   const it = (await target.elementHandle()) as ElementHandle<Element>;
   const instead = await insteadOf(it, run.at);
   if (instead !== null) throw new ShotFailure(`nothing was pressed: ${instead} lies under the pointer at ${run.at.x}, ${run.at.y}, not the target`);
   const pressing = async (): Promise<void> => {
-    const wrong = await pressOnly(run.page, it);
+    const wrong = await pressOnly(run.page, it, whileDown);
     if (wrong !== null) throw new ShotFailure(`${wrong} (at ${run.at.x}, ${run.at.y})`);
   };
   try {
@@ -524,6 +560,28 @@ async function press<T>(run: SceneRun, target: Locator, watch: () => Promise<T>)
   }
 }
 const nothingToWatch = async (): Promise<void> => {};
+
+/** How often the knob is moved on, a little, when the drag ended beside the value. */
+const MAX_NUDGES = 12;
+/** Prompt 479: takes the slider's knob, drags it to `to` and lets go, in the film too. */
+async function slideTo(run: SceneRun, target: Locator, to: number, say: () => Promise<void>): Promise<void> {
+  const knob: Place = (t) => knobAt(t, to);
+  await goTo(run, target, knob);
+  await say();
+  await press(run, target, nothingToWatch, knob, async () => {
+    const there = await knobAt(target, to, to);
+    if (there) await moveTo(run, there);
+    for (let i = 0; i < MAX_NUDGES; i++) {
+      const now = await readSlider(target, to);
+      if (onValue(now, to)) return;
+      const width = (await target.boundingBox())?.width ?? 0;
+      const by = Math.max(1, Math.round((Math.abs(to - now.value) / (now.max - now.min)) * width));
+      run.at = { x: run.at.x + (to > now.value ? by : -by), y: run.at.y };
+      await run.page.mouse.move(run.at.x, run.at.y);
+      await frame(run, MOVE_MS / MOVE_FRAMES);
+    }
+  });
+}
 
 function frameLocator(page: Page, title: string, t: HelpFrameTarget): Locator {
   const f = page.frameLocator(frameSelector(title));
@@ -586,6 +644,8 @@ export interface RecordOptions {
   log?: (line: string) => void;
   now?: () => Date;
   settleTimeoutMs?: number;
+  /** Prompt 479: the other demos the plan names: their lists, and the folder each writes to. */
+  demos?: OtherDemos;
 }
 
 export interface RecordRun {
@@ -620,16 +680,37 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   if (words === null) return refuse(`${opts.article} has no section "${plan.section ?? ""}" (R-113)`);
   const badFolder = workFolderError(opts.root, opts.work, opts.article);
   if (badFolder) return refuse(badFolder);
-  const base = checkBase(opts.list, { https: opts.https === true });
-  if (!base.ok) return refuse(base.errors.join("; "));
-  const origin = base.value;
-  const localErrors = localRunErrors(opts.list as unknown as Record<string, unknown>);
-  if (localErrors.length > 0) return refuse(localErrors.join("; "));
-  const wanted = plan.scenes.filter((sc) => opts.step === undefined || sc.step === opts.step).map((sc) => sc.persona);
-  const admitted = await admitRun(opts.list, origin, opts, wanted, now);
-  if (!admitted.ok) return refuse(admitted.errors.join("; "));
-  const { probe, sessions, localRun } = admitted.value;
-  run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} ${admitted.value.mode}`;
+  const table = opts.demos?.table ?? DEMOS;
+  const listOf = (sc: HelpVideoScene): string => listNameOf(sc.demo, opts.list.app, table);
+  const chosen = plan.scenes.filter((sc) => opts.step === undefined || sc.step === opts.step);
+  // A list of its own for each demo this run films from, asked on its own address. Every one of them is asked before a browser opens.
+  const stages = new Map<string, { list: HelpShotList; origin: string; admitted: Admitted }>();
+  const modes: string[] = [];
+  for (const name of new Set(chosen.length > 0 ? chosen.map(listOf) : [opts.list.app])) {
+    const own = name === opts.list.app;
+    const list = own ? opts.list : opts.demos?.lists?.[name];
+    if (!list) return refuse(`there is no shot list for the ${name} demo`);
+    const sessions = own ? opts.sessions : opts.demos?.folders?.[name];
+    if (!own && sessions === undefined) return refuse(`the ${name} demo: --demo-${name} <folder> must say where it writes its sign-in files`);
+    const base = checkBase(list, { https: opts.https === true });
+    if (!base.ok) return refuse(base.errors.join("; "));
+    const localErrors = localRunErrors(list as unknown as Record<string, unknown>);
+    if (localErrors.length > 0) return refuse(localErrors.join("; "));
+    const wanted = chosen.filter((sc) => listOf(sc) === name).map((sc) => sc.persona);
+    const admitted = await admitRun(list, base.value, { ...opts, ...(sessions === undefined ? {} : { sessions }) }, wanted, now);
+    if (!admitted.ok) return refuse(admitted.errors.map((e) => (own ? e : `the ${name} demo: ${e}`)).join("; "));
+    stages.set(name, { list: plan.unhide ? { ...list, hide: (list.hide ?? []).filter((h) => !plan.unhide?.includes(h)) } : list, origin: base.value, admitted: admitted.value });
+    modes.push(`${own ? "" : `${name} `}base=${base.value} ${admitted.value.mode}`);
+  }
+  for (const name of Object.keys(opts.demos?.folders ?? {})) if (!plan.scenes.some((sc) => sc.demo === name)) return refuse(`--demo-${name} is given, and no scene of this video names that demo`);
+  for (const name of new Set(chosen.map((sc) => sc.demo))) {
+    const d = name === undefined || name === opts.list.app ? undefined : table[name];
+    if (name === undefined || d === undefined || "ownList" in d) continue;
+    const checked = await checkInside(name, d.insideOnPort, opts.demos?.folders?.[name], opts.fetch ?? fetch);
+    if (!checked.ok) return refuse(checked.errors.join("; "));
+    modes.push(checked.value);
+  }
+  run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} ${modes.join(" · ")}`;
   log(run.modeLine);
   for (const q of strayQuotes(article, plan.section)) log(`NOTE ${opts.article} step ${q.step}: a quotation mark that never closes, or an inch mark, in: ${q.near} (its captions are split as if the mark weren't there)`);
 
@@ -638,8 +719,10 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       run.skipped.push({ step: sc.step, reason: `--step ${opts.step}` });
       return false;
     }
-    const persona = opts.list.personas[sc.persona];
-    if (!localRun && opts.list.signInPath === null && persona !== probe.persona) {
+    const { list, admitted } = stages.get(listOf(sc))!;
+    const { probe, localRun } = admitted;
+    const persona = list.personas[sc.persona];
+    if (!localRun && list.signInPath === null && persona !== probe.persona) {
       run.skipped.push({ step: sc.step, reason: `persona ${sc.persona} (${persona ?? "?"}) is not this run's (${probe.persona ?? "none"})` });
       return false;
     }
@@ -665,7 +748,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     return run;
   }
   /** The page a scene left open for the next scene, which continues it (`continues`). */
-  type Carry = { step: number; context: FencedPage; shot: HelpShot; aborted: string[]; allowed: string[]; at: Point };
+  type Carry = { step: number; context: FencedPage; shot: HelpShot; aborted: string[]; allowed: string[]; answers: Answers; at: Point };
   let carry: Carry | null = null;
   const closeCarry = async (): Promise<void> => {
     if (carry === null) return;
@@ -695,7 +778,9 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
       sceneAborted.length = 0;
       allowed.length = 0;
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, session: sessions.get(opts.list.personas[sc.persona] ?? "") ?? null, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
+      const { list, origin, admitted } = stages.get(listOf(sc))!;
+      const answers: Answers = kept ? kept.answers : new Answers(origin, opts.root);
+      const ctx: FenceContext = { browser, origin, list, answers, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, session: admitted.sessions.get(list.personas[sc.persona] ?? "") ?? null, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
       const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
@@ -715,7 +800,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
       const failedAt = failureOf(sc.step);
-      const size = opts.list.widths.desktop;
+      const size = list.widths.desktop;
       const opened: FencedPage = kept ? kept.context : await openFencedPage(ctx, shot, "desktop", size, 1);
       const { context, page, inFlight, stayOn } = opened;
       let sceneOk = false;
@@ -743,12 +828,15 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         let covered: Frame[] = [];
         const ready = async (again: boolean): Promise<Frame[]> => {
           if (again) await page.waitForTimeout(AFTER_CHANGE_MS);
+          // A demo that was not asked is never filmed: one shown inside this app is there without anybody having named it.
+          const strange = admitted.localRun ? strangeDemo(page.frames().map((f) => f.url()), origin, sc.demo, table) : null;
+          if (strange !== null) throw new ShotFailure(`the page is ${strange}'s (/apps/${strange}), and the scene doesn't say demo: "${strange}"`);
           named = await framesTitled(page, sc.maskFrames ?? []);
           await placePointer(page, r.at); // before the covers: it adds a node the first time
           covered = [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)];
           return covered;
         };
-        const { png } = await captureMasked(opts.list, page, shot, ready, async () => {
+        const { png } = await captureMasked(list, page, shot, ready, async () => {
           await read(covered);
           return page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
         }).catch((err: unknown) => {
@@ -791,6 +879,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         },
       };
       try {
+        answers.start(sc.answers ?? []);
         if (kept) {
           // `continues`: the page as the previous step left it (typed values unsaved, the pointer where it was).
           await settle(`continuing step ${kept.step}`);
@@ -871,6 +960,12 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               await press(r, control, nothingToWatch);
               await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
               stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
+              await frame(r, AFTER_CLICK_MS);
+            } else if ("slide" in a) {
+              await slideTo(r, page.locator(a.slide), a.to, async () => void (said = await sayBeforePress(r, a, true)));
+              await settle(`moving ${a.slide}`);
+              const now = await readSlider(page.locator(a.slide), a.to);
+              if (!onValue(now, a.to)) throw new ShotFailure(`the slider is on ${now.value} after it was dragged to ${a.to}`);
               await frame(r, AFTER_CLICK_MS);
             } else if ("press" in a) {
               said = await sayBeforePress(r, a);
@@ -960,15 +1055,18 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         while (r.pending.length > 0) say(r);
         const never = (sc.maskFrames ?? []).filter((title) => !painted.has(title));
         if (never.length > 0) throw new ShotFailure(`no iframe titled ${never.map((t) => `"${t}"`).join(", ")} appeared in any frame of this step, so nothing there was masked`);
+        const unmet = answers.wrong();
+        if (unmet !== null) throw new ShotFailure(unmet);
+        if (sc.shown !== undefined && !(await page.locator(sc.shown).filter({ visible: true }).count())) throw new ShotFailure(`the page doesn't show ${sc.shown} at the end of the step, so its made-up answers stood in for something the screen contradicts`);
         hold(r, 600);
         // Each cue lasts until the next starts; the last until the scene ends.
         r.cues.forEach((c, i) => (c.endMs = r.cues[i + 1]?.startMs ?? r.t));
-        const rec: SceneRecord = { article: opts.article, step: sc.step, persona: sc.persona, frames: r.frames, cues: r.cues, poster: r.poster, aborted: sceneAborted, allowed, recordedAt: now().toISOString() };
+        const rec: SceneRecord = { article: opts.article, step: sc.step, persona: sc.persona, frames: r.frames, cues: r.cues, poster: r.poster, aborted: sceneAborted, allowed, ...(answers.given.length > 0 ? { answered: answers.given } : {}), recordedAt: now().toISOString() };
         writeFileSync(join(dir, "scene.json"), `${JSON.stringify(rec, null, 2)}\n`);
         run.recorded.push(sc.step);
         run.aborted.push(...sceneAborted);
         run.allowed.push(...allowed);
-        log(`RECORDED step ${sc.step} (${sc.persona})${kept ? ` continuing step ${kept.step}` : ""}: ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}`);
+        log(`RECORDED step ${sc.step} (${sc.persona})${kept ? ` continuing step ${kept.step}` : ""}: ${r.frames.length} frames, ${(r.t / 1000).toFixed(1)} s, ${r.cues.length} captions, aborted ${sceneAborted.length}${sceneAborted.length ? ` (${sceneAborted.join(", ")})` : ""}, local writes ${allowed.length}${answers.given.length > 0 ? `, made-up answers ${answers.given.length} (${answers.given.join(", ")})` : ""}`);
         sceneOk = true;
       } catch (err) {
         const reason = err instanceof ShotFailure ? err.message : `unexpected: ${err instanceof Error ? err.message : String(err)}`;
@@ -977,7 +1075,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         log(`FAILED step ${sc.step}: ${reason}`);
         await keepFailure();
       } finally {
-        if (sceneOk && keepOpen) carry = { step: sc.step, context: opened, shot, aborted: sceneAborted, allowed, at: r.at };
+        if (sceneOk && keepOpen) carry = { step: sc.step, context: opened, shot, aborted: sceneAborted, allowed, answers, at: r.at };
         else await context.close().catch((err: unknown) => console.error(`[record] closing the context for step ${sc.step} failed: ${err instanceof Error ? err.message : String(err)}`));
       }
     }

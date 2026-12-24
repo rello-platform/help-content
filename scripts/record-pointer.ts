@@ -56,7 +56,9 @@ function pointOn(el: Element, limit: number): Promise<Point> {
   });
 }
 
-/** Where a press of the target goes, in the page's own pixels (an iframe's offset counted in); null while it is nowhere. */
+/** Where the pointer goes for a target, in the page's own pixels (an iframe's offset counted in); null while it is nowhere. */
+export type Place = (target: Locator) => Promise<Point | null>;
+/** Where a press of the target goes. */
 async function pointOf(target: Locator): Promise<Point | null> {
   const box = await target.boundingBox();
   if (!box) return null;
@@ -68,7 +70,7 @@ async function pointOf(target: Locator): Promise<Point | null> {
  * Where a press of the target goes (`pointOf`), once it stands still in the view. The target is looked up again at every reading, so one
  * the page draws anew is measured where the new one is. The reason, when it doesn't come to a stop.
  */
-export async function stillCentre(page: Page, target: Locator): Promise<Point | { never: string }> {
+export async function stillCentre(page: Page, target: Locator, place: Place = pointOf): Promise<Point | { never: string }> {
   await target.waitFor({ state: "visible" });
   const deadline = Date.now() + STILL_LIMIT_MS;
   let at: Point | null = null;
@@ -82,7 +84,7 @@ export async function stillCentre(page: Page, target: Locator): Promise<Point | 
         throw err;
       },
     );
-    const now = inView ? await pointOf(target) : null;
+    const now = inView ? await place(target) : null;
     if (now !== null && at !== null && samePlace(now, at)) {
       if (Date.now() - since >= STILL_MS) return now;
     } else {
@@ -417,9 +419,10 @@ const metIn = (doc: Frame): Promise<Met> =>
  * Presses where the pointer is, without moving it once more (Playwright's own click moves it first, and a page may change under
  * that move). What was wrong with it, or null when the target got the press. What the browser hands the press to is looked at in
  * the page, in every document of it, before the page hears of it. `handle` is the very element that was looked at with insteadOf: if the
- * page takes it away in between, the press is stopped, and nothing is waited for.
+ * page takes it away in between, the press is stopped, and nothing is waited for. `whileDown`: what the pointer does before the button comes up
+ * (a drag), once the target has got the start of the press.
  */
-export async function pressOnly(page: Page, handle: ElementHandle<Element>): Promise<string | null> {
+export async function pressOnly(page: Page, handle: ElementHandle<Element>, whileDown?: () => Promise<void>): Promise<string | null> {
   const docs = page.frames();
   const own = await handle.ownerFrame();
   const wrong = async (): Promise<string | null> => {
@@ -445,6 +448,7 @@ export async function pressOnly(page: Page, handle: ElementHandle<Element>): Pro
     let atOnce: string | null = null;
     try {
       atOnce = await wrong();
+      if (atOnce === null) await whileDown?.();
     } finally {
       await page.mouse.up();
     }

@@ -119,8 +119,6 @@ const CALENDAR_HEALTH = {
 /** The Oven's card on Apps, and Service Providers in its menu, which is a rail of icons until the pointer is on it. no mark: the second */
 const OVEN_CARD = "[data-guide='section:apps-the-oven']";
 const OVEN_PROS = "a[href='/apps/the-oven/service-providers'] >> visible=true";
-/** Off the picture: what The Oven's demo has in place of its first screen. The step goes past it to the menu, and is not about it. */
-const OVEN_FIRST_SCREEN = "div.max-w-3xl > div[role='status']";
 
 /** Harvest Home's upload screen as Upload borrowers opens it, with the way back on this Mac. */
 const UPLOAD = `/apps/harvest-home/dashboard?uploadType=past_client&returnTo=${encodeURIComponent("http://localhost:4390/leads?tab=home-insight")}`;
@@ -892,7 +890,6 @@ export default {
           demo: "the-oven",
           path: "/today",
           mask: [CALL_TIME],
-          hide: [OVEN_FIRST_SCREEN],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },

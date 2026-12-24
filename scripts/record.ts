@@ -21,6 +21,7 @@ import { buildApp, readGit } from "./build.js";
 import { loadApp, todayUtc } from "./load-content.js";
 import { assembleVideo, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList } from "./record-core.js";
 import { validateShotList } from "./shoot-core.js";
+import { workFolderError } from "./work-folder.js";
 
 const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--assemble]";
 
@@ -82,8 +83,9 @@ async function main(argv: string[]): Promise<number> {
   }
   const sessions = arg("--sessions");
   const work = resolve(workArg);
-  if (work === root || work.startsWith(`${root}/`)) {
-    console.error("record: --work must be outside the repo (the frames are not committed)");
+  const badFolder = workFolderError(root, work, article);
+  if (badFolder) {
+    console.error(`record: ${badFolder}`);
     return 2;
   }
   const shotFile = join(root, "shots", `${app}.shots.ts`);

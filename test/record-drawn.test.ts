@@ -82,6 +82,43 @@ describe("one page after another, looked at and pressed without a film", { concu
     }
   });
 
+  describe("a decorative icon in a control is part of it (HA-1972)", { concurrency: false }, () => {
+    const ICON = `<circle cx="14" cy="14" r="13"></circle>`;
+    for (const [what, html] of [
+      ["a drawing", `<button id="aim"><svg id="part" width="28" height="28" tabindex="-1" aria-hidden="true">${ICON}</svg></button>`],
+      ["a drawing in a hidden box", `<button id="aim"><span aria-hidden="true"><svg id="part" width="28" height="28" tabindex="-1">${ICON}</svg></span></button>`],
+      ["a letter of an icon font, in a link", `<a id="aim" href="#x"><i id="part" tabindex="-1" aria-hidden="TRUE">x</i></a>`],
+      ["a picture, in a button by its role", `<div id="aim" role="button" tabindex="0" style="width:60px"><img id="part" alt="" width="60" height="40" src="data:," tabindex="-1" aria-hidden="true"></div>`],
+    ] as const) {
+      test(`${what}: a press on it presses the control`, async () => {
+        await page.setContent(html);
+        assert.deepEqual(await pressAt("#aim", "#part").then(({ look, press }) => [look, press]), [null, null]);
+      });
+    }
+    const HIDDEN = `id="in" tabindex="-1" aria-hidden="true" style="display:block;width:60px;height:30px"`;
+    for (const [what, inner, js] of [
+      ["a role", `<span ${HIDDEN} role="checkbox"></span>`],
+      ["a role that is no control's", `<span ${HIDDEN} role="img"></span>`],
+      ["a handler", `<span ${HIDDEN} onclick="void 0">x</span>`],
+      ["a handler for the release, as React keeps one", `<span ${HIDDEN}>x</span>`, `document.getElementById("in").__reactProps$x = { onPointerUp: function () { window.count = 1; } };`],
+      ["a button of its own", `<svg width="60" height="30"><foreignObject width="60" height="30"><button ${HIDDEN}>x</button></foreignObject></svg>`],
+      ["words to type in", `<span ${HIDDEN} contenteditable>x</span>`],
+      ["not hidden", `<span ${HIDDEN.replace('aria-hidden="true"', "")}>x</span>`],
+      ["said not to be hidden", `<span ${HIDDEN.replace('"true"', '"false"')}>x</span>`],
+    ] as [string, string, string?][]) {
+      test(`control: ${what}: still a control of its own in the button`, async () => {
+        await page.setContent(`<div id="aim" role="button" tabindex="0" style="width:60px">${inner}</div><script>${js ?? ""}</script>`);
+        const r = await pressAt("#aim", "#in");
+        assert.notEqual(r.look, null);
+        assert.notEqual(r.press, null);
+      });
+    }
+    test("control: in a card that is no control itself, it still counts", async () => {
+      await page.setContent(`<div id="aim" style="width:60px"><span ${HIDDEN}>x</span></div>`);
+      assert.notEqual((await pressAt("#aim", "#in")).look, null);
+    });
+  });
+
   describe("up from what is under the pointer, as the page is drawn (HA-1953)", { concurrency: false }, () => {
     const SAVE = `<button id="aim" onclick="clicks.push('aim')" style="padding:10px 30px"><slot></slot></button>`;
     /** Gives the element its shadow root. */

@@ -33,6 +33,7 @@ import { drawnPage } from "./drawn-page.js";
 import { focusElsewhere, GUARD_ARGS, guardPresses, insteadOf, letGo, pressOnly, samePlace, stillCentre, type Point } from "./record-pointer.js";
 import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
 import { localRunErrors } from "./shoot-local.js";
+import { workFolderError } from "./work-folder.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
@@ -617,6 +618,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   if (!article) return refuse(`${opts.article} is not in the built bundle`);
   const words = stepWords(article, plan.section);
   if (words === null) return refuse(`${opts.article} has no section "${plan.section ?? ""}" (R-113)`);
+  const badFolder = workFolderError(opts.root, opts.work, opts.article);
+  if (badFolder) return refuse(badFolder);
   const base = checkBase(opts.list, { https: opts.https === true });
   if (!base.ok) return refuse(base.errors.join("; "));
   const origin = base.value;
@@ -1018,6 +1021,8 @@ export interface AssembleResult {
 export async function assembleVideo(opts: { root: string; app: string; article: string; plan: HelpVideoPlan; titles: string[]; work: string; ffmpeg?: string; launch?: () => Promise<Browser> }): Promise<AssembleResult> {
   const lines: string[] = [];
   const fail = (why: string): AssembleResult => ({ code: 1, lines: [...lines, `ASSEMBLE FAILED ${opts.article}: ${why}`], durationSeconds: null, chapters: [] });
+  const badFolder = workFolderError(opts.root, opts.work, opts.article);
+  if (badFolder) return fail(badFolder);
   const scenes: { rec: SceneRecord; dir: string }[] = [];
   for (const sc of opts.plan.scenes) {
     const dir = join(opts.work, opts.article, `scene-${sc.step}`);

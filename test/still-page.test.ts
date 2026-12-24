@@ -79,7 +79,7 @@ async function video(path: string, m: Moment | null = null, over: Partial<HelpVi
   const { start, taken } = launch(m);
   const lines: string[] = [];
   const scene: HelpVideoScene = { step: 1, persona: "officer", path, mask: [], actions: [{ hold: 0.2, say: true, poster: true }], ...over };
-  const run = await runRecord({ root, work: root, list: { ...list(path, []), shots: [] }, videos: { app: "fixture", videos: [{ article: SLUG, scenes: [scene] }] }, article: SLUG, bundle: { articles: [article] } as unknown as HelpBundle, launch: start, log: (l) => lines.push(l) });
+  const run = await runRecord({ root: join(root, "repo"), work: root, list: { ...list(path, []), shots: [] }, videos: { app: "fixture", videos: [{ article: SLUG, scenes: [scene] }] }, article: SLUG, bundle: { articles: [article] } as unknown as HelpBundle, launch: start, log: (l) => lines.push(l) });
   const dir = join(root, SLUG, "scene-1");
   return { code: run.code, why: run.failed[0]?.reason ?? "", taken: taken.count, frames: existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => readFileSync(join(dir, f))) : null, said: lines.join("\n"), aborted: run.aborted };
 }

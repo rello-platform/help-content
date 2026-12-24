@@ -219,7 +219,8 @@ for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't b
 running locally on its demo branch, as for the pictures: the same mode probe, fenced browser and masks, painted before
 every frame. Run it once per persona the plan names, then with `--assemble` to write `videos/<app>/<slug>.*` and print
 the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
-the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at.
+the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at. The work folder is refused
+before anything is deleted or written when it, the article's folder in it, or a link on the way to either leads into this repository.
 
 **An app filmed from its own local demo (Rallyroo, prompt 469).** Start the demo as for the pictures ("Shoot an app from its own
 local demo") and add `--sessions <that clone>/node_modules/.cache/help-demo`; leave out `--db-branch`, `--branch-expires` and
@@ -232,19 +233,38 @@ it moves. So a place counts once the target has stood there a quarter of a secon
 measured again: if it is somewhere else, the pointer moves on to it, in the film too, at most four times. Just before every
 press (a click, a tick, a picked file, a field typed in, in an iframe too) what lies under the pointer has to be the target,
 something inside it or its own label. If not, nothing is pressed and the step fails, naming what was there. The press itself is looked at once
-more as the browser hands it over, and stopped before the page hears of it when something else got it. A target under a sticky bar
-fails that way: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
+more as the browser hands it over, and stopped before the page hears of it when something else got it. The pointer goes to the target's
+middle. When the middle can't be seen, because the target is partly past the edge of the view or cut off by a box or an iframe round it, it
+goes to the middle of the part that can; the look and the press use that same point. A target under a sticky bar
+fails the look: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
 
 **Another control inside the target is not the target** (a link in a tick box's label, a button on a card that is one link, a list's button in a
 named box): name the one to press. A control is what the browser makes work, what has a control's role, what takes the focus or can be
 typed in, and what has an `onclick` of its own. What holds an element is read as the page is drawn, so the words in a custom
-element's button belong to that button. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
+element's button belong to that button. A decorative icon in a button is part of it too, with `tabindex="-1"` on it or not: hidden from screen
+readers (`aria-hidden="true"`, on it or on a box round it in the button), with no role and no handler that can be seen. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
 
 **The release and the click are looked at too.** A page may change once it has heard the start of a press: a menu opens under the pointer, or the
 button goes and another lies there. When the release or the click would then go to another control, that control hears nothing and the
 step fails ("the press was stopped halfway"). One exception: a list that opens on the press and calls that release off itself, as
-Radix's Select does with `preventDefault` on the document, is an ordinary press; its option hears nothing either way. What this can't do:
+Radix's Select does with `preventDefault` on the document, is an ordinary press; its option hears nothing either way.
 
+**What is round the target counts as another control there.** A button in a card or a table's row may hide or move as it is pressed, or a list may open
+over it. The release or the click then lands on the card, which would do its own thing. The card hears nothing and the step fails when it, or
+anything else that held the target, has a handler of its own for that release or click (`onclick`, `onpointerup`, `onmouseup`, or React's
+`onClick`, `onPointerUp`, `onMouseUp` and their `Capture` forms), or takes the focus (`tabindex="-1"` too). It makes no difference whether that handler acts on
+its background only, or whether a list calls the release off. An ordinary click on the target that goes up through the card is as good as ever. Not counted:
+a menu, a list box, a dialog, a tab's panel and the page's `<main>` that take the focus only for what is in them, and a handler that does nothing or only stops the event.
+React puts an empty `onclick` on whatever is given an `onClick`, so the recorder reads React's own handler, by its text: when every statement in it is a
+`stopPropagation`, `stopImmediatePropagation` or `preventDefault`, it only stops the event, and what is further out isn't asked.
+
+What this can't do:
+
+- A handler that stops the click by calling another function, or that is wrapped (`useCallback` is fine, a library's own wrapper isn't), counts as one that
+  acts: the step fails though nothing would have happened.
+- A handler set with `addEventListener` on a card that doesn't take the focus can't be seen, nor can one that React calls because of where a
+  thing stands in the app's code and not on the page (a list drawn in the body, whose card is elsewhere).
+- When the target is taken out of the page altogether, the browser sends no click to anybody. The press then passes, whether the target acted on its start or not.
 - A page that works its controls from a listener on the window or the document hears the release before it is stopped.
 - A suggestion that is picked as the button goes down and is gone at once fails the step when another control lies right under it. Type
   the whole value instead, where the field takes it.

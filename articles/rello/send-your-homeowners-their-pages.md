@@ -4,6 +4,12 @@
 # per row, the four columns), lib/home-insight/dashboard-words.ts LEADS_TAB_WORDS.invites (every word on the row),
 # homeowner-activity.ts:15-19 (the 50 shown and their order). The link lasts 24 hours and works once: The Home Scout
 # 1faa1ddb home/auth/page.tsx.
+# Prompt 491, read at Rello 76763c6f (INV-1): the list's order, 50 a page and name search (lib/home-insight/
+# homeowner-activity.ts:38-39, :204-286; components/leads/home-insight/InvitesView.tsx:191-240; dashboard-words.ts
+# LEADS_TAB_WORDS.invites and loadMore). Every message under a row (lib/hub/invite-words.ts:7-19; InvitesView.tsx:153-165).
+# Which stops are final (lib/hub/issue-magic-link.ts:224-228, :273-308) and the confirm window on the lead's page
+# (components/lead-profile/HubLinkStatusCard.tsx:245-251, :421-473; SuppressionConfirmationModal.tsx). Every active page is
+# in the owner's list (homeowner-activity.ts:89-95); no code retires a homeowner page at this version.
 title: Send your homeowners their pages
 type: how-to
 topic: homeowner-pages
@@ -11,8 +17,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "76763c6f"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Send page invites**. Press **Send** beside a homeowner to ask us to
   email them a link to their own page. Once they've used it, **Page** says "Signed in".
@@ -39,11 +45,11 @@ Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send pag
 :::
 
 :::step{title="Find the homeowner" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Each row is one person. **Page** shows if they've signed in.
+Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. Press **Show more** to see more rows. **Page** shows if they've signed in.
 :::
 
 :::step{title="Press Send" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. When **Page** says "Signed in", they've opened their page.
+Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. If it can't be sent, their row says why. When **Page** says "Signed in", they've opened their page.
 :::
 
 :::step{title="Check back in a few days" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
@@ -54,13 +60,31 @@ When **Page** says **Signed in**, they've opened their page. If it says **Not ye
 
 :::callout{kind="good-to-know"}
 - You send each invite yourself, one homeowner at a time.
-- The list holds up to 50 people. The newest invites come first, then people you haven't invited. If someone isn't in the list, open them in **Leads** and press **Send Hub Link**, or **Resend** if you've sent it before.
+- The list has all your homeowner pages. People you haven't invited come first, then the newest invites. You see 50 at a time.
 - The link in the email works once and lasts 24 hours. After that, the homeowner can ask for a new one on the sign-in page.
 :::
 
 :::callout{kind="troubleshooting"}
-### It says "No email on file".
+### It says "No email on file" or "Not sent. There is no email address on file."
 We have no email address for that person. Add one to their lead, then come back and press **Send**.
+
+### It says "Not sent. They unsubscribed from email."
+They asked not to get email, so we don't send it. You can't send it anyway.
+
+### It says "Not sent. Their email address bounced or is on a do-not-contact list."
+An email to them came back, or they are on a list of people not to email. We don't send it, and you can't send it anyway.
+
+### It says they are marked as pre-foreclosure, in foreclosure or do not contact.
+The list won't send to them. Think first about whether they would want this email now. If you still want to send it, open them in **Leads**. On the **Homeowner Hub** card, press **Send Hub Link**, or **Resend** if you've sent it before. A box asks if you're sure. Press **Send anyway** or **Resend anyway**.
+
+### It says "They already had an invite, so we didn't send another."
+Nothing new went out. To send it again, press **Resend**.
+
+### It says "Not sent. We couldn't check whether they can get email. Try again."
+Nothing was sent. Wait a few minutes, then press **Send** or **Resend** again. If it keeps saying that, message us.
+
+### It says "Not sent. This homeowner can't get an invite right now."
+Nothing was sent. Try again later. If it keeps saying that, message us.
 
 ### It says the invite couldn't be sent, "Failed to issue Hub link" or "Failed to resend Hub link".
 The email may still arrive. Wait a few minutes. If it doesn't, press **Send** or **Resend** again. If it keeps failing, message us.

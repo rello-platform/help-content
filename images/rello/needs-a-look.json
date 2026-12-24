@@ -197,6 +197,26 @@
       ]
     },
     {
+      "id": "rallyroo.leads.invites",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.leads.invites.desktop.78c1824f.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "send-your-homeowners-their-pages"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.invites",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.leads.invites.phone.99c9a9c1.webp",
+      "articles": [
+        "a-homeowner-cant-get-into-their-page",
+        "send-your-homeowners-their-pages"
+      ]
+    },
+    {
       "id": "rallyroo.leads.page-activity",
       "width": "desktop",
       "changed": null,

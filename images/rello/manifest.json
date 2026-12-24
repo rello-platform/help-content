@@ -594,6 +594,50 @@
         "h": 1800
       }
     },
+    "rallyroo.leads.invites": {
+      "alt": "The Invites list searched by name. One homeowner isn't invited yet and has a Send button. The others have a Resend button, and each row says Signed in or Not yet.",
+      "shotAt": "2026-12-25T05:09:28.580Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.0931,
+          "y": 0.5433,
+          "w": 0.2,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.7093,
+          "y": 0.6649,
+          "w": 0.0385,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.7093,
+          "y": 0.8183,
+          "w": 0.0479,
+          "h": 0.0489
+        },
+        {
+          "kind": "box",
+          "x": 0.5305,
+          "y": 0.7536,
+          "w": 0.0549,
+          "h": 0.0272
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.invites.desktop.78c1824f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.invites.phone.99c9a9c1.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.leads.page-activity": {
       "alt": "Page activity on the Home Insight tab, a list of what homeowners did and when.",
       "shotAt": "2026-12-23T00:40:55.650Z",

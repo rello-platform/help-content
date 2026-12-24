@@ -468,7 +468,7 @@
       "id": "rallyroo.upload.complete",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.upload.complete.desktop.cdb92cd1.webp",
+      "file": "rallyroo.upload.complete.desktop.3811889c.webp",
       "articles": [
         "upload-your-past-borrowers"
       ]
@@ -476,8 +476,8 @@
     {
       "id": "rallyroo.upload.complete",
       "width": "phone",
-      "changed": null,
-      "file": "rallyroo.upload.complete.phone.a045ecb4.webp",
+      "changed": 0.051,
+      "file": "rallyroo.upload.complete.phone.5585518b.webp",
       "articles": [
         "upload-your-past-borrowers"
       ]
@@ -510,10 +510,28 @@
       ]
     },
     {
+      "id": "rallyroo.upload.plan",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.upload.plan.phone.3abd99d7.webp",
+      "articles": [
+        "upload-your-past-borrowers"
+      ]
+    },
+    {
       "id": "rallyroo.upload.plan-rows",
       "width": "desktop",
       "changed": null,
       "file": "rallyroo.upload.plan-rows.desktop.d8084ace.webp",
+      "articles": [
+        "upload-your-past-borrowers"
+      ]
+    },
+    {
+      "id": "rallyroo.upload.plan-rows",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.upload.plan-rows.phone.6b9e6a7b.webp",
       "articles": [
         "upload-your-past-borrowers"
       ]

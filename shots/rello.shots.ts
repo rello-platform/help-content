@@ -21,8 +21,8 @@ import type { LocalShotList } from "../scripts/shoot-local.js";
 const BOTH: ("desktop" | "phone")[] = ["desktop", "phone"];
 const HOME_INSIGHT = "/leads?tab=home-insight";
 /**
- * The plan's box starts on its first control, and going back past Close reaches Execute: the same keys at both widths.
- * Written when the box didn't fit a phone. Harvest Home e7e93d7 fitted it; the keys weren't pressed again there.
+ * Execute by the keyboard: the plan's box starts on its first control, and going back past Close reaches Execute. The same
+ * keys at both widths.
  */
 const PRESS_EXECUTE = [{ waitFor: "text=/^Execute \\d+ actions?$/" }, { press: "Shift+Tab" }, { press: "Shift+Tab" }, { press: "Enter" }];
 /** Where Rello's own Upload borrowers button sends people back to (harvestHomeUploadHref). */
@@ -523,21 +523,18 @@ export default {
       alt: "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
       markers: [{ kind: "box", target: "role=button[name=\"Execute 4 actions\"]" }],
       mask: [],
-      // Desktop only until a phone picture is taken: Harvest Home e7e93d7 fitted the box to a phone, and the two upload
-      // guides no longer say to use a computer.
-      widths: ["desktop"],
+      widths: BOTH,
     },
     {
       id: "rallyroo.upload.plan-rows",
       persona: "owner",
       path: "/apps/harvest-home/dashboard?resume=chelpdemouploadplan000001",
-      // Desktop only, as rallyroo.upload.plan is.
       steps: [{ waitFor: "text=/^Execute \\d+ actions?$/" }],
-      alt: "The Execution Plan for a list of 30 people. Its four rows are marked, each with a tick, and one shows a cost.",
+      alt: "The Execution Plan for a list of 30 people. Its four rows are each ticked, and one shows a cost.",
       // no mark: the box that holds the rows is the one whose fourth child is a row
       markers: [{ kind: "box", target: "[role='dialog'] div:has(> :nth-child(4) [data-testid^='action-target-'])" }],
       mask: [],
-      widths: ["desktop"],
+      widths: BOTH,
     },
     {
       id: "rallyroo.upload.needs-attention",

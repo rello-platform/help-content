@@ -1196,7 +1196,7 @@
     },
     "rallyroo.upload.complete": {
       "alt": "Import complete, with everyone on the list imported and the Back to Rallyroo button.",
-      "shotAt": "2026-12-23T00:18:57.667Z",
+      "shotAt": "2026-12-24T17:33:13.984Z",
       "markers": [
         {
           "kind": "box",
@@ -1207,12 +1207,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.complete.desktop.cdb92cd1.webp",
+        "file": "rallyroo.upload.complete.desktop.3811889c.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.upload.complete.phone.a045ecb4.webp",
+        "file": "rallyroo.upload.complete.phone.5585518b.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1242,7 +1242,7 @@
     },
     "rallyroo.upload.plan": {
       "alt": "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
-      "shotAt": "2026-12-23T00:18:45.099Z",
+      "shotAt": "2026-12-24T17:32:58.190Z",
       "markers": [
         {
           "kind": "box",
@@ -1256,11 +1256,16 @@
         "file": "rallyroo.upload.plan.desktop.d8084ace.webp",
         "w": 2880,
         "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.upload.plan.phone.3abd99d7.webp",
+        "w": 1170,
+        "h": 2532
       }
     },
     "rallyroo.upload.plan-rows": {
-      "alt": "The Execution Plan for a list of 30 people. Its four rows are marked, each with a tick, and one shows a cost.",
-      "shotAt": "2026-12-23T06:35:26.260Z",
+      "alt": "The Execution Plan for a list of 30 people. Its four rows are each ticked, and one shows a cost.",
+      "shotAt": "2026-12-24T17:33:05.686Z",
       "markers": [
         {
           "kind": "box",
@@ -1274,6 +1279,11 @@
         "file": "rallyroo.upload.plan-rows.desktop.d8084ace.webp",
         "w": 2880,
         "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.upload.plan-rows.phone.6b9e6a7b.webp",
+        "w": 1170,
+        "h": 2532
       }
     }
   }

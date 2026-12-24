@@ -50,7 +50,7 @@ Open the homeowner in **Leads** and read the email address. Ask if it's the one 
 :::
 
 :::step{title="Send a new link" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-On the **Home Insight** tab, press **Send page invites**. Type their name in **Search by name…** and press **Send** or **Resend** on their row. If the row says "Not sent.", see [[send-your-homeowners-their-pages]] for what to do.
+On the **Home Insight** tab, press **Send page invites**. Type their name in **Search by name…** and press **Send** or **Resend** on their row. If you see a message under their row, see [[send-your-homeowners-their-pages]] for what to do.
 :::
 
 :::step{title="Ask them to look for it"}

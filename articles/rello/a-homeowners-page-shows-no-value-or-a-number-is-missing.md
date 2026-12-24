@@ -69,7 +69,7 @@ Open the homeowner in **Leads**, then open the **Contact** tab. Read the city an
 :::
 
 :::step{title="Check the parcel number"}
-We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we start with them. They can come from an earlier upload. In Utah, Florida and Texas, if we don't have both, we can look for the full street address and ZIP. In Idaho, we need both. When we can't tell which home it is, we leave out the county value instead of guessing.
+We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we start with them. They can come from an earlier upload. In Utah, Florida and Texas, if we don't have both, we can look for the full street address and ZIP. In Idaho, we need both. When we can't find one single home, we leave out the county value.
 
 We look when a list is uploaded, not later. If we don't have both for a home, upload the homeowner again to have us look again. In Box Elder County, we leave out the county value for now.
 :::

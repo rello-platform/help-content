@@ -5,8 +5,8 @@
 # (src/lib/home-insight/dashboard-words.ts:48 at 34c4c349).
 # Prompt 472, 2026-12-24: the line about a pro you take off was read at The Oven 95429b59
 # (components/service-providers/ServiceProvidersManager.tsx:448-450 the word "Hidden"; app/(dashboard)/service-providers/
-# page.tsx:23 and api/agent/service-providers/[id]/route.ts, kept and listed last) and seen on its demo at 5b90f1d. checkedAt is
-# that The Oven version. The words about Rallyroo's own screens were not re-read.
+# page.tsx:23 the order; handleDelete takes the card off at once; api/agent/service-providers/[id]/route.ts keeps the pro)
+# and seen on its demo at 5b90f1d. Words by the Rallyroo KA. checkedAt is that The Oven version. The words about Rallyroo's own screens were not re-read.
 title: Add your trusted pros
 type: how-to
 topic: get-set-up
@@ -60,7 +60,7 @@ On their page, your pros are under **Who to call**. Each trade has its own tab, 
 
 :::callout{kind="good-to-know"}
 - To change a pro, press the pencil beside their name. Then press **Save changes**.
-- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them. They stay at the end of your own list, marked **Hidden**.
+- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them. Next time you open **Service Providers**, they're at the end of the list, marked **Hidden**.
 :::
 
 :::callout{kind="troubleshooting"}

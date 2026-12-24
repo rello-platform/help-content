@@ -1,6 +1,6 @@
 /**
  * R-111, R-112: Rallyroo's help videos, for `npm run record -- --app rello --article <slug>` (the recorder is
- * scripts/record-core.ts). The first five of the sixteen Home Insight ones (prompts 466, 483): none needs a change in a demo.
+ * scripts/record-core.ts). The first ten of the sixteen Home Insight ones (prompts 466, 483, 487): none needs a change in a demo.
  *
  * They are filmed from the same local demo as the pictures (shots/rello.shots.ts says how it runs). One person per video:
  * - A-new is Rowan Pell, on their first day: nothing done yet but a photo. Rebuild the demo's database before each take
@@ -8,6 +8,13 @@
  *   Setting booking hours and choosing how homeowners book both start with Start scheduling setup, so each needs a new seed.
  * - A is Maren Holloway, set up, with homeowners and an agent they sponsor. The two guides about agents' clients and about
  *   who is looking are for people who are already there, so a first-day account has nothing to show. Neither take saves anything.
+ * - A-part is Nolan Ashgrove, partway through setup, with a calendar on the list: connect-your-calendar goes on from there.
+ * add-your-photo needs Rowan without a photo: seed with --no-photo A-new.
+ *
+ * Videos 6 to 10 have made-up answers, for what can't happen on this Mac: a picture put into storage, a texted code, a link from
+ * an email, a list of calendars from Google. Each has the fields of the app's own answer when the thing works; the lines beside it
+ * are Rello's, at 5736ce465. Three things differ in all of them: the recorder answers with status 200 always, a picture lies on the
+ * demo's own address and not on the storage's, and ids are made up. The app has saved nothing that was only answered.
  *
  * `writes: "local"` lets typed words and saves reach the demo on this Mac, and nothing else.
  *
@@ -59,6 +66,53 @@ const ADD_AT_THE_BOTTOM = "[role='dialog'] button[type='submit']";
 
 const SETUP_CARD = "[data-testid='scheduling-setup-card']";
 const LINKS_TOP = "[data-guide='section:booking-links-list']";
+/** The top of the menu's way to a person's own profile. */
+const PROFILE = "/settings/my-profile/profile";
+const PHOTO = "[data-guide='section:profile-photo']";
+const CROP = "role=dialog[name='Crop image']";
+/** no mark: Zoom, in the crop window. */
+const ZOOM = "input[type='range'][aria-label='Zoom level']";
+const PHONE = "[data-guide='section:profile-phone']";
+/** no mark: the Save at the top of the card with the photo and the phone (the page has another, for the web address). */
+const PROFILE_SAVE = `div:has(+ div > ${PHOTO}) button`;
+/** no mark: the box under Phone that says where its check stands. */
+const PHONE_CHECK = "[aria-label='Verify your phone']";
+
+const BRAND = "/team-settings/brand-tenant/brand";
+const LOGO = "[data-guide='section:brand-logo']";
+const LOGO_PICTURE = `${LOGO} img[alt='Primary logo preview']`;
+
+const ACCOUNTS = "/settings/my-profile/connected-accounts";
+const CALENDARS = "[data-guide='section:calendar-connections']";
+const CALENDAR_LIST = "[data-testid='calendar-connection-panel'] fieldset";
+/** Pictures put into storage lie here in a film: the app wants a whole address (agents/me/settings/route.ts:52). */
+const DEMO = "http://localhost:4390";
+
+/**
+ * What Check connection answers for a Google account that gave both permissions: CalendarHealthResult, calendar-health.ts:52,
+ * filled in at :495, sent as it is by connected-accounts/[id]/health/route.ts:38. A Google calendar has its owner's address
+ * as the id of the main one, and that is the account's address too (calendar-health.ts, the Google branch).
+ */
+const NOLAN = "nolan.ashgrove@pewterwren.example";
+const FAMILY = "family@calendars.example";
+const CLIENT_CALLS = "client-calls@calendars.example";
+const CALENDAR_HEALTH = {
+  status: "ok",
+  writeAccess: "verified",
+  detail: null,
+  // GOOGLE_REQUIRED_SCOPES, calendar-provider.ts
+  grantedScopes: ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar.readonly"],
+  accountEmail: NOLAN,
+  // ProviderCalendar, as listGoogleCalendars makes it: a calendar somebody shared to read only can't take bookings.
+  calendars: [
+    { id: NOLAN, name: "Nolan Ashgrove", primary: true, canWrite: true, shared: false },
+    { id: CLIENT_CALLS, name: "Client calls", primary: false, canWrite: true, shared: false },
+    { id: FAMILY, name: "Family", primary: false, canWrite: true, shared: false },
+    { id: "office-closings@calendars.example", name: "Office closings", primary: false, canWrite: false, shared: true },
+  ],
+  checkedAt: "2026-12-22T17:00:00.000Z",
+};
+
 const TEN_MINUTES = "h4:text-is('10-Minute Call')";
 /** Off the picture (R-156): the tabs between the list at the top and the meeting types. No step is about them. */
 const LINK_TABS = "[aria-label='Booking-link scope']";
@@ -435,6 +489,370 @@ export default {
             { click: "li[data-item='hours'] a:text-is('Go there')", say: true },
             { waitFor: ADD_WINDOW },
             { point: ADD_WINDOW },
+          ],
+        },
+      ],
+    },
+    {
+      article: "add-your-photo",
+      scenes: [
+        {
+          step: 1,
+          persona: "newcomer",
+          path: "/today",
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { click: "[data-guide='tab:settings-my-profile']" },
+            { click: "[data-guide='tab:profile-profile']" },
+            { point: `${PHOTO} >> text=/^Profile Photo$/`, say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "newcomer",
+          path: PROFILE,
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // no mark: the box, which is a button by its role
+            { upload: "shots/fixtures/demo-rowan-photo.jpg", into: `${PHOTO} [role='button']`, say: true },
+            { waitFor: CROP },
+          ],
+        },
+        {
+          // Zoom goes up and back down: the words say bigger or smaller, and what is then saved is the photo as it was picked,
+          // so the made-up picture is that same file.
+          step: 3,
+          persona: "newcomer",
+          path: PROFILE,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // uploads/presign/route.ts:80. The page reads uploadUrl and publicUrl (ImageUploadField.tsx:167).
+            {
+              method: "POST",
+              path: "/api/uploads/presign",
+              times: 1,
+              body: {
+                uploadUrl: `${DEMO}/api/made-up/rowan-photo-upload.jpg`,
+                key: "avatars/made-up/rowan-photo.jpg",
+                publicUrl: `${DEMO}/api/made-up/rowan-photo.jpg`,
+                receipt: "made-up",
+              },
+            },
+            // The storage's own answer has no body, and the page only looks whether it went well (ImageUploadField.tsx:170-178).
+            { method: "PUT", path: "/api/made-up/rowan-photo-upload.jpg", times: 1, body: {} },
+            { method: "GET", path: "/api/made-up/rowan-photo.jpg", times: 1, file: "shots/fixtures/demo-rowan-photo.jpg" },
+          ],
+          shown: `${PHOTO} img[alt='Profile Photo']`,
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { point: "[data-testid='cropper']", say: true },
+            { slide: ZOOM, to: 1.5, say: true },
+            { slide: ZOOM, to: 1 },
+            { click: `${CROP} >> role=button[name='Save']`, say: true },
+            { waitFor: `${PHOTO} img[alt='Profile Photo']` },
+            { point: `${PHOTO} img[alt='Profile Photo']`, poster: true },
+          ],
+        },
+      ],
+    },
+    {
+      article: "add-your-logo",
+      scenes: [
+        {
+          step: 1,
+          persona: "newcomer",
+          path: "/today",
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:team-settings']", say: true },
+            // no mark: Brand & Tenant
+            { click: "role=tab[name='Brand & Tenant']" },
+            { click: "[data-guide='tab:team-settings-brand']" },
+            { waitFor: "text=Upload primary logo" },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "newcomer",
+          path: BRAND,
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "role=tab[name='Brand Identity']", say: true },
+            { upload: "shots/fixtures/demo-silver-maple-logo.png", into: "text=Upload primary logo", say: true },
+            { waitFor: LOGO_PICTURE },
+            { point: `${LOGO} label:text-is('Replace')`, say: true },
+          ],
+        },
+        {
+          // The picture goes to the storage when Save changes is pressed, not when it is picked, so the answers are here.
+          step: 3,
+          persona: "newcomer",
+          path: BRAND,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // TeamUploadAssetResponse, branding/upload-asset/route.ts:22, sent at :94. The save after it is the demo's own.
+            {
+              method: "POST",
+              path: "/api/team/brand-whitelabel/branding/upload-asset",
+              times: 1,
+              body: { url: `${DEMO}/api/made-up/silver-maple-logo.png`, key: "branding/made-up/silver-maple-logo.png", assetType: "logo" },
+            },
+            { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
+          ],
+          // Remove takes the place of Cancel only once the logo is saved.
+          shown: "button[aria-label='Remove Primary logo']",
+          actions: [
+            { hold: 0.4, say: true },
+            { point: LOGO_PICTURE, say: true },
+            { click: "role=button[name='Save changes']", say: true },
+            // The button says Saved for 2 seconds (brand-identity-section.tsx:217).
+            { waitFor: "role=button[name='Saved']" },
+            { point: "role=button[name='Saved']", say: true, poster: true },
+            { point: LOGO_PICTURE, say: true },
+          ],
+        },
+      ],
+    },
+    {
+      article: "get-texts-when-a-homeowner-books",
+      scenes: [
+        {
+          step: 1,
+          persona: "newcomer",
+          path: "/today",
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { click: "[data-guide='tab:settings-my-profile']" },
+            { click: "[data-guide='tab:profile-profile']" },
+            { point: PHONE_CHECK, say: true },
+            { type: "8015550104", into: `${PHONE} input[aria-label='Phone']`, say: true },
+            { click: PROFILE_SAVE },
+            { waitFor: `${PHONE_CHECK} >> role=button[name='Send code']` },
+            { point: `${PHONE_CHECK} >> text=/^Not verified yet/` },
+          ],
+        },
+        {
+          step: 2,
+          persona: "newcomer",
+          path: PROFILE,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // PhoneVerifyStartData, settings/phone/verify/start/route.ts:9, sent at :83 in the envelope of api-envelope.ts:62.
+            {
+              method: "POST",
+              path: "/api/settings/phone/verify/start",
+              times: 1,
+              body: { success: true, data: { status: "sent", phoneE164: "+18015550104", expiresAt: "2026-12-22T17:10:00.000Z", ttlSeconds: 600, notice: null } },
+            },
+          ],
+          shown: "#phone-verify-code",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: `${PHONE_CHECK} >> role=button[name='Send code']`, say: true },
+            { waitFor: "#phone-verify-code" },
+            { point: `${PHONE_CHECK} [role='status']`, say: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "newcomer",
+          path: PROFILE,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // PhoneVerifyConfirmData, settings/phone/verify/confirm/route.ts:14, sent at :50.
+            {
+              method: "POST",
+              path: "/api/settings/phone/verify/confirm",
+              times: 1,
+              body: { success: true, data: { phoneE164: "+18015550104", verifiedAt: "2026-12-22T17:01:00.000Z" } },
+            },
+          ],
+          shown: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/`,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "4821", into: "#phone-verify-code", say: true },
+            { click: `${PHONE_CHECK} >> role=button[name='Verify']` },
+            { waitFor: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/` },
+            { point: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/`, say: true, poster: true },
+          ],
+        },
+      ],
+    },
+    {
+      article: "sign-in-with-an-email-link",
+      scenes: [
+        {
+          step: 1,
+          persona: "nobody",
+          path: "/login",
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { type: "rowan.pell@silvermaple.example", into: "#email", say: true },
+            { click: "role=button[name='Send magic link']", say: true },
+            { waitFor: "role=heading[name='Check your email']" },
+            { point: "role=heading[name='Check your email']" },
+          ],
+        },
+        {
+          // The mail app isn't shown (R-131): the pointer rests on the page's own words.
+          step: 2,
+          persona: "nobody",
+          path: "/login/check-email",
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "role=heading[name='Check your email']", say: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          // The same person, with the sign-in the real answer would have set as a cookie, so the page goes on to their own dashboard
+          // as it says. It stays for a second and a half (login/verify/page.tsx:52): the first picture has it, and both captions
+          // start on that picture. The first wait fails the scene if the page had gone on by then.
+          step: 3,
+          persona: "newcomer",
+          path: "/login/verify?token=made-up",
+          mask: [],
+          writes: "local",
+          answers: [
+            // auth/verify/route.ts:52, with the account as magic-link.ts:239-261 gives it. Twice: the demo runs for development,
+            // which mounts a page twice.
+            {
+              method: "POST",
+              path: "/api/auth/verify",
+              times: 2,
+              body: {
+                success: true,
+                user: {
+                  id: "made-up-user",
+                  email: "rowan.pell@silvermaple.example",
+                  firstName: "Rowan",
+                  lastName: "Pell",
+                  role: "MLO_OWNER",
+                  tenant: { id: "made-up-account", name: "Silver Maple Mortgage", type: "mlo", slug: "" },
+                },
+              },
+            },
+          ],
+          shown: "[data-guide='nav:settings']",
+          actions: [
+            { waitFor: "role=heading[name=\"You're signed in!\"]" },
+            { hold: 0.4, say: true, poster: true },
+            { hold: 0.4, say: true },
+            { waitFor: "[data-guide='nav:settings']" },
+            { point: "[data-guide='nav:settings']" },
+          ],
+        },
+      ],
+    },
+    {
+      article: "connect-your-calendar",
+      scenes: [
+        {
+          step: 1,
+          persona: "partway",
+          path: "/today",
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { click: "[data-guide='tab:settings-my-profile']" },
+            { click: "[data-guide='tab:my-profile-connected-accounts']" },
+            { waitFor: `${CALENDARS} >> text=Primary Calendar` },
+            { scrollTo: CALENDARS },
+            { point: "h3:text-is('Calendar Sync')", say: true },
+          ],
+        },
+        {
+          // Google's and Microsoft's own pages aren't shown (R-131): the pointer rests on + Outlook, the kind that isn't listed.
+          step: 2,
+          persona: "partway",
+          path: ACCOUNTS,
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: `${CALENDARS} >> text=Primary Calendar`, say: true },
+            { hold: 0.4, say: true },
+            { point: "role=button[name='+ Outlook']", say: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "partway",
+          path: ACCOUNTS,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [{ method: "POST", path: "/api/connected-accounts/helpdemo_calendar_part/health", times: 1, body: CALENDAR_HEALTH }],
+          shown: CALENDAR_LIST,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "role=button[name='Check connection']", say: true },
+            { waitFor: CALENDAR_LIST },
+            { point: "[data-testid='calendar-health']:has-text('Working')", say: true },
+            { point: `${CALENDAR_LIST} >> text=/^Your calendars$/` },
+          ],
+        },
+        {
+          step: 4,
+          persona: "partway",
+          path: ACCOUNTS,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // connected-accounts/[id]/calendars/route.ts:133: what was chosen, and the check it made first. The page's own list has
+            // the main calendar on it from the start, then each one in the order it was ticked.
+            {
+              method: "PUT",
+              path: "/api/connected-accounts/helpdemo_calendar_part/calendars",
+              times: 1,
+              body: { conflictCalendarIds: [NOLAN, CLIENT_CALLS, FAMILY], writeCalendarId: CLIENT_CALLS, health: CALENDAR_HEALTH },
+            },
+          ],
+          shown: 'text="Calendar choices saved."',
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "input[aria-label='Client calls blocks my time']", say: true },
+            { click: "input[aria-label='Family blocks my time']" },
+            { click: "input[aria-label='New bookings go to Client calls']", say: true, poster: true },
+            { click: "role=button[name='Save calendar choices']", say: true },
+            { waitFor: 'text="Calendar choices saved."' },
+            { point: 'text="Calendar choices saved."' },
           ],
         },
       ],

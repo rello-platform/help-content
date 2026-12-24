@@ -1,6 +1,6 @@
 /**
  * R-111, R-112: Rallyroo's help videos, for `npm run record -- --app rello --article <slug>` (the recorder is
- * scripts/record-core.ts). The first ten of the sixteen Home Insight ones (prompts 466, 483, 487): none needs a change in a demo.
+ * scripts/record-core.ts). Thirteen of the sixteen Home Insight ones (prompts 466, 483, 487, 490): none needs a change in a demo.
  *
  * They are filmed from the same local demo as the pictures (shots/rello.shots.ts says how it runs). One person per video:
  * - A-new is Rowan Pell, on their first day: nothing done yet but a photo. Rebuild the demo's database before each take
@@ -15,6 +15,9 @@
  * an email, a list of calendars from Google. Each has the fields of the app's own answer when the thing works; the lines beside it
  * are Rello's, at 5736ce465. Three things differ in all of them: the recorder answers with status 200 always, a picture lies on the
  * demo's own address and not on the storage's, and ids are made up. The app has saved nothing that was only answered.
+ *
+ * Videos 11 to 13 are from two demos: The Oven's and Harvest Home's inside Rallyroo, and The Home Scout's at its own address. The three are
+ * Maren's; the homeowner in the last one is Priya Lindqvist, the same made-up person in both demos.
  *
  * `writes: "local"` lets typed words and saves reach the demo on this Mac, and nothing else.
  *
@@ -123,6 +126,12 @@ const OVEN_FIRST_SCREEN = "div.max-w-3xl > div[role='status']";
 const UPLOAD = `/apps/harvest-home/dashboard?uploadType=past_client&returnTo=${encodeURIComponent("http://localhost:4390/leads?tab=home-insight")}`;
 /** Execute, with the number of rows that are ticked. */
 const EXECUTE = "role=button[name=/^Execute \\d+ actions?$/]";
+
+/** Priya Lindqvist, who asked for a call: their Status on Home Insight, and that request in Page activity. */
+const PRIYA_STATUS = "[data-testid='hi-homeowners-table'] tr:has-text('Priya Lindqvist') td:nth-child(7)";
+const PRIYA_BOOKED = "[data-testid='hi-activity-view'] li:has-text('Priya Lindqvist'):has-text('Booked a call with you') >> nth=0";
+/** The question on Priya's own page that has the button. */
+const HUB_TALK = "button[aria-expanded]:has-text('Want to talk something through with Maren?')";
 
 const TEN_MINUTES = "h4:text-is('10-Minute Call')";
 /** Off the picture (R-156): the tabs between the list at the top and the meeting types. No step is about them. */
@@ -1062,6 +1071,87 @@ export default {
             { click: "role=link[name='Back to Rallyroo']", say: true },
             { waitFor: "[data-testid='hi-homeowners-table']" },
             { point: "[data-guide='tab:leads-home-insight']", say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // Two demos: Rallyroo's, and The Home Scout's own (its page, its address and Priya are in shots/rello.home-scout.shots.ts).
+      // Maren's one meeting type is switched off through the app before a take, so that the first step can switch it on.
+      article: "see-what-happens-when-a-homeowner-books-you",
+      scenes: [
+        {
+          step: 1,
+          persona: "owner",
+          demo: "rello",
+          path: "/calendar?tab=settings",
+          mask: WEEK_TIMES,
+          hide: [LINK_TABS],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: CALENDAR, say: true },
+            { click: CALENDAR_SETTINGS },
+            { click: "role=link[name=/^Booking links/]" },
+            { waitFor: "button[aria-label='Switch on Intro call']" },
+            { click: "button[aria-label='Switch on Intro call']", say: true },
+            { waitFor: "button[aria-label='Disable Intro call']" },
+            { point: "h4:text-is('Intro call')" },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          // The homeowner's own page, as the KA allowed (R-154). Home Scout would pass the request on to Rallyroo, so it is answered here.
+          step: 2,
+          persona: "homeowner",
+          demo: "home-scout",
+          path: "/demo-mlo/home",
+          mask: [],
+          writes: "local",
+          // The-Home-Scout d3da3d81, api/homeowner-hub/book-a-call/route.ts:129.
+          answers: [{ method: "POST", path: "/api/homeowner-hub/book-a-call", times: 1, body: { outcome: "sent" } }],
+          shown: "[data-hub-booking-done]",
+          actions: [
+            { waitFor: "section[aria-label='Your home at a glance']" },
+            { hold: 0.4, say: true },
+            { click: HUB_TALK, say: true },
+            { click: "role=button[name='Book a call with Maren']" },
+            { waitFor: "[data-hub-booking-done]" },
+            { point: "[data-hub-booking-done] h2", say: true, poster: true },
+          ],
+        },
+        {
+          // The demo's bell has no such alert, so the pointer is on Status while the words speak of alerts.
+          step: 3,
+          persona: "owner",
+          demo: "rello",
+          path: "/leads?tab=home-insight",
+          mask: [LAST_OPENED],
+          writes: "local",
+          actions: [
+            { waitFor: PRIYA_STATUS },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { point: "[data-testid='hi-homeowners-table'] th:nth-child(7)", say: true },
+            { point: PRIYA_STATUS, say: true },
+          ],
+        },
+        {
+          step: 4,
+          persona: "owner",
+          demo: "rello",
+          path: "/leads?tab=home-insight",
+          mask: [LAST_OPENED, ACTIVITY_WHEN, ...RECORD_DATES],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-testid='hi-view-activity']", say: true },
+            { waitFor: PRIYA_BOOKED },
+            { point: `${PRIYA_BOOKED} >> text=Booked a call with you`, say: true },
+            { click: `${PRIYA_BOOKED} >> a` },
+            { waitFor: "text=Lead Story" },
+            { point: "role=heading[name='Priya Lindqvist']", say: true },
           ],
         },
       ],

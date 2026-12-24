@@ -40,9 +40,11 @@ const CELESTE = "role=link[name='Open lead Celeste Okonjo']";
 /** On a homeowner's record: the day they were added, when each thing happened, and the day of their invite or last visit. */
 const RECORD_DATES = ["p:has-text('Lead since')", "p.truncate + p", "text=/^(Last visit|Sent) /"];
 
+/** The week in Calendar, on the way to its Settings tab: its dates, the hours beside it and the line at the present time. */
+const WEEK_TIMES = [".rbc-toolbar-label", ".rbc-header", ".rbc-time-gutter", ".rbc-current-time-indicator"];
 /**
- * no mark: Calendar in the menu, and its Settings tab. The two booking videos start on that tab and the pointer shows the way there:
- * run for development, the demo's week in Calendar says for ever that it is loading, so no picture can be taken of it.
+ * no mark: Calendar in the menu, and its Settings tab. The two booking videos start on that tab, and then press both. Opened
+ * from another page, the demo's week never finishes loading (it runs for development, which mounts a page twice).
  */
 const CALENDAR = "role=link[name='Calendar']";
 const CALENDAR_SETTINGS = "role=tab[name='Settings']";
@@ -235,7 +237,7 @@ export default {
             { hold: 0.4, say: true },
             { click: CELESTE },
             { waitFor: "text=Lead Story" },
-            { point: "text=Lead Story" },
+            { point: "role=heading[name='Celeste Okonjo']" },
           ],
         },
         {
@@ -277,12 +279,12 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/calendar?tab=settings",
-          mask: [],
+          mask: WEEK_TIMES,
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { point: CALENDAR, say: true },
-            { point: CALENDAR_SETTINGS },
+            { click: CALENDAR, say: true },
+            { click: CALENDAR_SETTINGS },
             { click: "role=link[name=/^Availability/]" },
             { waitFor: START_SETUP },
             { click: START_SETUP, say: true },
@@ -363,13 +365,13 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/calendar?tab=settings",
-          mask: [],
+          mask: WEEK_TIMES,
           hide: [LINK_TABS],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            { point: CALENDAR, say: true },
-            { point: CALENDAR_SETTINGS },
+            { click: CALENDAR, say: true },
+            { click: CALENDAR_SETTINGS },
             { click: "role=link[name=/^Booking links/]" },
             { waitFor: START_SETUP },
             { click: START_SETUP, say: true },

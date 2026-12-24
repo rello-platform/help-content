@@ -6,16 +6,19 @@
 # components/team/brand-white-label/sections/brand-identity-section.tsx:277, :290 (Primary logo, Save changes),
 # components/leads/home-insight/HomeInsightLeadsTab.tsx:173 (Upload borrowers). The guide's own buttons: rello-ui
 # v2.63.0 SetupGuide.tsx (Take me there, Do this later, Done, next step, Minimize).
-# The list's address and county columns: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
+# The list's address and county columns: Property Engine ae2de4bb lib/parcel/found-number.ts, county-address.ts:221-257.
 # Left out by R-121 point 9: the monthly-limit step.
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 # Prompt 468, read at Rello c4059b64: step 2's first sentence only (settings/my-profile/profile/page.tsx:1589-1595, the box;
-# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read.
+# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read by 468; checkedAt is that Rello version, and
+# the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -52,7 +55,7 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 - Keep your phone near you. We text it a code.
 :::
 

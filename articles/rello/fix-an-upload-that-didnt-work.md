@@ -1,17 +1,19 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.5 and HI.6 35. Checked at Harvest Home 376b12bd: components/CsvUploadZone.tsx:199-250 (every message, in the
 # order it checks), components/ExecutionPlan.tsx:1015-1033 (the four headings), :1430-1436 (what was saved), :1210-1240 (Retry).
-# County value by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
+# County value by number or address: Property Engine ae2de4bb lib/parcel/found-number.ts, county-address.ts:221-257.
 # .xlsx files are read as text (DISCOVERED), so this guide says .csv only. The upload screens belong to another app: no name.
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 # Prompt 468: the upload plan fits a phone as of Harvest Home e7e93d7d (src/app/(app)/dashboard/DashboardClient.tsx:810,
-# src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read;
-# checkedAt is that Harvest Home version.
+# src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
+# checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -59,7 +61,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah and Florida, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah, Florida and Texas, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}
@@ -68,16 +70,16 @@ Give each person an email or a phone number, so we can tell who is already in yo
 
 ## What each message means
 
-| Message | What to do |
-|---|---|
-| "Please select an upload type first." | Press **Past Client Book**, then drop the file in again. |
-| "Please upload a .csv or .xlsx file" | Save your list as a .csv file. |
-| "File too large. Maximum 10MB." | Split the list into smaller files, each 10 MB or less. |
-| "Error: Maximum 10,000 leads per upload" | Split the list into files of 10,000 people or fewer. |
-| "Could not read this CSV." | Save it as a .csv file again from your spreadsheet app. |
-| "No rows found." | Add column names in the first row, with people under them. |
-| "No valid leads found." | Name at least one column first name, email or phone. If the file is .xlsx, save it as .csv. |
-| "Failed to read file" | Drop the file in again. |
+Find the message you see. What to do comes right after it.
+
+- **"Please select an upload type first."** Press **Past Client Book**, then drop the file in again.
+- **"Please upload a .csv or .xlsx file"** Save your list as a .csv file.
+- **"File too large. Maximum 10MB."** Split the list into smaller files, each 10 MB or less.
+- **"Error: Maximum 10,000 leads per upload"** Split the list into files of 10,000 people or fewer.
+- **"Could not read this CSV."** Save it as a .csv file again from your spreadsheet app.
+- **"No rows found."** Add column names in the first row, with people under them.
+- **"No valid leads found."** Name at least one column first name, email or phone. If the file is .xlsx, save it as .csv.
+- **"Failed to read file"** Drop the file in again.
 
 ## More about this
 

@@ -5,19 +5,21 @@
 # file rules and every refusal), ExecutionPlan.tsx:923 and :1282-1286 (Execute N actions, Back to Rallyroo),
 # lib/execution-plan.ts (the rows; email rows start unticked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
 # is ticked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
-# The value is read by county + parcel number, else by the full address (Property Engine 39fbeb4 county-value.ts:483-487,
-# parcel/county-address.ts:217-258, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
+# The value is read by county + parcel number, else by the full address (Property Engine ae2de4bb county-value.ts:681-707,
+# parcel/county-address.ts:221-257, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
 # .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
 # The upload screens belong to another app; its name is left out on purpose (brand check, prompt 333 A.5).
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 # Prompt 468: the upload plan fits a phone as of Harvest Home e7e93d7d (src/app/(app)/dashboard/DashboardClient.tsx:810,
-# src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read;
-# checkedAt is that Harvest Home version.
+# src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
+# checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -51,7 +53,7 @@ shortLink: upload-borrowers
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
 - For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
 - Add the county and the parcel number if you have them. The parcel number is the county's own number for the home. Together they're the surest way to find a home's county value, and Idaho homes need both.
-- We have county values for homes in Utah and Florida, and in some Idaho counties. In Utah and Florida, if we don't have both, we look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
+- We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
 :::
 
 ## Steps

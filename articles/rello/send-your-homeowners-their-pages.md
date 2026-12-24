@@ -7,9 +7,10 @@
 # Prompt 491, read at Rello 76763c6f (INV-1): the list's order, 50 a page and name search (lib/home-insight/
 # homeowner-activity.ts:38-39, :204-286; components/leads/home-insight/InvitesView.tsx:191-240; dashboard-words.ts
 # LEADS_TAB_WORDS.invites and loadMore). Every message under a row (lib/hub/invite-words.ts:7-19; InvitesView.tsx:153-165).
-# Which stops are final (lib/hub/issue-magic-link.ts:224-228, :273-308) and the confirm window on the lead's page
+# Which stops are final (lib/hub/issue-magic-link.ts:224-228, :273-308) and, for the two foreclosure marks, the confirm window on the lead's page
 # (components/lead-profile/HubLinkStatusCard.tsx:245-251, :421-473; SuppressionConfirmationModal.tsx). Every active page is
 # in the owner's list (homeowner-activity.ts:89-95); no code retires a homeowner page at this version.
+# Prompt 491, amended (KA 33): help tells nobody to send to a person marked do not contact; that message has its own entry.
 title: Send your homeowners their pages
 type: how-to
 topic: homeowner-pages
@@ -74,8 +75,11 @@ They asked not to get email, so we don't send it. You can't send it anyway.
 ### It says "Not sent. Their email address bounced or is on a do-not-contact list."
 An email to them came back, or they are on a list of people not to email. We don't send it, and you can't send it anyway.
 
-### It says they are marked as pre-foreclosure, in foreclosure or do not contact.
+### It says they are marked as pre-foreclosure or in foreclosure.
 The list won't send to them. Think first about whether they would want this email now. If you still want to send it, open them in **Leads**. On the **Homeowner Hub** card, press **Send Hub Link**, or **Resend** if you've sent it before. A box asks if you're sure. Press **Send anyway** or **Resend anyway**.
+
+### It says "Not sent. Their email is marked do not contact."
+Their email address is marked as one not to email, so the list doesn't send to it. Don't send it from their lead page either. If you think the mark is wrong, message us.
 
 ### It says "They already had an invite, so we didn't send another."
 Nothing new went out. To send it again, press **Resend**.

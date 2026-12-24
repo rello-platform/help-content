@@ -3,10 +3,12 @@
 # (the form), lib/realtor-prospects/purpose-labels.ts:24-41, :71-79 (Add Realtor Prospect, Sponsor, the messages), :96-103
 # (Sponsored), realtor-prospects/[id]/page.tsx:119-127 (Sponsor needs an email, a license number and a license state),
 # [id]/ConvertButton.tsx:64-90, :186-194 (the answers and dialogs). Realtor Prospects is a tab of Team.
-# Prompt 468, read at Rello c4059b64: sponsoring needs a brokerage too (src/lib/agents/queries.ts:607); the form's three
-# labels (new/NewRealtorProspectForm.tsx:502-532), Close (ConvertButton.tsx:272), Edit (page.tsx:339), Brokerage and Save
-# changes ([id]/edit/RealtorProspectEditForm.tsx:56, :373). Words ruled by the Rallyroo KA, 12-24 02:30Z. The rest of the
-# guide was not re-read.
+# Prompt 468, read again at Rello 443c0155: sponsoring needs a brokerage too (src/lib/agents/queries.ts:607); the form's three
+# labels (new/NewRealtorProspectForm.tsx:502-532), Edit (page.tsx:339), Email, Brokerage and Save changes ([id]/edit/
+# RealtorProspectEditForm.tsx:47, :56, :373), the window's titles and buttons ([id]/ConvertButton.tsx:189-194, :272, :290),
+# what it says (api/v1/realtor-prospects/[id]/convert/route.ts:121-133, :348-373), and that the Sponsor button doesn't need
+# a brokerage (page.tsx:121-127). Troubleshooting words from the Help Pages KA, 12-24 13:10Z; the others from the Rallyroo
+# KA, 12-24 02:30Z. The rest of the guide was not re-read.
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -15,7 +17,7 @@ roles: [lo-owner]
 routes: [/team?tab=realtor-prospects]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "c4059b64"
+checkedAt: "443c0155"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, brokerage, license
   number and license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
@@ -69,8 +71,14 @@ We email them a link to sign in. See [[sign-in-with-an-email-link]] for what the
 ### There is no Sponsor button.
 Does their record say **Converted**? Then they're already sponsored. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
 
+### It says "Missing required field."
+The message names what is missing, like their brokerage. Press **Open edit page**, fill it in and press **Save changes**. Then press **Sponsor** again.
+
+### It says "Email already in use."
+An agent in your account already uses that email. Press **Close**, then **Edit**. Type a different email and press **Save changes**. Then press **Sponsor** again.
+
 ### It says "Sponsorship failed."
-Their brokerage may be missing. Press **Close**, then press **Edit**. Fill in **Brokerage** and press **Save changes**. Then press **Sponsor** again. If it still fails, message us.
+Press **Close**, then press **Sponsor** again. If it still fails, message us.
 
 ### It says "This agent is already sponsored by another lender."
 Their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.

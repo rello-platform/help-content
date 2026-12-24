@@ -119,6 +119,11 @@ const OVEN_PROS = "a[href='/apps/the-oven/service-providers'] >> visible=true";
 /** Off the picture: what The Oven's demo has in place of its first screen. The step goes past it to the menu, and is not about it. */
 const OVEN_FIRST_SCREEN = "div.max-w-3xl > div[role='status']";
 
+/** Harvest Home's upload screen as Upload borrowers opens it, with the way back on this Mac. */
+const UPLOAD = `/apps/harvest-home/dashboard?uploadType=past_client&returnTo=${encodeURIComponent("http://localhost:4390/leads?tab=home-insight")}`;
+/** Execute, with the number of rows that are ticked. */
+const EXECUTE = "role=button[name=/^Execute \\d+ actions?$/]";
+
 const TEN_MINUTES = "h4:text-is('10-Minute Call')";
 /** Off the picture (R-156): the tabs between the list at the top and the meeting types. No step is about them. */
 const LINK_TABS = "[aria-label='Booking-link scope']";
@@ -938,6 +943,125 @@ export default {
             { waitFor: "role=heading[name='Marrowgate Landscaping']" },
             { point: "role=heading[name='Marrowgate Landscaping']", say: true, poster: true },
             { point: "button[aria-label='Add a service provider']", say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // Two demos: Rallyroo's, and Harvest Home's inside it. The file is Harvest Home's own made-up list (scripts/help-demo/borrowers.ts
+      // there), the same 30 people Rallyroo's demo counts as Maren's borrowers. The upload and its plan are real. Execute is answered here,
+      // and the rows a finished import leaves are then written for that same upload, by the demo's own finishedSql, when step 5 is kept.
+      article: "upload-your-past-borrowers",
+      scenes: [
+        {
+          step: 1,
+          persona: "owner",
+          demo: "harvest-home",
+          path: "/today",
+          mask: [CALL_TIME, LAST_OPENED],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:leads']", say: true },
+            { click: "[data-guide='tab:leads-home-insight']" },
+            { waitFor: "[data-testid='hi-homeowners-table']" },
+            { click: "[data-testid='hi-upload-link']", say: true },
+            { waitFor: "#batch-relationship" },
+            { point: "role=heading[name='Upload Your Leads']", say: true },
+          ],
+        },
+        {
+          // The same screen, opened with the way back to this Mac: the button in Rallyroo gives it the live address.
+          step: 2,
+          persona: "owner",
+          demo: "harvest-home",
+          path: UPLOAD,
+          mask: [],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "button[aria-label='Past Client Book']", say: true },
+            { hold: 0.4, say: true },
+            { point: "#batch-relationship", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "owner",
+          demo: "harvest-home",
+          path: UPLOAD,
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { upload: "shots/fixtures/past-borrowers.csv", into: "label:has(input[type='file'])", say: true },
+            { waitFor: EXECUTE },
+            { point: "role=heading[name='Execution Plan']" },
+          ],
+        },
+        {
+          step: 4,
+          persona: "owner",
+          demo: "harvest-home",
+          path: UPLOAD,
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='action-target-monitor_signals']", say: true },
+            { hold: 0.4, say: true },
+            // The paid look-up. The row under it follows it, and goes off with it.
+            { click: "[data-testid='action-target-skip_trace']", say: true },
+            { hold: 0.4, say: true },
+            { point: "text=/^Up to \\$/", say: true, poster: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          step: 5,
+          persona: "owner",
+          demo: "harvest-home",
+          path: UPLOAD,
+          mask: [],
+          writes: "local",
+          continues: true,
+          answers: [
+            // byol/commit/route.ts:354. The app's own has the upload's id, which is new in every take; the page doesn't read it.
+            {
+              method: "POST",
+              path: "/apps/harvest-home/api/byol/commit",
+              times: 1,
+              body: { ok: true, queued: true, batchId: "made-up-upload", leadCount: 30, message: "Commit queued. Progress populates as leads are created." },
+            },
+          ],
+          shown: "role=heading[name='Working on your leads']",
+          actions: [
+            { hold: 0.4, say: true },
+            { point: EXECUTE, say: true },
+            { hold: 0.4, say: true },
+            { click: EXECUTE },
+            { waitFor: "text=/^Committing 0 of 30 leads/" },
+            { point: "role=heading[name='Working on your leads']", say: true },
+            { point: "role=button[name=/^Close — keeps running/]", say: true },
+          ],
+        },
+        {
+          step: 6,
+          persona: "owner",
+          demo: "harvest-home",
+          path: UPLOAD,
+          mask: [LAST_OPENED],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { waitFor: "role=heading[name='Import complete']" },
+            { point: "role=heading[name='Import complete']" },
+            { click: "role=link[name='Back to Rallyroo']", say: true },
+            { waitFor: "[data-testid='hi-homeowners-table']" },
+            { point: "[data-guide='tab:leads-home-insight']", say: true },
           ],
         },
       ],

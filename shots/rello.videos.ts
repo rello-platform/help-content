@@ -67,8 +67,9 @@ export default {
           continues: true,
           actions: [
             { hold: 0.4, say: true },
-            // no mark: the license tick
-            { click: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]", say: true },
+            // no mark: the license tick. A new account's is already on, and a press would ask to remove the license, so the
+            // pointer rests on it.
+            { point: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]", say: true },
             { waitFor: LICENSING },
             { point: "[data-guide='field:license-company-nmls']", say: true },
             { hold: 0.4, say: true },
@@ -115,8 +116,8 @@ export default {
           actions: [
             { scrollTo: "[data-guide='tab:profile-business']", say: true },
             { click: "role=button[name=\"Save\"]", say: true },
-            { waitFor: "text=/^Saved$/" },
-            { point: "text=/^Saved$/", say: true },
+            { waitFor: 'text="Saved"' },
+            { point: 'text="Saved"', say: true },
           ],
         },
       ],
@@ -184,9 +185,9 @@ export default {
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
-            // no mark: Today in the menu
-            { click: "nav a[href='/today']", say: true },
-            { waitFor: "[data-testid='why-these-five']" },
+            // no mark: Today in the menu (the phone's bar has one too, hidden at this width, so it is found by its role)
+            { click: "role=link[name='Today']", say: true },
+            { waitFor: "role=region[name=\"Why these five\"]" },
             { point: "role=link[name='Open lead Priya Lindqvist']", say: true },
             { point: "[data-home-insight-reason='LOAN_UPDATED']", say: true },
             { point: "role=region[name=\"Why these five\"]", say: true, poster: true },

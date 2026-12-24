@@ -17,7 +17,7 @@
 # found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 # Prompt 468, read at Rello c4059b64: step 2's first sentence only (settings/my-profile/profile/page.tsx:1589-1595, the box;
-# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read by 468; checkedAt is that Rello version, and
+# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read by 468, and
 # the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 # Prompt 481, read at Rello 8376d23b: "Set your booking hours" only, its two buttons named Add (settings/communication/
 # availability/page.tsx:685, :724-735: the one that saves the hours is in the window's last row). The rest was not re-read.

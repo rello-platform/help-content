@@ -9,6 +9,8 @@
  *   - A persona signs in from the session file the demo writes (`--sessions <folder>`), good for localhost only.
  *   - Everything else is the runner's: this Mac only, one origin, GET only. A local list may not widen any of it (no extra
  *     origin, no allowPost, no allowRequest).
+ *   - The video recorder (scripts/record-core.ts, prompt 469) films from the same run under the same rules, but for one thing: a
+ *     scene with `writes: "local"` does its step, so its own writes reach the demo's app, and nothing else (R-112).
  *   - A screen drawn only from the answer to a POST gets a made-up one (`answer`), given inside the browser during that
  *     shot: the app is not asked, so nothing is written there either.
  *   - A marker may name its target by role and name (`role=button[name="Add window"]`) where the app ships no mark, and

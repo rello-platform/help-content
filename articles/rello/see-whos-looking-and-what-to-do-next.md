@@ -51,15 +51,15 @@ Press **Page activity**. It lists the newest 50 things homeowners did in the las
 
 ## What each reason means, and what to do
 
-| Tag on Today | What it means | What to do |
-|---|---|---|
-| **booked** | They have a call with you on your {{app}} calendar in the next 7 days. | Get ready for the call. |
-| **checking** | They opened their page in the last 7 days. | Call and ask what they're wondering about. |
-| **refi target** | Their rate is above today's market. | Check the numbers, then offer to go over them. |
-| **equity** | Their {{term:equity}} passed a mark. | Tell them, and ask if they have plans for the house. |
-| **loan updated** | They changed their loan details on their page. | Call and ask what changed. |
-| **refinanced elsewhere** | They told us they have a new loan with someone else. | Don't pitch. Check in. They're still your client. |
-| **walk-away** | They looked at what they'd walk away with if they sold. | Ask if they're thinking of moving. |
+Find the tag you see on **Today**. What it means comes first, then what to do.
+
+- **booked**: they have a call with you on your {{app}} calendar in the next 7 days. Get ready for the call.
+- **checking**: they opened their page in the last 7 days. Call and ask what they're wondering about.
+- **refi target**: their rate is above today's market. Check the numbers, then offer to go over them.
+- **equity**: their {{term:equity}} passed a mark. Tell them, and ask if they have plans for the house.
+- **loan updated**: they changed their loan details on their page. Call and ask what changed.
+- **refinanced elsewhere**: they told us they have a new loan with someone else. Don't pitch. Check in. They're still your client.
+- **walk-away**: they looked at what they'd walk away with if they sold. Ask if they're thinking of moving.
 
 When someone asks for a call on their page, they don't get a tag for it on **Today**. Look for **Booked a call** under **Status** on the **Home Insight** tab. Call them first.
 

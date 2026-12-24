@@ -70,16 +70,16 @@ Give each person an email or a phone number, so we can tell who is already in yo
 
 ## What each message means
 
-| Message | What to do |
-|---|---|
-| "Please select an upload type first." | Press **Past Client Book**, then drop the file in again. |
-| "Please upload a .csv or .xlsx file" | Save your list as a .csv file. |
-| "File too large. Maximum 10MB." | Split the list into smaller files, each 10 MB or less. |
-| "Error: Maximum 10,000 leads per upload" | Split the list into files of 10,000 people or fewer. |
-| "Could not read this CSV." | Save it as a .csv file again from your spreadsheet app. |
-| "No rows found." | Add column names in the first row, with people under them. |
-| "No valid leads found." | Name at least one column first name, email or phone. If the file is .xlsx, save it as .csv. |
-| "Failed to read file" | Drop the file in again. |
+Find the message you see. What to do comes right after it.
+
+- **"Please select an upload type first."** Press **Past Client Book**, then drop the file in again.
+- **"Please upload a .csv or .xlsx file"** Save your list as a .csv file.
+- **"File too large. Maximum 10MB."** Split the list into smaller files, each 10 MB or less.
+- **"Error: Maximum 10,000 leads per upload"** Split the list into files of 10,000 people or fewer.
+- **"Could not read this CSV."** Save it as a .csv file again from your spreadsheet app.
+- **"No rows found."** Add column names in the first row, with people under them.
+- **"No valid leads found."** Name at least one column first name, email or phone. If the file is .xlsx, save it as .csv.
+- **"Failed to read file"** Drop the file in again.
 
 ## More about this
 

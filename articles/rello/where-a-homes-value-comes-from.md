@@ -12,6 +12,9 @@
 # earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
 # found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
+# Prompt 481, read at Property Engine 60d3a0fc: the "can't find one single home" item only (lib/parcel/found-number.ts:120-160,
+# :380-402; lib/property-facts/county-value.ts:572-586, :639, :726-733). A number that finds no home: the address is looked up
+# at the upload, in Utah, Florida and Texas, not in Idaho. A number that finds several homes: no value. The rest was not re-read.
 title: Where a home's value comes from
 type: explainer
 topic: homeowner-pages
@@ -20,7 +23,7 @@ roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "ae2de4bb"
+checkedAt: "60d3a0fc"
 quickAnswer: >-
   It can come from county records, brought up to date with a home price index. A county value has a low, a high and a date.
   It's an estimate, not an appraisal. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties.
@@ -59,7 +62,7 @@ We have no county value when:
 - the home isn't in a place we have county values for
 - the home is in Idaho, and we don't have both the county and the parcel number
 - the home is in Utah, Florida or Texas, we don't have both, and the address didn't lead to one single home
-- the county and parcel number don't lead to one single home
+- we can't find one single home for it in the county's records
 - the county's record has no value we can use
 - the home is in Box Elder County
 

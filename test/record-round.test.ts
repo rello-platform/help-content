@@ -44,7 +44,7 @@ const react = async (jsx: string, minify = false): Promise<Awaited<ReturnType<ty
   const key = `${minify} ${jsx}`;
   if (!bundled.has(key)) {
     const contents = `import * as React from "react"; import { createRoot } from "react-dom/client"; import { createPortal, flushSync } from "react-dom";
-      const tell = window.tell; function App() { const [gone, go] = React.useState(false); const leave = () => flushSync(() => go(true)); return ${jsx}; }
+      const tell = window.tell; const other = { stopPropagation() { tell("other"); } }; function App() { const [gone, go] = React.useState(false); const leave = () => flushSync(() => go(true)); return ${jsx}; }
       flushSync(() => createRoot(document.getElementById("root")).render(<App />));`;
     const out = buildSync({ stdin: { contents, loader: "jsx", resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", minify, define: { "process.env.NODE_ENV": minify ? '"production"' : '"development"' }, logLevel: "error" });
     bundled.set(key, out.outputFiles[0]!.text);
@@ -130,6 +130,85 @@ describe("what is round the target doesn't get the rest of its press (HA-1970, H
       });
     }
   }
+
+  describe("a handler round the target is let off only when it surely stops React's own event (HA-1990)", { concurrency: false }, () => {
+    const AIM = `<button id="aim" style={{ display: gone ? "none" : "block" }} onMouseDown={() => { tell("menu"); leave(); }}>Actions</button>`;
+    for (const minify of [false, true]) {
+      for (const handler of ["(e) => e.nativeEvent.stopPropagation()", "(e) => e.nativeEvent.stopImmediatePropagation()", "(e) => { return e.preventDefault(); e.stopPropagation(); }", "(e) => other.stopPropagation()", "(e) => { if (e.detail > 9) e.stopPropagation(); }"]) {
+        test(`${minify ? "React, minified" : "React"}: ${handler}: the row outside hears nothing, and the press fails`, async () => {
+          const r = await react(`<section onClick={() => tell("row")}><div id="card" onClick={${handler}}>${AIM}</div></section>`, minify);
+          assert.match(r.press ?? "it passed", /its click would have gone to <(?:div id="card"|section)>/);
+          assert.deepEqual(r.heard, ["menu"]);
+        });
+      }
+    }
+    test("what a handler does, by its text", async () => {
+      await plain(`<button id="aim">Go</button>`);
+      const said = (text: string, inReact: boolean): Promise<string> =>
+        page.evaluate(([t, r]) => (window as unknown as { __helpPress: { does(h: unknown, inReact: boolean): string } }).__helpPress.does((0, eval)(`(${t})`), r), [text, inReact] as const);
+      for (const [text, inReact, inPage = inReact] of [
+        ["(e) => e.stopPropagation()", "stops"],
+        ["e=>e.stopPropagation()", "stops"],
+        ["$e => void $e.stopPropagation()", "stops"],
+        ["(e) => e?.stopPropagation()", "stops"],
+        ["function (e) { e.preventDefault(); e.stopPropagation(); }", "stops"],
+        ["e=>{e.preventDefault(),e.stopPropagation()}", "stops"],
+        ["function onclick(event) {\nevent.preventDefault()\nevent.stopPropagation()\n}", "stops"],
+        ["(e) => { /* the card */ e.stopPropagation(); // stays\n }", "stops"],
+        ["(e) => { e.preventDefault(); return e.stopPropagation(); }", "stops"],
+        ["e=>{return e.preventDefault(),e.stopPropagation()}", "stops"],
+        ["(e) => e.preventDefault()", "nothing"],
+        ["function noop$1() {}", "nothing"],
+        ["() => {}", "nothing"],
+        ["(e) => e.stopImmediatePropagation()", "acts", "stops"], // React's event has no such call: it throws, and React goes on
+        ["(e) => e.nativeEvent.stopPropagation()", "acts"],
+        ["(e) => { return e.preventDefault(); e.stopPropagation(); }", "acts"],
+        ["(e) => { return\ne.stopPropagation(); }", "acts"],
+        ["(e) => { return /*\n*/ e.stopPropagation(); }", "acts"],
+        ["(e) => event.stopPropagation()", "acts"],
+        ["() => event.stopPropagation()", "acts"],
+        ["(e, x) => x.stopPropagation()", "acts"],
+        ["(ae) => e.stopPropagation()", "acts"],
+        ["(e) => ae.stopPropagation()", "acts"],
+        ["(e) => (e.preventDefault(), e.stopPropagation())", "acts"],
+        ["async (e) => e.stopPropagation()", "acts"],
+        ["async function (e) { e.stopPropagation(); }", "acts"],
+        ["function* (e) { e.stopPropagation(); }", "acts"],
+        ["(e) => e.stopPropagation() || tell('card')", "acts"],
+        ["(e) => e.stopPropagation", "acts"],
+        ["tell.bind(null, 'card')", "acts"],
+      ] as [string, string, string?][]) {
+        assert.equal(await said(text, true), inReact, `React: ${text}`);
+        assert.equal(await said(text, false), inPage, `the page's own: ${text}`);
+      }
+    });
+  });
+
+  describe("a part of the target with a press of its own is not the target (HA-1992)", { concurrency: false }, () => {
+    const withIcon = (props: string, inner = "x"): string => `<button id="aim" onPointerDown={() => tell("down")} onClick={() => tell("aim")}><span style={{ display: "block", height: 30 }} ${props}>${inner}</span></button>`;
+    for (const minify of [false, true]) {
+      const built = minify ? "React, minified" : "React";
+      for (const props of ["onPointerDown", "onMouseDown", "onPointerDownCapture", "onMouseDownCapture", "onClickCapture", "onPointerUp"].flatMap((on) => [`aria-hidden="true" ${on}={() => tell("inner")}`, `aria-hidden="true" tabIndex={-1} ${on}={() => tell("inner")}`])) {
+        test(`${built}: a decorative part with ${props}: nothing is pressed`, async () => {
+          const r = await react(withIcon(props), minify);
+          assert.equal(r.look, `<span> in <button id="aim">`);
+          assert.match(r.press ?? "it passed", /^nothing was pressed: <span> in <button id="aim"> got the press/);
+          assert.deepEqual(r.heard, []);
+        });
+      }
+      test(`${built}: words in the button with onMouseDown, not hidden: nothing is pressed`, async () => {
+        const r = await react(withIcon(`onMouseDown={() => tell("inner")}`), minify);
+        assert.match(r.press ?? "it passed", /^nothing was pressed/);
+        assert.deepEqual(r.heard, []);
+      });
+      for (const [what, props] of [["a plain icon", `aria-hidden="true"`], ["a plain icon that can't take the focus", `aria-hidden="true" tabIndex={-1}`], ["an icon that only keeps the focus where it is", `aria-hidden="true" onMouseDown={(e) => e.preventDefault()}`]] as const) {
+        test(`control: ${built}: ${what} is part of its button`, async () => {
+          const r = await react(withIcon(props), minify);
+          assert.deepEqual([r.look, r.press, r.heard], [null, null, ["down", "aim"]]);
+        });
+      }
+    }
+  });
 
   for (const [what, html, heard] of [
     ["the ordinary click goes up through the card", inCard(card, `onclick="tell('aim')"`), ["aim", "card"]],

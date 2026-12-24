@@ -56,6 +56,30 @@ function pointOn(el: Element, limit: number): Promise<Point> {
   });
 }
 
+/** The least of an element's own look that has to be left for a viewer to see it, when it or a box round it is see-through. */
+const SEEN_LEAST = 0.2;
+
+/** Runs in the page: whether a viewer can see one of `els` in it now. Some of it is in the view, no box or iframe cuts it off, and it isn't see-through. */
+function anySeen(els: Element[], [limit, least]: readonly [number, number]): Promise<boolean> {
+  return new Promise((resolve) => {
+    const watch = new IntersectionObserver((all) => {
+      watch.disconnect();
+      resolve(
+        all.some(({ target, intersectionRect: seen }) => {
+          const round = (window as DrawnWindow).__helpDrawn?.up(target) ?? [target];
+          return seen.width > 0 && seen.height > 0 && round.reduce((left, x) => left * Number(getComputedStyle(x).opacity), 1) >= least;
+        }),
+      );
+    });
+    for (const el of els) watch.observe(el);
+    setTimeout(() => {
+      watch.disconnect();
+      resolve(false);
+    }, els.length > 0 ? limit : 0);
+  });
+}
+export const canBeSeen = (target: Locator): Promise<boolean> => target.filter({ visible: true }).evaluateAll(anySeen, [SEEN_LIMIT_MS, SEEN_LEAST] as const);
+
 /** Where the pointer goes for a target, in the page's own pixels (an iframe's offset counted in); null while it is nowhere. */
 export type Place = (target: Locator) => Promise<Point | null>;
 /** Where a press of the target goes. */
@@ -140,9 +164,12 @@ interface PressGuard {
   /**
    * What a handler does, by its own text: nothing (React puts an empty one on what is given an onClick, and on the body), only stop the
    * event from going further, or something. Whatever isn't plainly one of the first two is something: a handler that calls another function to stop the
-   * click, or that is wrapped, counts as one that acts.
+   * click, or that is wrapped, counts as one that acts. It stops the event only by a call on its own parameter that is reached every time. For one
+   * that React calls (`inReact`) that is React's event: stopping its `nativeEvent` doesn't stop React, and it has no stopImmediatePropagation.
    */
-  does(handler: unknown): "nothing" | "stops" | "acts";
+  does(handler: unknown, inReact: boolean): "nothing" | "stops" | "acts";
+  /** Whether React calls a handler of `n`'s own for any part of a press, and it does something. */
+  pressed(n: Element): boolean;
   /**
    * Who would do something with a release or a click that is on its way to `hit`; null when that is the target, or nobody. The page may
    * have changed under the press. `round`: it held the target when the press began, so what it does is its own and not the target's.
@@ -184,8 +211,8 @@ export function guardPresses({ marks, native, roles, holds }: { marks: readonly 
   }
   const PRESS: readonly PressEvent[] = ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
   const REACT: Record<PressEvent, string> = { pointerdown: "onPointerDown", mousedown: "onMouseDown", pointerup: "onPointerUp", mouseup: "onMouseUp", click: "onClick" };
-  /** A function whose every statement calls the event off or stops it, or that has none. */
-  const ONLY_STOPS = /^(?:(?:function\b\s*)?[\w$]*\s*\(\s*[\w$]*\s*\)\s*(?:=>)?|[\w$]+\s*=>)\s*\{?\s*(?:(?:return\s+|void\s+)?[\w$]+(?:\??\.nativeEvent)?\??\.(?:stopPropagation|stopImmediatePropagation|preventDefault)\(\)\s*[;,]?\s*)*\}?$/;
+  /** How a function with one parameter or none begins, up to its body. An async one and a generator don't match: they count as acting. */
+  const BEGINS = /^(?:(?:function\b\s*)?[\w$]*\s*\(\s*([\w$]*)\s*\)\s*(?=\{)|(?:\(\s*([\w$]*)\s*\)|([\w$]+))\s*=>\s*)/;
   // No named function in here, only methods written as methods: tsx's keepNames would wrap one in a __name() the page doesn't have.
   const guard: PressGuard = {
     now: null,
@@ -210,7 +237,7 @@ export function guardPresses({ marks, native, roles, holds }: { marks: readonly 
     works(n) {
       if (guard.control(n)) return true;
       const drawn = w.__helpDrawn;
-      return (parseInt(n.getAttribute("tabindex") ?? "", 10) < 0 && !guard.icon(n)) || n.shadowRoot?.delegatesFocus === true || PRESS.some((t) => guard.handles(n, t)) || (drawn !== undefined && drawn.types(n) && !drawn.up(n).slice(1).some(drawn.types));
+      return (parseInt(n.getAttribute("tabindex") ?? "", 10) < 0 && !guard.icon(n)) || n.shadowRoot?.delegatesFocus === true || PRESS.some((t) => guard.handles(n, t)) || guard.pressed(n) || (drawn !== undefined && drawn.types(n) && !drawn.up(n).slice(1).some(drawn.types));
     },
     own(el) {
       return el ? [el, ...((el as HTMLInputElement).labels ?? []), ...(el instanceof HTMLLabelElement && el.control ? [el.control] : [])] : [];
@@ -225,10 +252,22 @@ export function guardPresses({ marks, native, roles, holds }: { marks: readonly 
       const key = Object.keys(n).find((k) => k.startsWith("__reactProps$"));
       return ((key && (n as unknown as Record<string, unknown>)[key]) || {}) as Record<string, unknown>;
     },
-    does(handler) {
+    pressed(n) {
+      const react = guard.react(n);
+      return PRESS.some((t) => guard.does(react[REACT[t]], true) === "acts" || guard.does(react[`${REACT[t]}Capture`], true) === "acts");
+    },
+    does(handler, inReact) {
       if (typeof handler !== "function") return "nothing";
-      const text = Function.prototype.toString.call(handler).replace(/\/\*[^]*?\*\/|\/\/.*/g, "").trim();
-      return !ONLY_STOPS.test(text) ? "acts" : /\.stop\w+\(\)/.test(text) ? "stops" : "nothing";
+      const text = Function.prototype.toString.call(handler).replace(/\/\*[^]*?\*\/|\/\/.*/g, "\n").trim(); // a comment may hold a line's end, which ends a `return`
+      const begins = BEGINS.exec(text);
+      if (!begins) return "acts";
+      const event = (begins[1] || begins[2] || begins[3] || "").replace(/\$/g, "\\$&");
+      const body = text.slice(begins[0].length);
+      if (event === "") return /^\{\s*\}$/.test(body) ? "nothing" : "acts";
+      const call = `(?:void\\s+)?${event}\\??\\.(?:stopPropagation|preventDefault${inReact ? "" : "|stopImmediatePropagation"})\\(\\)`;
+      // Each call one after the other, and a `return` only before the last of them: what comes after it is never reached.
+      const plain = new RegExp(`^(?:${call}|\\{\\s*(?:${call}[\\s;,]*)*(?:return[ \\t]+${call}(?:\\s*,\\s*${call})*[\\s;]*)?\\})$`);
+      return !plain.test(body) ? "acts" : /\.stop/.test(body) ? "stops" : "nothing";
     },
     takes(now, hit, type) {
       const own = guard.own(now.el);
@@ -238,11 +277,11 @@ export function guardPresses({ marks, native, roles, holds }: { marks: readonly 
         if (own.includes(n)) break;
         const round = now.held.includes(n);
         const react = guard.react(n);
-        const page = guard.does((n as unknown as Record<string, unknown>)[`on${type}`]);
-        const its = guard.does(react[REACT[type]]);
+        const page = guard.does((n as unknown as Record<string, unknown>)[`on${type}`], false);
+        const its = guard.does(react[REACT[type]], true);
         const unseen = round && n.hasAttribute("tabindex") && !n.matches(holds); // it takes the focus: it may act, by a handler that can't be seen
         // React hears a capture handler on the way down, before anything here can stop the event.
-        if ((stopped !== "for all" && (page === "acts" || unseen)) || (stopped === "no" && its === "acts") || guard.does(react[`${REACT[type]}Capture`]) === "acts") {
+        if ((stopped !== "for all" && (page === "acts" || unseen)) || (stopped === "no" && its === "acts") || guard.does(react[`${REACT[type]}Capture`], true) === "acts") {
           if (round) return { by: n, round };
           control ??= n;
         }

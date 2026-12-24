@@ -10,11 +10,12 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
+import type { Page } from "playwright";
 import { validateVideoList, type HelpVideoAction, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import type { SceneAnswer } from "../scripts/record-answers.js";
 import type { HelpShotList } from "../src/types.js";
 import { startFixture, type Fixture } from "./fixture-app/server.js";
-import { bundleOf, film, sceneFile, sceneOf, sha, shotList, SLUG } from "./record-kit.js";
+import { bundleOf, film, sceneFile, sceneOf, sha, shotList, SLUG, underPicture } from "./record-kit.js";
 
 let app: Fixture;
 let demo: { server: Server; port: number };
@@ -116,6 +117,68 @@ describe("made-up answers", { concurrency: false }, () => {
   test("what the screen contradicts is refused (R-131): it says saved, reads again, and takes it back", async () => {
     const r = await run(`<p id="said">Not saved</p>${button(`fetch("/api/made-up", { method: "POST" }).then(() => { said.textContent = "Saved"; return fetch("/api/slow?ms=300"); }).then((r) => r.text()).then(() => { said.textContent = "Not saved"; })`)}`, [own(GO, { answers: [answer("POST", "a")], shown: "#said:text-is('Saved')" })]);
     assert.match(r.why, /the page doesn't show #said:text-is\('Saved'\) at the end of the step.*contradicts/);
+  });
+  describe("`shown` is judged on the last picture (HA-1993)", { concurrency: false }, () => {
+    /** A page that says Saved in #status once it has its answer: `after` ms later, drawn as `css` says, in `box`. */
+    const saves = (css = "", after = 0, box = ["", ""]): string =>
+      `<body style="margin:0">${button(`fetch("/api/made-up", { method: "POST" }).then(() => setTimeout(() => { document.querySelector("#status[hidden]").hidden = false; }, ${after}))`)}${box[0]}<div id="status" hidden style="width:200px;height:60px;background:#0f0;${css}">Saved</div>${box[1]}`;
+    const OVER = { answers: [answer("POST", "a")], shown: "#status" };
+    const WAITS: HelpVideoAction[] = [...GO, { waitFor: "#status" }, { hold: 0.2 }];
+    for (const [what, page] of [
+      ["it comes after the last picture, and the scene waits for it", saves("", 2_500)],
+      ["it is see-through", saves("opacity:0")],
+      ["it is all but see-through", saves("opacity:0.05")],
+      ["it is in a box that is see-through", saves("", 0, [`<div style="opacity:0">`, "</div>"])],
+      ["it is below the view", saves("position:absolute;top:900px")],
+      ["a box round it cuts it off", saves("margin-top:80px", 0, [`<div style="height:40px;overflow:hidden">`, "</div>"])],
+    ] as const) {
+      test(`${what}: the scene fails, and says to point at it`, async () => {
+        const r = await run(page, [own(WAITS, OVER)]);
+        assert.equal(r.code, 1, r.lines.join("\n"));
+        assert.match(r.why, /the last picture of the step doesn't show #status.*point at it/);
+      });
+    }
+    test("it keeps its place and is hidden: the scene fails", async () => {
+      const r = await run(saves("visibility:hidden"), [own(GO, OVER)]);
+      assert.match(r.why, /the page doesn't show #status at the end of the step/);
+    });
+    test("an earlier picture showed it, and the last one doesn't: the scene fails", async () => {
+      const r = await run(`${saves()}${button(`document.getElementById("status").style.opacity = 0`, "next")}`, [own([...GO, { point: "#status" }, { click: "#next" }], OVER)]);
+      assert.match(r.why, /the last picture of the step doesn't show #status/);
+    });
+    const looks = (now: number, then: number) => (page: Page) =>
+      page.evaluate(([a, b]) => {
+        const it = document.getElementById("status")!;
+        it.style.opacity = String(a);
+        if (a !== b) setTimeout(() => (it.style.opacity = String(b)), 300);
+      }, [now, then] as const);
+    const nothing = async (): Promise<void> => {};
+    for (const [what, css, launch] of [
+      ["it goes just as the last picture is taken", "", underPicture(looks(0, 1), nothing)],
+      ["it comes just after the last picture", "opacity:0", underPicture(nothing, looks(1, 0))],
+    ] as const) {
+      test(`${what}: the scene fails`, async () => {
+        const r = await run(saves(css), [own(GO, OVER)], { launch });
+        assert.match(r.why, /the last picture of the step doesn't show #status/);
+      });
+    }
+    test("control: the same browser, and nothing changes under the picture", async () => {
+      const r = await run(saves(), [own(GO, OVER)], { launch: underPicture(looks(1, 1), looks(1, 1)) });
+      assert.equal(r.code, 0, r.lines.join("\n"));
+    });
+    for (const [what, page, actions] of [
+      ["it is there when the press is done", saves(), GO],
+      ["it comes late, and the pointer goes to it", saves("", 2_500), [...GO, { waitFor: "#status" }, { point: "#status" }]],
+      ["it is partly past the edge of the view", saves("position:absolute;top:280px"), WAITS],
+      ["it is below the view, and the pointer goes to it", saves("position:absolute;top:900px"), [...GO, { waitFor: "#status" }, { point: "#status" }]],
+      ["a second one like it can be seen", saves("", 0, [`<div id="status" style="opacity:0">Saved</div>`, ""]), GO],
+      ["the picture shows it, and it goes away after that", `${saves()}<script>new MutationObserver(() => setTimeout(() => { document.getElementById("status").hidden = true; document.body.insertAdjacentHTML("beforeend", "<p id='gone'>Go on</p>"); }, 2500)).observe(document.getElementById("status"), { attributes: true, attributeFilter: ["hidden"] })</script>`, [...GO, { waitFor: "#gone" }]],
+    ] as [string, string, HelpVideoAction[]][]) {
+      test(`control: ${what}`, async () => {
+        const r = await run(page, [own(actions, OVER)]);
+        assert.equal(r.code, 0, r.lines.join("\n"));
+      });
+    }
   });
   test("a scene that goes on has its own answers, not the ones of the scene before", async () => {
     const page = `${ASKS}${button(`ask("POST", "/api/made-up")`)}`;

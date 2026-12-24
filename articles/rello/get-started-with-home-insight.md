@@ -19,6 +19,8 @@
 # Prompt 468, read at Rello c4059b64: step 2's first sentence only (settings/my-profile/profile/page.tsx:1589-1595, the box;
 # src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read by 468; checkedAt is that Rello version, and
 # the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
+# Prompt 481, read at Rello 8376d23b: "Set your booking hours" only, its two buttons named Add (settings/communication/
+# availability/page.tsx:685, :724-735: the one that saves the hours is in the window's last row). The rest was not re-read.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -27,7 +29,7 @@ roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "c4059b64"
+checkedAt: "8376d23b"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
@@ -91,7 +93,7 @@ Go to **Leads**, open the **Home Insight** tab and press **Upload borrowers**. E
 These steps are marked **Optional**. Press **Do this later** on any of them and come back when you like.
 
 :::step{title="Set your booking hours" shot="rallyroo.availability.hours" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, press it first. Then press **Add window**, pick a day, set the start and end, and press **Add**. Do that for each day you take calls. Then press **Confirm hours**. Your booking page offers no times until you do.
+Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, press it first. Then press **Add window**, pick a day, set the start and end, and press **Add** at the bottom. Do that for each day you take calls. Then press **Confirm hours**. Your booking page offers no times until you do.
 :::
 
 :::step{title="Choose how homeowners book you" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}

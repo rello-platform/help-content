@@ -219,7 +219,8 @@ for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't b
 running locally on its demo branch, as for the pictures: the same mode probe, fenced browser and masks, painted before
 every frame. Run it once per persona the plan names, then with `--assemble` to write `videos/<app>/<slug>.*` and print
 the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
-the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at.
+the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at. The work folder is refused
+before anything is deleted or written when it, the article's folder in it, or a link on the way to either leads into this repository.
 
 **An app filmed from its own local demo (Rallyroo, prompt 469).** Start the demo as for the pictures ("Shoot an app from its own
 local demo") and add `--sessions <that clone>/node_modules/.cache/help-demo`; leave out `--db-branch`, `--branch-expires` and
@@ -232,19 +233,38 @@ it moves. So a place counts once the target has stood there a quarter of a secon
 measured again: if it is somewhere else, the pointer moves on to it, in the film too, at most four times. Just before every
 press (a click, a tick, a picked file, a field typed in, in an iframe too) what lies under the pointer has to be the target,
 something inside it or its own label. If not, nothing is pressed and the step fails, naming what was there. The press itself is looked at once
-more as the browser hands it over, and stopped before the page hears of it when something else got it. A target under a sticky bar
-fails that way: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
+more as the browser hands it over, and stopped before the page hears of it when something else got it. The pointer goes to the target's
+middle. When the middle can't be seen, because the target is partly past the edge of the view or cut off by a box or an iframe round it, it
+goes to the middle of the part that can; the look and the press use that same point. A target under a sticky bar
+fails the look: put a `scrollTo` before it. One under a link that covers its whole card does too: name the link.
 
 **Another control inside the target is not the target** (a link in a tick box's label, a button on a card that is one link, a list's button in a
 named box): name the one to press. A control is what the browser makes work, what has a control's role, what takes the focus or can be
 typed in, and what has an `onclick` of its own. What holds an element is read as the page is drawn, so the words in a custom
-element's button belong to that button. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
+element's button belong to that button. A decorative icon in a button is part of it too, with `tabindex="-1"` on it or not: hidden from screen
+readers (`aria-hidden="true"`, on it or on a box round it in the button), with no role and no handler that can be seen. The recorder can't tell a thing that only a script's `addEventListener` works: aim at such a thing by its own name.
 
 **The release and the click are looked at too.** A page may change once it has heard the start of a press: a menu opens under the pointer, or the
 button goes and another lies there. When the release or the click would then go to another control, that control hears nothing and the
 step fails ("the press was stopped halfway"). One exception: a list that opens on the press and calls that release off itself, as
-Radix's Select does with `preventDefault` on the document, is an ordinary press; its option hears nothing either way. What this can't do:
+Radix's Select does with `preventDefault` on the document, is an ordinary press; its option hears nothing either way.
 
+**What is round the target counts as another control there.** A button in a card or a table's row may hide or move as it is pressed, or a list may open
+over it. The release or the click then lands on the card, which would do its own thing. The card hears nothing and the step fails when it, or
+anything else that held the target, has a handler of its own for that release or click (`onclick`, `onpointerup`, `onmouseup`, or React's
+`onClick`, `onPointerUp`, `onMouseUp` and their `Capture` forms), or takes the focus (`tabindex="-1"` too). It makes no difference whether that handler acts on
+its background only, or whether a list calls the release off. An ordinary click on the target that goes up through the card is as good as ever. Not counted:
+a menu, a list box, a dialog, a tab's panel and the page's `<main>` that take the focus only for what is in them, and a handler that does nothing or only stops the event.
+React puts an empty `onclick` on whatever is given an `onClick`, so the recorder reads React's own handler, by its text: when every statement in it is a
+`stopPropagation`, `stopImmediatePropagation` or `preventDefault`, it only stops the event, and what is further out isn't asked.
+
+What this can't do:
+
+- A handler that stops the click by calling another function, or that is wrapped (`useCallback` is fine, a library's own wrapper isn't), counts as one that
+  acts: the step fails though nothing would have happened.
+- A handler set with `addEventListener` on a card that doesn't take the focus can't be seen, nor can one that React calls because of where a
+  thing stands in the app's code and not on the page (a list drawn in the body, whose card is elsewhere).
+- When the target is taken out of the page altogether, the browser sends no click to anybody. The press then passes, whether the target acted on its start or not.
 - A page that works its controls from a listener on the window or the document hears the release before it is stopped.
 - A suggestion that is picked as the button goes down and is gone at once fails the step when another control lies right under it. Type
   the whole value instead, where the field takes it.
@@ -263,11 +283,51 @@ the page makes it so: a field, editable text, a document in `designMode`, and an
 GET) reach the local app it records: the probed origin (localhost or 127.0.0.1 only) and the shot's local extra origin
 (the local Home Scout). Each is sent once, never redirected, printed as `ALLOWED` and listed in the run's `allowed`. Every
 other origin stays refused, every method (R-102), and the plan's `quiet` paths stay aborted on both. Only such a scene may
-`type` (made-up text, at most 80 characters, one frame per character), `upload` a picture from `shots/` (the file picker
+`type` (made-up text, at most 80 characters, one frame per character), `slide`, `upload` a file from `shots/` (the file picker
 opens and the repo's file is chosen) or `click` inside a frame. In every video scene a production-host read that a
 local app writes into its own page (listed in `LOCAL_COPIES`, scripts/shoot-core.ts: today Home Scout's uploaded-logo
 path, a name ending in .png, .jpg, .jpeg or .gif, with no dot segment as written) is answered from the same path on the
 local extra origin, never from the production host; any other path on that host is still refused. Persona state for a recording is reset on the throwaway demo branch only.
+
+**Made-up answers in a scene (prompt 479), for an app filmed from its own local demo.** Some things can't happen on this Mac: a text that would be sent, a
+photo put into storage. The scene gives the page the answer itself, and the app isn't asked:
+
+```ts
+answers: [
+  { method: "POST", path: "/api/uploads/presign", times: 1, body: { uploadUrl: "/api/made-up/photo.jpg", publicUrl: "/api/made-up/photo.jpg" } },
+  { method: "PUT", path: "/api/made-up/photo.jpg", times: 1, body: {} },
+  { method: "GET", path: "/api/made-up/photo.jpg", times: 1, file: "shots/fixtures/demo-megan-photo.jpg" },
+],
+shown: "img[alt='Your photo']",
+```
+
+GET, POST, PUT and PATCH, matched exactly by method and path on the app's own address: a query, a longer path or another address is another request. The
+status is always 200. `file` is a PNG or JPEG in `shots/`, for a GET. It is shown as it is: for a photo the scene has cropped or zoomed, give one that is cropped the same way. Two answers to the same request are given in their order. `times` is exact: the scene
+fails when the page asks less often, never, or once too often (the app isn't asked then either). A request the scene doesn't name goes the way it always goes. Each one
+answered is printed as `ANSWERED` and listed in the scene's `scene.json`. A scene that continues has its own answers and none of the scene before.
+**An answer never stands in for a step the screen would contradict (R-131).** So `shown` has to say what the page shows once the step is done, and the scene fails when
+that isn't there at its end. The recorder can't know the rest: whoever writes the plan checks that the words are true in the real app, and that no later scene
+shows the opposite, for the app has saved nothing. A page the browser goes to is never made up, nor anything outside `/api/`.
+
+**A file to upload may be a `.csv` too**, from `shots/` like the pictures, with made-up people only. No `.xlsx`.
+
+**`{ slide: "<selector>", to: 1.5 }` moves a slider (prompt 479)**, in a scene with `writes: "local"`: the pointer takes the knob, drags it and lets go, and the page hears what it
+hears from a hand. The step fails when the slider isn't on that value at the end, or when the value is outside its range or between its steps. Only the browser's
+own slider (`<input type="range">`), lying down, from left to right; none in an iframe, and none that a page draws itself. Its caption is up before it is taken.
+
+**A video from more than one of our demos (prompt 479).** Each scene says which demo draws it: `demo: "home-scout"`, `"harvest-home"`, `"the-oven"`, or the list's own app
+(`"rello"`). Once one scene says so, every scene does. The names are fixed in scripts/record-demos.ts; a plan can't bring an address. For each other demo the command takes
+`--demo-<name> <that clone>/node_modules/.cache/help-demo`, and every demo the run films is asked before a browser opens:
+
+- **Home Scout** has a shot list of its own, `shots/<app>.home-scout.shots.ts`. Its address, its people (`persona` is a key of that list), its hide list and its check are
+  used, and its sign-in files are read from the folder given. No scene continues from one address to the other.
+- **Harvest Home and The Oven** are shown inside Rallyroo at `/apps/<name>`, signed in as the same person, so a scene may continue into them. Rallyroo's own check comes first. Then
+  the run that their `demo.sh start` left in that folder has to say it is ready, and what answers on their port has to say it is that app. They can't say which database they
+  are on; that rests on `demo.sh`, which starts them on the demo's own and no other. A scene that comes to a page of theirs, or to an iframe of one, and doesn't name that
+  demo fails before a picture is taken.
+
+**`unhide: ["aside[aria-label='Setup guide']"]`, beside `article`, shows what the shot list's `hide` hides**, in that video alone. Each selector is written as the list has it. The
+pictures and every other video hide it as before.
 
 **An iframe with scripts off.** A scene may name iframes by title (`maskFrames: ["Your signature, as it will look in an
 email"]`) when the masks must reach one that is on no origin of its own, such as PathfinderPro's signature Preview

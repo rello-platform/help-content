@@ -3,6 +3,8 @@
 # rows), components/scheduling/SchedulingSettingsCard.tsx (the settings, Confirm hours, Pause, days off), calendar/components/
 # CalendarShell.tsx:484-497 (the way in that no plan locks). The hours are for the booking page: a homeowner page's button asks
 # for a call and reads no hours (The Home Scout 1faa1ddb HubBookingPanel.tsx).
+# Prompt 481, read at Rello 8376d23b: step 3's two buttons named Add only (settings/communication/availability/page.tsx:685, the
+# one beside the specialty box; :724-735, the one that saves the hours, in the window's last row). The rest was not re-read by 481.
 title: Set your booking hours
 type: how-to
 topic: get-set-up
@@ -10,8 +12,8 @@ topic: get-set-up
 plans: [home-insight-250, home-insight-1000, home-insight-2500, home-insight-agent-250, home-insight-agent-1000, home-insight-agent-2500, growth, professional, team, enterprise]
 routes: [/settings/communication/availability]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "8376d23b"
 quickAnswer: >-
   Open **Calendar**, then its **Settings** tab, then **Availability**. If you see **Start scheduling
   setup**, press it. Press **Add window** for each day you take calls. Then press **Confirm hours**.
@@ -41,7 +43,7 @@ Make sure **Time zone** is right. **Minimum notice** is how much warning you wan
 :::
 
 :::step{title="Add your hours" shot="rallyroo.availability.add-window" goTo="/settings/communication/availability" guide="section:availability-hours"}
-If you already have hours here, check them and go on. If not, press **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and press **Add**. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
+If you already have hours here, check them and go on. If not, press **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and press **Add** at the bottom. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
 :::
 
 :::step{title="Press Confirm hours" shot="rallyroo.availability.settings" goTo="/settings/communication/availability" guide="section:availability-hours"}

@@ -2,7 +2,11 @@
 # FACTS-RELLO-HELP-261222 HI.6 28. Checked at The Home Scout 1faa1ddb: app/(owner)/[agentSlug]/home/auth/page.tsx:27-61 (every
 # message), :150-233 (the form), app/api/homeowner/auth/magic-link/route.ts:137-164 (the page answers the same for an address we
 # don't have), lib/auth/homeowner-session.ts:25-26 (24 hours, 30 days). Rello 7a14fc7d InvitesView.tsx, dashboard-words.ts.
-# KA 340: don't say Sent proves it went; don't say an unsubscribed person gets nothing. No email parts (KA 0621Z).
+# KA 340: don't say Sent proves it went. No email parts (KA 0621Z).
+# Prompt 491, read at Rello 76763c6f (INV-1): an unsubscribe or a bounced or do-not-contact address stops Send and Resend
+# (lib/hub/issue-magic-link.ts:224-228; invite-words.ts:8-9), and the list has name search and every active page
+# (lib/home-insight/homeowner-activity.ts:89-95, :204-286). KA 340's "don't say an unsubscribed person gets nothing" no
+# longer holds for page invites; it still holds for anything else.
 # Prompt 356: the expired message read again at The Home Scout ba00ef20, home/auth/page.tsx:41-46. The link in the monthly home update lasts 35 days; no guide covers it yet.
 title: A homeowner can't get into their page
 type: troubleshooting
@@ -11,8 +15,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "76763c6f"
 quickAnswer: >-
   Send them a new sign-in link. It works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
   invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
@@ -36,6 +40,7 @@ A homeowner tells you their link doesn't work, or they can't sign in. The page m
 2. They're using a different email address from the one you have.
 3. The email went to their spam folder.
 4. They used only part of the link.
+5. They unsubscribed from email, or their address bounced or is on a do-not-contact list. Then **Send** and **Resend** don't send it, and their row says "Not sent." and why.
 
 ## Fix it
 
@@ -45,7 +50,7 @@ Open the homeowner in **Leads** and read the email address. Ask if it's the one 
 :::
 
 :::step{title="Send a new link" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-On the **Home Insight** tab, press **Send page invites**. Find their row and press **Send** or **Resend**. If they aren't in the list, open them in **Leads** and press **Send Hub Link** or **Resend** on the **Homeowner Hub** card.
+On the **Home Insight** tab, press **Send page invites**. Type their name in **Search by name…** and press **Send** or **Resend** on their row. If you see a message under their row, see [[send-your-homeowners-their-pages]] for what to do.
 :::
 
 :::step{title="Ask them to look for it"}

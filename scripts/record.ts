@@ -1,10 +1,13 @@
 /**
  * R-111: `npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>]`
+ *        `npm run record -- --app <app> --article <slug> --work <dir> --sessions <folder> [--step <n>]`
  *        `npm run record -- --app <app> --article <slug> --work <dir> --assemble`
  *
  * Records the article's video from `shots/<app>.videos.ts` (the recorder is scripts/record-core.ts): run it once per
  * persona the plan names, with the app running locally on its demo branch as for the pictures (never production, never
- * on a timer), then once with --assemble to write videos/<app>/<slug>.{mp4,vtt,webp} and print the front matter.
+ * on a timer). The second form is for an app filmed from its own local demo (Rallyroo): one run takes every persona, signed
+ * in from the files the demo writes to that folder. A step that fails leaves a covered picture and the page's words beside
+ * the scenes. Then once with --assemble to write videos/<app>/<slug>.{mp4,vtt,webp} and print the front matter.
  * Needs ffmpeg with libx264 for --assemble (macOS: brew install ffmpeg). The work folder holds the frames; keep it out
  * of the repo.
  *
@@ -19,7 +22,7 @@ import { loadApp, todayUtc } from "./load-content.js";
 import { assembleVideo, runRecord, sectionMismatch, stepCounter, stepWords, validateVideoList } from "./record-core.js";
 import { validateShotList } from "./shoot-core.js";
 
-const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--assemble]";
+const USAGE = "usage: npm run record -- --app <app> --article <slug> --work <dir> [--db-branch <br-…>] [--branch-expires <ISO>] [--https] [--step <n>] [--sessions <folder>] [--assemble]";
 
 async function main(argv: string[]): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,13 +30,19 @@ async function main(argv: string[]): Promise<number> {
     const i = argv.indexOf(name);
     return i >= 0 ? argv[i + 1] : undefined;
   };
-  const known = new Set(["--app", "--article", "--work", "--db-branch", "--branch-expires", "--https", "--step", "--assemble"]);
+  const known = new Set(["--app", "--article", "--work", "--db-branch", "--branch-expires", "--https", "--step", "--sessions", "--assemble"]);
   const bad = argv.filter((a, i) => a.startsWith("--") && !known.has(a) && !known.has(argv[i - 1] ?? ""));
   const app = arg("--app");
   const article = arg("--article");
   const workArg = arg("--work");
   if (bad.length > 0 || !app || !article || !workArg) {
     console.error(bad.length > 0 ? `record: unknown ${bad.join(" ")}` : "record: --app, --article and --work are required");
+    console.error(USAGE);
+    return 2;
+  }
+  const sessions = arg("--sessions");
+  if (argv.includes("--sessions") && (sessions === undefined || known.has(sessions))) {
+    console.error("record: --sessions needs the folder the demo writes its sign-in files to");
     console.error(USAGE);
     return 2;
   }
@@ -106,6 +115,7 @@ async function main(argv: string[]): Promise<number> {
     ...(dbBranch ? { dbBranch } : {}),
     ...(branchExpires ? { branchExpires } : {}),
     https: argv.includes("--https"),
+    ...(sessions !== undefined ? { sessions: resolve(sessions) } : {}),
     ...(step !== undefined ? { step } : {}),
   });
   return run.code;

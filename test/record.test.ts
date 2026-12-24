@@ -136,6 +136,17 @@ describe("record: the plan (R-111)", () => {
     const notTrue = validateVideoList(plan([scene(1, { actions: [{ hold: 1, poster: true }] }), scene(2, { continues: false } as unknown as Partial<HelpVideoScene>)]), shots(), steps);
     assert.match(notTrue.ok ? "" : notTrue.errors.join("\n"), /continues must be true or left out/);
   });
+  test("prompt 469: press takes Enter and no other key, in a scene with writes: \"local\"", () => {
+    const pressing = (over: Partial<HelpVideoScene>) => validateVideoList(plan([scene(1, over), scene(2)]), shots(), steps);
+    const ok = pressing({ writes: "local", actions: [{ press: "Enter", say: true, poster: true }] });
+    assert.ok(ok.ok, JSON.stringify(ok));
+    const noWrites = pressing({ actions: [{ press: "Enter", poster: true }] });
+    assert.match(noWrites.ok ? "" : noWrites.errors.join("\n"), /actions\[0\]: press writes, so its scene needs writes: "local"/);
+    for (const key of ["Tab", "enter", "Meta+Q", "", null]) {
+      const r = pressing({ writes: "local", actions: [{ press: key, poster: true } as unknown as HelpVideoAction] });
+      assert.match(r.ok ? "" : r.errors.join("\n"), /must be one of click, point, .*press \(Enter, no other key\)/, String(key));
+    }
+  });
   test("exactly one poster; a bad action is refused", () => {
     const none = validateVideoList(plan([scene(1), scene(2)]), shots(), steps);
     assert.match(none.ok ? "" : none.errors.join("\n"), /exactly one action is the poster \(has 0\)/);

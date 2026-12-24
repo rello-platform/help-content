@@ -44,6 +44,8 @@ export interface Fixture {
   writes: string[];
   /** Prompt 310: the whole body of every POST to /api/upload (a multipart form with a picked file). */
   uploads: Buffer[];
+  /** Every request that reached the server, of any kind. */
+  asked: number;
   /** Every GET of the mode probe. */
   probes: number;
   /** Every persona the sign-in route was asked for. */
@@ -94,7 +96,25 @@ const WAIT_HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><m
  *   /pale    a pale figure in two halves on white, whose change is too faint for the picture comparison;
  *   /grey    a flat patch of the cover's own colour, which gets words with `?words`; nothing on it is masked;
  *   /dimmed  a figure under a dialog's grey backdrop.
+ * Prompt 469, pages that move under the video recorder's pointer (test/record-pointer.test.ts). A press sends
+ * POST /api/pressed/<what was pressed>:
+ *   /side-menu  Rallyroo's: a menu 152 px wide under the pointer and 40 px without it (its button too), and three tabs 100 px wide beside it. It
+ *               sends where the pointer went since the menu's press too, as /api/pressed/<tab>/<x>-<x>-…;
+ *   /runs-away  a button that is somewhere else whenever the pointer gets to it; /drifts  one that never stops moving;
+ *   /shifts     a button that moves once the pointer rests on it, at the second picture of that (the caption's), and leaves
+ *               another in its place;
+ *   /redrawn    a button the page draws anew, elsewhere, while the pointer is on its way;
+ *   /covered    a button under a bar that stays at the top (`?through`: the bar lets presses through);
+ *   /boxed      an iframe with a border and padding, 90 px down, whose buttons are 12 px high (`?covered`: under a bar; `?scaled`: drawn
+ *               1.4 times as large);
+ *   /shadow     a button in a shadow root (`?covered`: under a bar in the same root);
+ *   /labelled   a tick box under its own label (`?link`: the label holds a link there);
+ *   /smooth     a button 1,200 px down a page that scrolls smoothly, with another above it;
+ *   /states     a field that Enter adds a state from, a button that takes the focus, and the same field in an iframe.
  */
+const TELL = `function tell(what) { fetch("/api/pressed/" + what, { method: "POST" }); }`;
+const SQUARE = "position:absolute;width:100px;height:44px;margin:0";
+const STATE_FIELD = (id: string, what: string): string => `<input id="${id}" aria-label="State" style="height:30px" onkeydown="if (event.key === 'Enter' &amp;&amp; this.value) { fetch('/api/pressed/${what}-' + this.value, { method: 'POST' }); this.value = ''; }">`;
 const ONCE_MASKED = (js: string): string => `<script>
 new MutationObserver(function (rs, me) {
   if (!rs.some(function (r) { return [].some.call(r.addedNodes, function (n) { return n.nodeName.toLowerCase() === "svg"; }); })) return;
@@ -106,6 +126,41 @@ const LATE_PLACE = "border:0;margin:0;position:absolute;left:12px;top:60px;width
 const LATE_RATE = `<span data-help-mask='rate'>6.125%</span>`;
 const lateFrame = (html: string): string => ONCE_MASKED(`var f = document.createElement("iframe"); f.title = "Late"; f.style.cssText = "${LATE_PLACE}"; document.body.append(f); f.contentDocument.body.style.margin = 0; f.contentDocument.body.innerHTML = "${html}";`);
 const WAIT_PAGES: Record<string, string> = {
+  "/side-menu": `${WAIT_HEAD}<style>nav{position:absolute;left:0;top:0;bottom:0;width:40px;overflow:hidden;background:#e5e7eb}nav:hover{width:152px}#tabs{position:absolute;left:40px;top:60px;display:flex}nav:hover + #tabs{left:152px}button{width:100px;height:44px}nav button{width:100%;margin-top:120px}</style>
+<nav data-help="side-menu"><button type="button" id="settings">Settings</button></nav><div id="tabs"><button type="button" id="tab-a">A</button><button type="button" id="tab-b">B</button><button type="button" id="tab-c">C</button></div><script>${TELL}
+var went = null;
+document.getElementById("settings").onclick = function () { went = []; };
+document.onmousemove = function (e) { if (went) went.push(Math.round(e.clientX)); };
+document.getElementById("tabs").onclick = function (e) { tell(e.target.id + "/" + (went || []).join("-")); };
+</script></body></html>`,
+  "/runs-away": `${WAIT_HEAD}<button type="button" id="it" style="${SQUARE};left:40px;top:100px" onclick="tell('it')">Save</button><script>${TELL}
+var it = document.getElementById("it"), n = 0; it.onmouseover = function () { n += 1; it.style.left = n % 2 ? "240px" : "40px"; };
+</script></body></html>`,
+  "/drifts": `${WAIT_HEAD}<button type="button" id="it" style="${SQUARE};left:40px;top:100px" onclick="tell('it')">Save</button><script>${TELL}
+var it = document.getElementById("it"), n = 0; (function on() { n += 1; it.style.left = 40 + Math.abs(200 - (n * 3) % 400) + "px"; requestAnimationFrame(on); })();
+</script></body></html>`,
+  "/shifts": `${WAIT_HEAD}<button type="button" id="it" style="${SQUARE};left:40px;top:100px" onclick="tell('it')">Save</button><button type="button" id="other" style="${SQUARE};left:200px;top:100px" onclick="tell('other')">Delete</button><script>${TELL}
+var it = document.getElementById("it"), taken = 0, watch;
+document.onmousemove = function () { taken = 0; };
+Object.defineProperty(window, "__helpShotWatch", { get: function () { return watch; }, set: function (w) { watch = w; taken += 1; if (taken === 2 && it.matches(":hover")) { it.style.left = "200px"; document.getElementById("other").style.left = "40px"; } } });
+</script></body></html>`,
+  "/redrawn": `${WAIT_HEAD}<button type="button" class="it" style="${SQUARE};left:40px;top:60px" onclick="tell('old')">Save</button><script>${TELL}
+var n = 0; document.onmousemove = function () { n += 1; if (n !== 5) return; var b = document.createElement("button"); b.className = "it"; b.textContent = "Save"; b.style.cssText = "${SQUARE};left:240px;top:200px"; b.onclick = function () { tell("new"); }; document.querySelector(".it").replaceWith(b); };
+</script></body></html>`,
+  "/covered": `${WAIT_HEAD}<div data-help="top-bar" id="bar" style="position:fixed;left:0;right:0;top:0;height:60px;background:#d1d5db;z-index:2"><span>7.875%</span></div><button type="button" id="it" style="${SQUARE};left:40px;top:8px;padding:0" onclick="tell('it')"><b style="display:block;line-height:40px">Save</b></button><script>${TELL} if (location.search) document.getElementById("bar").style.pointerEvents = "none";</script></body></html>`,
+  "/boxed": `${WAIT_HEAD}<iframe title="Box" style="position:absolute;left:60px;top:90px;width:260px;height:120px;border:9px solid #6b7280;padding:11px" srcdoc="<body style='margin:0'><style>button{display:block;width:200px;height:12px;border:0;padding:0;font:9px sans-serif}</style><script>${TELL.replace(/"/g, "'")}</script><button onclick='tell(1)'>One</button><button onclick='tell(2)'>Two</button><button onclick='tell(3)'>Three</button></body>"></iframe><div data-help="top-bar" id="bar" hidden style="position:absolute;left:0;right:0;top:80px;height:100px;background:#d1d5db"></div><script>if (location.search === "?covered") document.getElementById("bar").hidden = false;
+if (location.search === "?scaled") document.querySelector("iframe").style.cssText += ";transform-origin:0 0;transform:scale(1.4)";</script></body></html>`,
+  "/shadow": `${WAIT_HEAD}<div id="host"></div><script>${TELL}
+var root = document.getElementById("host").attachShadow({ mode: "open" });
+root.innerHTML = "<button type='button' id='it' style='${SQUARE};left:40px;top:60px'>Save</button><div id='bar' style='position:absolute;left:0;right:0;top:50px;height:60px;background:#d1d5db'></div>";
+root.getElementById("it").onclick = function () { tell("it"); };
+if (!location.search) root.getElementById("bar").remove();
+</script></body></html>`,
+  "/labelled": `${WAIT_HEAD}<input type="checkbox" id="it" style="position:absolute;left:40px;top:60px;width:24px;height:24px;margin:0" onchange="tell('it')"><label for="it" id="words" style="position:absolute;left:30px;top:50px;width:200px;height:44px;background:#e5e7eb">I agree</label><script>${TELL}
+if (location.search) document.getElementById("words").innerHTML = "<a id='terms' href='#terms' style='display:block;height:44px'>The terms</a>";
+</script></body></html>`,
+  "/smooth": `${WAIT_HEAD}<style>html{scroll-behavior:smooth}</style><main><div style="height:1150px">Top of the page</div><button type="button" style="min-height:44px;display:block" onclick="tell('above')">Above</button><button type="button" id="it" style="min-height:44px;display:block" onclick="tell('it')">Save</button><div style="height:600px"></div></main><script>${TELL}</script></body></html>`,
+  "/states": `${WAIT_HEAD}<main>${STATE_FIELD("state", "added")}<button type="button" id="other" style="min-height:44px">Other</button></main><iframe title="Box" style="width:260px;height:80px" srcdoc="${STATE_FIELD("inner", "inner").replace(/"/g, "&quot;")}"></iframe></body></html>`,
   "/late": `${WAIT_HEAD}<main id="m" aria-busy="true"><p>Loading your lenders…</p></main><script>
 fetch("/api/slow?ms=1200").then(function (r) { return r.json(); }).then(function (b) {
   var m = document.getElementById("m");
@@ -213,9 +268,10 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
   const writes: string[] = [];
   const signIns: string[] = [];
   const uploads: Buffer[] = [];
-  const fixture = { state, writes, uploads, probes: 0, signIns, sockets: 0 } as Fixture;
+  const fixture = { state, writes, uploads, asked: 0, probes: 0, signIns, sockets: 0 } as Fixture;
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    fixture.asked += 1;
     const send = (status: number, type: string, body: string, headers: Record<string, string> = {}) => {
       res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", ...headers });
       res.end(body);

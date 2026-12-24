@@ -10,11 +10,14 @@
  * A plan (shots/<app>.videos.ts) gives each of the article's steps one scene: a persona, a page and the actions a
  * person takes there. The pointer moves to each control; `click` presses it (a click whose window aborts a write fails
  * the scene, so no frame shows a save the fence refused); `point` shows a control without pressing it (a save the
- * runner may not make). Every request the fence aborts is listed in the scene's record. Captions are the article's own step words, from the build (R-88: the steps are
+ * runner may not make). A page may move under the pointer, so on arrival the target is measured again and the pointer goes on to
+ * where it is now, and just before every press what lies under the pointer has to be the target (scripts/record-pointer.ts).
+ * Every request the fence aborts is listed in the scene's record. Captions are the article's own step words, from the build (R-88: the steps are
  * the truth): the step's title, then each sentence of its body, one cue each, timed to the frames. Silent.
  *
  * Two commands: `record` captures the scenes this run's persona can (one persona per server start, as for the
- * pictures) into a work folder; `assemble` stitches every scene of the article, in step order, into
+ * pictures; a list that names a local run signs each person in from the demo's own files, so one run takes them all) into a
+ * work folder; `assemble` stitches every scene of the article, in step order, into
  * videos/<app>/<slug>.mp4 (H.264, yuv420p, fast-start, no sound, by ffmpeg), .vtt (WebVTT) and .webp (the poster frame,
  * WebP by Chromium's encoder, as the pictures), and prints the front matter (chapters at each step's start).
  */
@@ -26,7 +29,9 @@ import { readMp4 } from "../src/build/video.js";
 import { sectionBody, stepSections } from "../src/build/bundle.js";
 import { stepBlocks } from "../src/build/steps.js";
 import type { HelpBlock, HelpBundle, HelpFrameTarget, HelpInline, HelpShot, HelpShotList, HelpVideoFrontMatter } from "../src/types.js";
-import { captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, openFencedPage, probeMode, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+import { focusElsewhere, insteadOf, samePlace, stillCentre, type Point } from "./record-pointer.js";
+import { admitRun, captureMasked, checkBase, Codec, frameSelector, LOCAL_COPIES, maskedWords, openFencedPage, SETTLE_TIMEOUT_MS, ShotFailure, shotFrames, waitForSettled, type FenceContext } from "./shoot-core.js";
+import { localRunErrors } from "./shoot-local.js";
 
 type FencedPage = Awaited<ReturnType<typeof openFencedPage>>;
 
@@ -57,10 +62,13 @@ export type HelpVideoAction =
   | ({ frame: string; type: string; into: HelpFrameTarget } & Marks)
   | ({ frame: string; click: HelpFrameTarget } & Marks)
   | ({ upload: string; into: string } & Marks)
-  | ({ frame: string; upload: string; into: HelpFrameTarget } & Marks);
+  | ({ frame: string; upload: string; into: HelpFrameTarget } & Marks)
+  // Prompt 469: a key the guide tells the reader to press, in the field that has the focus. Shown as a typed character is: by
+  // what it does on the page. No key is drawn over the app; the caption names it, and is up before it is pressed.
+  | ({ press: "Enter" } & Marks);
 
 /** R-112: the actions that make the account's own writes, allowed only in a scene with `writes: "local"`. */
-const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload"]);
+const WRITE_SHAPES = new Set(["into,type", "frame,into,type", "click,frame", "into,upload", "frame,into,upload", "press"]);
 /** R-112: a picked file: a PNG or JPEG under the repo's shots/ folder (made-up demo art only). */
 const UPLOAD_PATH = /^shots\/[a-z0-9][a-z0-9\-/]*\.(png|jpe?g)$/;
 /** R-112: typed words are short made-up demo values (an NMLS, a phone, a company, an amount). */
@@ -208,12 +216,13 @@ export function validateVideoList(raw: unknown, shots: HelpShotList, stepCount: 
           (shape === "hold" && typeof a.hold === "number" && a.hold > 0 && a.hold <= 10) ||
           (shape === "frame,point" && nonEmpty(a.frame) && frameTargetOk(a.point)) ||
           ((shape === "frame,scrollTo" || shape === "align,frame,scrollTo") && nonEmpty(a.frame) && frameTargetOk(a.scrollTo) && (a.align === undefined || a.align === "start" || a.align === "end")) ||
+          (shape === "press" && a.press === "Enter") ||
           (shape === "into,type" && nonEmpty(a.into) && typeOk(a.type)) ||
           (shape === "frame,into,type" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeOk(a.type)) ||
           (shape === "click,frame" && nonEmpty(a.frame) && frameTargetOk(a.click)) ||
           (shape === "into,upload" && nonEmpty(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes("..")) ||
           (shape === "frame,into,upload" && nonEmpty(a.frame) && frameTargetOk(a.into) && typeof a.upload === "string" && UPLOAD_PATH.test(a.upload) && !a.upload.includes(".."));
-        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
+        if (!ok) errors.push(`${aat} must be one of click, point, scrollTo, waitFor, hold, press (Enter, no other key), type + into, upload + into, or frame + point / scrollTo / click / type / upload (got ${JSON.stringify(a)})`);
         else if (WRITE_SHAPES.has(shape) && sc.writes !== "local") errors.push(`${aat}: ${shape.replace(/,/g, " + ")} writes, so its scene needs writes: "local" (R-112)`);
       });
     });
@@ -397,7 +406,7 @@ interface SceneRun {
   frames: SceneFrame[];
   cues: SceneCue[];
   pending: string[];
-  at: { x: number; y: number };
+  at: Point;
   poster: string | null;
   t: number;
   capture: () => Promise<string>;
@@ -434,17 +443,16 @@ async function sayBeforePress(run: SceneRun, a: { say?: true }): Promise<boolean
   return true;
 }
 
-async function centre(target: Locator): Promise<{ x: number; y: number }> {
-  await target.scrollIntoViewIfNeeded();
-  const box = await target.boundingBox();
-  if (!box) throw new ShotFailure("the target has no box on the page (hidden?)");
-  return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+async function centre(run: SceneRun, target: Locator): Promise<Point> {
+  const at = await stillCentre(run.page, target);
+  if ("never" in at) throw new ShotFailure(at.never);
+  return at;
 }
 
 /** R-142: a page that changed under a frame gets this long to finish before the frame is taken again. */
 const AFTER_CHANGE_MS = 200;
 
-async function placePointer(page: Page, at: { x: number; y: number }): Promise<void> {
+async function placePointer(page: Page, at: Point): Promise<void> {
   await page.evaluate(
     ([id, svg, x, y]) => {
       let el = document.getElementById(id);
@@ -462,7 +470,7 @@ async function placePointer(page: Page, at: { x: number; y: number }): Promise<v
   );
 }
 
-async function moveTo(run: SceneRun, to: { x: number; y: number }): Promise<void> {
+async function moveTo(run: SceneRun, to: Point): Promise<void> {
   const from = run.at;
   for (let i = 1; i <= MOVE_FRAMES; i++) {
     const f = i / MOVE_FRAMES;
@@ -472,6 +480,38 @@ async function moveTo(run: SceneRun, to: { x: number; y: number }): Promise<void
     await frame(run, MOVE_MS / MOVE_FRAMES);
   }
 }
+
+/** Prompt 469: how often the pointer goes on after a target that was somewhere else when it arrived. */
+const MAX_FOLLOWS = 4;
+
+/** Measures again, and moves the pointer on (never jumps it) for as long as the target turns out to be somewhere else. */
+async function follow(run: SceneRun, target: Locator): Promise<void> {
+  for (let i = 0; ; i++) {
+    const now = await centre(run, target);
+    if (samePlace(now, run.at)) return;
+    if (i === MAX_FOLLOWS) throw new ShotFailure(`the target never held still: it was somewhere else each of the ${MAX_FOLLOWS + 1} times the pointer got to it, last at ${now.x}, ${now.y}`);
+    await moveTo(run, now);
+  }
+}
+
+/** Moves the pointer to the target and stays with it. */
+async function goTo(run: SceneRun, target: Locator): Promise<void> {
+  await moveTo(run, await centre(run, target));
+  await follow(run, target);
+}
+
+/**
+ * Every press of the recorder goes through here: the page may have moved while the caption went up, so the pointer follows once
+ * more, and then the press is made only when it would meet the target. `watch` starts just before it, and its answer is returned.
+ */
+async function press<T>(run: SceneRun, target: Locator, watch: () => Promise<T>): Promise<T> {
+  await follow(run, target);
+  const instead = await insteadOf(target, run.at);
+  if (instead !== null) throw new ShotFailure(`nothing was pressed: ${instead} lies under the pointer at ${run.at.x}, ${run.at.y}, not the target`);
+  const [seen] = await Promise.all([watch(), run.page.mouse.click(run.at.x, run.at.y)]);
+  return seen;
+}
+const nothingToWatch = async (): Promise<void> => {};
 
 function frameLocator(page: Page, title: string, t: HelpFrameTarget): Locator {
   const f = page.frameLocator(frameSelector(title));
@@ -527,6 +567,8 @@ export interface RecordOptions {
   dbBranch?: string;
   branchExpires?: string;
   https?: boolean;
+  /** A list that names a local run: the folder the demo writes its sign-in files to. */
+  sessions?: string;
   fetch?: typeof fetch;
   launch?: () => Promise<Browser>;
   log?: (line: string) => void;
@@ -567,9 +609,13 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
   const base = checkBase(opts.list, { https: opts.https === true });
   if (!base.ok) return refuse(base.errors.join("; "));
   const origin = base.value;
-  const probe = await probeMode(origin, opts.list.modeProbePath, opts.fetch ?? fetch, opts.dbBranch);
-  if (!probe.ok) return refuse(probe.reason);
-  run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} db=${probe.branch} branch-expires=${opts.branchExpires ?? "not-given"} mode=demo-branch`;
+  const localErrors = localRunErrors(opts.list as unknown as Record<string, unknown>);
+  if (localErrors.length > 0) return refuse(localErrors.join("; "));
+  const wanted = plan.scenes.filter((sc) => opts.step === undefined || sc.step === opts.step).map((sc) => sc.persona);
+  const admitted = await admitRun(opts.list, origin, opts, wanted, now());
+  if (!admitted.ok) return refuse(admitted.errors.join("; "));
+  const { probe, sessions, localRun } = admitted.value;
+  run.modeLine = `RECORD app=${opts.list.app} article=${opts.article} base=${origin} ${admitted.value.mode}`;
   log(run.modeLine);
   for (const q of strayQuotes(article, plan.section)) log(`NOTE ${opts.article} step ${q.step}: a quotation mark that never closes, or an inch mark, in: ${q.near} (its captions are split as if the mark weren't there)`);
 
@@ -579,7 +625,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       return false;
     }
     const persona = opts.list.personas[sc.persona];
-    if (opts.list.signInPath === null && persona !== probe.persona) {
+    if (!localRun && opts.list.signInPath === null && persona !== probe.persona) {
       run.skipped.push({ step: sc.step, reason: `persona ${sc.persona} (${persona ?? "?"}) is not this run's (${probe.persona ?? "none"})` });
       return false;
     }
@@ -602,7 +648,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
     return run;
   }
   /** The page a scene left open for the next scene, which continues it (`continues`). */
-  type Carry = { step: number; context: FencedPage; shot: HelpShot; aborted: string[]; allowed: string[]; at: { x: number; y: number } };
+  type Carry = { step: number; context: FencedPage; shot: HelpShot; aborted: string[]; allowed: string[]; at: Point };
   let carry: Carry | null = null;
   const closeCarry = async (): Promise<void> => {
     if (carry === null) return;
@@ -632,7 +678,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       // A continued page's fence still writes into the arrays it was opened with: empty them for this scene.
       sceneAborted.length = 0;
       allowed.length = 0;
-      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
+      const ctx: FenceContext = { browser, origin, list: opts.list, aborted: sceneAborted, allowed, extraGets: [], log, localCopies: LOCAL_COPIES, holdWebSockets: true, session: sessions.get(opts.list.personas[sc.persona] ?? "") ?? null, ...(sc.writes === "local" ? { localWrites: { except: plan.quiet ?? [] }, pickedFiles } : {}) };
       const fresh: HelpShot = {
         id: `video.${opts.article}.step-${sc.step}`,
         persona: sc.persona,
@@ -651,6 +697,8 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       const dir = join(opts.work, opts.article, `scene-${sc.step}`);
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
+      const failedAt = join(opts.work, opts.article, `failed-step-${sc.step}`);
+      for (const ext of ["png", "txt"]) rmSync(`${failedAt}.${ext}`, { force: true });
       const size = opts.list.widths.desktop;
       const opened: FencedPage = kept ? kept.context : await openFencedPage(ctx, shot, "desktop", size, 1);
       const { context, page, inFlight, stayOn } = opened;
@@ -666,6 +714,46 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
       const step = words[sc.step - 1];
       /** The maskFrames titles painted in at least one frame of this scene. */
       const painted = new Set<string>();
+      /** Why a picture of this scene was not kept, if one wasn't: the scene ends there. */
+      let refused: unknown = null;
+      /**
+       * The one way the recorder takes a picture. Before each: the picture runner's masks and hide list, in the page, the shot's
+       * frames and the scene's named iframes. `read` gets those frames while the covers are on.
+       */
+      const picture = async (read: (frames: readonly Frame[]) => Promise<void> = async () => {}): Promise<Buffer> => {
+        let named: { title: string; frame: Frame }[] = [];
+        let covered: Frame[] = [];
+        const ready = async (again: boolean): Promise<Frame[]> => {
+          if (again) await page.waitForTimeout(AFTER_CHANGE_MS);
+          named = await framesTitled(page, sc.maskFrames ?? []);
+          await placePointer(page, r.at); // before the covers: it adds a node the first time
+          covered = [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)];
+          return covered;
+        };
+        const { png } = await captureMasked(opts.list, page, shot, ready, async () => {
+          await read(covered);
+          return page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+        }).catch((err: unknown) => {
+          refused = err;
+          throw err;
+        });
+        for (const { title } of named) painted.add(title);
+        return png;
+      };
+      /** Prompt 469: what the page showed when the step failed, as a frame would: covered, or not at all. Beside the scenes. */
+      const keepFailure = async (): Promise<void> => {
+        try {
+          if (refused !== null) throw refused; // the step failed because its picture couldn't be kept: no more are tried
+          stayOn("the step failed");
+          let words = "";
+          const png = await picture(async (frames) => void (words = await maskedWords(page, frames)));
+          writeFileSync(`${failedAt}.png`, png);
+          writeFileSync(`${failedAt}.txt`, words);
+          log(`LOOK step ${sc.step}: ${failedAt}.png and .txt (the page as it was, covered)`);
+        } catch (err) {
+          log(`LOOK step ${sc.step}: no picture of the page was kept (${err instanceof Error ? err.message.split("\n")[0] : String(err)})`);
+        }
+      };
       const r: SceneRun = {
         page,
         dir,
@@ -678,17 +766,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         poster: null,
         t: 0,
         capture: async () => {
-          // Before every frame: the picture runner's masks and hide list, in the page, the shot's frames and the scene's
-          // named iframes.
-          let named: { title: string; frame: Frame }[] = [];
-          const ready = async (again: boolean): Promise<Frame[]> => {
-            if (again) await page.waitForTimeout(AFTER_CHANGE_MS);
-            named = await framesTitled(page, sc.maskFrames ?? []);
-            await placePointer(page, r.at); // before the covers: it adds a node the first time
-            return [...(await shotFrames(page, shot)), ...named.map((x) => x.frame)];
-          };
-          const { png } = await captureMasked(opts.list, page, shot, ready, () => page.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
-          for (const { title } of named) painted.add(title);
+          const png = await picture();
           const file = `f-${String(++n).padStart(4, "0")}.png`;
           writeFileSync(join(dir, file), png);
           return file;
@@ -716,9 +794,9 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
             else if ("type" in a) {
               // R-112: click into the field, clear what is there, then type the made-up words a character at a time.
               const field = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
-              await moveTo(r, await centre(field));
+              await goTo(r, field);
               said = await sayBeforePress(r, a);
-              await page.mouse.click(r.at.x, r.at.y);
+              await press(r, field, nothingToWatch);
               // A date field takes the part that was clicked: start at the month (prompt 377).
               // Read before typing: the page may swap the field for something else once it is filled (HA-1431).
               const isDate = (await field.getAttribute("type")) === "date";
@@ -748,22 +826,19 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               const file = join(opts.root, a.upload);
               if (!existsSync(file)) throw new ShotFailure(`${a.upload} is not in the repo`);
               const control = "frame" in a ? frameLocator(page, a.frame, a.into) : page.locator(a.into);
-              await moveTo(r, await centre(control));
+              await goTo(r, control);
               said = await sayBeforePress(r, a);
               // A frame that has drawn its button but not yet wired it (Next dev still hydrating) drops the first
               // press; press once more, at the same spot, before calling the step failed.
-              const press = async (waitMs: number) => {
-                const chooser = page.waitForEvent("filechooser", { timeout: waitMs });
-                await page.mouse.click(r.at.x, r.at.y);
-                return chooser;
-              };
+              const pick = (waitMs: number) => press(r, control, () => page.waitForEvent("filechooser", { timeout: waitMs }));
               let picker;
               try {
-                picker = await press(6_000);
+                picker = await pick(6_000);
               } catch (err) {
+                if (err instanceof ShotFailure) throw err; // nothing was pressed
                 log(`RECORD step ${sc.step}: no file picker 6 s after pressing ${JSON.stringify(a.into)} (${err instanceof Error ? err.message.split("\n")[0] : String(err)}); pressing once more`);
                 await frame(r, 300);
-                picker = await press(10_000);
+                picker = await pick(10_000);
               }
               await picker.setFiles(file);
               // Prompt 310: the fence puts these bytes back into the upload's body (the route is shown it empty).
@@ -772,20 +847,28 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
               stayOn(`uploading ${a.upload}`);
               await frame(r, AFTER_CLICK_MS);
             } else if ("frame" in a && "click" in a) {
-              await moveTo(r, await centre(frameLocator(page, a.frame, a.click)));
+              const control = frameLocator(page, a.frame, a.click);
+              await goTo(r, control);
               said = await sayBeforePress(r, a);
-              await page.mouse.click(r.at.x, r.at.y);
+              await press(r, control, nothingToWatch);
               await settleAfterNav(page, () => settle(`clicking ${JSON.stringify(a.click)} in ${a.frame}`));
               stayOn(`clicking ${JSON.stringify(a.click)} in ${a.frame}`);
               await frame(r, AFTER_CLICK_MS);
-            }
-            else if ("click" in a || ("point" in a && !("frame" in a))) {
+            } else if ("press" in a) {
+              said = await sayBeforePress(r, a);
+              const elsewhere = await focusElsewhere(page);
+              if (elsewhere !== null) throw new ShotFailure(`${a.press} was not pressed: ${elsewhere} has the focus, not a field a person types in`);
+              await page.keyboard.press(a.press);
+              await settleAfterNav(page, () => settle(`pressing ${a.press}`));
+              stayOn(`pressing ${a.press}`);
+              await frame(r, AFTER_CLICK_MS);
+            } else if ("click" in a || ("point" in a && !("frame" in a))) {
               const sel = "click" in a ? a.click : (a as { point: string }).point;
-              await moveTo(r, await centre(page.locator(sel)));
+              await goTo(r, page.locator(sel));
               if ("click" in a) {
                 said = await sayBeforePress(r, a);
                 const before = sceneAborted.length;
-                await page.mouse.click(r.at.x, r.at.y);
+                await press(r, page.locator(sel), nothingToWatch);
                 await settleAfterNav(page, () => settle(`clicking ${sel}`));
                 stayOn(`clicking ${sel}`);
                 // A click that tried to write fails the scene: the fence aborted it, so the next frame could show a save
@@ -805,7 +888,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
                 await frame(r, AFTER_CLICK_MS);
               } else await frame(r, 300);
             } else if ("frame" in a && "point" in a) {
-              await moveTo(r, await centre(frameLocator(page, a.frame, a.point)));
+              await goTo(r, frameLocator(page, a.frame, a.point));
               await frame(r, 300);
             } else if ("scrollTo" in a) {
               const target = "frame" in a ? frameLocator(page, a.frame, a.scrollTo) : page.locator(a.scrollTo);
@@ -874,6 +957,7 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
         run.failed.push({ step: sc.step, reason });
         rmSync(dir, { recursive: true, force: true });
         log(`FAILED step ${sc.step}: ${reason}`);
+        await keepFailure();
       } finally {
         if (sceneOk && keepOpen) carry = { step: sc.step, context: opened, shot, aborted: sceneAborted, allowed, at: r.at };
         else await context.close().catch((err: unknown) => console.error(`[record] closing the context for step ${sc.step} failed: ${err instanceof Error ? err.message : String(err)}`));

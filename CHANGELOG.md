@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (prompt 467: who can see a homeowner's information)
+
+- One new Rallyroo guide, "Who can see a homeowner's information", linked from the guide on the agents you sponsor and
+  from the common questions about Home Insight. Rallyroo has 25 guides.
+
 ## Unreleased (prompt 388: nine new Rallyroo views)
 
 - Nine new Rallyroo pictures, each under the step it shows, and the new realtor prospect form down to its Create button.

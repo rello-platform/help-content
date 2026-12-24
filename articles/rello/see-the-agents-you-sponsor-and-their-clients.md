@@ -22,6 +22,7 @@ shots:
 video: coming-soon
 related:
   - sponsor-an-agent
+  - who-can-see-a-homeowners-information
 shortLink: your-agents
 ---
 

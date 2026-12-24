@@ -5,6 +5,7 @@
 # States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
 # and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
 # 261223-1104Z (production read by that seat, not by this one).
+# The last question's two sentences are who-can-see-a-homeowners-information's quick answer (checked at Rello d4ee5a62).
 # AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
 # or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
@@ -62,3 +63,7 @@ You get a request for a call. No time is set yet, so call them and agree on one.
 ## Can the real estate agents I work with use it too?
 
 Yes. You can sponsor an agent, and their clients get pages too. See [[sponsor-an-agent]].
+
+## Who can see a homeowner's information?
+
+You see every homeowner in your account. An agent you sponsor sees only their own clients: each home's value, equity and rate, and what the client did on their page. See [[who-can-see-a-homeowners-information]].

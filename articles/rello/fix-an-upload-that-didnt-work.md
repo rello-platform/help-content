@@ -1,13 +1,15 @@
 ---
 # FACTS-RELLO-HELP-261222 HI.5 and HI.6 35. Checked at Harvest Home 376b12bd: components/CsvUploadZone.tsx:199-250 (every message, in the
 # order it checks), components/ExecutionPlan.tsx:1015-1033 (the four headings), :1430-1436 (what was saved), :1210-1240 (Retry).
-# County value by number or address: Property Engine 39fbeb4 lib/parcel/found-number.ts, county-address.ts:217-258.
+# County value by number or address: Property Engine ae2de4bb lib/parcel/found-number.ts, county-address.ts:221-257.
 # .xlsx files are read as text (DISCOVERED), so this guide says .csv only. The upload screens belong to another app: no name.
-# States (R-153): Property Engine 39fbeb4 property-facts/county-value.ts:243 and parcel/found-number.ts:52 (by address: Utah
-# and Florida only). That Florida and some Idaho counties hold values, and Texas none, rests on Home Insight's note
-# 261223-1104Z (production read by that seat, not by this one).
-# AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
-# or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
+# States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
+# parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
+# county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
+# Insight's notes 261223-1104Z, 261224-1036Z and 261224-1038Z (production read by that seat, not by this one).
+# AUDIT 62 (HA-1880 to 1882): the address is looked up when we hold no county and number for the home, from this upload or an
+# earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
+# found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
 title: Fix an upload that didn't work
 type: troubleshooting
@@ -16,8 +18,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "ae2de4bb"
 quickAnswer: >-
   If you see **Retry**, press that first. If not, save your list as a .csv file with column names
   in the first row. Give each person a name, and an email or a phone number. Then go to **Leads**, open **Home
@@ -59,7 +61,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah and Florida, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah, Florida and Texas, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

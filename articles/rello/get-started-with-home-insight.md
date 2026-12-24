@@ -16,6 +16,9 @@
 # earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
 # found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
+# Prompt 468, read at Rello c4059b64: step 2's first sentence only (settings/my-profile/profile/page.tsx:1589-1595, the box;
+# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read by 468; checkedAt is that Rello version, and
+# the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -24,7 +27,7 @@ roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "ae2de4bb"
+checkedAt: "c4059b64"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
@@ -64,7 +67,7 @@ In the menu, press **Setup guide**. If you see **Get set up**, press it. The gui
 :::
 
 :::step{title="Add your NMLS and company" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
-On the **Business** tab, tick **Mortgage Loan Officer (MLO)**. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
+On the **Business** tab, make sure **Mortgage Loan Officer (MLO)** is ticked. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
 :::
 
 :::step{title="Add your photo" shot="rallyroo.profile.photo" goTo="/settings/my-profile/profile" guide="section:profile-photo"}

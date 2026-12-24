@@ -21,8 +21,8 @@ import type { LocalShotList } from "../scripts/shoot-local.js";
 const BOTH: ("desktop" | "phone")[] = ["desktop", "phone"];
 const HOME_INSIGHT = "/leads?tab=home-insight";
 /**
- * On a phone the plan's box is taller than the screen and doesn't scroll, so Execute can't be clicked there. The box starts
- * on its first control, and going back past Close reaches Execute: the same keys at both widths.
+ * The plan's box starts on its first control, and going back past Close reaches Execute: the same keys at both widths.
+ * Written when the box didn't fit a phone. Harvest Home e7e93d7 fitted it; the keys weren't pressed again there.
  */
 const PRESS_EXECUTE = [{ waitFor: "text=/^Execute \\d+ actions?$/" }, { press: "Shift+Tab" }, { press: "Shift+Tab" }, { press: "Enter" }];
 /** Where Rello's own Upload borrowers button sends people back to (harvestHomeUploadHref). */
@@ -523,8 +523,8 @@ export default {
       alt: "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
       markers: [{ kind: "box", target: "role=button[name=\"Execute 4 actions\"]" }],
       mask: [],
-      // Desktop only: on a phone the app's own box runs past the screen and Execute with it (Harvest Home, filed 2026-11-30).
-      // Fixed there: both widths here, and the line about a computer comes out of the two upload guides.
+      // Desktop only until a phone picture is taken: Harvest Home e7e93d7 fitted the box to a phone, and the two upload
+      // guides no longer say to use a computer.
       widths: ["desktop"],
     },
     {

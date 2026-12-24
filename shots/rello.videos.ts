@@ -113,6 +113,12 @@ const CALENDAR_HEALTH = {
   checkedAt: "2026-12-22T17:00:00.000Z",
 };
 
+/** The Oven's card on Apps, and Service Providers in its menu, which is a rail of icons until the pointer is on it. no mark: the second */
+const OVEN_CARD = "[data-guide='section:apps-the-oven']";
+const OVEN_PROS = "a[href='/apps/the-oven/service-providers'] >> visible=true";
+/** Off the picture: what The Oven's demo has in place of its first screen. The step goes past it to the menu, and is not about it. */
+const OVEN_FIRST_SCREEN = "div.max-w-3xl > div[role='status']";
+
 const TEN_MINUTES = "h4:text-is('10-Minute Call')";
 /** Off the picture (R-156): the tabs between the list at the top and the meeting types. No step is about them. */
 const LINK_TABS = "[aria-label='Booking-link scope']";
@@ -858,6 +864,80 @@ export default {
             { click: "role=button[name='Save calendar choices']", say: true },
             { waitFor: 'text="Calendar choices saved."' },
             { point: 'text="Calendar choices saved."' },
+          ],
+        },
+      ],
+    },
+    {
+      // Two demos: Rallyroo's, and The Oven's inside it (scripts/help-demo in The Oven's repository, `demo.sh pros`).
+      article: "add-your-trusted-pros",
+      scenes: [
+        {
+          step: 1,
+          persona: "owner",
+          demo: "the-oven",
+          path: "/today",
+          mask: [CALL_TIME],
+          hide: [OVEN_FIRST_SCREEN],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:apps']", say: true },
+            { waitFor: OVEN_CARD },
+            { click: OVEN_CARD, say: true },
+            { waitFor: OVEN_PROS },
+            { click: OVEN_PROS, say: true },
+            { waitFor: "text=Bramblequill Plumbing" },
+            { point: "role=heading[name='Service Providers']" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "owner",
+          demo: "the-oven",
+          path: "/apps/the-oven/service-providers",
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "button[aria-label='Add a service provider']", say: true },
+            { waitFor: "#sp-name" },
+            { point: "role=heading[name='Add service provider']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "owner",
+          demo: "the-oven",
+          path: "/apps/the-oven/service-providers",
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { type: "Marrowgate Landscaping", into: "#sp-name", say: true },
+            { click: "#sp-category", say: true },
+            { click: "role=option[name='Landscaper']" },
+            { type: "(801) 555-0165", into: "#sp-phone", say: true },
+            { type: "https://marrowgate.example", into: "#sp-website", say: true },
+            { type: "Yard clean-ups, sprinklers and trees.", into: "#sp-description" },
+          ],
+        },
+        {
+          step: 4,
+          persona: "owner",
+          demo: "the-oven",
+          path: "/apps/the-oven/service-providers",
+          mask: [],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[role='dialog'] button[type='submit']", say: true },
+            { waitFor: "role=heading[name='Marrowgate Landscaping']" },
+            { point: "role=heading[name='Marrowgate Landscaping']", say: true, poster: true },
+            { point: "button[aria-label='Add a service provider']", say: true },
           ],
         },
       ],

@@ -14,6 +14,8 @@
 # AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
 # or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
+# Prompt 468, read at Rello c4059b64: step 2's first sentence only (settings/my-profile/profile/page.tsx:1589-1595, the box;
+# src/lib/billing/tenant-create-core.ts:336-343, sign-up ticks it for a loan officer's own account). The rest was not re-read.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -21,8 +23,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "c4059b64"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
@@ -62,7 +64,7 @@ In the menu, press **Setup guide**. If you see **Get set up**, press it. The gui
 :::
 
 :::step{title="Add your NMLS and company" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
-On the **Business** tab, tick **Mortgage Loan Officer (MLO)**. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
+On the **Business** tab, make sure **Mortgage Loan Officer (MLO)** is ticked. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
 :::
 
 :::step{title="Add your photo" shot="rallyroo.profile.photo" goTo="/settings/my-profile/profile" guide="section:profile-photo"}

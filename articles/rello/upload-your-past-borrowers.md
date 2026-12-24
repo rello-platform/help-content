@@ -15,6 +15,9 @@
 # AUDIT 62 (HA-1880 to 1882): the address is looked up only when we hold no county and number for the home, from this upload
 # or an earlier one (Property Engine 39fbeb4 parcel/found-number.ts:205-240); Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
+# Prompt 468: the upload plan fits a phone as of Harvest Home e7e93d7d (src/app/(app)/dashboard/DashboardClient.tsx:810,
+# src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read;
+# checkedAt is that Harvest Home version.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -22,8 +25,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "e7e93d7d"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
   people. Each homeowner gets their own page.
@@ -43,8 +46,6 @@ shortLink: upload-borrowers
 ---
 
 :::callout{kind="before-you-start"}
-<!-- Out again when Harvest Home's Execution Plan fits a phone (filed 2026-11-30); then take rallyroo.upload.plan at phone width too. -->
-- Use a computer. On a phone, you can't press **Execute** yet.
 - Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.

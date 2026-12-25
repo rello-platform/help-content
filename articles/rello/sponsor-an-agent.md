@@ -28,6 +28,9 @@
 # ConvertButton.tsx:133-168, :236-243; api/v1/realtor-prospects/[id]/convert/route.ts:99-117, :207-217, :232-253,
 # :423-452; what the button says after a reload, [id]/page.tsx:107-112 and ConvertButton.tsx:207-213). The rest was not
 # re-read by 515. MERGE ONLY AFTER Rello #3505 IS LIVE.
+# Prompt 517, read at Rello #3505's head 9b8e5c46: the answers for a dropped or missing record (api/v1/realtor-prospects/
+# [id]/convert/route.ts:83-86, :165) and which button and label the record shows (realtor-prospects/[id]/page.tsx:105-126).
+# The rest was not re-read by 517.
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -89,7 +92,7 @@ We email them a link to sign in. See [[sign-in-with-an-email-link]] for what the
 
 :::callout{kind="troubleshooting"}
 ### There is no Sponsor button.
-Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
+Do you see **Convert to Agent** instead? Don't press it. Reload the page. If it still says that, message us. Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
 
 ### It says "Missing required field".
 The message names what is missing, like their brokerage. Press **Open edit page**, fill it in and press **Save changes**. Then press **Sponsor** again.
@@ -98,7 +101,11 @@ The message names what is missing, like their brokerage. Press **Open edit page*
 Another agent in your account already uses that email. Press **Close**, then **Edit**. Type a different email for this agent and press **Save changes**. Then press **Sponsor** again.
 
 ### It says "Sponsorship failed".
-Read the line under it. If it says your plan changed, reload the page. If the button still says **Sponsor**, press it again. If it says something else, don't press it: message us. If the line says anything else, press **Close**, then press **Sponsor** again. If it still fails, message us.
+Read the line under it.
+
+- If it says your plan changed, reload the page. If the button still says **Sponsor**, press it again. If it says something else, don't press it: message us.
+- If it says the agent was dropped or wasn't found, press **Close** and message us.
+- If it says anything else, press **Close**, then press **Sponsor** again. If it still fails, message us.
 
 ### It says "Already sponsored".
 Read the line under it. If it says another lender sponsors them, see "This agent is already sponsored by another lender." below. If it doesn't, you sponsor them already. There's nothing more to do.

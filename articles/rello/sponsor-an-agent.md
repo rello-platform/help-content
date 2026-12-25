@@ -97,7 +97,7 @@ Read the line under it. If it says another agent already uses that email, press 
 Press **Close**, then press **Sponsor** again. If it still fails, message us.
 
 ### It says "This agent is already sponsored by another lender."
-If you pressed **Sponsor** a moment ago, look for them under **Converted** first. If they're there, you sponsor them already. If they aren't, their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
+If you pressed **Sponsor** a moment ago, search for their email under **Converted** first. If they're there, you sponsor them already. If they aren't, their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
 
 ### It says "The sign-in email may not have gone out."
 The agent is sponsored. If the email doesn't arrive, ask them to go to the sign-in page, type the email address the message shows, and press **Send magic link**.

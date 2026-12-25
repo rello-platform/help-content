@@ -4,6 +4,8 @@
 # Dropped, search), lib/realtor-prospects/purpose-labels.ts:75-101, dashboard-words.ts whoseFilter and whose, homeowners.ts:236-250.
 # Prompt 496, read at Rello 490f7e90: the phone line in Good to know only (app/(dashboard)/team/TeamPageClient.tsx:104-121,
 # the tab; components/ui/PageHeader.tsx:69-75, a tab row that scrolls sideways). The rest was not re-read by 496.
+# Prompt 505, read at Rello 901ed709: the search line in Good to know and the Converted entry under Troubleshooting only
+# (realtor-prospects/RealtorProspectsContent.tsx:16-22, :72-78, :255-260; api/v1/realtor-prospects/route.ts:117-123).
 title: See the agents you sponsor and their clients
 type: how-to
 topic: agents
@@ -12,7 +14,7 @@ roles: [lo-owner]
 routes: [/team?tab=realtor-prospects, /leads?tab=home-insight]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+checkedAt: "901ed709"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Converted**. To see your agents' clients, go to **Leads**, open **Home
   Insight** and press **Agents’ clients**.
@@ -52,13 +54,14 @@ Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Ag
 
 :::callout{kind="good-to-know"}
 - On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
+- To search in **Realtor Prospects**, type only their first name, only their last name, or their email.
 - **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
 - To stop sponsoring an agent, message us. There's no button for it.
 :::
 
 :::callout{kind="troubleshooting"}
 ### An agent isn't under Converted.
-Press **Active** and look there. If they're on that list, open their record and press **Sponsor**. See [[sponsor-an-agent]].
+Search for them first. Still not there? Press **Active** and look there. If they're on that list, open their record and press **Sponsor**. See [[sponsor-an-agent]].
 
 ### It says "No homeowners match."
 None of your agents has added a client yet, or your search found no one. Clear the search box and look again.

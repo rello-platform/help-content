@@ -22,6 +22,8 @@
 # Prompt 505, read at Rello 901ed709: how to type a search (realtor-prospects/RealtorProspectsContent.tsx:72-78, :255-260;
 # api/v1/realtor-prospects/route.ts:117-123) and the Already sponsored window (convert/route.ts:180-189, :209-215). The
 # rest was not re-read by 505.
+# Prompt 508, read at Rello 901ed709: the Already sponsored entry only (convert/route.ts:205-235; one record for each email in
+# an account, prisma/sql/realtor-prospect-tenant-email-uniq.sql).
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -95,7 +97,7 @@ Read the line under it. If it says another agent already uses that email, press 
 Press **Close**, then press **Sponsor** again. If it still fails, message us.
 
 ### It says "This agent is already sponsored by another lender."
-If you pressed **Sponsor** a moment ago, look for them under **Converted** first. Their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
+If you pressed **Sponsor** a moment ago, look for them under **Converted** first. If they're there, you sponsor them already. If they aren't, their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
 
 ### It says "The sign-in email may not have gone out."
 The agent is sponsored. If the email doesn't arrive, ask them to go to the sign-in page, type the email address the message shows, and press **Send magic link**.

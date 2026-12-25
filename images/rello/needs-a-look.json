@@ -74,6 +74,37 @@
       ]
     },
     {
+      "id": "rallyroo.booking-links.checklist",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.booking-links.checklist.phone.2110e538.webp",
+      "articles": [
+        "choose-how-homeowners-book-you"
+      ]
+    },
+    {
+      "id": "rallyroo.booking-links.list",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.booking-links.list.desktop.cf219bab.webp",
+      "articles": [
+        "choose-how-homeowners-book-you",
+        "get-started-with-home-insight",
+        "see-what-happens-when-a-homeowner-books-you"
+      ]
+    },
+    {
+      "id": "rallyroo.booking-links.list",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.booking-links.list.phone.b6015423.webp",
+      "articles": [
+        "choose-how-homeowners-book-you",
+        "get-started-with-home-insight",
+        "see-what-happens-when-a-homeowner-books-you"
+      ]
+    },
+    {
       "id": "rallyroo.brand.logo",
       "width": "desktop",
       "changed": null,
@@ -286,7 +317,7 @@
       "id": "rallyroo.realtor-prospect.new",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.realtor-prospect.new.desktop.6e13243d.webp",
+      "file": "rallyroo.realtor-prospect.new.desktop.e70f1b27.webp",
       "articles": [
         "sponsor-an-agent"
       ]
@@ -295,7 +326,7 @@
       "id": "rallyroo.realtor-prospect.new",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.realtor-prospect.new.phone.55d4cd1c.webp",
+      "file": "rallyroo.realtor-prospect.new.phone.362ad30d.webp",
       "articles": [
         "sponsor-an-agent"
       ]

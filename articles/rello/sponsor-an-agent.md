@@ -19,6 +19,11 @@
 # route changed): finding a sponsored agent (realtor-prospects/RealtorProspectsContent.tsx:16-22, :255-260;
 # api/v1/realtor-prospects/route.ts:117-123), a Converted record (realtor-prospects/[id]/page.tsx:40-63, :121-126), the
 # window's titles and lines ([id]/ConvertButton.tsx:203-207, :244-248; convert/route.ts:68-76, :364-396).
+# Prompt 505, read at Rello 901ed709: how to type a search (realtor-prospects/RealtorProspectsContent.tsx:72-78, :255-260;
+# api/v1/realtor-prospects/route.ts:117-123) and the Already sponsored window (convert/route.ts:180-189, :209-215). The
+# rest was not re-read by 505.
+# Prompt 508, read at Rello 901ed709: the Already sponsored entry only (convert/route.ts:205-235; one record for each email in
+# an account, prisma/sql/realtor-prospect-tenant-email-uniq.sql).
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -27,7 +32,7 @@ roles: [lo-owner]
 routes: [/team?tab=realtor-prospects]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "302f8588"
+checkedAt: "901ed709"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, brokerage, license
   number and license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
@@ -63,7 +68,7 @@ Type their first name, last name and email. Then add their **License number**, *
 
 :::step{title="Press Sponsor" shot="rallyroo.realtor-prospect.sponsor"}
 <!-- No goTo: each agent's record has its own address. -->
-On their record, press **Sponsor**. A message at the top of the page says the agent is now sponsored, and that we sent them a link to sign in. To find them later, open **Team**, then **Realtor Prospects**, and press **Converted**. You can search by name or email.
+On their record, press **Sponsor**. A message at the top of the page says the agent is now sponsored, and that we sent them a link to sign in. To find them later, open **Team**, then **Realtor Prospects**, and press **Converted**. To search, type only their first name, only their last name, or their email.
 :::
 
 :::step{title="Tell them to check their email"}
@@ -92,7 +97,7 @@ Read the line under it. If it says another agent already uses that email, press 
 Press **Close**, then press **Sponsor** again. If it still fails, message us.
 
 ### It says "This agent is already sponsored by another lender."
-Their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
+If you pressed **Sponsor** a moment ago, search for their email under **Converted** first. If they're there, you sponsor them already. If they aren't, their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
 
 ### It says "The sign-in email may not have gone out."
 The agent is sponsored. If the email doesn't arrive, ask them to go to the sign-in page, type the email address the message shows, and press **Send magic link**.

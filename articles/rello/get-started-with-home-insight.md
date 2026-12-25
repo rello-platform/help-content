@@ -21,6 +21,12 @@
 # the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 # Prompt 481, read at Rello 8376d23b: "Set your booking hours" only, its two buttons named Add (settings/communication/
 # availability/page.tsx:685, :724-735: the one that saves the hours is in the window's last row). The rest was not re-read.
+# Prompt 496, read at Rello 490f7e90 and Harvest Home bbc535d0. "They aren't told until you send it" (quick answer, step 6):
+# an upload creates the lead and the default Home Insight plan does not start a Milo-managed series (src/lib/nurture/auto-enroll.ts:2641,
+# lib/billing/milo-series-entitlement.ts:39-46), the page invite is sent by hand, and the monthly home email
+# (lib/home-insight/flags.ts:87-93) isn't on: change both sentences the day it is (Home Insight KA). The way to each tab:
+# app/(dashboard)/settings/page.tsx (Settings opens on My Profile's Profile tab, phone too: no other route; Rello c56cebae),
+# settings/my-profile/layout.tsx:16-22, my-profile/profile/page.tsx:154-155.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -29,10 +35,11 @@ roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "8376d23b"
+checkedAt: "490f7e90"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
-  value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page.
+  value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page. They aren't told until
+  you send it.
 path: [Menu, Setup guide]
 shots:
   - id: rallyroo.profile.business
@@ -69,11 +76,11 @@ In the menu, press **Setup guide**. If you see **Get set up**, press it. The gui
 :::
 
 :::step{title="Add your NMLS and company" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
-On the **Business** tab, make sure **Mortgage Loan Officer (MLO)** is ticked. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
+Open **Settings** in the menu, then the **Business** tab. Make sure **Mortgage Loan Officer (MLO)** is ticked. Fill in **Your NMLS #**, **Mortgage Company** and **Company NMLS #**, then press **Save**. Do this one first. Until it's in, your pages show no value, equity, loan or rate. See [[add-your-nmls-and-company]].
 :::
 
 :::step{title="Add your photo" shot="rallyroo.profile.photo" goTo="/settings/my-profile/profile" guide="section:profile-photo"}
-On the **Profile** tab, choose a photo of you and crop it. Then press **Save**.
+Open **Settings** in the menu. You start on the **Profile** tab. Choose a photo of you and crop it. Then press **Save**.
 :::
 
 :::step{title="Add your logo" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
@@ -81,11 +88,11 @@ In **Team Settings**, open **Brand & Tenant**, then **Brand & White-Label**. Add
 :::
 
 :::step{title="Get texts when a homeowner books" shot="rallyroo.profile.phone-check" goTo="/settings/my-profile/profile" guide="section:profile-phone"}
-On the **Profile** tab, type your mobile number in **Phone** and press **Save**. Press **Send code**. We text you 4 digits. Type them in and press **Verify**.
+Open **Settings** in the menu. You start on the **Profile** tab. Type your mobile number in **Phone** and press **Save**. Press **Send code**. We text you 4 digits. Type them in and press **Verify**.
 :::
 
 :::step{title="Upload your past borrowers" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="section:leads-home-insight-upload"}
-Go to **Leads**, open the **Home Insight** tab and press **Upload borrowers**. Each homeowner in your file gets their own page. See [[upload-your-past-borrowers]].
+Go to **Leads**, open the **Home Insight** tab and press **Upload borrowers**. Each homeowner in your file gets their own page. See [[upload-your-past-borrowers]]. Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 :::
 
 ## When you have more time
@@ -101,7 +108,7 @@ Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-Press **Connect Google Calendar** or **Connect Outlook Calendar** and sign in. This keeps your booking page from offering a time when you're busy.
+Open **Settings** in the menu, then **Connected Accounts**. Press **Connect Google Calendar** or **Connect Outlook Calendar** and sign in. This keeps your booking page from offering a time when you're busy.
 :::
 
 :::step{title="Sponsor your first agent" shot="rallyroo.team.realtor-prospects" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}

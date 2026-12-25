@@ -20,6 +20,10 @@
 # Prompt 468: the upload plan fits a phone as of Harvest Home e7e93d7d (src/app/(app)/dashboard/DashboardClient.tsx:810,
 # src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
 # checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
+# Prompt 496, read at Harvest Home bbc535d0: step 4's row that can cost money only (src/lib/execution-plan.ts:88-113, it
+# is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102;
+# components/ExecutionPlan.tsx:278-310, the box opens only for people no other ticked row holds).
+# The rest was not re-read by 496.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -28,7 +32,7 @@ roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "e7e93d7d"
+checkedAt: "490f7e90"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
   people. Each homeowner gets their own page.
@@ -72,7 +76,7 @@ Drag your file onto **Drop your CSV here**, or click there to pick it.
 :::
 
 :::step{title="Read the Execution Plan" shot="rallyroo.upload.plan-rows"}
-The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. A row that costs money shows a cost. It looks up missing phone numbers and emails.
+The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. If someone in your file has no phone number and no email, one row looks them up. That can cost money, and the row shows the most it can cost. If you don't want to pay, untick that row first. Untick any other row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked.
 :::
 
 :::step{title="Start it" shot="rallyroo.upload.plan"}

@@ -37,3 +37,46 @@ synonyms:
     - nmls
   invite:
     - send page invites
+  # Prompt 496, from 30 questions in a loan officer's words. Each term tags every guide holding the words under it.
+  # The "my ..." phrases are there because a guide that says "My Profile" matches the word "my" and would
+  # otherwise hide the guide the question is about. Re-run the questions before changing one.
+  picture:
+    - your photo
+  headshot:
+    - your photo
+  client:
+    - homeowner
+  customer:
+    - homeowner
+  someone:
+    - homeowner
+  somebody:
+    - homeowner
+  house:
+    - home
+  worth:
+    - value
+  refi:
+    - refinanced
+  refied:
+    - refinanced
+  another lender:
+    - someone else
+  branding:
+    - logo
+  company branding:
+    - change the logo
+  available:
+    - booking hours
+  schedules:
+    - books
+  my spreadsheet:
+    - upload
+  my file:
+    - upload
+  my past clients:
+    - past borrowers
+  my company logo:
+    - change the logo
+  my password:
+    - stay signed in

@@ -9,6 +9,8 @@
 # what it says (api/v1/realtor-prospects/[id]/convert/route.ts:121-133, :348-373), and that the Sponsor button doesn't need
 # a brokerage (page.tsx:121-127). Troubleshooting words from the Help Pages KA, 12-24 13:10Z; the others from the Rallyroo
 # KA, 12-24 02:30Z. The rest of the guide was not re-read.
+# Prompt 496, read at Rello 490f7e90: the phone line in Good to know only (app/(dashboard)/team/TeamPageClient.tsx:104-121,
+# the tab; components/ui/PageHeader.tsx:69-75, a tab row that scrolls sideways). The rest was not re-read by 496.
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -17,7 +19,7 @@ roles: [lo-owner]
 routes: [/team?tab=realtor-prospects]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "443c0155"
+checkedAt: "490f7e90"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, brokerage, license
   number and license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
@@ -63,6 +65,7 @@ We email them a link to sign in. See [[sign-in-with-an-email-link]] for what the
 ## More about this
 
 :::callout{kind="good-to-know"}
+- On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
 - An agent has one sponsor at a time.
 - A sponsored agent has the tag **Sponsored**.
 :::

@@ -21,7 +21,8 @@
 # src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
 # checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 # Prompt 496, read at Harvest Home bbc535d0: step 4's row that can cost money only (src/lib/execution-plan.ts:88-113, it
-# is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102).
+# is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102;
+# components/ExecutionPlan.tsx:278-310, the box opens only for people no other ticked row holds).
 # The rest was not re-read by 496.
 title: Upload your past borrowers
 type: how-to
@@ -75,7 +76,7 @@ Drag your file onto **Drop your CSV here**, or click there to pick it.
 :::
 
 :::step{title="Read the Execution Plan" shot="rallyroo.upload.plan-rows"}
-The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. Untick a row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked. If someone in your file has no phone number and no email, one row looks them up. That can cost money, and the row shows the most it can cost. It starts ticked. Untick it if you don't want to pay.
+The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. If someone in your file has no phone number and no email, one row looks them up. That can cost money, and the row shows the most it can cost. If you don't want to pay, untick that row first. Untick any other row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked.
 :::
 
 :::step{title="Start it" shot="rallyroo.upload.plan"}

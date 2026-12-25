@@ -88,6 +88,28 @@ export default {
       widths: BOTH,
     },
     {
+      id: "rallyroo.leads.invites",
+      persona: "owner",
+      path: HOME_INSIGHT,
+      // A search, so one view holds someone not invited, someone invited and someone signed in. The day an invite went is
+      // covered: it ages (R-115).
+      steps: [
+        { click: "[data-testid='hi-send-invites']" },
+        { waitFor: "[data-testid='hi-invites-search']" },
+        { fill: "[data-testid='hi-invites-search']", value: "lin" },
+        { waitFor: "text=5 homeowners match. 1 not invited yet." },
+      ],
+      alt: "The Invites list searched by name. One homeowner isn't invited yet and has a Send button. The others have a Resend button, and each row says Signed in or Not yet.",
+      markers: [
+        { kind: "box", target: "[data-testid='hi-invites-search']" },
+        { kind: "box", target: "button[aria-label='Send: Ottoline Greer']" },
+        { kind: "box", target: "button[aria-label='Resend: Rosalind Achterberg']" },
+        { kind: "box", target: "[data-testid='hi-invite-row']:has(button[aria-label$=': Priya Lindqvist']) > span:nth-child(3) > span" },
+      ],
+      mask: ["[data-testid='hi-invite-row'] > span:nth-child(2)[style*='foreground']"],
+      widths: BOTH,
+    },
+    {
       id: "rallyroo.leads.home-insight-numbers",
       persona: "owner",
       path: HOME_INSIGHT,

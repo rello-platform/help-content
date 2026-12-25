@@ -1105,7 +1105,8 @@ export default {
           persona: "homeowner",
           demo: "home-scout",
           path: "/demo-mlo/home",
-          mask: [],
+          // The day of the home's value, in three places.
+          mask: ["[data-hub-value-as-of]"],
           writes: "local",
           // The-Home-Scout d3da3d81, api/homeowner-hub/book-a-call/route.ts:129.
           answers: [{ method: "POST", path: "/api/homeowner-hub/book-a-call", times: 1, body: { outcome: "sent" } }],
@@ -1150,7 +1151,7 @@ export default {
             { point: `${PRIYA_BOOKED} >> text=Booked a call with you`, say: true },
             { click: `${PRIYA_BOOKED} >> a` },
             { waitFor: "text=Lead Story" },
-            { point: "role=heading[name='Priya Lindqvist']", say: true },
+            { point: "a[href^='tel:']:has-text('555-0110') >> nth=0", say: true },
           ],
         },
       ],

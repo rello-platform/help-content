@@ -6,6 +6,8 @@
 # cta-treatment-config.ts:225-245 (email and text, any hour, "Lead requested a call"), lib/home-insight/today-words.ts:33,
 # :78 (Today and the timeline), dashboard-words.ts (Status, Page activity), lib/scheduling/service.ts:222-275 (Start
 # scheduling setup makes the draft meeting types), settings/communication/availability/page.tsx, BookingLinksManager.tsx:732.
+# Prompt 496, read at Rello 490f7e90: where "Preview a page" is (components/dashboard/YourHomeownerPagesCard.tsx:438-487) and
+# the link to the texts guide. The rest was not re-read by 496.
 title: See what happens when a homeowner books you
 type: how-to
 topic: daily-work
@@ -13,8 +15,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/today, /settings/communication/booking-links]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "9920c58f"
+lastChecked: "2026-12-24"
+checkedAt: "490f7e90"
 quickAnswer: >-
   When a homeowner presses **Book a call** on their page, you get a request for a call. We email you, and we can text you
   too. No time is set yet, so call them and agree on one.
@@ -34,7 +36,7 @@ shortLink: booked-call
 
 :::callout{kind="before-you-start"}
 - The button shows only when you have a {{term:meeting type}} switched on. Without one, your homeowner still sees **Text** and **Call** if you've saved your phone number.
-- To get a text, save your mobile number and check it. See [[get-started-with-home-insight]].
+- To get a text, save your mobile number and check it. See [[get-texts-when-a-homeowner-books]].
 :::
 
 ## Steps
@@ -63,7 +65,7 @@ Open **Leads**, then **Home Insight**, then **Page activity**. Find **Booked a c
 - The request doesn't go on your calendar. Add the call yourself once you've agreed on a time.
 - An alert can come at any hour, day or night.
 - Your booking hours don't limit this button. They set the times people can pick on your own booking page.
-- If you press the button in **Preview a page**, nothing is sent.
+- If you open **Preview a page** from your dashboard and press the button, nothing is sent.
 :::
 
 :::callout{kind="troubleshooting"}

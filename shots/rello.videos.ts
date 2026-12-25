@@ -44,6 +44,8 @@ const ACTIVITY_WHEN = "[data-testid='hi-activity-view'] li > span:last-child";
 
 /** On Today, the line under a name that says why they are on the list. no mark: */
 const todayLine = (name: string) => `div:has(> div > a[aria-label='Open lead ${name}']) > p.leading-relaxed`;
+/** The box under the upload that gives a price per lead. No help states a price. */
+const PRICE_BOX = "p:has-text('Free intelligence')";
 /** Every line that ends in the day and time of a call. Celeste's has neither, so theirs is the one the viewer reads. */
 const CALL_TIME = "p:has-text('Booked a call on their page')";
 const CELESTE = "role=link[name='Open lead Celeste Okonjo']";
@@ -964,7 +966,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: "/today",
-          mask: [CALL_TIME, LAST_OPENED],
+          mask: [CALL_TIME, LAST_OPENED, PRICE_BOX],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -982,7 +984,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [],
+          mask: [PRICE_BOX],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -996,7 +998,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [],
+          mask: [PRICE_BOX],
           writes: "local",
           continues: true,
           actions: [

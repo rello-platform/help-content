@@ -1020,10 +1020,11 @@ export default {
             { hold: 0.4, say: true },
             { point: "[data-testid='action-target-monitor_signals']", say: true },
             { hold: 0.4, say: true },
+            { point: "[data-testid='action-target-skip_trace']", say: true },
+            { point: "text=/^Up to \\$/", say: true, poster: true },
             // The paid look-up. The row under it follows it, and goes off with it.
             { click: "[data-testid='action-target-skip_trace']", say: true },
-            { hold: 0.4, say: true },
-            { point: "text=/^Up to \\$/", say: true, poster: true },
+            { point: "[data-testid='action-target-monitor_signals']", say: true },
             { hold: 0.4, say: true },
           ],
         },

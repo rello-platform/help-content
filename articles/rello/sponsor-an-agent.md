@@ -29,7 +29,8 @@
 # :423-452; what the button says after a reload, [id]/page.tsx:107-112 and ConvertButton.tsx:207-213). The rest was not
 # re-read by 515. MERGE ONLY AFTER Rello #3505 IS LIVE.
 # Prompt 517, read at Rello #3505's head 9b8e5c46: the answers for a dropped or missing record (api/v1/realtor-prospects/
-# [id]/convert/route.ts:83-86, :165) and which button and label the record shows (realtor-prospects/[id]/page.tsx:105-126).
+# [id]/convert/route.ts:83-86, :165) and which button and label the record shows (realtor-prospects/[id]/page.tsx:105-126), with
+# when Edit shows (:115-118).
 # The rest was not re-read by 517.
 title: Sponsor an agent
 type: how-to
@@ -92,7 +93,7 @@ We email them a link to sign in. See [[sign-in-with-an-email-link]] for what the
 
 :::callout{kind="troubleshooting"}
 ### There is no Sponsor button.
-Do you see **Convert to Agent** instead? Don't press it. Reload the page. If it still says that, message us. Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
+Do you see **Convert to Agent** instead? Don't press it. Reload the page. If it still says that, message us. Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else and there is no **Edit** button, message us. If there is one, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
 
 ### It says "Missing required field".
 The message names what is missing, like their brokerage. Press **Open edit page**, fill it in and press **Save changes**. Then press **Sponsor** again.

@@ -2,6 +2,8 @@
 # FACTS-RELLO-HELP-261222 HI.6 31 ("Manage the agents you sponsor": there is nothing in the app that ends a sponsorship, so the
 # title says what the screens do). Checked at Rello 7a14fc7d: realtor-prospects/RealtorProspectsContent.tsx (Active, Converted,
 # Dropped, search), lib/realtor-prospects/purpose-labels.ts:75-101, dashboard-words.ts whoseFilter and whose, homeowners.ts:236-250.
+# Prompt 496, read at Rello 490f7e90: the phone line in Good to know only (app/(dashboard)/team/TeamPageClient.tsx:104-121,
+# the tab; components/ui/PageHeader.tsx:69-75, a tab row that scrolls sideways). The rest was not re-read by 496.
 title: See the agents you sponsor and their clients
 type: how-to
 topic: agents
@@ -9,8 +11,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/team?tab=realtor-prospects, /leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2026-12-24"
+checkedAt: "490f7e90"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Converted**. To see your agents' clients, go to **Leads**, open **Home
   Insight** and press **Agents’ clients**.
@@ -49,6 +51,7 @@ Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Ag
 ## More about this
 
 :::callout{kind="good-to-know"}
+- On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
 - **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
 - To stop sponsoring an agent, message us. There's no button for it.
 :::

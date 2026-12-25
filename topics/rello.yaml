@@ -41,7 +41,7 @@ topics:
       - see-the-agents-you-sponsor-and-their-clients
   - key: account
     title: Your account and signing in
-    blurb: Sign in, your profile and your settings
+    blurb: Signing in to Rallyroo
     order: 5
     featured:
       - sign-in-with-an-email-link

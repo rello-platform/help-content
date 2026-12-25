@@ -14,6 +14,9 @@
 # earlier one, and since #269 when they lead to a home at another address: then the home at the address is used, if one is
 # found (Property Engine ae2de4bb parcel/found-number.ts:369-393, property-facts/county-value.ts:691-707). Harvest Home a3278b70 src/lib/pe-parcel-client.ts:622-673
 # skips a home without street, city, state or ZIP. Nothing here about correcting a number: not proven to replace the old one.
+# Prompt 496: the county is still left out (Property Engine 3c75dfec property-facts/county-value.ts:10), and a phone shows
+# Value, Equity and Rate on a card per person, not in columns (Rello 490f7e90
+# components/leads/home-insight/HomeownersView.tsx:332-334, :395-433). The rest was not re-read by 496.
 title: A homeowner's page shows no value, or a number is missing
 type: troubleshooting
 topic: homeowner-pages
@@ -22,7 +25,7 @@ roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
 lastChecked: "2026-12-24"
-checkedAt: "ae2de4bb"
+checkedAt: "490f7e90"
 quickAnswer: >-
   Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. We have county values for
   homes in Utah, Florida, many Texas counties and some Idaho counties. We find them by county and parcel number. In
@@ -56,7 +59,7 @@ A homeowner's page has no home value, or no {{term:equity}}, balance or rate. On
 ## Fix it
 
 :::step{title="Find out how many homeowners it affects" shot="rallyroo.leads.home-insight-numbers" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-Open **Leads** and choose the **Home Insight** tab. Look down the **Value**, **Equity** and **Rate** columns. If one person is missing a number, start at step 3.
+Open **Leads** and choose the **Home Insight** tab. Check each person's **Value**, **Equity** and **Rate**. If one person is missing a number, start at step 3.
 :::
 
 :::step{title="Check your NMLS number" shot="rallyroo.profile.business" goTo="/settings/my-profile/profile?tab=business" guide="tab:profile-business"}
@@ -71,7 +74,7 @@ Open the homeowner in **Leads**, then open the **Contact** tab. Read the city an
 :::step{title="Check the parcel number"}
 We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we start with them. They can come from an earlier upload. In Utah, Florida and Texas, if we don't have both, we can look for the full street address and ZIP. In Idaho, we need both. When we can't find one single home, we leave out the county value.
 
-We look when a list is uploaded, not later. If we don't have both for a home, upload the homeowner again to have us look again. In Box Elder County, we leave out the county value for now.
+We look when a list is uploaded, not later. If we don't have both for a home, upload the homeowner again to have us look again. In Box Elder County, we leave out the county value.
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}

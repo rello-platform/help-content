@@ -37,3 +37,30 @@ synonyms:
     - nmls
   invite:
     - send page invites
+  # Prompt 496, from 30 questions in a loan officer's words. Each term tags every guide holding the words under it.
+  picture:
+    - your photo
+  headshot:
+    - your photo
+  someone:
+    - homeowner
+  somebody:
+    - homeowner
+  house:
+    - home
+  worth:
+    - value
+  refi:
+    - refinanced
+  refied:
+    - refinanced
+  another lender:
+    - someone else
+  branding:
+    - logo
+  company branding:
+    - change the logo
+  available:
+    - booking hours
+  schedules:
+    - books

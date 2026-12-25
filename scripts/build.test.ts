@@ -255,6 +255,31 @@ describe("roles in the bundle (R-121): the app file's alsoReads is applied once,
   });
 });
 
+describe("an article's plans in the bundle: one key for each plan name", () => {
+  const plan = (key: string, name: string): string => `  ${key}:\n    name: ${name}\n    onSale: true\n`;
+  const appFile = `app: pathfinder-pro\nname: PathfinderPro\nhelpTitle: PathfinderPro Help\nplans:\n${plan("one-250", "One 500")}${plan("one-1000", "One 1,000")}${plan("two-250", "One 500")}${plan("two-1000", "One 1,000")}${plan("pro", "Pro")}`;
+  const built = (plans: string): HelpBundle => accepted(build({ appFile, articles: { "save-your-widget": article({ body: "Open the page and press Save.", plans }) } }));
+  const plansOf = (plans: string): string[] | undefined => built(plans).articles[0]?.plans;
+
+  it("keeps the first key in the app file for a name two plans share, and every name", () => {
+    assert.deepEqual(plansOf("[one-250, one-1000, two-250, two-1000, pro]"), ["one-250", "one-1000", "pro"]);
+  });
+
+  it("goes by the app file's order, not the article's", () => {
+    assert.deepEqual(plansOf("[two-250, pro, one-250]"), ["pro", "one-250"]);
+  });
+
+  it("leaves alone a list with no shared name, a second plan listed without the first, and [all]", () => {
+    assert.deepEqual(plansOf("[pro, one-250]"), ["pro", "one-250"]);
+    assert.deepEqual(plansOf("[two-250, pro]"), ["two-250", "pro"]);
+    assert.deepEqual(plansOf("[all]"), ["all"]);
+  });
+
+  it("still lists every plan of the app in the bundle's own plans", () => {
+    assert.deepEqual(built("[one-250, two-250]").plans.map((p) => p.key), ["one-250", "one-1000", "two-250", "two-1000", "pro"]);
+  });
+});
+
 describe("role names (HA-1138): the build refuses an app file whose roles aren't the ones its app has", () => {
   const head = (APP_FILES.rello ?? "").split("roles:\n")[0] ?? "";
   const rallyroo = (keys: string[], roles?: string) =>

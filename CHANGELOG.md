@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (prompt 497: one key for each plan name in an article)
+
+- The build writes one plan key for each plan name into an article, the first in the app file, so the page prints each name
+  once. The app's own list of plans is unchanged, and so is every article whose plans have different names. Nothing an app
+  imports changed. It comes out when rello-ui compares names.
+
 ## Unreleased (prompt 388: nine new Rallyroo views)
 
 - Nine new Rallyroo pictures, each under the step it shows, and the new realtor prospect form down to its Create button.

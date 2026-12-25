@@ -131,7 +131,7 @@
     },
     "rallyroo.booking-links.checklist": {
       "alt": "The list at the top of Booking Links that shows what the booking page still needs.",
-      "shotAt": "2026-12-23T00:17:56.961Z",
+      "shotAt": "2026-12-25T15:29:53.787Z",
       "markers": [
         {
           "kind": "box",
@@ -147,14 +147,14 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.booking-links.checklist.phone.6095f439.webp",
+        "file": "rallyroo.booking-links.checklist.phone.2110e538.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.booking-links.list": {
       "alt": "Booking Links, with Switch on beside a draft meeting type and Make default beside an active one.",
-      "shotAt": "2026-12-22T09:04:01.196Z",
+      "shotAt": "2026-12-25T15:29:45.552Z",
       "markers": [
         {
           "kind": "box",
@@ -172,12 +172,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.booking-links.list.desktop.cf4f455a.webp",
+        "file": "rallyroo.booking-links.list.desktop.cf219bab.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.booking-links.list.phone.88e33eff.webp",
+        "file": "rallyroo.booking-links.list.phone.b6015423.webp",
         "w": 1170,
         "h": 2532
       }
@@ -910,7 +910,7 @@
     },
     "rallyroo.realtor-prospect.new": {
       "alt": "The new realtor prospect form with a made-up agent's name, email, license number, license state and brokerage filled in, and the Create realtor prospect button at the end.",
-      "shotAt": "2026-12-24T17:31:35.932Z",
+      "shotAt": "2026-12-25T18:03:45.496Z",
       "markers": [
         {
           "kind": "box",
@@ -963,12 +963,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.realtor-prospect.new.desktop.6e13243d.webp",
+        "file": "rallyroo.realtor-prospect.new.desktop.e70f1b27.webp",
         "w": 2880,
         "h": 4230
       },
       "phone": {
-        "file": "rallyroo.realtor-prospect.new.phone.55d4cd1c.webp",
+        "file": "rallyroo.realtor-prospect.new.phone.362ad30d.webp",
         "w": 1170,
         "h": 6999
       }

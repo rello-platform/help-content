@@ -18,7 +18,15 @@ path: [Settings, My Profile, Connected Accounts]
 shots:
   - id: rallyroo.connected-accounts.calendars
   - id: rallyroo.connected-accounts.calendar-choices
-video: coming-soon
+video:
+  src: connect-your-calendar.mp4
+  captions: connect-your-calendar.vtt
+  poster: connect-your-calendar.webp
+  chapters:
+    - { id: open-connected-accounts, title: "Open Connected Accounts", startSeconds: 0 }
+    - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 18 }
+    - { id: press-check-connection, title: "Press Check connection", startSeconds: 43 }
+    - { id: choose-your-calendars, title: "Choose your calendars", startSeconds: 59 }
 related:
   - set-your-booking-hours
   - choose-how-homeowners-book-you

@@ -1,0 +1,105 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:04.880
+1. Press Upload borrowers
+
+2
+00:00:04.880 --> 00:00:12.530
+Open Leads in the menu and choose the Home Insight tab.
+
+3
+00:00:12.530 --> 00:00:16.270
+Press Upload borrowers.
+
+4
+00:00:16.270 --> 00:00:21.000
+The upload screen opens, called Upload Your Leads.
+
+5
+00:00:22.300 --> 00:00:25.820
+2. Check the kind of list
+
+6
+00:00:25.820 --> 00:00:28.900
+Past Client Book is already picked.
+
+7
+00:00:28.900 --> 00:00:31.940
+Leave it.
+
+8
+00:00:31.940 --> 00:00:37.000
+Default relationship for this batch should say Past Client.
+
+9
+00:00:38.300 --> 00:00:41.490
+3. Drop in your file
+
+10
+00:00:41.490 --> 00:00:49.000
+Drag your file onto Drop your CSV here, or click there to pick it.
+
+11
+00:00:50.300 --> 00:00:53.490
+4. Read the Execution Plan
+
+12
+00:00:53.490 --> 00:00:58.880
+The Execution Plan lists what will happen next, one row at a time.
+
+13
+00:00:58.880 --> 00:01:01.920
+Most rows start ticked.
+
+14
+00:01:01.920 --> 00:01:09.070
+If someone in your file has no phone number and no email, one row looks them up.
+
+15
+00:01:09.070 --> 00:01:14.900
+That can cost money, and the row shows the most it can cost.
+
+16
+00:01:14.900 --> 00:01:20.440
+If you don't want to pay, untick that row first.
+
+17
+00:01:20.440 --> 00:01:25.830
+Untick any other row you don't want, and leave at least one ticked.
+
+18
+00:01:25.830 --> 00:01:33.000
+If a box asks what should happen to some leads, press Cancel and leave that row ticked.
+
+19
+00:01:34.300 --> 00:01:37.340
+5. Start it
+
+20
+00:01:37.340 --> 00:01:39.940
+Press Execute.
+
+21
+00:01:39.940 --> 00:01:46.020
+The button also shows how many actions you left ticked.
+
+22
+00:01:46.020 --> 00:01:50.200
+You can close the window while it works.
+
+23
+00:01:50.200 --> 00:01:53.000
+It keeps going.
+
+24
+00:01:54.300 --> 00:01:58.660
+6. Go back to your homeowners
+
+25
+00:01:58.660 --> 00:02:03.870
+When it says Import complete, press Back to Rallyroo.
+
+26
+00:02:03.870 --> 00:02:08.000
+Your homeowners are on the Home Insight tab.

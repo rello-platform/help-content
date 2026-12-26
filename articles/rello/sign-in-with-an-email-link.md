@@ -18,7 +18,14 @@ shots:
   - id: rallyroo.login.email
   - id: rallyroo.login.check-email
   - id: rallyroo.login.verified
-video: coming-soon
+video:
+  src: sign-in-with-an-email-link.mp4
+  captions: sign-in-with-an-email-link.vtt
+  poster: sign-in-with-an-email-link.webp
+  chapters:
+    - { id: type-your-email, title: "Type your email", startSeconds: 0 }
+    - { id: open-the-email, title: "Open the email", startSeconds: 21 }
+    - { id: youre-in, title: "You're in", startSeconds: 34 }
 related:
   - add-your-nmls-and-company
 shortLink: sign-in

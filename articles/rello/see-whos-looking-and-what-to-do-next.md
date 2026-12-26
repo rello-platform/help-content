@@ -23,7 +23,15 @@ shots:
   - id: rallyroo.today.person
   - id: rallyroo.leads.home-insight-status
   - id: rallyroo.leads.page-activity
-video: coming-soon
+video:
+  src: see-whos-looking-and-what-to-do-next.mp4
+  captions: see-whos-looking-and-what-to-do-next.vtt
+  poster: see-whos-looking-and-what-to-do-next.webp
+  chapters:
+    - { id: start-with-today, title: "Start with Today", startSeconds: 0 }
+    - { id: open-the-person, title: "Open the person", startSeconds: 25 }
+    - { id: see-everyones-pages, title: "See everyone's pages", startSeconds: 43 }
+    - { id: see-what-they-did, title: "See what they did", startSeconds: 63 }
 related:
   - see-what-happens-when-a-homeowner-books-you
   - send-your-homeowners-their-pages

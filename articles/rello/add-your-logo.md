@@ -22,7 +22,14 @@ shots:
   - id: rallyroo.brand.tab
   - id: rallyroo.brand.logo-empty
   - id: rallyroo.brand.logo
-video: coming-soon
+video:
+  src: add-your-logo.mp4
+  captions: add-your-logo.vtt
+  poster: add-your-logo.webp
+  chapters:
+    - { id: open-brand-white-label, title: "Open Brand & White-Label", startSeconds: 0 }
+    - { id: choose-your-logo, title: "Choose your logo", startSeconds: 20 }
+    - { id: press-save-changes, title: "Press Save changes", startSeconds: 38 }
 related:
   - add-your-photo
   - add-your-nmls-and-company

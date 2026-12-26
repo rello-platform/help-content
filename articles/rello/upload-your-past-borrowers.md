@@ -43,7 +43,17 @@ shots:
   - id: rallyroo.upload.plan-rows
   - id: rallyroo.upload.plan
   - id: rallyroo.upload.complete
-video: coming-soon
+video:
+  src: upload-your-past-borrowers.mp4
+  captions: upload-your-past-borrowers.vtt
+  poster: upload-your-past-borrowers.webp
+  chapters:
+    - { id: press-upload-borrowers, title: "Press Upload borrowers", startSeconds: 0 }
+    - { id: check-the-kind-of-list, title: "Check the kind of list", startSeconds: 21 }
+    - { id: drop-in-your-file, title: "Drop in your file", startSeconds: 37 }
+    - { id: read-the-execution-plan, title: "Read the Execution Plan", startSeconds: 49 }
+    - { id: start-it, title: "Start it", startSeconds: 93 }
+    - { id: go-back-to-your-homeowners, title: "Go back to your homeowners", startSeconds: 113 }
 related:
   - send-your-homeowners-their-pages
   - a-homeowners-page-shows-no-value-or-a-number-is-missing

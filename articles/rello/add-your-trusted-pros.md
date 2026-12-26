@@ -24,7 +24,15 @@ shots:
   - id: rallyroo.apps.trusted-pros
   - id: rallyroo.trusted-pros.list
   - id: rallyroo.trusted-pros.add
-video: coming-soon
+video:
+  src: add-your-trusted-pros.mp4
+  captions: add-your-trusted-pros.vtt
+  poster: add-your-trusted-pros.webp
+  chapters:
+    - { id: open-service-providers, title: "Open Service Providers", startSeconds: 0 }
+    - { id: press-add-provider, title: "Press Add provider", startSeconds: 19 }
+    - { id: fill-in-their-details, title: "Fill in their details", startSeconds: 30 }
+    - { id: save-them, title: "Save them", startSeconds: 64 }
 related:
   - what-your-homeowner-sees-and-the-monthly-email
   - get-started-with-home-insight

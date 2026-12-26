@@ -20,7 +20,16 @@ path: [Settings, My Profile, Business]
 shots:
   - id: rallyroo.profile.business-tab
   - id: rallyroo.profile.business
-video: coming-soon
+video:
+  src: add-your-nmls-and-company.mp4
+  captions: add-your-nmls-and-company.vtt
+  poster: add-your-nmls-and-company.webp
+  chapters:
+    - { id: open-the-business-tab, title: "Open the Business tab", startSeconds: 0 }
+    - { id: make-sure-your-license-is-ticked, title: "Make sure your license is ticked", startSeconds: 15 }
+    - { id: fill-in-your-company-and-numbers, title: "Fill in your company and numbers", startSeconds: 38 }
+    - { id: add-the-states-you-lend-in, title: "Add the states you lend in", startSeconds: 60 }
+    - { id: press-save, title: "Press Save", startSeconds: 77 }
 related:
   - sign-in-with-an-email-link
 shortLink: add-nmls

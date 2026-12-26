@@ -17,7 +17,14 @@ path: [Settings, My Profile, Profile]
 shots:
   - id: rallyroo.profile.photo
   - id: rallyroo.profile.photo-crop
-video: coming-soon
+video:
+  src: add-your-photo.mp4
+  captions: add-your-photo.vtt
+  poster: add-your-photo.webp
+  chapters:
+    - { id: open-your-profile, title: "Open your profile", startSeconds: 0 }
+    - { id: choose-your-photo, title: "Choose your photo", startSeconds: 17 }
+    - { id: crop-it-and-save, title: "Crop it and save", startSeconds: 28 }
 related:
   - add-your-logo
   - add-your-nmls-and-company

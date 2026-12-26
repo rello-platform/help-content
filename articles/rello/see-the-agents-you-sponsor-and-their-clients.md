@@ -23,7 +23,14 @@ shots:
   - id: rallyroo.team.realtor-prospects-converted
   - id: rallyroo.team.realtor-prospects-search
   - id: rallyroo.leads.agents-clients
-video: coming-soon
+video:
+  src: see-the-agents-you-sponsor-and-their-clients.mp4
+  captions: see-the-agents-you-sponsor-and-their-clients.vtt
+  poster: see-the-agents-you-sponsor-and-their-clients.webp
+  chapters:
+    - { id: see-your-agents, title: "See your agents", startSeconds: 0 }
+    - { id: find-one-agent, title: "Find one agent", startSeconds: 17 }
+    - { id: see-their-clients, title: "See their clients", startSeconds: 33 }
 related:
   - sponsor-an-agent
 shortLink: your-agents

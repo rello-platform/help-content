@@ -17,7 +17,14 @@ path: [Settings, My Profile, Profile]
 shots:
   - id: rallyroo.profile.phone-check
   - id: rallyroo.profile.phone-code
-video: coming-soon
+video:
+  src: get-texts-when-a-homeowner-books.mp4
+  captions: get-texts-when-a-homeowner-books.vtt
+  poster: get-texts-when-a-homeowner-books.webp
+  chapters:
+    - { id: save-your-mobile-number, title: "Save your mobile number", startSeconds: 0 }
+    - { id: press-send-code, title: "Press Send code", startSeconds: 30 }
+    - { id: type-the-code, title: "Type the code", startSeconds: 45 }
 related:
   - see-what-happens-when-a-homeowner-books-you
   - choose-how-homeowners-book-you

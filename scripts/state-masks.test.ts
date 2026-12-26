@@ -103,7 +103,9 @@ test("check:content reads every list and refuses a made-up shot whose mask names
   const run = () => spawnSync(process.execPath, ["--import", "tsx", "scripts/check-content.ts", "--app", "rello"], { cwd: root, encoding: "utf8" });
   const clean = run();
   assert.equal(clean.status, 0, clean.stderr);
-  assert.match(clean.stdout, /MASKS rello: [1-9]\d* in 2 lists, 0 name a state/);
+  const lists = readdirSync(join(repo, "shots")).filter((f) => /^rello\.(.+\.)?(shots|videos)\.ts$/.test(f)).length;
+  assert.ok(lists >= 2, "the pictures' lists are gone");
+  assert.match(clean.stdout, new RegExp(`MASKS rello: [1-9]\\d* in ${lists} lists, 0 name a state`));
   writeFileSync(join(root, "shots/rello.made-up.shots.ts"), `export default { shots: [{ id: "rallyroo.made.up", mask: [".rate:not([hidden])"] }] };\n`);
   const refused = run();
   assert.equal(refused.status, 1, refused.stdout);

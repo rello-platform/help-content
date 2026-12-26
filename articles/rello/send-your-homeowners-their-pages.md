@@ -12,6 +12,7 @@
 # in the owner's list (homeowner-activity.ts:89-95); no code retires a homeowner page at this version.
 # Prompt 491, amended (KA 33): help tells nobody to send to a person marked do not contact; that message has its own entry.
 # AUDIT 69: keep "send it only if they ask you for it" in the foreclosure entry, and "look for a message under their row".
+# Prompt 491: steps 2 to 4 show rallyroo.leads.invites, taken on Rello's help demo at 76763c6f.
 title: Send your homeowners their pages
 type: how-to
 topic: homeowner-pages
@@ -27,6 +28,7 @@ quickAnswer: >-
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.home-insight
+  - id: rallyroo.leads.invites
 video: coming-soon
 related:
   - what-your-homeowner-sees-and-the-monthly-email
@@ -46,15 +48,15 @@ shortLink: send-pages
 Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send page invites**. The **Invites** list opens.
 :::
 
-:::step{title="Find the homeowner" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Find the homeowner" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. Press **Show more** to see more rows. **Page** shows if they've signed in.
 :::
 
-:::step{title="Press Send" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Press Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. If it can't be sent, look for a message under their row. When **Page** says "Signed in", they've opened their page.
 :::
 
-:::step{title="Check back in a few days" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Check back in a few days" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 When **Page** says **Signed in**, they've opened their page. If it says **Not yet** and you see **Resend**, press it to send a new link.
 :::
 

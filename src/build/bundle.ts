@@ -217,6 +217,12 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
   names.supportEmail = emit(HELP_SUPPORT.supportEmail, brandFile, "HELP_SUPPORT.supportEmail", false);
   for (const key of Object.keys(planNames)) planNames[key] = emit(planNames[key] ?? "", appFile, `plans.${key}.name`);
   const plans = Object.entries(library.app.plans).map(([key, p]) => ({ key, name: planNames[key] ?? p.name, onSale: p.onSale }));
+  // One key for each plan name, the first in the app file: rello-ui prints a name per key. Comes out when rello-ui compares names.
+  const oneKeyPerName = (keys: string[]): string[] =>
+    keys.filter((key) => {
+      const plan = plans.find((p) => p.key === key);
+      return !plan || plans.find((p) => p.name === plan.name && keys.includes(p.key)) === plan;
+    });
 
   // The glossary before the articles: {{term:…}} looks a term up by its emitted name.
   const glossaryFile = `glossary/${app}.yaml`;
@@ -322,7 +328,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
       title: titles.get(la.slug) ?? fm.title,
       type: fm.type,
       topic: fm.topic,
-      plans: fm.plans,
+      plans: oneKeyPerName(fm.plans),
       ...(fm.roles && fm.roles.length > 0 ? { roles: readersOf(library.app.roles ?? [], fm.roles) } : {}),
       routes: fm.routes,
       audience: fm.audience,

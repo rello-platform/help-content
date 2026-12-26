@@ -8,6 +8,7 @@
 # (lib/home-insight/homeowner-activity.ts:89-95, :204-286). KA 340's "don't say an unsubscribed person gets nothing" no
 # longer holds for page invites; it still holds for anything else.
 # Prompt 356: the expired message read again at The Home Scout ba00ef20, home/auth/page.tsx:41-46. The link in the monthly home update lasts 35 days; no guide covers it yet.
+# Prompt 491: "Send a new link" shows rallyroo.leads.invites, taken on Rello's help demo at 76763c6f.
 title: A homeowner can't get into their page
 type: troubleshooting
 topic: homeowner-pages
@@ -24,6 +25,7 @@ path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.homeowner-page.sign-in
   - id: rallyroo.lead.contact-address
+  - id: rallyroo.leads.invites
 related:
   - send-your-homeowners-their-pages
   - what-your-homeowner-sees-and-the-monthly-email
@@ -49,7 +51,7 @@ A homeowner tells you their link doesn't work, or they can't sign in. The page m
 Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, press **Add**, type the right one and press **Add** again. Then press the star beside it. We send the link to the address whose star is filled in.
 :::
 
-:::step{title="Send a new link" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+:::step{title="Send a new link" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
 On the **Home Insight** tab, press **Send page invites**. Type their name in **Search by name…** and press **Send** or **Resend** on their row. If you see a message under their row, see [[send-your-homeowners-their-pages]] for what to do.
 :::
 

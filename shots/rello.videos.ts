@@ -49,6 +49,8 @@ const PRICE_BOX = "p:has-text('Free intelligence')";
 /** Every line that ends in the day and time of a call. Celeste's has neither, so theirs is the one the viewer reads. */
 const CALL_TIME = "p:has-text('Booked a call on their page')";
 const CELESTE = "role=link[name='Open lead Celeste Okonjo']";
+/** The line with the year at the foot of every signed-in page. The footer's code reads the year from the clock. */
+const FOOTER_YEAR = "p:has-text('Rallyroo. All rights reserved.')";
 /** On a homeowner's record: the day they were added, when each thing happened, and the day of their invite or last visit. */
 const RECORD_DATES = ["p:has-text('Lead since')", "p.truncate + p", "text=/^(Last visit|Sent) /"];
 
@@ -147,7 +149,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/today",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -160,7 +162,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: "/settings/my-profile/profile?tab=business",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -178,7 +180,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: "/settings/my-profile/profile?tab=business",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -194,7 +196,7 @@ export default {
           step: 4,
           persona: "newcomer",
           path: "/settings/my-profile/profile?tab=business",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -209,7 +211,7 @@ export default {
           step: 5,
           persona: "newcomer",
           path: "/settings/my-profile/profile?tab=business",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -230,7 +232,7 @@ export default {
           step: 1,
           persona: "owner",
           path: "/today",
-          mask: [CALL_TIME, PROSPECT_ADDED],
+          mask: [CALL_TIME, PROSPECT_ADDED, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -245,7 +247,7 @@ export default {
           step: 2,
           persona: "owner",
           path: "/team?tab=realtor-prospects",
-          mask: [PROSPECT_ADDED, AGENT_WHEN],
+          mask: [PROSPECT_ADDED, AGENT_WHEN, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -261,7 +263,7 @@ export default {
           step: 3,
           persona: "owner",
           path: "/leads?tab=home-insight",
-          mask: [AGENT_WHEN, LAST_OPENED],
+          mask: [AGENT_WHEN, LAST_OPENED, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -283,7 +285,7 @@ export default {
           step: 1,
           persona: "owner",
           path: "/leads?tab=home-insight",
-          mask: [LAST_OPENED, CALL_TIME],
+          mask: [LAST_OPENED, CALL_TIME, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -301,7 +303,7 @@ export default {
           step: 2,
           persona: "owner",
           path: "/today",
-          mask: [CALL_TIME, ...RECORD_DATES],
+          mask: [CALL_TIME, ...RECORD_DATES, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -318,7 +320,7 @@ export default {
           step: 3,
           persona: "owner",
           path: "/leads?tab=home-insight",
-          mask: [...RECORD_DATES, LAST_OPENED],
+          mask: [...RECORD_DATES, LAST_OPENED, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -334,7 +336,7 @@ export default {
           step: 4,
           persona: "owner",
           path: "/leads?tab=home-insight",
-          mask: [LAST_OPENED, ACTIVITY_WHEN],
+          mask: [LAST_OPENED, ACTIVITY_WHEN, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -353,7 +355,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/calendar?tab=settings",
-          mask: WEEK_TIMES,
+          mask: [...WEEK_TIMES, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -370,7 +372,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: "/settings/communication/availability",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -390,7 +392,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: "/settings/communication/availability",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -417,7 +419,7 @@ export default {
           step: 4,
           persona: "newcomer",
           path: "/settings/communication/availability",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -439,7 +441,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/calendar?tab=settings",
-          mask: WEEK_TIMES,
+          mask: [...WEEK_TIMES, FOOTER_YEAR],
           hide: [LINK_TABS],
           writes: "local",
           actions: [
@@ -462,7 +464,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: "/settings/communication/booking-links",
-          mask: [],
+          mask: [FOOTER_YEAR],
           hide: [LINK_TABS],
           writes: "local",
           continues: true,
@@ -480,7 +482,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: "/settings/communication/booking-links",
-          mask: [],
+          mask: [FOOTER_YEAR],
           hide: [LINK_TABS],
           writes: "local",
           continues: true,
@@ -499,7 +501,7 @@ export default {
           step: 4,
           persona: "newcomer",
           path: "/settings/communication/booking-links",
-          mask: [],
+          mask: [FOOTER_YEAR],
           hide: [LINK_TABS],
           writes: "local",
           continues: true,
@@ -520,7 +522,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/today",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -534,7 +536,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: PROFILE,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -550,7 +552,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: PROFILE,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -591,7 +593,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/today",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -607,7 +609,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: BRAND,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -623,7 +625,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: BRAND,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -657,7 +659,7 @@ export default {
           step: 1,
           persona: "newcomer",
           path: "/today",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -675,7 +677,7 @@ export default {
           step: 2,
           persona: "newcomer",
           path: PROFILE,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -700,7 +702,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: PROFILE,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -762,7 +764,7 @@ export default {
           step: 3,
           persona: "newcomer",
           path: "/login/verify?token=made-up",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           answers: [
             // auth/verify/route.ts:52, with the account as magic-link.ts:239-261 gives it.
@@ -807,7 +809,7 @@ export default {
           step: 1,
           persona: "partway",
           path: "/today",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -824,7 +826,7 @@ export default {
           step: 2,
           persona: "partway",
           path: ACCOUNTS,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -839,7 +841,7 @@ export default {
           step: 3,
           persona: "partway",
           path: ACCOUNTS,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [{ method: "POST", path: "/api/connected-accounts/helpdemo_calendar_part/health", times: 1, body: CALENDAR_HEALTH }],
@@ -856,7 +858,7 @@ export default {
           step: 4,
           persona: "partway",
           path: ACCOUNTS,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -891,7 +893,7 @@ export default {
           persona: "owner",
           demo: "the-oven",
           path: "/today",
-          mask: [CALL_TIME],
+          mask: [CALL_TIME, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -909,7 +911,7 @@ export default {
           persona: "owner",
           demo: "the-oven",
           path: "/apps/the-oven/service-providers",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -924,7 +926,7 @@ export default {
           persona: "owner",
           demo: "the-oven",
           path: "/apps/the-oven/service-providers",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -942,7 +944,7 @@ export default {
           persona: "owner",
           demo: "the-oven",
           path: "/apps/the-oven/service-providers",
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -966,7 +968,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: "/today",
-          mask: [CALL_TIME, LAST_OPENED, PRICE_BOX],
+          mask: [CALL_TIME, LAST_OPENED, PRICE_BOX, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -984,7 +986,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [PRICE_BOX],
+          mask: [PRICE_BOX, FOOTER_YEAR],
           writes: "local",
           actions: [
             { hold: 0.4, say: true },
@@ -998,7 +1000,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [PRICE_BOX],
+          mask: [PRICE_BOX, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -1013,7 +1015,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -1033,7 +1035,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [],
+          mask: [FOOTER_YEAR],
           writes: "local",
           continues: true,
           answers: [
@@ -1061,7 +1063,7 @@ export default {
           persona: "owner",
           demo: "harvest-home",
           path: UPLOAD,
-          mask: [LAST_OPENED],
+          mask: [LAST_OPENED, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [
@@ -1085,7 +1087,7 @@ export default {
           persona: "owner",
           demo: "rello",
           path: "/calendar?tab=settings",
-          mask: WEEK_TIMES,
+          mask: [...WEEK_TIMES, FOOTER_YEAR],
           hide: [LINK_TABS],
           writes: "local",
           actions: [
@@ -1127,7 +1129,7 @@ export default {
           persona: "owner",
           demo: "rello",
           path: "/leads?tab=home-insight",
-          mask: [LAST_OPENED],
+          mask: [LAST_OPENED, FOOTER_YEAR],
           writes: "local",
           actions: [
             { waitFor: PRIYA_STATUS },
@@ -1142,7 +1144,7 @@ export default {
           persona: "owner",
           demo: "rello",
           path: "/leads?tab=home-insight",
-          mask: [LAST_OPENED, ACTIVITY_WHEN, ...RECORD_DATES],
+          mask: [LAST_OPENED, ACTIVITY_WHEN, ...RECORD_DATES, FOOTER_YEAR],
           writes: "local",
           continues: true,
           actions: [

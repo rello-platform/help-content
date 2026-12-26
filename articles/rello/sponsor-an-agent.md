@@ -32,6 +32,12 @@
 # [id]/convert/route.ts:83-86, :165) and which button and label the record shows (realtor-prospects/[id]/page.tsx:105-126), with
 # when Edit shows (:115-118).
 # The rest was not re-read by 517.
+# Prompt 523, read at Rello #3532's head 84f871ef: the "Email already in use" window (api/v1/realtor-prospects/[id]/
+# convert/route.ts:258-282, :334-335, :475-500; [id]/ConvertButton.tsx:164-166, :242, :306-323), Edit and Save changes
+# ([id]/page.tsx:115-118, :321-343; [id]/edit/RealtorProspectEditForm.tsx:48, :374), and the already sponsored by another
+# lender line (convert/route.ts:245-256, :279; lib/realtor-prospects/purpose-labels.ts:78; [id]/ConvertButton.tsx:239).
+# The other troubleshooting entries were read against the same head and left as they are. MERGE ONLY AFTER Rello #3532 IS
+# LIVE.
 title: Sponsor an agent
 type: how-to
 topic: agents
@@ -40,7 +46,7 @@ roles: [lo-owner]
 routes: [/team?tab=realtor-prospects]
 audience: everyone
 lastChecked: "2026-12-25"
-checkedAt: "9b8e5c46"
+checkedAt: "84f871ef"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, brokerage, license
   number and license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
@@ -99,7 +105,7 @@ Do you see **Convert to Agent** instead? Don't press it. Reload the page. If it 
 The message names what is missing, like their brokerage. Press **Open edit page**, fill it in and press **Save changes**. Then press **Sponsor** again.
 
 ### It says "Email already in use".
-Another agent in your account already uses that email. Press **Close**, then **Edit**. Type a different email for this agent and press **Save changes**. Then press **Sponsor** again.
+Someone in your account already uses that email. If it's the right email for this agent, they may already be in your account: press **Close** and message us. If it isn't, press **Close**, then **Edit**. Type this agent's own email and press **Save changes**. Then press **Sponsor** again.
 
 ### It says "Sponsorship failed".
 Read the line under it.
@@ -112,7 +118,7 @@ Read the line under it.
 Read the line under it. If it says another lender sponsors them, see "This agent is already sponsored by another lender." below. If it doesn't, you sponsor them already. There's nothing more to do.
 
 ### It says "This agent is already sponsored by another lender."
-If you pressed **Sponsor** a moment ago, search for their email under **Converted** first. If they're there, you sponsor them already. If they aren't, their email already has a sign-in with us. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
+Their email already has a sign-in with us, outside your account. Another lender may sponsor them, or they may have their own account. You can't sponsor them with that email.
 
 ### It says "Already a working Agent".
 This record has already been used to add them as an agent, so you can't sponsor them from it. If you want to sponsor them, or you're not sure who sponsors them now, message us.

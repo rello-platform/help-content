@@ -24,8 +24,12 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+# Prompt 549, read at Rello 830d80452 (#3560), Harvest Home dc5902c, Property Engine 6347954: only step 3's Property Address
+# sentences and step 4's second paragraph. HomeownerPageCard.tsx, HomeAddressPart.tsx:26, :125; home-address/route.ts:52-72
+# (offered only with a page made and no home); Property Engine parcel/upsert.ts:934 (the lookup runs at every save of a home).
+# The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Check your NMLS number first. Without it, the page shows no value, equity or loan numbers. We have county values for
   homes in Utah, Florida, many Texas counties and some Idaho counties. We find them by county and parcel number. In
@@ -68,13 +72,13 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 
 :::step{title="Check where the home is" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
-Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, check that your file has the street, city, state and ZIP. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. A home anywhere else has no county value. There is nothing for you to fix.
+Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, we may have no home for them. If their lead page says "Add their home address so their page can show a value.", press **Add address**. If not, check that your file has the street, city, state and ZIP. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. A home anywhere else has no county value. There is nothing for you to fix.
 :::
 
 :::step{title="Check the parcel number"}
 We match each home to one county record. County and parcel number are the surest way. The parcel number is the county's own number for the home. When we have both, we start with them. They can come from an earlier upload. In Utah, Florida and Texas, if we don't have both, we can look for the full street address and ZIP. In Idaho, we need both. When we can't find one single home, we leave out the county value.
 
-We look when a list is uploaded, not later. If we don't have both for a home, upload the homeowner again to have us look again. In Box Elder County, we leave out the county value.
+We look when a home is saved, by upload or by hand, not later. If their home is there and we don't have both, upload the homeowner again to have us look again. You can't change a home that's already there from their lead page. In Box Elder County, we leave out the county value.
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}

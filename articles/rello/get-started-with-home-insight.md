@@ -38,8 +38,9 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+# Prompt 549, read at Rello 830d80452: only the tip about adding one borrower without a file (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page. They aren't told until
@@ -145,6 +146,7 @@ In the menu, press **Apps**. Open **The Oven**, then open **Service Providers**.
 :::
 
 :::callout{kind="tip"}
+- To add one borrower without a file, press **Add one person** on the **Home Insight** tab. See [[add-one-homeowner-by-hand]].
 - Once your borrowers are in, look at a page yourself. Open a homeowner in **Leads** who has an email, and press **Preview Hub**. See [[what-your-homeowner-sees-and-the-monthly-email]].
 :::
 

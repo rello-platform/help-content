@@ -33,8 +33,9 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+# Prompt 549, read at Rello 830d80452: only the line about one new borrower under Good to know (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
   people. Each homeowner gets their own page.
@@ -107,6 +108,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 - Give each person an email or a phone number, so we can tell who is already in your list.
 - Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 - Leave home values out of your file. We use county records for them.
+- Do you have only one new borrower? You don't need a file. See [[add-one-homeowner-by-hand]].
 :::
 
 :::callout{kind="troubleshooting"}

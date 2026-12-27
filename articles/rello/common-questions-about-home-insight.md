@@ -17,8 +17,9 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "ae2de4bb"
+# Prompt 549, read at Rello 830d80452: only the question "Can I add one person without a file?" (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Home Insight gives each of your past borrowers a page about their home, with your name on it. You upload your list,
   send the pages, and see who's looking. Here are short answers to what people ask most.
@@ -36,6 +37,10 @@ Save your NMLS number. Until it's in, your homeowner pages show no value, equity
 ## Do my homeowners hear about their page when I upload them?
 
 No. You send each one when you're ready. See [[send-your-homeowners-their-pages]].
+
+## Can I add one person without a file?
+
+Yes. On the **Home Insight** tab, press **Add one person**. See [[add-one-homeowner-by-hand]].
 
 ## What does a homeowner see?
 

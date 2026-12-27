@@ -1,6 +1,6 @@
 /**
  * R-111, R-112: Rallyroo's help videos, for `npm run record -- --app rello --article <slug>` (the recorder is
- * scripts/record-core.ts). Thirteen of the sixteen Home Insight ones (prompts 466, 483, 487, 490): none needs a change in a demo.
+ * scripts/record-core.ts). Fifteen of the sixteen Home Insight ones (prompts 466, 483, 487, 490, 536): none needs a change in a demo.
  *
  * They are filmed from the same local demo as the pictures (shots/rello.shots.ts says how it runs). One person per video:
  * - A-new is Rowan Pell, on their first day: nothing done yet but a photo. Rebuild the demo's database before each take
@@ -18,6 +18,9 @@
  *
  * Videos 11 to 13 are from two demos: The Oven's and Harvest Home's inside Rallyroo, and The Home Scout's at its own address. The three are
  * Maren's; the homeowner in the last one is Priya Lindqvist, the same made-up person in both demos.
+ *
+ * Videos 14 and 15 (the lines beside them are Rello's, at 13c2e92a4): sponsor-an-agent is Rowan's, on a new seed.
+ * send-your-homeowners-their-pages is Maren's; its one Send is answered here.
  *
  * `writes: "local"` lets typed words and saves reach the demo on this Mac, and nothing else.
  *
@@ -137,7 +140,19 @@ const HUB_TALK = "button[aria-expanded]:has-text('Want to talk something through
 
 const TEN_MINUTES = "h4:text-is('10-Minute Call')";
 /** Off the picture (R-156): the tabs between the list at the top and the meeting types. No step is about them. */
-const LINK_TABS = "[aria-label='Booking-link scope']";
+const LINK_TABS = "[aria-label='Which booking links to show']";
+
+/** The made-up agent of the pictures, whom Rowan adds and sponsors. */
+const HARRIET = `${PROSPECTS} >> a[aria-label='View Harriet Bloomfield']`;
+/** The line above an agent's record after Sponsor (ConvertedNotice.tsx:109). */
+const NOW_SPONSORED = "[role='status']:has-text('Harriet Bloomfield is now sponsored. We sent them')";
+
+/** Invites: the day an invite went, on each row, as in the picture of this screen. */
+const INVITED_WHEN = "[data-testid='hi-invite-row'] > span:nth-child(2)[style*='foreground']";
+/** A person's row in Invites, found by their button, which says Send or Resend before the name. */
+const inviteRow = (name: string) => `[data-testid='hi-invite-row']:has(button[aria-label$=': ${name}'])`;
+/** What Page says on that row. */
+const invitePage = (name: string) => `${inviteRow(name)} > span:nth-child(3) > span`;
 
 export default {
   app: "rello",
@@ -1155,6 +1170,174 @@ export default {
             { click: `${PRIYA_BOOKED} >> a` },
             { waitFor: "text=Lead Story" },
             { point: "a[href^='tel:']:has-text('555-0110') >> nth=0", say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // Rowan's list is empty at the start. The agent they add is the pictures' made-up one. The record's address is new in every take, so
+      // each step goes on from the page before it.
+      article: "sponsor-an-agent",
+      scenes: [
+        {
+          step: 1,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:team']", say: true },
+            { click: "[data-guide='tab:team-realtor-prospects']" },
+            // RealtorProspectsContent.tsx:178
+            { waitFor: "button[aria-label='Add Realtor Prospect']" },
+            { click: "button[aria-label='Add Realtor Prospect']", say: true },
+            { waitFor: "#firstName" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "newcomer",
+          path: "/realtor-prospects/new",
+          mask: [AGENT_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // no mark: the form's fields, by their ids (NewRealtorProspectForm.tsx:395-535)
+            { type: "Harriet", into: "#firstName", say: true },
+            { type: "Bloomfield", into: "#lastName" },
+            { type: "harriet@copperfinch.example", into: "#email" },
+            { type: "0000108-SA00", into: "#licenseNumber", say: true },
+            // The state is the browser's own list, which takes the letters as they are typed.
+            { type: "UT", into: "#licenseState" },
+            { type: "Copper Finch Realty", into: "#brokerage" },
+            { point: "main form button[type='submit']", say: true },
+            { click: "main form button[type='submit']", say: true },
+            { waitFor: "role=heading[name='Harriet Bloomfield']" },
+            { point: "role=heading[name='Harriet Bloomfield']", say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "newcomer",
+          path: "/team?tab=realtor-prospects",
+          mask: [PROSPECT_ADDED, AGENT_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            // ConvertButton.tsx:191
+            { click: "button[aria-label='Sponsor Harriet Bloomfield']", say: true },
+            { waitFor: NOW_SPONSORED },
+            { point: NOW_SPONSORED, say: true, poster: true },
+            { click: "[data-guide='nav:team']", say: true },
+            { click: "[data-guide='tab:team-realtor-prospects']" },
+            { click: `${PROSPECTS} >> role=tab[name='Converted']` },
+            { waitFor: HARRIET },
+            { type: "Harriet", into: `${PROSPECTS} input[placeholder='Search by name or email']`, say: true },
+            { waitFor: HARRIET },
+            { point: HARRIET },
+          ],
+        },
+        {
+          // The email itself isn't shown (R-131): the pointer rests on the address it goes to, on their record.
+          step: 4,
+          persona: "newcomer",
+          path: "/team?tab=realtor-prospects",
+          mask: [PROSPECT_ADDED, AGENT_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: HARRIET },
+            { waitFor: "role=heading[name='Harriet Bloomfield']" },
+            { point: "main header >> text=harriet@copperfinch.example", say: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+      ],
+    },
+    {
+      // Maren's homeowners. One search finds five people: one not invited, some invited, one signed in. It stays as it is after Send:
+      // a new search reads the list again, and the answer below was never saved.
+      article: "send-your-homeowners-their-pages",
+      scenes: [
+        {
+          step: 1,
+          persona: "owner",
+          path: "/today",
+          mask: [CALL_TIME, LAST_OPENED, INVITED_WHEN, FOOTER_YEAR],
+          writes: "local",
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:leads']", say: true },
+            { click: "[data-guide='tab:leads-home-insight']" },
+            { waitFor: "[data-testid='hi-homeowners-table']" },
+            { click: "[data-testid='hi-send-invites']", say: true },
+            { waitFor: "[data-testid='hi-invite-row'] >> nth=0" },
+            { point: "[data-guide='tab:leads-home-insight-invites']", say: true },
+          ],
+        },
+        {
+          step: 2,
+          persona: "owner",
+          path: "/leads?tab=home-insight",
+          mask: [INVITED_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: "[data-testid='hi-invite-row'] >> nth=0", say: true },
+            { type: "lin", into: "[data-testid='hi-invites-search']", say: true },
+            { waitFor: "text=5 homeowners match. 1 not invited yet." },
+            { point: `${inviteRow("Ottoline Greer")} a`, say: true },
+            // Show more is there above 50 rows only (InvitesView.tsx), so the pointer rests under the names.
+            { point: "text=5 homeowners match. 1 not invited yet.", say: true },
+            { point: invitePage("Priya Lindqvist"), say: true, poster: true },
+          ],
+        },
+        {
+          // Sent to nobody: the demo has no Home Scout to make the link, so the answer is made up.
+          step: 3,
+          persona: "owner",
+          path: "/leads?tab=home-insight",
+          mask: [INVITED_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          answers: [
+            // SendHubLinkResponse, leads/[id]/send-hub-link/route.ts, filled in as issue-magic-link.ts returns it for a first invite.
+            {
+              method: "POST",
+              path: "/api/leads/helpdemo_a_29/send-hub-link",
+              times: 1,
+              body: { success: true, data: { ok: true, magicLinkSent: true, alreadyInvited: false, invitedAt: "2026-12-22T17:00:00.000Z" } },
+            },
+          ],
+          shown: `${inviteRow("Ottoline Greer")} >> button:text-is('Sent')`,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "button[aria-label='Send: Ottoline Greer']", say: true },
+            { waitFor: `${inviteRow("Ottoline Greer")} >> button:text-is('Sent')` },
+            { point: `${inviteRow("Ottoline Greer")} >> button:text-is('Sent')`, say: true },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { point: invitePage("Priya Lindqvist"), say: true },
+          ],
+        },
+        {
+          // Resend isn't pressed: this is a few days later, and the pointer shows where it is.
+          step: 4,
+          persona: "owner",
+          path: "/leads?tab=home-insight",
+          mask: [INVITED_WHEN, FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { point: invitePage("Priya Lindqvist"), say: true },
+            { point: invitePage("Rosalind Achterberg"), say: true },
+            { point: "button[aria-label='Resend: Rosalind Achterberg']" },
           ],
         },
       ],

@@ -13,6 +13,11 @@
 # Prompt 491, amended (KA 33): help tells nobody to send to a person marked do not contact; that message has its own entry.
 # AUDIT 69: keep "send it only if they ask you for it" in the foreclosure entry, and "look for a message under their row".
 # Prompt 491: steps 2 to 4 show rallyroo.leads.invites, taken on Rello's help demo at 76763c6f.
+# Prompt 547, read at Rello 8aa01933: only the "Show more" sentence (components/leads/home-insight/InvitesView.tsx:233-235;
+# lib/home-insight/homeowner-activity.ts, 50 a page; dashboard-words.ts:263), the do-not-contact entry
+# (lib/hub/issue-magic-link.ts:285) and the four new entries at the end (app/api/leads/[id]/send-hub-link, resend-hub-link
+# and preview-hub-link route.ts; components/lead-profile/HubLinkStatusCard.tsx). The rest was not re-read. The film was not
+# looked at again; its caption for that sentence changed with it, times as they were.
 title: Send your homeowners their pages
 type: how-to
 topic: homeowner-pages
@@ -20,8 +25,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "76763c6f"
+lastChecked: "2026-12-27"
+checkedAt: "8aa01933"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Send page invites**. Press **Send** beside a homeowner to ask us to
   email them a link to their own page. Once they've used it, **Page** says "Signed in".
@@ -57,7 +62,7 @@ Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send pag
 :::
 
 :::step{title="Find the homeowner" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. Press **Show more** to see more rows. **Page** shows if they've signed in.
+Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. If you see **Show more**, press it to see more rows. **Page** shows if they've signed in.
 :::
 
 :::step{title="Press Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
@@ -90,7 +95,7 @@ An email to them came back, or they are on a list of people not to email. We don
 The list won't send to them. An email about their home may not be welcome now, so send it only if they ask you for it. Then open them in **Leads**. On the **Homeowner Hub** card, press **Send Hub Link**, or **Resend** if you've sent it before. A box asks if you're sure. Press **Send anyway** or **Resend anyway**.
 
 ### It says "Not sent. Their email is marked do not contact."
-Their email address is marked as one not to email, so the list doesn't send to it. Don't send it from their lead page either. If you think the mark is wrong, message us.
+Their email address is marked as one not to email, so we don't send to it. You can't send it from their lead page either. If you think the mark is wrong, message us.
 
 ### It says "They already had an invite, so we didn't send another."
 Nothing new went out. To send it again, press **Resend**.
@@ -103,4 +108,16 @@ Nothing was sent. Try again later. If it keeps saying that, message us.
 
 ### It says the invite couldn't be sent, "Failed to issue Hub link" or "Failed to resend Hub link".
 The email may still arrive. Wait a few minutes. If it doesn't, press **Send** or **Resend** again. If it keeps failing, message us.
+
+### It says "Unauthorized".
+You may be signed out. Sign in again, then press **Send** or **Resend**. See [[sign-in-with-an-email-link]].
+
+### It says "Lead not found".
+That person may have been deleted, or joined with another record. Reload the page and look for them by name. If you can't find them, message us.
+
+### It says something that isn't on this list.
+Check your internet connection and reload the page. The email may have gone out, so ask them first. If it didn't arrive, press **Send** or **Resend** again. If the message comes back, message us and tell us what it says.
+
+### Preview Hub doesn't open.
+Reload the page and press **Preview Hub** again. If it still doesn't open, message us.
 :::

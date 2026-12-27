@@ -9,6 +9,8 @@
 # longer holds for page invites; it still holds for anything else.
 # Prompt 356: the expired message read again at The Home Scout ba00ef20, home/auth/page.tsx:41-46. The link in the monthly home update lasts 35 days; no guide covers it yet.
 # Prompt 491: "Send a new link" shows rallyroo.leads.invites, taken on Rello's help demo at 76763c6f.
+# Prompt 547, read at Rello 8aa01933: only the new Troubleshooting entry that points at the send guide
+# (components/leads/home-insight/InvitesView.tsx:153-165, lib/hub/invite-words.ts). The rest was not re-read.
 title: A homeowner can't get into their page
 type: troubleshooting
 topic: homeowner-pages
@@ -16,8 +18,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "76763c6f"
+lastChecked: "2026-12-27"
+checkedAt: "8aa01933"
 quickAnswer: >-
   Send them a new sign-in link. It works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
   invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
@@ -73,6 +75,9 @@ On the sign-in page, they type their email in **Email address** and press **Send
 :::
 
 :::callout{kind="troubleshooting"}
+### You see a message when you press Send or Resend.
+See [[send-your-homeowners-their-pages]]. It lists the messages and what to do about each one.
+
 ### It says "This link is for a different agent".
 Send them a new link and ask them to use that.
 

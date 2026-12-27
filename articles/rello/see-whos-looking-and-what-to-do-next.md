@@ -5,6 +5,8 @@
 # lib/home-insight/dashboard-words.ts LEADS_TAB_WORDS (counts, views, columns, statuses, Page activity).
 # Prompt 496, read at Rello 490f7e90: the call-request paragraph (lib/home-insight/today-words.ts:76, plan-scope.ts:540-541)
 # and where "Preview a page" is (components/dashboard/YourHomeownerPagesCard.tsx:438-487). The rest was not re-read.
+# Prompt 547, read at Rello 8aa01933: only the do-not-call line in Good to know (components/leads/detail/LeadDetailPage.tsx:295,
+# the Contact tab; tabs/phone-stack.ts:136-158; lib/phones/number-marked.ts). The rest was not re-read.
 title: See who's looking and what to do next
 type: how-to
 topic: daily-work
@@ -12,8 +14,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/today, /leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+lastChecked: "2026-12-27"
+checkedAt: "8aa01933"
 quickAnswer: >-
   Open **Today** to see who to call first and why. Then open **Leads** and the **Home Insight** tab to see who has opened
   their page. **Page activity** lists the newest things homeowners did there in the last 30 days.
@@ -86,6 +88,7 @@ When someone asks for a call on their page, call them first. **Today** may not s
 
 :::callout{kind="good-to-know"}
 - On a Home Insight plan, **Text** has a lock on it. Reply by text is part of full {{app}}. You can still call from your own phone.
+- Don't call a number that is marked do not call. Open the person in **Leads** and choose the **Contact** tab. Such a number says **DNC** or "This number is marked do not call."
 - **Snooze** puts a row off until later. **Skip** fades the row and counts it as done for today.
 - When you use **Preview a page** on your dashboard, it doesn't count as a visit.
 :::

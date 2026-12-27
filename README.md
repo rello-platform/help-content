@@ -213,6 +213,7 @@ the MP4 (it is never typed) and emits R-111's object: `src`, `captions` and `pos
 `/<app>/video/<sha8>.<ext>`, the transcript (the article's steps), `durationSeconds` and `chapters`. Publish uploads the
 files to R2 under those content-addressed keys; the Worker serves them with their content type, immutable caching and,
 for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't be read).
+Every answer on a video address carries `Access-Control-Allow-Origin: *`, so a page on another web address may read the file.
 
 `npm run record -- --app <app> --article <slug> --work <dir outside the repo> [--db-branch <br-…>] [--branch-expires
 <ISO>] [--https] [--step <n>]` records the article from `shots/<app>.videos.ts` (scripts/record-core.ts) on the app

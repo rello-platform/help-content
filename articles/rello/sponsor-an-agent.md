@@ -55,7 +55,15 @@ shots:
   - id: rallyroo.team.realtor-prospects
   - id: rallyroo.realtor-prospect.new
   - id: rallyroo.realtor-prospect.sponsor
-video: coming-soon
+video:
+  src: sponsor-an-agent.mp4
+  captions: sponsor-an-agent.vtt
+  poster: sponsor-an-agent.webp
+  chapters:
+    - { id: open-realtor-prospects, title: "Open Realtor Prospects", startSeconds: 0 }
+    - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 17 }
+    - { id: press-sponsor, title: "Press Sponsor", startSeconds: 55 }
+    - { id: tell-them-to-check-their-email, title: "Tell them to check their email", startSeconds: 91 }
 related:
   - see-whos-looking-and-what-to-do-next
   - get-started-with-home-insight

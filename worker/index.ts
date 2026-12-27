@@ -8,7 +8,8 @@
  *   GET /<app>/img/<sha8>.webp           immutable, content-addressed
  *   GET /<app>/video/<sha8>.<mp4|vtt|webp>  R-111: immutable, content-addressed; an MP4 answers a single byte Range
  *                                        with 206 + Content-Range (Safari asks for one before it plays), and a
- *                                        range it can't satisfy with 416 and a Content-Range naming the size
+ *                                        range it can't satisfy with 416 and a Content-Range naming the size. Every
+ *                                        answer on a video address carries Access-Control-Allow-Origin: *
  *   GET /health                          { worker: <its commit>, apps: { <app>: <current commit> | … } }, no-store
  *   POST /e                              a view beacon {app, slug, kind:"view"} (R-13, B-2): 204 counted, 400 not
  *                                        counted; OPTIONS /e answers the CORS preflight (BEACON_CORS below)
@@ -125,6 +126,7 @@ type Handler = (req: Request, env: Env, m: RegExpExecArray) => Promise<Response>
 
 const BEACON_PATH = /^\/e$/;
 const STATS_PATH = /^\/([^/]+)\/stats\.json$/;
+const VIDEO_PATH = /^\/([^/]+)\/video\/([^/]+)\.(mp4|vtt|webp)$/;
 
 const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[] = [
   { pattern: /^\/health$/, methods: ["GET", "HEAD"], handle: (req, env) => health(req, env) },
@@ -140,7 +142,7 @@ const ROUTES: { pattern: RegExp; methods: readonly string[]; handle: Handler }[]
     handle: (req, env, m) => immutable(req, env, m[1] ?? "", m[2] ?? "", "image"),
   },
   {
-    pattern: /^\/([^/]+)\/video\/([^/]+)\.(mp4|vtt|webp)$/,
+    pattern: VIDEO_PATH,
     methods: ["GET", "HEAD"],
     handle: (req, env, m) => video(req, env, m[1] ?? "", m[2] ?? "", (m[3] ?? "mp4") as VideoExt),
   },
@@ -303,8 +305,13 @@ async function health(req: Request, env: Env): Promise<Response> {
   });
 }
 
-/** The view routes (POST /e, GET /<app>/stats.json): every answer on them, any status, carries ANY_ORIGIN (HA-302). */
-const CORS_ROUTES: RegExp[] = [BEACON_PATH, STATS_PATH];
+/** The view routes (POST /e, GET /<app>/stats.json): a wrong method on one is 405 (HA-302). */
+const VIEW_ROUTES: RegExp[] = [BEACON_PATH, STATS_PATH];
+/**
+ * Every answer on these paths, any status, carries ANY_ORIGIN: the view routes (HA-302), and the video files, so that a
+ * page on another web address may read them with its own script.
+ */
+const CORS_ROUTES: RegExp[] = [...VIEW_ROUTES, VIDEO_PATH];
 const isCorsPath = (path: string): boolean => CORS_ROUTES.some((r) => r.test(path));
 function withCors(path: string, res: Response): Response {
   if (!isCorsPath(path) || res.headers.get("access-control-allow-origin") !== null) return res;
@@ -447,7 +454,7 @@ export default {
         if (m && route.methods.includes(req.method)) return withCors(path, await route.handle(req, env, m));
       }
       // HA-302: a view path with the wrong method is 405 (with Allow), and every answer on it carries the CORS header.
-      const view = ROUTES.find((r) => CORS_ROUTES.includes(r.pattern) && r.pattern.test(path));
+      const view = ROUTES.find((r) => VIEW_ROUTES.includes(r.pattern) && r.pattern.test(path));
       if (view) return withCors(path, json(405, { error: `${req.method} is not allowed here` }, CACHE.none, { allow: view.methods.join(", ") }));
       return withCors(path, notFound());
     } catch (err) {

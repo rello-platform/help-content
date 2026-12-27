@@ -386,6 +386,78 @@ describe("worker: video files (R-111)", () => {
       console.error = orig;
     }
   });
+
+  // A player reads the caption file with the page's own script, from a page on another web address.
+  it("every answer on a video address carries Access-Control-Allow-Origin * and no credentials header: 200, 206, 416, 404, GET, HEAD and another method", async () => {
+    const cases: [string, Record<string, string>, number][] = [
+      [`/${APP}/video/${VSHA}.mp4`, {}, 200],
+      [`/${APP}/video/${VSHA}.vtt`, {}, 200],
+      [`/${APP}/video/${VSHA}.webp`, {}, 200],
+      [`/${APP}/video/${VSHA}.mp4`, { range: "bytes=0-1" }, 206],
+      [`/${APP}/video/${VSHA}.mp4`, { range: "bytes=5000-" }, 416],
+      [`/${APP}/video/00000000.vtt`, {}, 404],
+      [`/${APP}/video/00000000.mp4`, { range: "bytes=0-1" }, 404],
+      [`/${APP}/video/XYZ.webp`, {}, 404],
+      [`/Bad_App/video/${VSHA}.mp4`, {}, 404],
+    ];
+    const check = async (path: string, headers: Record<string, string>, method: string, status: number) => {
+      const res = await get(path, headers, method);
+      const what = `${method} ${path} ${JSON.stringify(headers)}`;
+      assert.equal(res.status, status, what);
+      assert.equal(res.headers.get("access-control-allow-origin"), "*", what);
+      assert.equal(res.headers.get("access-control-allow-credentials"), null, what);
+      await res.arrayBuffer();
+    };
+    for (const [path, headers, status] of cases) for (const method of ["GET", "HEAD"]) await check(path, headers, method, status);
+    // A wrong method stays 404 here: 405 is the view routes' answer.
+    await check(`/${APP}/video/${VSHA}.mp4`, {}, "POST", 404);
+  });
+
+  it("a video address answers 503 with Access-Control-Allow-Origin * when R2 fails", async () => {
+    type Handler = { fetch: (req: Request, env: unknown) => Promise<Response> };
+    const h = ((await import(pathToFileURL(join(ROOT, "worker", "index.ts")).href)) as { default: Handler }).default;
+    const down = { get: async () => Promise.reject(new Error("R2 down (test)")), head: async () => Promise.reject(new Error("R2 down (test)")) };
+    const orig = console.error;
+    console.error = () => undefined;
+    try {
+      for (const [ext, init] of [["vtt", {}], ["mp4", { headers: { range: "bytes=0-1" } }], ["webp", { method: "HEAD" }]] as const) {
+        const res = await h.fetch(new Request(`${BASE}/${APP}/video/${VSHA}.${ext}`, init), { HELP_CONTENT: down });
+        assert.equal(res.status, 503, ext);
+        assert.equal(res.headers.get("access-control-allow-origin"), "*", ext);
+        assert.equal(res.headers.get("access-control-allow-credentials"), null, ext);
+      }
+    } finally {
+      console.error = orig;
+    }
+  });
+
+  it("nothing beside the video files gets Access-Control-Allow-Origin: pictures, bundles, current.json, pointer records, health, other paths", async () => {
+    const r2 = await mf.getR2Bucket("HELP_CONTENT");
+    await seedRecord(r2, COMMIT, T1);
+    await r2.put(`${APP}/v/${COMMIT}/bundle.json`, BUNDLE);
+    await r2.put(`${APP}/img/${SHA8}.webp`, "RIFF....WEBP");
+    const cases: [string, Record<string, string>, number][] = [
+      [`/${APP}/img/${SHA8}.webp`, {}, 200],
+      [`/${APP}/v/${COMMIT}/bundle.json`, {}, 200],
+      [`/${APP}/current.json`, {}, 200],
+      [`/${APP}/current.json`, { "if-none-match": `"${COMMIT}"` }, 304],
+      [`/${recordKey(APP, T1, COMMIT)}`, {}, 404],
+      ["/health", {}, 200],
+      [`/${APP}/video/${VSHA}.mov`, {}, 404],
+      [`/${APP}/video/${VSHA}.mp4/x`, {}, 404],
+      [`/x/${APP}/video/${VSHA}.mp4`, {}, 404],
+      [`/${APP}/video/`, {}, 404],
+      ["/", {}, 404],
+    ];
+    for (const [path, headers, status] of cases) {
+      for (const method of ["GET", "HEAD"]) {
+        const res = await get(path, headers, method);
+        assert.equal(res.status, status, `${method} ${path}`);
+        assert.equal(res.headers.get("access-control-allow-origin"), null, `${method} ${path}`);
+        await res.arrayBuffer();
+      }
+    }
+  });
 });
 
 describe("worker: wrangler.jsonc", () => {

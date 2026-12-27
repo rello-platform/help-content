@@ -1267,8 +1267,8 @@ export default {
       ],
     },
     {
-      // Maren's homeowners. One search finds five people: one not invited, some invited, one signed in. It stays as it is after Send:
-      // a new search reads the list again, and the answer below was never saved.
+      // Maren's homeowners. One search finds five people: one not invited, some invited, two signed in (Priya Lindqvist and
+      // Yvette Collingwood). It stays as it is after Send: a new search reads the list again, and the answer below was never saved.
       article: "send-your-homeowners-their-pages",
       scenes: [
         {

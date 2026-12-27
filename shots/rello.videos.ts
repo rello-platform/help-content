@@ -1460,11 +1460,13 @@ export default {
             },
             { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
           ],
-          // As in add-your-logo: the button says Saved for 2 seconds, so nothing moves after the press.
-          shown: "role=button[name='Saved']",
+          // The button says Saved for 2 seconds only. The step's name, pressed after that, makes the guide read again and tick it.
+          shown: LOGO_PICTURE,
           actions: [
             { waitFor: guideStep("Add your logo") },
             { click: guideStep("Add your logo"), say: true },
+            { point: "[data-guide='nav:team-settings']" },
+            { hold: 0.6 },
             { click: "[data-guide='nav:team-settings']", say: true },
             { click: "role=tab[name='Brand & Tenant']" },
             { click: "[data-guide='tab:team-settings-brand']" },
@@ -1473,6 +1475,9 @@ export default {
             { waitFor: LOGO_PICTURE },
             { click: "role=button[name='Save changes']" },
             { hold: 0.4, say: true },
+            { click: guideStep("Add your logo") },
+            { waitFor: `${guideStep("Add your logo")}[data-status='done']` },
+            { hold: 0.4 },
           ],
         },
         {
@@ -1498,6 +1503,9 @@ export default {
               times: 1,
               body: { success: true, data: { phoneE164: "+18015550104", verifiedAt: "2026-12-22T17:01:00.000Z" } },
             },
+            // The two pictures of steps 3 and 4: nothing of them is stored, so a new page asks for them again.
+            { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
+            { method: "GET", path: "/api/made-up/rowan-photo.jpg", times: 1, file: "shots/fixtures/demo-rowan-photo.jpg" },
           ],
           shown: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/`,
           actions: [

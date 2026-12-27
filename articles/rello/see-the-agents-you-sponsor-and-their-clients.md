@@ -6,6 +6,9 @@
 # the tab; components/ui/PageHeader.tsx:69-75, a tab row that scrolls sideways). The rest was not re-read by 496.
 # Prompt 505, read at Rello 901ed709: the search line in Good to know and the Converted entry under Troubleshooting only
 # (realtor-prospects/RealtorProspectsContent.tsx:16-22, :72-78, :255-260; api/v1/realtor-prospects/route.ts:117-123).
+# Prompt 547, read at Rello 8aa01933: only the "My borrowers" line, the "Your lead" sentences under the filters
+# (lib/home-insight/dashboard-words.ts:191, :224-226; homeowners.ts:209-222, :247-253) and the "Converted" line in Good to
+# know (app/api/v1/realtor-prospects/[id]/convert/route.ts:212-225, :398). The rest was not re-read.
 title: See the agents you sponsor and their clients
 type: how-to
 topic: agents
@@ -13,8 +16,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/team?tab=realtor-prospects, /leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "901ed709"
+lastChecked: "2026-12-27"
+checkedAt: "8aa01933"
 quickAnswer: >-
   Go to **Team**, open **Realtor Prospects** and press **Converted**. To see your agents' clients, go to **Leads**, open **Home
   Insight** and press **Agents’ clients**.
@@ -53,15 +56,18 @@ Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Ag
 ## What the filters mean
 
 - **All**: every homeowner page in your account.
-- **My borrowers**: the past borrowers you uploaded.
+- **My borrowers**: your past borrowers, uploaded or added by hand.
 - **Agents’ clients**: people your agents brought in.
 - **Bought**: people from a list you bought.
+
+In the **Whose** column, **Your lead** is someone you haven't closed a loan with yet. Press **All** to see them.
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
 - To search in **Realtor Prospects**, type only their first name, only their last name, or their email.
+- **Converted** means you sponsored that agent from their record. If you're not sure you still do, message us.
 - **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
 - To stop sponsoring an agent, message us. There's no button for it.
 :::

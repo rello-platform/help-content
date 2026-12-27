@@ -9,6 +9,8 @@
 # Prompt 547, read at Rello 8aa01933: only the "My borrowers" line, the "Your lead" sentences under the filters
 # (lib/home-insight/dashboard-words.ts:191, :224-226; homeowners.ts:209-222, :247-253) and the "Converted" line in Good to
 # know (app/api/v1/realtor-prospects/[id]/convert/route.ts:212-225, :398). The rest was not re-read.
+# Prompt 553, read at Rello 830d8045: only the "Converted" line in Good to know, reworded
+# (app/api/v1/realtor-prospects/[id]/convert/route.ts:204-243, :383-399; app/api/v1/realtor-prospects/route.ts:99-109).
 title: See the agents you sponsor and their clients
 type: how-to
 topic: agents
@@ -67,7 +69,7 @@ In the **Whose** column, **Your lead** is someone you haven't closed a loan with
 :::callout{kind="good-to-know"}
 - On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
 - To search in **Realtor Prospects**, type only their first name, only their last name, or their email.
-- **Converted** means you sponsored that agent from their record. If you're not sure you still do, message us.
+- After you sponsor an agent from their record, look for them under **Converted**. If you're not sure whether you sponsor them now, message us.
 - **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
 - To stop sponsoring an agent, message us. There's no button for it.
 :::

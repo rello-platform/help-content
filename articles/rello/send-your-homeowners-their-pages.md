@@ -29,7 +29,15 @@ path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.leads.home-insight
   - id: rallyroo.leads.invites
-video: coming-soon
+video:
+  src: send-your-homeowners-their-pages.mp4
+  captions: send-your-homeowners-their-pages.vtt
+  poster: send-your-homeowners-their-pages.webp
+  chapters:
+    - { id: open-send-page-invites, title: "Open Send page invites", startSeconds: 0 }
+    - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 20 }
+    - { id: press-send, title: "Press Send", startSeconds: 45 }
+    - { id: check-back-in-a-few-days, title: "Check back in a few days", startSeconds: 69 }
 related:
   - what-your-homeowner-sees-and-the-monthly-email
   - see-whos-looking-and-what-to-do-next

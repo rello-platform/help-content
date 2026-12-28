@@ -1,5 +1,5 @@
 /**
- * Prompt 550: the mode probe asks once, on a connection of its own, and says why it got no answer.
+ * Prompt 550: the mode probe asks once, leaves no connection behind for the next probe, and says why it got no answer.
  * A server closes a connection that has been idle for a while. A process that was held up can send its next question on that
  * connection before it has seen the close, and the question is lost. So the probe never keeps one. It has no second try.
  */
@@ -54,7 +54,7 @@ const reason = async (origin: string): Promise<string> => {
   return p.ok ? "let in" : p.reason;
 };
 
-describe("prompt 550: the mode probe has a connection of its own", () => {
+describe("prompt 550: the mode probe leaves no connection behind for the next probe", () => {
   /** An app that has let go of a connection by the time a second question comes on it. */
   const letsGo = () => app((res, nth) => (nth > 1 ? void res.socket?.resetAndDestroy() : json(res, 200, DEMO)));
 
@@ -95,6 +95,8 @@ describe("prompt 550: no answer is refused at once, and the refusal names the ca
   ] as const) {
     test(`a connection that is dropped in the middle of the answer, ${what}: asked once`, async () => {
       const it = await app((res) => {
+        // No length and no chunks: the answer ends when its connection closes. A newer Node 22 refuses a chunked one cut short.
+        if (!("Content-Length" in length)) res.useChunkedEncodingByDefault = false;
         res.writeHead(200, { "Content-Type": "application/json", ...length });
         res.write(JSON.stringify(DEMO).slice(0, -1), () => res.socket?.destroy());
       });
@@ -111,6 +113,8 @@ describe("prompt 550: no answer is refused at once, and the refusal names the ca
     };
     assert.equal(await said(new TypeError("fetch failed", { cause: new Error("bad port") })), "fetch failed: bad port");
     assert.equal(await said(Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" })), "read ECONNRESET");
+    const nested = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
+    assert.equal(await said(new Error("read ECONNRESET", { cause: nested })), "read ECONNRESET");
     assert.equal(await said(new Error("no app here")), "no app here");
   });
 });

@@ -283,7 +283,7 @@ after(() => {
 
 const nonGets = (): string[] => apps.hs.requests.filter((r) => !r.startsWith("GET "));
 
-test("prompt 550: over https too, each probe has a connection of its own", async () => {
+test("prompt 550: over https too, a probe leaves no connection behind for the next one", async () => {
   for (const origin of [apps.demo.https, apps.demo.http]) {
     probedOn.length = 0;
     for (let i = 0; i < 2; i++) {

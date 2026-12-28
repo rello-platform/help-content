@@ -277,7 +277,8 @@ const withCause = (err: unknown): string => {
   const cause = err instanceof Error ? err.cause : undefined;
   if (cause === undefined) return said;
   const code = (cause as { code?: unknown } | null)?.code;
-  return `${said}: ${typeof code === "string" ? code : message(cause)}`;
+  if (typeof code !== "string") return `${said}: ${message(cause)}`;
+  return code !== "" && said.includes(code) ? said : `${said}: ${code}`;
 };
 const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
 
@@ -540,8 +541,9 @@ export async function probeMode(
   try {
     let res: Response;
     try {
-      // Prompt 550: a connection of its own. A process that was held up can send on a kept connection that the app has let go of
-      // (Node's server: after 6 s idle), and the question is lost (ECONNRESET). Asked once: no answer is a refusal.
+      // Prompt 550: the probe leaves no connection behind for the next probe. A process that was held up can send on a kept
+      // connection that the app has let go of (Node's server: after 6 s idle), and the question is lost (ECONNRESET).
+      // Asked once: no answer is a refusal.
       const r = await Promise.race([fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json", connection: "close" } }), deadline]);
       if (r === "late") return late;
       res = r;

@@ -216,7 +216,8 @@ export default {
       alt: "One person's record. It says they don't have a homeowner page yet, with the Make their page button.",
       // no mark: the card's button, found by its own label
       markers: [{ kind: "box", target: "role=button[name=\"Make their page\"]" }],
-      mask: [],
+      // "Lead since <date>" under the person's name (R-115).
+      mask: ["div:has(> h2) + div[class*='mt-0.5'] > p:first-child"],
       widths: BOTH,
     },
     {
@@ -227,7 +228,8 @@ export default {
       alt: "One person's record. It says to add their home address so their page can show a value, with the Add address button.",
       // no mark: the card's button, found by its own label
       markers: [{ kind: "box", target: "role=button[name=\"Add address\"]" }],
-      mask: [],
+      // "Lead since <date>" under the person's name (R-115).
+      mask: ["div:has(> h2) + div[class*='mt-0.5'] > p:first-child"],
       widths: BOTH,
     },
     {

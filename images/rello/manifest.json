@@ -454,6 +454,52 @@
         "h": 2532
       }
     },
+    "rallyroo.lead.add-address": {
+      "alt": "One person's record. It says to add their home address so their page can show a value, with the Add address button.",
+      "shotAt": "2026-12-28T02:25:14.994Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8681,
+          "y": 0.7475,
+          "w": 0.0798,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.lead.add-address.desktop.ad008e67.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.lead.add-address.phone.36f1ef51.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.lead.add-one-form": {
+      "alt": "The Create New Lead form. Under Make them a homeowner page, Yes, they're a past client is picked, and the home address fields are below it.",
+      "shotAt": "2026-12-28T01:51:48.015Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.2882,
+          "y": 0.0886,
+          "w": 0.4764,
+          "h": 0.4467
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.lead.add-one-form.desktop.92f44222.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.lead.add-one-form.phone.2247e6d3.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.lead.contact-address": {
       "alt": "The Contact tab of one homeowner's record, with their email address under Email Addresses and the street, city and state under Property Address.",
       "shotAt": "2026-12-22T13:21:13.514Z",
@@ -484,9 +530,55 @@
         "h": 3300
       }
     },
+    "rallyroo.lead.make-page": {
+      "alt": "One person's record. It says they don't have a homeowner page yet, with the Make their page button.",
+      "shotAt": "2026-12-28T02:25:05.668Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.8521,
+          "y": 0.7475,
+          "w": 0.0958,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.lead.make-page.desktop.a0b2c55e.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.lead.make-page.phone.55ebdb4b.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "rallyroo.leads.add-one": {
+      "alt": "The Home Insight tab on Leads, with the Add one person button marked.",
+      "shotAt": "2026-12-28T01:51:26.153Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.75,
+          "y": 0.4766,
+          "w": 0.0971,
+          "h": 0.0489
+        }
+      ],
+      "desktop": {
+        "file": "rallyroo.leads.add-one.desktop.f1d05b2f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.add-one.phone.43a77bbc.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "rallyroo.leads.agents-clients": {
       "alt": "The Home Insight tab with Agents’ clients pressed. The Whose column names each client's agent.",
-      "shotAt": "2026-12-23T00:40:40.184Z",
+      "shotAt": "2026-12-28T01:50:35.136Z",
       "markers": [
         {
           "kind": "box",
@@ -497,23 +589,23 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.agents-clients.desktop.efc5047e.webp",
+        "file": "rallyroo.leads.agents-clients.desktop.bd866ed2.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.agents-clients.phone.b3f7e5e8.webp",
+        "file": "rallyroo.leads.agents-clients.phone.6ebde569.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.leads.home-insight": {
       "alt": "The Home Insight tab on Leads, with Upload borrowers, Send page invites and the list of homeowners.",
-      "shotAt": "2026-12-23T01:40:00.108Z",
+      "shotAt": "2026-12-28T01:50:06.718Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.7399,
+          "x": 0.6372,
           "y": 0.4766,
           "w": 0.1073,
           "h": 0.0489
@@ -527,57 +619,57 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.home-insight.desktop.6a90ffe2.webp",
+        "file": "rallyroo.leads.home-insight.desktop.f1d05b2f.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.home-insight.phone.24c9ad98.webp",
+        "file": "rallyroo.leads.home-insight.phone.43a77bbc.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.leads.home-insight-numbers": {
       "alt": "The list of homeowners on the Home Insight tab, with the Value, Equity and Rate columns marked.",
-      "shotAt": "2026-12-23T06:34:27.656Z",
+      "shotAt": "2026-12-28T01:51:01.106Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.268,
+          "x": 0.2693,
           "y": 0.6066,
-          "w": 0.1154,
+          "w": 0.1166,
           "h": 0.0447
         },
         {
           "kind": "box",
-          "x": 0.3834,
+          "x": 0.3858,
           "y": 0.6066,
           "w": 0.0616,
           "h": 0.0447
         },
         {
           "kind": "box",
-          "x": 0.445,
+          "x": 0.4474,
           "y": 0.6066,
           "w": 0.0464,
           "h": 0.0447
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.home-insight-numbers.desktop.be125941.webp",
+        "file": "rallyroo.leads.home-insight-numbers.desktop.f1d05b2f.webp",
         "w": 2880,
         "h": 1800
       }
     },
     "rallyroo.leads.home-insight-status": {
       "alt": "The list of homeowners on the Home Insight tab, with the Last opened and Status columns marked.",
-      "shotAt": "2026-12-23T06:34:31.644Z",
+      "shotAt": "2026-12-28T01:51:10.067Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.4914,
+          "x": 0.4938,
           "y": 0.6066,
-          "w": 0.0892,
+          "w": 0.0868,
           "h": 0.0447
         },
         {
@@ -589,14 +681,14 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.home-insight-status.desktop.be125941.webp",
+        "file": "rallyroo.leads.home-insight-status.desktop.f1d05b2f.webp",
         "w": 2880,
         "h": 1800
       }
     },
     "rallyroo.leads.invites": {
       "alt": "The Invites list searched by name. One homeowner isn't invited yet and has a Send button. The others have a Resend button, and each row says Signed in or Not yet.",
-      "shotAt": "2026-12-25T05:09:28.580Z",
+      "shotAt": "2026-12-28T01:50:20.722Z",
       "markers": [
         {
           "kind": "box",
@@ -633,14 +725,14 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.invites.phone.99c9a9c1.webp",
+        "file": "rallyroo.leads.invites.phone.85fe418b.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "rallyroo.leads.page-activity": {
       "alt": "Page activity on the Home Insight tab, a list of what homeowners did and when.",
-      "shotAt": "2026-12-23T00:40:55.650Z",
+      "shotAt": "2026-12-28T01:50:53.807Z",
       "markers": [
         {
           "kind": "box",
@@ -658,12 +750,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.page-activity.desktop.5a4e0901.webp",
+        "file": "rallyroo.leads.page-activity.desktop.f7b4ba9c.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.page-activity.phone.be2e1c8b.webp",
+        "file": "rallyroo.leads.page-activity.phone.4c19a502.webp",
         "w": 1170,
         "h": 2532
       }

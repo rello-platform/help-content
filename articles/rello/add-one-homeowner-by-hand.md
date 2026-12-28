@@ -2,6 +2,7 @@
 # Prompt 528, read at Rello f8ecbba98 (#3519): components/leads/home-insight/HomeInsightLeadsTab.tsx:181-189 (Add one person),
 # components/leads/LeadForm.tsx:668-673, :2043-2134, :2978-2984 (the form), components/leads/hand-add/HomeownerPageQuestion.tsx
 # (the question, the address), lib/home-insight/hand-add-view.ts (every sentence), components/leads/detail/HomeownerPageCard.tsx.
+# Prompt 549: the four pictures, taken on Rello's help demo at 830d80452 with two more made-up people.
 title: Add one homeowner by hand
 type: how-to
 topic: homeowner-pages
@@ -21,13 +22,9 @@ quickAnswer: >-
 path: [Leads, Home Insight, Add one person]
 shots:
   - id: rallyroo.leads.add-one
-    standIn: true
   - id: rallyroo.lead.add-one-form
-    standIn: true
   - id: rallyroo.lead.make-page
-    standIn: true
   - id: rallyroo.lead.add-address
-    standIn: true
 video: coming-soon
 related:
   - upload-your-past-borrowers

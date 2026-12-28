@@ -271,6 +271,15 @@ export interface ManifestEntry {
 export class ShotFailure extends Error {}
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
+/** An error's message with its cause: Node's fetch says only "fetch failed" and keeps the reason (ECONNREFUSED, ECONNRESET, ...) in `cause`. */
+const withCause = (err: unknown): string => {
+  const said = message(err);
+  const cause = err instanceof Error ? err.cause : undefined;
+  if (cause === undefined) return said;
+  const code = (cause as { code?: unknown } | null)?.code;
+  if (typeof code !== "string") return `${said}: ${message(cause)}`;
+  return code !== "" && said.includes(code) ? said : `${said}: ${code}`;
+};
 const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
 
 // ─── Arguments and the shot list ─────────────────────────────────────────────────────────────────────────────────
@@ -532,13 +541,16 @@ export async function probeMode(
   try {
     let res: Response;
     try {
-      const r = await Promise.race([fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json" } }), deadline]);
+      // Prompt 550: the probe leaves no connection behind for the next probe. A process that was held up can send on a kept
+      // connection that the app has let go of (Node's server: after 6 s idle), and the question is lost (ECONNRESET).
+      // Asked once: no answer is a refusal.
+      const r = await Promise.race([fetchFn(url, { method: "GET", redirect: "manual", signal: controller.signal, headers: { accept: "application/json", connection: "close" } }), deadline]);
       if (r === "late") return late;
       res = r;
     } catch (err) {
       // R-95 A-2: Node trusts the app's own local certificate only when told to, for this process alone.
       const tls = url.startsWith("https:") ? "; an --https run needs the app's local CA for this process: NODE_EXTRA_CA_CERTS=<app clone>/.help-shoot-tls/ca.pem" : "";
-      return { ok: false, reason: `the mode probe GET ${url} got no answer (${message(err)}); start the app on its demo branch first${tls}` };
+      return { ok: false, reason: `the mode probe GET ${url} got no answer (${withCause(err)}); start the app on its demo branch first${tls}` };
     }
     let body: unknown = null;
     if (res.status === 200) {
@@ -547,7 +559,7 @@ export async function probeMode(
         if (b === "late") return late;
         body = b;
       } catch (err) {
-        return { ok: false, reason: `the mode probe GET ${url} answered 200 with no JSON (${message(err)})` };
+        return { ok: false, reason: `the mode probe GET ${url} answered 200 with no JSON (${withCause(err)})` };
       }
     } else {
       const closing = res.body?.cancel().catch((err: unknown) => console.error(`[shoot] closing the mode probe's ${res.status} answer failed: ${message(err)}`));

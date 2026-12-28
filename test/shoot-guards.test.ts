@@ -30,6 +30,7 @@ import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { chromium } from "playwright";
 import { runShoot, type ShootRun } from "../scripts/shoot-core.js";
 import type { HelpShot, HelpShotList } from "../src/types.js";
+import { staysOpen } from "./fixture-app/server.js";
 
 const BRANCH = "br-guard-demo-123456";
 const PERSONA = "guard-officer";
@@ -122,6 +123,7 @@ function acceptWebSocket(req: IncomingMessage, socket: Socket, record: Apps["ws"
 
 async function listen(handler: (req: IncomingMessage, res: ServerResponse) => void): Promise<{ server: Server; port: number }> {
   const server = createServer(handler);
+  staysOpen(server);
   server.on("connection", (s) => {
     sockets.add(s);
     s.on("close", () => sockets.delete(s));

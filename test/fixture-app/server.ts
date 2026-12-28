@@ -292,6 +292,14 @@ function cookiePersona(req: IncomingMessage): string {
   return m?.[1] ?? "";
 }
 
+/**
+ * Prompt 550: a test's app never lets go of an idle connection (Node's own server does, after 6 s). Playwright keeps one for its
+ * next request, and a test process that a busy machine held up would ask on a connection that is gone. Closing the app ends them.
+ */
+export function staysOpen(server: { keepAliveTimeout: number }): void {
+  server.keepAliveTimeout = 0;
+}
+
 export async function startFixture(initial: Partial<FixtureState> = {}): Promise<Fixture> {
   const state: FixtureState = { ...defaultState(), ...initial };
   const writes: string[] = [];
@@ -367,6 +375,7 @@ export async function startFixture(initial: Partial<FixtureState> = {}): Promise
     if (waitPage !== undefined) return send(200, "text/html; charset=utf-8", waitPage);
     send(404, "text/plain", "not found");
   });
+  staysOpen(server);
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => resolve());

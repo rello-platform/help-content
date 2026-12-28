@@ -14,6 +14,7 @@ import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { runShoot, type ShootOptions, type ShootRun } from "../scripts/shoot-core.js";
 import { SIGNED_OUT, type LocalShot, type LocalShotList } from "../scripts/shoot-local.js";
 import type { HelpShotList } from "../src/types.js";
+import { staysOpen } from "./fixture-app/server.js";
 
 const SHOT = "fixture.page";
 const NOW = new Date("2026-12-22T12:00:00Z");
@@ -49,6 +50,7 @@ const folder = (name: string) => {
 
 async function listen(server: Server): Promise<number> {
   servers.push(server);
+  staysOpen(server);
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => resolve());

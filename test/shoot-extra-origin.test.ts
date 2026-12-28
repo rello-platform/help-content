@@ -22,8 +22,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { chromium } from "playwright";
-import { LOCAL_COPIES, localCopyUrl, openFencedPage, runShoot, type FenceContext, type ShootRun } from "../scripts/shoot-core.js";
+import { LOCAL_COPIES, localCopyUrl, openFencedPage, probeMode, runShoot, type FenceContext, type ShootRun } from "../scripts/shoot-core.js";
 import type { HelpShot, HelpShotList } from "../src/types.js";
+import { staysOpen } from "./fixture-app/server.js";
 
 const BRANCH = "br-extra-origin-123456";
 /** A 1x1 PNG: the local Home Scout's copy of an uploaded logo (R-112 local copies). */
@@ -58,6 +59,8 @@ interface Apps {
 let tls: { key: string; cert: string; dir: string };
 let apps: Apps;
 let root: string;
+/** The connection each mode probe came on. */
+const probedOn: Socket[] = [];
 const servers: Server[] = [];
 const sockets = new Set<Socket>();
 const roots: string[] = [];
@@ -68,6 +71,7 @@ function track(server: Server): void {
     s.on("close", () => sockets.delete(s));
   });
   servers.push(server);
+  staysOpen(server);
 }
 
 async function listen(server: Server): Promise<number> {
@@ -84,6 +88,7 @@ function demoHandler(hsOrigin: string) {
   return (req: IncomingMessage, res: ServerResponse): void => {
     const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
     if (path === "/mode") {
+      probedOn.push(req.socket);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ helpShoot: { dbBranch: BRANCH, nodeEnv: "development", persona: PERSONA } }));
       return;
@@ -176,12 +181,12 @@ async function startApps(): Promise<Apps> {
   };
 }
 
-/** The probe's fetch: Node is handed the throwaway certificate for this one call (no process-wide trust). */
-const probeFetch: typeof fetch = async (input) => {
+/** The probe's fetch: Node is handed the throwaway certificate for this one call (no process-wide trust). It sends what the probe says. */
+const probeFetch: typeof fetch = async (input, init) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-  if (url.startsWith("http:")) return fetch(url, { headers: { accept: "application/json" } });
+  if (url.startsWith("http:")) return fetch(url, init);
   return new Promise<Response>((resolve, reject) => {
-    const req = httpsRequest(url, { method: "GET", ca: tls.cert, headers: { accept: "application/json" } }, (res) => {
+    const req = httpsRequest(url, { method: "GET", ca: tls.cert, headers: Object.fromEntries(new Headers(init?.headers)) }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (c: Buffer) => chunks.push(c));
       res.on("end", () => resolve(new Response(Buffer.concat(chunks), { status: res.statusCode ?? 0 })));
@@ -263,6 +268,7 @@ before(() => {
   tls = { dir, key: readFileSync(join(dir, "key.pem"), "utf8"), cert: readFileSync(join(dir, "cert.pem"), "utf8") };
 });
 beforeEach(async () => {
+  probedOn.length = 0;
   apps = await startApps();
   freshRoot();
 });
@@ -276,6 +282,17 @@ after(() => {
 });
 
 const nonGets = (): string[] => apps.hs.requests.filter((r) => !r.startsWith("GET "));
+
+test("prompt 550: over https too, a probe leaves no connection behind for the next one", async () => {
+  for (const origin of [apps.demo.https, apps.demo.http]) {
+    probedOn.length = 0;
+    for (let i = 0; i < 2; i++) {
+      assert.equal((await probeMode(origin, "/mode", probeFetch, BRANCH)).ok, true);
+      await new Promise((resolve) => setTimeout(resolve, 100)); // a kept connection is free again a moment after the answer
+    }
+    assert.deepEqual([probedOn.length, new Set(probedOn).size], [2, 2], origin);
+  }
+});
 
 describe("R-95 A-2: the extra origin, GET only, during the shot that names it", () => {
   test("a shot naming it: the frame draws and its steps run; only GETs reach it; its PUT, POST, PATCH, DELETE and HEAD are aborted", async () => {

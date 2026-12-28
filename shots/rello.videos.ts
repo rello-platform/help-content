@@ -19,7 +19,7 @@
  * Videos 11 to 13 are from two demos: The Oven's and Harvest Home's inside Rallyroo, and The Home Scout's at its own address. The three are
  * Maren's; the homeowner in the last one is Priya Lindqvist, the same made-up person in both demos.
  *
- * Videos 14 to 16 (the lines beside them are Rello's, at 13c2e92a4): sponsor-an-agent and get-started-with-home-insight are Rowan's,
+ * Videos 14 to 16 (the lines beside them are Rello's, at 13c2e92a4; 16's were read again at 6862b1a7b): sponsor-an-agent and get-started-with-home-insight are Rowan's,
  * each on a new seed, the second with --no-photo A-new. send-your-homeowners-their-pages is Maren's; its one Send is answered here.
  * get-started-with-home-insight is the film about the setup guide, so it alone shows the guide the shot list hides (`unhide`).
  *
@@ -1353,6 +1353,8 @@ export default {
     {
       // The section "Steps" only (R-154). Steps 2 to 5 start on a new page, where the guide is at the step it was left at;
       // in 3 and 4 the step is opened by its name in the guide's list, which is the step's own title. From step 5 on the guide is small.
+      // When a save has ended, the guide reads its steps again and ticks the step by itself; it stays on that step until another is
+      // opened. Each tick is waited for.
       article: "get-started-with-home-insight",
       section: "steps",
       unhide: [GUIDE, ".sg-pill"],
@@ -1366,7 +1368,7 @@ export default {
           actions: [
             { waitFor: GUIDE },
             { hold: 0.4, say: true },
-            // no mark: Setup guide in the menu (DashboardLayoutClient.tsx:479)
+            // no mark: Setup guide in the menu (DashboardLayoutClient.tsx:487)
             { click: "role=button[name='Setup guide']", say: true },
             { click: `${GUIDE} >> role=button[name='Get set up']`, say: true },
             { waitFor: `${GUIDE_AT}:has-text('Add your NMLS and company')` },
@@ -1399,10 +1401,9 @@ export default {
             { click: "role=button[name=\"Save\"]" },
             { waitFor: 'text="Saved"' },
             { point: 'text="Saved"' },
-            // Pressing the step's name in the guide's list makes the guide look again, and tick it.
-            { click: guideStep("Add your NMLS and company"), say: true },
             { waitFor: `${guideStep("Add your NMLS and company")}[data-status='done']` },
             { point: guideStep("Add your NMLS and company"), say: true },
+            { hold: 0.4, say: true },
             { hold: 0.4, say: true },
           ],
         },
@@ -1442,6 +1443,8 @@ export default {
             { click: `${CROP} >> role=button[name='Save']`, say: true },
             { waitFor: `${PHOTO} img[alt='Profile Photo']` },
             { point: `${PHOTO} img[alt='Profile Photo']` },
+            { waitFor: `${guideStep("Add your photo")}[data-status='done']` },
+            { point: guideStep("Add your photo") },
           ],
         },
         {
@@ -1460,7 +1463,6 @@ export default {
             },
             { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
           ],
-          // The button says Saved for 2 seconds only. The step's name, pressed after that, makes the guide read again and tick it.
           shown: LOGO_PICTURE,
           actions: [
             { waitFor: guideStep("Add your logo") },
@@ -1475,8 +1477,8 @@ export default {
             { waitFor: LOGO_PICTURE },
             { click: "role=button[name='Save changes']" },
             { hold: 0.4, say: true },
-            { click: guideStep("Add your logo") },
             { waitFor: `${guideStep("Add your logo")}[data-status='done']` },
+            { point: guideStep("Add your logo") },
             { hold: 0.4 },
           ],
         },

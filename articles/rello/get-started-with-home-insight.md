@@ -29,6 +29,8 @@
 # settings/my-profile/layout.tsx:16-22, my-profile/profile/page.tsx:154-155.
 # Prompt 564, Rello bca3901d6: the buttons, tabs and boxes named in the first six steps were seen on screen on a computer
 # while the video was made. What a step says happens afterwards, and the rest of the article, was not re-read.
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -79,6 +81,7 @@ shortLink: start-home-insight
 - Have a photo of you and your logo as picture files.
 - Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 - Keep your phone near you. We text it a code.
+- If you run a brokerage, your upload button says **Upload past clients**.
 :::
 
 ## Steps

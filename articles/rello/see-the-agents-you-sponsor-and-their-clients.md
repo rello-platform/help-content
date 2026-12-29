@@ -11,6 +11,8 @@
 # know (app/api/v1/realtor-prospects/[id]/convert/route.ts:212-225, :398). The rest was not re-read.
 # Prompt 553, read at Rello 830d8045: only the "Converted" line in Good to know, reworded
 # (app/api/v1/realtor-prospects/[id]/convert/route.ts:204-243, :383-399; app/api/v1/realtor-prospects/route.ts:99-109).
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: See the agents you sponsor and their clients
 type: how-to
 topic: agents
@@ -72,6 +74,7 @@ In the **Whose** column, **Your lead** is someone you haven't closed a loan with
 - After you sponsor an agent from their record, look for them under **Converted**. If you're not sure whether you sponsor them now, message us.
 - **Active** in **Realtor Prospects** means you haven't sponsored that agent yet.
 - To stop sponsoring an agent, message us. There's no button for it.
+- If you run a brokerage, the **My borrowers** button says **My clients**.
 :::
 
 :::callout{kind="troubleshooting"}

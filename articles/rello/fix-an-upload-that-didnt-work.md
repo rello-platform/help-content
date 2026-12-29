@@ -14,6 +14,8 @@
 # Prompt 468: the upload plan fits a phone as of Harvest Home e7e93d7d (src/app/(app)/dashboard/DashboardClient.tsx:810,
 # src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
 # checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -88,4 +90,5 @@ Find the message you see. What to do comes right after it.
 - If a box asks what should happen to some leads when you untick a row, press **Cancel** and leave the row ticked.
 - If some columns were not recognized, those columns are left out.
 - If it still doesn't work, message us and tell us what the message says.
+- If you run a brokerage, your upload button says **Upload past clients**.
 :::

@@ -24,6 +24,8 @@
 # is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102;
 # components/ExecutionPlan.tsx:278-310, the box opens only for people no other ticked row holds).
 # The rest was not re-read by 496.
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -68,6 +70,7 @@ shortLink: upload-borrowers
 - For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
 - Add the county and the parcel number if you have them. The parcel number is the county's own number for the home. Together they're the surest way to find a home's county value, and Idaho homes need both.
 - We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
+- If you run a brokerage, your upload button says **Upload past clients**.
 :::
 
 ## Steps

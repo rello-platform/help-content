@@ -47,7 +47,7 @@ video:
       startSeconds: 8
 ---
 
-startSeconds: 8 stays here, and so does id: look.
+The words id: look and startSeconds: 8 stay here.
 `;
 
 const stops = (f: () => unknown, why: RegExp): void => {
@@ -314,6 +314,18 @@ describe("a run", () => {
     // One other word is another purchase.
     writeFileSync(join(s.root, "voice/app/a-guide.yaml"), SCRIPT.replace("Click Save.", "Click Send."));
     await refuses({ ...s, opts: { ...s.opts, maxCharacters: 0 }, asked: [] }, /letters are more than --max-characters 0/, 0);
+  });
+
+  it("cuts the take in its real pause, not where the letter times put it", { skip }, async () => {
+    const take = join(dir, "pause.mp3");
+    // A voice until 3.42 s, a pause until 3.72 s, a voice again. By the letter times the first line ends at 3.38 s.
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=1000:duration=7", "-af", "volume=0:enable='between(t,3.42,3.72)'", "-b:a", "128k", take]);
+    const s = setup(undefined, { reply: () => new Response(answer(TEXT, 0.15, readFileSync(take)), { status: 200 }) });
+    const r = await runVoice(s.opts);
+    assert.equal(r.code, 0, s.lines.join("\n"));
+    const second = /^2\n00:00:(\S+) -->/m.exec(readFileSync(join(s.root, "videos/app/a-guide.vtt"), "utf8"))?.[1];
+    // 0.5 s of opening, the line up to 3.46 s at 1.08, and 0.45 s of quiet.
+    assert.ok(Math.abs(Number(second) - (0.5 + 3.46 / 1.08 + 0.45)) < 0.03, `the second line starts at ${second}`);
   });
 
   it("stops before it asks: no key, too many letters, a missing film, script or article, a bad script", async () => {

@@ -14,15 +14,27 @@ const box = (type: string, ...payload: Buffer[]): Buffer => {
   return Buffer.concat([u32(8 + body.length), Buffer.from(type, "latin1"), body]);
 };
 const hdlr = (handler: string): Buffer => box("hdlr", u32(0), u32(0), Buffer.from(handler, "latin1"), Buffer.alloc(12), Buffer.from("t\0", "latin1"));
-const track = (handler: string, entry: string): Buffer =>
-  box("trak", box("mdia", hdlr(handler), box("minf", box("stbl", box("stsd", u32(0), u32(1), box(entry, Buffer.alloc(78)))))));
+const stsd = (handler: string, entries: Buffer[]): Buffer =>
+  box("trak", box("mdia", hdlr(handler), box("minf", box("stbl", box("stsd", u32(0), u32(entries.length), ...entries)))));
+const track = (handler: string, entry: string): Buffer => stsd(handler, [box(entry, Buffer.alloc(78))]);
+
+/** One MPEG-4 descriptor; its length takes `width` bytes, as encoders write it (ffmpeg writes 4). */
+const descriptor = (tag: number, body: Buffer, width = 4): Buffer =>
+  Buffer.concat([Buffer.from([tag, ...Array.from({ length: width }, (_, i) => ((body.length >> (7 * (width - 1 - i))) & 0x7f) | (i < width - 1 ? 0x80 : 0))]), body]);
+/** A sound sample entry: its 28 fixed bytes, then `esds`, which names the coding (0x40 = MPEG-4 AAC, 0x6b = MP3). */
+export const soundEntry = (type = "mp4a", coding: number | null = 0x40, o: { flags?: number; width?: number } = {}): Buffer => {
+  const extra = Buffer.alloc(((o.flags ?? 0) & 0x80 ? 2 : 0) + ((o.flags ?? 0) & 0x20 ? 2 : 0));
+  const es = coding === null ? [] : [box("esds", u32(0), descriptor(3, Buffer.concat([Buffer.from([0, 1, o.flags ?? 0]), extra, descriptor(4, Buffer.from([coding, 0x15, 0, 0, 0]), o.width)]), o.width))];
+  return box(type, Buffer.alloc(28), ...es);
+};
 
 export interface Mp4Opts {
   timescale?: number;
   duration?: number;
   mdatFirst?: boolean;
   entry?: string;
-  audio?: boolean;
+  /** The sound tracks, each by its sample entries. None by default. */
+  sound?: Buffer[][];
   version1?: boolean;
   /** Extra bytes in mdat (to make a file of a given size). */
   pad?: number;
@@ -33,7 +45,7 @@ export function mp4(o: Mp4Opts = {}): Buffer {
   const mvhd = o.version1
     ? box("mvhd", Buffer.from([1, 0, 0, 0]), Buffer.alloc(16), u32(timescale), Buffer.from(BigInt(duration).toString(16).padStart(16, "0"), "hex"), Buffer.alloc(80))
     : box("mvhd", u32(0), u32(0), u32(0), u32(timescale), u32(duration), Buffer.alloc(80));
-  const moov = box("moov", mvhd, track("vide", o.entry ?? "avc1"), ...(o.audio ? [track("soun", "mp4a")] : []));
+  const moov = box("moov", mvhd, track("vide", o.entry ?? "avc1"), ...(o.sound ?? []).map((entries) => stsd("soun", entries)));
   const mdat = box("mdat", Buffer.alloc(16 + (o.pad ?? 0), 7));
   const ftyp = box("ftyp", Buffer.from("isom", "latin1"), u32(512), Buffer.from("isomavc1", "latin1"));
   return Buffer.concat(o.mdatFirst ? [ftyp, mdat, moov] : [ftyp, moov, mdat]);

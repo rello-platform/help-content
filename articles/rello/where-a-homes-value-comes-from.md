@@ -22,11 +22,14 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# The rest was not re-read.
 lastChecked: "2026-12-24"
 checkedAt: "60d3a0fc"
 quickAnswer: >-
   It can come from county records, brought up to date with a home price index. A county value has a low, a high and a date.
-  It's an estimate, not an appraisal. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties.
+  It's an estimate, not an appraisal. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties.
 shots:
   - id: rallyroo.homeowner-page.value
 related:
@@ -38,7 +41,7 @@ shortLink: home-value
 
 ## How we work it out
 
-1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home. In Utah, Florida and Texas, if we don't have both, we can use its full street address. In Idaho, we need both.
+1. We find the home in the county's records by its county and parcel number. The parcel number is the county's own number for the home. In Utah, Florida, Texas and Maryland, if we don't have both, we can use its full street address. In Idaho, we need both.
 2. We start with the market value in that record.
 3. We adjust it, because county values can sit below or above real sale prices.
 4. We bring it up to date with a home price index. An index tracks how home prices in an area go up and down.
@@ -61,7 +64,7 @@ We have no county value when:
 
 - the home isn't in a place we have county values for
 - the home is in Idaho, and we don't have both the county and the parcel number
-- the home is in Utah, Florida or Texas, we don't have both, and the address didn't lead to one single home
+- the home is in Utah, Florida, Texas or Maryland, we don't have both, and the address didn't lead to one single home
 - we can't find one single home for it in the county's records
 - the county's record has no value we can use
 - the home is in Box Elder County

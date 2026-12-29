@@ -1,6 +1,7 @@
 /**
  * R-111, R-112: Rallyroo's help videos, for `npm run record -- --app rello --article <slug>` (the recorder is
- * scripts/record-core.ts). All sixteen Home Insight ones (prompts 466, 483, 487, 490, 536): none needs a change in a demo.
+ * scripts/record-core.ts). All sixteen Home Insight ones (prompts 466, 483, 487, 490, 536): two have one value set in the demo
+ * before a take, said below.
  *
  * They are filmed from the same local demo as the pictures (shots/rello.shots.ts says how it runs). One person per video:
  * - A-new is Rowan Pell, on their first day: nothing done yet but a photo. Rebuild the demo's database before each take
@@ -22,6 +23,8 @@
  * Videos 14 to 16 (the lines beside them are Rello's, at 13c2e92a4; 16's were read again at 6862b1a7b): sponsor-an-agent and get-started-with-home-insight are Rowan's,
  * each on a new seed, the second with --no-photo A-new. send-your-homeowners-their-pages is Maren's; its one Send is answered here.
  * get-started-with-home-insight is the film about the setup guide, so it alone shows the guide the shot list hides (`unhide`).
+ * For add-your-nmls-and-company and get-started-with-home-insight, Rowan's brokerage in the local demo is set to Silver Maple
+ * Mortgage before the take, and the license boxes are empty.
  *
  * `writes: "local"` lets typed words and saves reach the demo on this Mac, and nothing else.
  *

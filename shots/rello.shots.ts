@@ -184,6 +184,55 @@ export default {
       height: { desktop: 1100, phone: 1100 },
     },
     {
+      id: "rallyroo.leads.add-one",
+      persona: "owner",
+      path: HOME_INSIGHT,
+      steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
+      alt: "The Home Insight tab on Leads, with the Add one person button marked.",
+      markers: [{ kind: "box", target: "[data-testid='hi-add-one']" }],
+      mask: [],
+      widths: BOTH,
+    },
+    // Nothing is saved for this one: the form is opened and a "yes" is picked, which brings the address fields.
+    {
+      id: "rallyroo.lead.add-one-form",
+      persona: "owner",
+      path: "/leads/new",
+      steps: [
+        { click: "input[name='homeowner-page'][value='past_client']" },
+        { waitFor: "#home-street" },
+      ],
+      alt: "The Create New Lead form. Under Make them a homeowner page, Yes, they're a past client is picked, and the home address fields are below it.",
+      markers: [{ kind: "box", target: "[data-testid='hand-add-question']" }],
+      mask: [],
+      widths: BOTH,
+    },
+    // helpdemo_a_31: a made-up person with no homeowner page. helpdemo_a_32: one with a page and no home.
+    {
+      id: "rallyroo.lead.make-page",
+      persona: "owner",
+      path: "/leads/helpdemo_a_31",
+      steps: [{ waitFor: "section[aria-label='Homeowner page']" }],
+      alt: "One person's record. It says they don't have a homeowner page yet, with the Make their page button.",
+      // no mark: the card's button, found by its own label
+      markers: [{ kind: "box", target: "role=button[name=\"Make their page\"]" }],
+      // "Lead since <date>" under the person's name (R-115).
+      mask: ["div:has(> h2) + div[class*='mt-0.5'] > p:first-child"],
+      widths: BOTH,
+    },
+    {
+      id: "rallyroo.lead.add-address",
+      persona: "owner",
+      path: "/leads/helpdemo_a_32",
+      steps: [{ waitFor: "[data-testid='home-address']" }],
+      alt: "One person's record. It says to add their home address so their page can show a value, with the Add address button.",
+      // no mark: the card's button, found by its own label
+      markers: [{ kind: "box", target: "role=button[name=\"Add address\"]" }],
+      // "Lead since <date>" under the person's name (R-115).
+      mask: ["div:has(> h2) + div[class*='mt-0.5'] > p:first-child"],
+      widths: BOTH,
+    },
+    {
       id: "rallyroo.apps.trusted-pros",
       persona: "owner",
       path: "/apps",

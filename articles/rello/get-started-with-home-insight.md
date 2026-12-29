@@ -29,6 +29,8 @@
 # settings/my-profile/layout.tsx:16-22, my-profile/profile/page.tsx:154-155.
 # Prompt 564, Rello bca3901d6: the buttons, tabs and boxes named in the first six steps were seen on screen on a computer
 # while the video was made. What a step says happens afterwards, and the rest of the article, was not re-read.
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -36,8 +38,13 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+# Prompt 549, read at Rello 830d80452: only the tip about adding one borrower without a file (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# And the brokerage's NMLS sentence (Rello f1321fa5 src/lib/home-insight/figures-allowed.ts canShowHomeFigures).
+# The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Open **Setup guide** in the menu and follow the steps. Add your NMLS number first. Your homeowner pages show no
   value, equity or loan numbers until it's in. Then upload your past borrowers, and each homeowner gets a page. They aren't told until
@@ -77,8 +84,10 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 - Keep your phone near you. We text it a code.
+- If you run a brokerage, your upload button says **Upload past clients**.
+- If you run a brokerage, your pages don't wait for your own NMLS number.
 :::
 
 ## Steps
@@ -142,6 +151,7 @@ In the menu, press **Apps**. Open **The Oven**, then open **Service Providers**.
 :::
 
 :::callout{kind="tip"}
+- To add one borrower without a file, press **Add one person** on the **Home Insight** tab. See [[add-one-homeowner-by-hand]].
 - Once your borrowers are in, look at a page yourself. Open a homeowner in **Leads** who has an email, and press **Preview Hub**. See [[what-your-homeowner-sees-and-the-monthly-email]].
 :::
 

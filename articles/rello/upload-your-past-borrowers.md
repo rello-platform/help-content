@@ -24,6 +24,8 @@
 # is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102;
 # components/ExecutionPlan.tsx:278-310, the box opens only for people no other ticked row holds).
 # The rest was not re-read by 496.
+# Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
+# guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -31,8 +33,12 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "490f7e90"
+# Prompt 549, read at Rello 830d80452: only the line about one new borrower under Good to know (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
   people. Each homeowner gets their own page.
@@ -67,7 +73,8 @@ shortLink: upload-borrowers
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
 - For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
 - Add the county and the parcel number if you have them. The parcel number is the county's own number for the home. Together they're the surest way to find a home's county value, and Idaho homes need both.
-- We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
+- We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
+- If you run a brokerage, your upload button says **Upload past clients**.
 :::
 
 ## Steps
@@ -104,6 +111,7 @@ When it says **Import complete**, press **Back to {{app}}**. Your homeowners are
 - Give each person an email or a phone number, so we can tell who is already in your list.
 - Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 - Leave home values out of your file. We use county records for them.
+- Do you have only one new borrower? You don't need a file. See [[add-one-homeowner-by-hand]].
 :::
 
 :::callout{kind="troubleshooting"}

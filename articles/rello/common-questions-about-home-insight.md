@@ -17,8 +17,12 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
-lastChecked: "2026-12-24"
-checkedAt: "ae2de4bb"
+# Prompt 549, read at Rello 830d80452: only the question "Can I add one person without a file?" (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# The rest was not re-read.
+lastChecked: "2026-12-27"
+checkedAt: "830d80452"
 quickAnswer: >-
   Home Insight gives each of your past borrowers a page about their home, with your name on it. You upload your list,
   send the pages, and see who's looking. Here are short answers to what people ask most.
@@ -37,6 +41,10 @@ Save your NMLS number. Until it's in, your homeowner pages show no value, equity
 
 No. You send each one when you're ready. See [[send-your-homeowners-their-pages]].
 
+## Can I add one person without a file?
+
+Yes. On the **Home Insight** tab, press **Add one person**. See [[add-one-homeowner-by-hand]].
+
 ## What does a homeowner see?
 
 Their home's value, equity and loan, when we have them, and homes that sold nearby. Your name is on the page. See [[what-your-homeowner-sees-and-the-monthly-email]].
@@ -47,11 +55,11 @@ No. They open their page with a link we email them. It works once and lasts 24 h
 
 ## Where do the home values come from?
 
-They can come from county records, brought up to date with a home price index. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. See [[where-a-homes-value-comes-from]].
+They can come from county records, brought up to date with a home price index. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. See [[where-a-homes-value-comes-from]].
 
 ## Why is there no value on someone's page?
 
-The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah, Florida and Texas, we start with the county and parcel number we have for the home. If we don't have both, we can use its full street address. In Idaho, we need both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
+The home may be in a place we have no county values for. Or we couldn't find it in the county's records. In Utah, Florida, Texas and Maryland, we start with the county and parcel number we have for the home. If we don't have both, we can use its full street address. In Idaho, we need both the county and the parcel number. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
 ## How do I know who to call?
 

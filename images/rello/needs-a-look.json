@@ -179,6 +179,42 @@
       ]
     },
     {
+      "id": "rallyroo.lead.add-address",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.lead.add-address.desktop.ad008e67.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.add-address",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.lead.add-address.phone.36f1ef51.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.add-one-form",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.lead.add-one-form.desktop.92f44222.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.add-one-form",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.lead.add-one-form.phone.2247e6d3.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
       "id": "rallyroo.lead.contact-address",
       "width": "phone",
       "changed": 0.0413,
@@ -189,10 +225,55 @@
       ]
     },
     {
-      "id": "rallyroo.leads.agents-clients",
+      "id": "rallyroo.lead.make-page",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.leads.agents-clients.desktop.efc5047e.webp",
+      "file": "rallyroo.lead.make-page.desktop.a0b2c55e.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.lead.make-page",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.lead.make-page.phone.55ebdb4b.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.add-one",
+      "width": "desktop",
+      "changed": null,
+      "file": "rallyroo.leads.add-one.desktop.f1d05b2f.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.add-one",
+      "width": "phone",
+      "changed": null,
+      "file": "rallyroo.leads.add-one.phone.43a77bbc.webp",
+      "articles": [
+        "add-one-homeowner-by-hand"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.agents-clients",
+      "width": "desktop",
+      "changed": 0.0274,
+      "file": "rallyroo.leads.agents-clients.desktop.bd866ed2.webp",
+      "articles": [
+        "see-the-agents-you-sponsor-and-their-clients"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.agents-clients",
+      "width": "phone",
+      "changed": 0.1558,
+      "file": "rallyroo.leads.agents-clients.phone.6ebde569.webp",
       "articles": [
         "see-the-agents-you-sponsor-and-their-clients"
       ]
@@ -200,8 +281,19 @@
     {
       "id": "rallyroo.leads.home-insight",
       "width": "desktop",
-      "changed": null,
-      "file": "rallyroo.leads.home-insight.desktop.6a90ffe2.webp",
+      "changed": 0.0349,
+      "file": "rallyroo.leads.home-insight.desktop.f1d05b2f.webp",
+      "articles": [
+        "get-started-with-home-insight",
+        "send-your-homeowners-their-pages",
+        "upload-your-past-borrowers"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.home-insight",
+      "width": "phone",
+      "changed": 0.128,
+      "file": "rallyroo.leads.home-insight.phone.43a77bbc.webp",
       "articles": [
         "get-started-with-home-insight",
         "send-your-homeowners-their-pages",
@@ -211,8 +303,8 @@
     {
       "id": "rallyroo.leads.home-insight-numbers",
       "width": "desktop",
-      "changed": null,
-      "file": "rallyroo.leads.home-insight-numbers.desktop.be125941.webp",
+      "changed": 0.0275,
+      "file": "rallyroo.leads.home-insight-numbers.desktop.f1d05b2f.webp",
       "articles": [
         "a-homeowners-page-shows-no-value-or-a-number-is-missing"
       ]
@@ -220,8 +312,8 @@
     {
       "id": "rallyroo.leads.home-insight-status",
       "width": "desktop",
-      "changed": null,
-      "file": "rallyroo.leads.home-insight-status.desktop.be125941.webp",
+      "changed": 0.0275,
+      "file": "rallyroo.leads.home-insight-status.desktop.f1d05b2f.webp",
       "articles": [
         "see-what-happens-when-a-homeowner-books-you",
         "see-whos-looking-and-what-to-do-next"
@@ -240,8 +332,8 @@
     {
       "id": "rallyroo.leads.invites",
       "width": "phone",
-      "changed": null,
-      "file": "rallyroo.leads.invites.phone.99c9a9c1.webp",
+      "changed": 0.0384,
+      "file": "rallyroo.leads.invites.phone.85fe418b.webp",
       "articles": [
         "a-homeowner-cant-get-into-their-page",
         "send-your-homeowners-their-pages"
@@ -251,7 +343,17 @@
       "id": "rallyroo.leads.page-activity",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.leads.page-activity.desktop.5a4e0901.webp",
+      "file": "rallyroo.leads.page-activity.desktop.f7b4ba9c.webp",
+      "articles": [
+        "see-what-happens-when-a-homeowner-books-you",
+        "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.page-activity",
+      "width": "phone",
+      "changed": 0.0812,
+      "file": "rallyroo.leads.page-activity.phone.4c19a502.webp",
       "articles": [
         "see-what-happens-when-a-homeowner-books-you",
         "see-whos-looking-and-what-to-do-next"

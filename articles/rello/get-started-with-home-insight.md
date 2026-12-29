@@ -27,6 +27,8 @@
 # (lib/home-insight/flags.ts:87-93) isn't on: change both sentences the day it is (Home Insight KA). The way to each tab:
 # app/(dashboard)/settings/page.tsx (Settings opens on My Profile's Profile tab, phone too: no other route; Rello c56cebae),
 # settings/my-profile/layout.tsx:16-22, my-profile/profile/page.tsx:154-155.
+# Prompt 564, Rello bca3901d6: the buttons, tabs and boxes named in the first six steps were seen on screen on a computer
+# while the video was made. What a step says happens afterwards, and the rest of the article, was not re-read.
 title: Get started with Home Insight
 type: getting-started
 topic: get-set-up
@@ -52,7 +54,18 @@ shots:
   - id: rallyroo.connected-accounts.calendars
   - id: rallyroo.team.realtor-prospects
   - id: rallyroo.apps.trusted-pros
-video: coming-soon
+video:
+  src: get-started-with-home-insight.mp4
+  captions: get-started-with-home-insight.vtt
+  poster: get-started-with-home-insight.webp
+  section: steps
+  chapters:
+    - { id: open-the-setup-guide, title: "Open the Setup guide", startSeconds: 0 }
+    - { id: add-your-nmls-and-company, title: "Add your NMLS and company", startSeconds: 34 }
+    - { id: add-your-photo, title: "Add your photo", startSeconds: 79 }
+    - { id: add-your-logo, title: "Add your logo", startSeconds: 104 }
+    - { id: get-texts-when-a-homeowner-books, title: "Get texts when a homeowner books", startSeconds: 132 }
+    - { id: upload-your-past-borrowers, title: "Upload your past borrowers", startSeconds: 168 }
 related:
   - add-your-nmls-and-company
   - upload-your-past-borrowers

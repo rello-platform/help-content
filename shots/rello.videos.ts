@@ -1,6 +1,6 @@
 /**
  * R-111, R-112: Rallyroo's help videos, for `npm run record -- --app rello --article <slug>` (the recorder is
- * scripts/record-core.ts). Fifteen of the sixteen Home Insight ones (prompts 466, 483, 487, 490, 536): none needs a change in a demo.
+ * scripts/record-core.ts). All sixteen Home Insight ones (prompts 466, 483, 487, 490, 536): none needs a change in a demo.
  *
  * They are filmed from the same local demo as the pictures (shots/rello.shots.ts says how it runs). One person per video:
  * - A-new is Rowan Pell, on their first day: nothing done yet but a photo. Rebuild the demo's database before each take
@@ -19,8 +19,9 @@
  * Videos 11 to 13 are from two demos: The Oven's and Harvest Home's inside Rallyroo, and The Home Scout's at its own address. The three are
  * Maren's; the homeowner in the last one is Priya Lindqvist, the same made-up person in both demos.
  *
- * Videos 14 and 15 (the lines beside them are Rello's, at 13c2e92a4): sponsor-an-agent is Rowan's, on a new seed.
- * send-your-homeowners-their-pages is Maren's; its one Send is answered here.
+ * Videos 14 to 16 (the lines beside them are Rello's, at 13c2e92a4; 16's were read again at 6862b1a7b): sponsor-an-agent and get-started-with-home-insight are Rowan's,
+ * each on a new seed, the second with --no-photo A-new. send-your-homeowners-their-pages is Maren's; its one Send is answered here.
+ * get-started-with-home-insight is the film about the setup guide, so it alone shows the guide the shot list hides (`unhide`).
  *
  * `writes: "local"` lets typed words and saves reach the demo on this Mac, and nothing else.
  *
@@ -153,6 +154,13 @@ const INVITED_WHEN = "[data-testid='hi-invite-row'] > span:nth-child(2)[style*='
 const inviteRow = (name: string) => `[data-testid='hi-invite-row']:has(button[aria-label$=': ${name}'])`;
 /** What Page says on that row. */
 const invitePage = (name: string) => `${inviteRow(name)} > span:nth-child(3) > span`;
+
+/** The setup guide, as the shot list's `hide` has it: only the video about it shows it. */
+const GUIDE = "aside[aria-label='Setup guide']";
+/** The name of the step the guide is at. */
+const GUIDE_AT = `${GUIDE} h3`;
+/** A step in the guide's own list. */
+const guideStep = (title: string) => `${GUIDE} li button:has-text('${title}')`;
 
 export default {
   app: "rello",
@@ -1259,8 +1267,8 @@ export default {
       ],
     },
     {
-      // Maren's homeowners. One search finds five people: one not invited, some invited, one signed in. It stays as it is after Send:
-      // a new search reads the list again, and the answer below was never saved.
+      // Maren's homeowners. One search finds five people: one not invited, some invited, two signed in (Priya Lindqvist and
+      // Yvette Collingwood). It stays as it is after Send: a new search reads the list again, and the answer below was never saved.
       article: "send-your-homeowners-their-pages",
       scenes: [
         {
@@ -1338,6 +1346,208 @@ export default {
             { point: invitePage("Priya Lindqvist"), say: true },
             { point: invitePage("Rosalind Achterberg"), say: true },
             { point: "button[aria-label='Resend: Rosalind Achterberg']" },
+          ],
+        },
+      ],
+    },
+    {
+      // The section "Steps" only (R-154). Steps 2 to 5 start on a new page, where the guide is at the step it was left at;
+      // in 3 and 4 the step is opened by its name in the guide's list, which is the step's own title. From step 5 on the guide is small.
+      // When a save has ended, the guide reads its steps again and ticks the step by itself; it stays on that step until another is
+      // opened. Each tick is waited for.
+      article: "get-started-with-home-insight",
+      section: "steps",
+      unhide: [GUIDE, ".sg-pill"],
+      scenes: [
+        {
+          step: 1,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          actions: [
+            { waitFor: GUIDE },
+            { hold: 0.4, say: true },
+            // no mark: Setup guide in the menu (DashboardLayoutClient.tsx:487)
+            { click: "role=button[name='Setup guide']", say: true },
+            { click: `${GUIDE} >> role=button[name='Get set up']`, say: true },
+            { waitFor: `${GUIDE_AT}:has-text('Add your NMLS and company')` },
+            { point: GUIDE_AT, say: true, poster: true },
+            { click: `${GUIDE} >> role=button[name='Take me there']`, say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { click: "[data-guide='tab:profile-business']" },
+            { waitFor: `${LICENSING}[data-setup-guide-active='fill']` },
+            { point: "[data-guide='field:license-personal-nmls'] input" },
+          ],
+        },
+        {
+          step: 2,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          actions: [
+            { waitFor: `${GUIDE_AT}:has-text('Add your NMLS and company')` },
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { click: "[data-guide='tab:profile-business']" },
+            { waitFor: LICENSING },
+            // Already ticked. A press would ask to remove the license, so the pointer rests on it.
+            { point: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]", say: true },
+            { type: "9999000104", into: "[data-guide='field:license-personal-nmls'] input", say: true },
+            { type: "Silver Maple Mortgage", into: `${LICENSING} input[placeholder='Big Star Mortgage']` },
+            { type: "9999000103", into: "[data-guide='field:license-company-nmls']" },
+            { scrollTo: "[data-guide='tab:profile-business']" },
+            { click: "role=button[name=\"Save\"]" },
+            { waitFor: 'text="Saved"' },
+            { point: 'text="Saved"' },
+            { waitFor: `${guideStep("Add your NMLS and company")}[data-status='done']` },
+            { point: guideStep("Add your NMLS and company"), say: true },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+          ],
+        },
+        {
+          step: 3,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          answers: [
+            // uploads/presign/route.ts:80. The page reads uploadUrl and publicUrl (ImageUploadField.tsx:167).
+            {
+              method: "POST",
+              path: "/api/uploads/presign",
+              times: 1,
+              body: {
+                uploadUrl: `${DEMO}/api/made-up/rowan-photo-upload.jpg`,
+                key: "avatars/made-up/rowan-photo.jpg",
+                publicUrl: `${DEMO}/api/made-up/rowan-photo.jpg`,
+                receipt: "made-up",
+              },
+            },
+            // The storage's own answer has no body, and the page only looks whether it went well (ImageUploadField.tsx:170-178).
+            { method: "PUT", path: "/api/made-up/rowan-photo-upload.jpg", times: 1, body: {} },
+            { method: "GET", path: "/api/made-up/rowan-photo.jpg", times: 1, file: "shots/fixtures/demo-rowan-photo.jpg" },
+          ],
+          shown: `${PHOTO} img[alt='Profile Photo']`,
+          actions: [
+            { waitFor: guideStep("Add your photo") },
+            { click: guideStep("Add your photo"), say: true },
+            { click: "[data-guide='nav:settings']", say: true },
+            { waitFor: PHOTO },
+            { point: "[data-guide='tab:profile-profile']", say: true },
+            { upload: "shots/fixtures/demo-rowan-photo.jpg", into: `${PHOTO} [role='button']`, say: true },
+            { waitFor: CROP },
+            { point: "[data-testid='cropper']" },
+            { click: `${CROP} >> role=button[name='Save']`, say: true },
+            { waitFor: `${PHOTO} img[alt='Profile Photo']` },
+            { point: `${PHOTO} img[alt='Profile Photo']` },
+            { waitFor: `${guideStep("Add your photo")}[data-status='done']` },
+            { point: guideStep("Add your photo") },
+          ],
+        },
+        {
+          step: 4,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          answers: [
+            // TeamUploadAssetResponse, branding/upload-asset/route.ts:22, sent at :94. The save after it is the demo's own.
+            {
+              method: "POST",
+              path: "/api/team/brand-whitelabel/branding/upload-asset",
+              times: 1,
+              body: { url: `${DEMO}/api/made-up/silver-maple-logo.png`, key: "branding/made-up/silver-maple-logo.png", assetType: "logo" },
+            },
+            { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
+          ],
+          shown: LOGO_PICTURE,
+          actions: [
+            { waitFor: guideStep("Add your logo") },
+            { click: guideStep("Add your logo"), say: true },
+            { point: "[data-guide='nav:team-settings']" },
+            { hold: 0.6 },
+            { click: "[data-guide='nav:team-settings']", say: true },
+            { click: "role=tab[name='Brand & Tenant']" },
+            { click: "[data-guide='tab:team-settings-brand']" },
+            { waitFor: "text=Upload primary logo" },
+            { upload: "shots/fixtures/demo-silver-maple-logo.png", into: "text=Upload primary logo", say: true },
+            { waitFor: LOGO_PICTURE },
+            { click: "role=button[name='Save changes']" },
+            { hold: 0.4, say: true },
+            { waitFor: `${guideStep("Add your logo")}[data-status='done']` },
+            { point: guideStep("Add your logo") },
+            { hold: 0.4 },
+          ],
+        },
+        {
+          // Both answers about the phone are made up and nothing of them is saved, so the guide's own list couldn't tick this step: the
+          // guide is made small first, with its own Minimize.
+          step: 5,
+          persona: "newcomer",
+          path: "/today",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          answers: [
+            // PhoneVerifyStartData, settings/phone/verify/start/route.ts:9, sent at :83 in the envelope of api-envelope.ts:62.
+            {
+              method: "POST",
+              path: "/api/settings/phone/verify/start",
+              times: 1,
+              body: { success: true, data: { status: "sent", phoneE164: "+18015550104", expiresAt: "2026-12-22T17:10:00.000Z", ttlSeconds: 600, notice: null } },
+            },
+            // PhoneVerifyConfirmData, settings/phone/verify/confirm/route.ts:14, sent at :50.
+            {
+              method: "POST",
+              path: "/api/settings/phone/verify/confirm",
+              times: 1,
+              body: { success: true, data: { phoneE164: "+18015550104", verifiedAt: "2026-12-22T17:01:00.000Z" } },
+            },
+            // The two pictures of steps 3 and 4: nothing of them is stored, so a new page asks for them again.
+            { method: "GET", path: "/api/made-up/silver-maple-logo.png", times: 1, file: "shots/fixtures/demo-silver-maple-logo.png" },
+            { method: "GET", path: "/api/made-up/rowan-photo.jpg", times: 1, file: "shots/fixtures/demo-rowan-photo.jpg" },
+          ],
+          shown: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/`,
+          actions: [
+            { waitFor: guideStep("Get texts when a homeowner books") },
+            { point: guideStep("Get texts when a homeowner books"), say: true },
+            { click: `${GUIDE} >> role=button[name='Minimize']` },
+            { click: "[data-guide='nav:settings']", say: true },
+            { waitFor: PHOTO },
+            { point: "[data-guide='tab:profile-profile']", say: true },
+            { type: "8015550104", into: `${PHONE} input[aria-label='Phone']`, say: true },
+            { click: PROFILE_SAVE },
+            { waitFor: `${PHONE_CHECK} >> role=button[name='Send code']` },
+            { click: `${PHONE_CHECK} >> role=button[name='Send code']`, say: true },
+            { waitFor: "#phone-verify-code" },
+            { point: `${PHONE_CHECK} [role='status']`, say: true },
+            { type: "4821", into: "#phone-verify-code", say: true },
+            { click: `${PHONE_CHECK} >> role=button[name='Verify']` },
+            { waitFor: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/` },
+            { point: `${PHONE_CHECK} >> text=/^\\s*Verified\\s*$/` },
+          ],
+        },
+        {
+          // Goes on from step 5's page, so the guide stays small. Upload borrowers isn't pressed: it opens another app, which has a film of its own.
+          step: 6,
+          persona: "newcomer",
+          path: "/leads?tab=home-insight",
+          mask: [FOOTER_YEAR],
+          writes: "local",
+          continues: true,
+          actions: [
+            { hold: 0.4, say: true },
+            { click: "[data-guide='nav:leads']", say: true },
+            { click: "[data-guide='tab:leads-home-insight']" },
+            { waitFor: "[data-testid='hi-upload-link']" },
+            { point: "[data-testid='hi-upload-link']" },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
+            { point: "[data-testid='hi-send-invites']", say: true },
+            { hold: 0.4, say: true },
+            { hold: 0.4, say: true },
           ],
         },
       ],

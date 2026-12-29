@@ -24,7 +24,7 @@ lastChecked: "2026-12-24"
 checkedAt: "ae2de4bb"
 quickAnswer: >-
   Each homeowner has a page with their home's value, equity, loan and nearby sales, under your name. To see a page
-  yourself, open a homeowner in **Leads** and press **Preview Hub**.
+  yourself, open a homeowner in **Leads** and click **Preview Hub**.
 related:
   - send-your-homeowners-their-pages
   - a-homeowners-page-shows-no-value-or-a-number-is-missing
@@ -34,7 +34,7 @@ shortLink: homeowner-view
 
 ## See a page yourself
 
-On your dashboard, find the card **Your homeowner pages** and press **Preview a page**. The button shows after you send your first invite. Before that, open a homeowner in **Leads** who has an email, and press **Preview Hub**. **Preview a page** opens one homeowner's page in a new tab. Your look doesn't count as a visit, and no booking you try there is sent.
+On your dashboard, find the card **Your homeowner pages** and click **Preview a page**. The button shows after you send your first invite. Before that, open a homeowner in **Leads** who has an email, and click **Preview Hub**. **Preview a page** opens one homeowner's page in a new tab. Your look doesn't count as a visit, and no booking you try there is sent.
 
 ## The top of the page
 
@@ -46,8 +46,8 @@ Below that, the page greets them by first name.
 
 - **Estimated value.** It can come from county records, with the date it's from. It may also show a low and a high. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties.
 - **Your equity.** What's left after paying off the loan.
-- **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they press **Loan info not correct?** and fix it.
-- **You could save by refinancing.** This shows when we can work out a monthly saving.
+- **Mortgage summary.** Their rate, balance, term and lender, when we have them. If the balance, rate or lender is wrong, they click **Loan info not correct?** and fix it.
+- **You could save by refinancing.** This shows when we can figure out monthly savings.
 
 If we don't have a number, we leave it out. See [[a-homeowners-page-shows-no-value-or-a-number-is-missing]].
 
@@ -55,15 +55,15 @@ If we don't have a number, we leave it out. See [[a-homeowners-page-shows-no-val
 
 - **Recently sold near you**: homes that sold close by.
 - **Who to call**: your {{term:trusted pros}}, sorted by trade.
-- **This season at home**: a tip for looking after the house.
-- **Common questions every homeowner asks**: press one to open it. This is where they find the button to book a call with you.
+- **This season at home**: a tip for taking care of the house.
+- **Common questions every homeowner asks**: click one to open it. This is where they find the button to book a call with you.
 - **In your neighborhood**: local events and places.
 
 A part with nothing to show may be left out, so two pages can look different.
 
 ## How they sign in
 
-There is no password. Your invite has a link that opens their page. Later, they can go to the page, type their email and press **Send sign-in link**. Each link works once and lasts 24 hours.
+There is no password. Your invite has a link that opens their page. Later, they can go to the page, type their email and click **Send sign-in link**. Each link works once and lasts 24 hours.
 
 :::callout{kind="good-to-know"}
 - A homeowner sees only their own home.

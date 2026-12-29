@@ -17,8 +17,8 @@ lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
   Open **Pipeline (Quotes)**, or **Pipeline** on Signature, Rates and Full PathfinderPro, and choose the **Rate Checks**
-  tab. Press **Open** on one marked **New**. Type your answer under
-  **Reply from here** and press **Send**. It goes to the agent as a text from the number they texted.
+  tab. Click **Open** on one marked **New**. Type your answer under
+  **Reply from here** and click **Send**. It goes to the agent as a text from the number they texted.
 path: [Pipeline, Rate Checks]
 shots:
   - id: pfp.pipeline.rate-checks
@@ -56,22 +56,22 @@ Look for **New** under **Status**. Under **What went back**, **Handed to you** m
 :::
 
 :::step{title="Open it and read the texts" shot="pfp.pipeline.rate-check-open"}
-Press **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows the newest messages, oldest first. Texts you send from your own phone's messages to the agent don't show there.
+Click **Open**. **Scenario** shows the loan the agent asked about. A detail marked **assumed** or **worked out** didn't come from the agent, so check it with them. **The texts** shows the newest messages, oldest first. Texts you send from your own phone's messages to the agent don't show there.
 :::
 
 :::step{title="Send your answer" shot="pfp.pipeline.rate-check-open"}
-Under **Handle it**, type your answer in **Reply from here** and press **Send**. We send your exact words. You can also press **Call** or **Text from my phone**.
+Under **Handle it**, type your answer in **Reply from here** and click **Send**. We send your exact words. You can also click **Call** or **Text from my phone**.
 :::
 
 :::step{title="Close it when you're done" shot="pfp.pipeline.rate-check-open"}
-Press **Close this rate check**. The agent's next RATE CHECK text starts a new one.
+Click **Close this rate check**. The agent's next RATE CHECK text starts a new one.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - **From your phone:** when we text you about a rate check, reply to that text and your words go to the agent. If more than one is open, start with its code, like R7. To get these texts, see [[set-your-text-alerts-phone]].
-- **The agent's name:** if you see only a phone number, press **Save this agent's name**. Type their first and last name and press **Save name**. It then shows on that agent's rate checks.
+- **The agent's name:** if you see only a phone number, click **Save this agent's name**. Type their first and last name and click **Save name**. It then shows on that agent's rate checks.
 - The line above the list shows how many rate checks you've used this month, and how many are free. Once you pass the free ones, it shows how many are extra.
 :::
 
@@ -82,6 +82,6 @@ Don't send it again right away. It can try a few more times, and it is never sen
 ### It says my reply wasn't delivered.
 Read the reason. If the agent has opted out of texts from your number, call them instead.
 
-### I pressed Open the borrower and saw a sample letter.
+### I clicked Open the borrower and saw a sample letter.
 If letters aren't part of your plan, that page shows a sample. The agent's texts and the loan details stay in **Rate Checks**.
 :::

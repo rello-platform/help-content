@@ -40,9 +40,9 @@ shortLink: cyr-trial-dates
 ## When the trial starts
 
 - **On the Check Your Rate plans:** the trial starts when you buy the plan at checkout, if you haven't had a Check Your Rate trial before. If you move to a Check Your Rate plan from another plan, there is no trial. You see what is **Due now** before you confirm. Checkout shows "Free 14-day trial, then" and the price "a month" or "a year".
-- **On Signature or Rates:** you get a {{term:Free trial|free trial}} the first time you add Check Your Rate. On the plans page, press **Start your free 14-day trial**. Read the terms, tick the box if there is one, and press **Start your free 14-day trial** again. The terms say: "Your 14-day free trial starts today, and nothing is charged today. If your account doesn't have a card yet, we'll ask you to add one first."
+- **On Signature or Rates:** you get a {{term:Free trial|free trial}} the first time you add Check Your Rate. On the plans page, click **Start your free 14-day trial**. Read the terms, check the box if there is one, and click **Start your free 14-day trial** again. The terms say: "Your 14-day free trial starts today, and nothing is charged today. If your account doesn't have a card yet, we'll ask you to add one first."
 
-After you add a card, you see: "Your card is saved and your free trial has started. Nothing is charged today." If it says your free trial is starting, wait a minute, then press **Refresh**.
+After you add a card, you see: "Your card is saved and your free trial has started. Nothing is charged today." If it says your free trial is starting, wait a minute, then click **Refresh**.
 
 Only your account's owner or an admin can start or turn off the trial. Anyone else sees: "Only your account's owner or an admin can start or turn off Check Your Rate." On Check Your Rate Team, a loan officer asks the account owner.
 
@@ -61,14 +61,14 @@ When you add Check Your Rate to Signature or Rates, the screen shows these terms
 ## Dates and the reminder
 
 - The trial is usually 14 days. On Signature or Rates, the screen shows the day and time it ends. On the Check Your Rate plans, the reminder email says when it ends.
-- The trial can start a little after you press the button. It never ends earlier than the time shown. Cancel before that time and you aren't charged.
+- The trial can start a little after you click the button. It never ends earlier than the time shown. Cancel before that time and you aren't charged.
 - We email you 4 days before your trial ends. The email says when it ends, the price after the trial and how to cancel.
 
 ## Charges
 
 - Nothing is charged for Check Your Rate when the trial starts.
 - On {{plan:check-your-rate-team}}, the one-time $29 texting setup for each loan officer's number is charged at checkout. Checkout shows it as "Texting setup, charged now".
-- When the trial ends, you are charged the price shown, plus tax, unless you cancelled. Then it renews until you cancel.
+- When the trial ends, you are charged the price shown, plus tax, unless you canceled. Then it renews until you cancel.
 - On Signature or Rates, Check Your Rate is billed on its own. Nothing on your plan changes.
 
 ## Turn off the trial on Signature or Rates
@@ -79,12 +79,12 @@ Open **Settings & Billing** from the menu. On the **Billing** tab, find **Your C
 
 :::step{title="Turn it off" shot="pfp.settings.cyr-trial"}
 <!-- No goTo: the trial card (gateway/CyrAddOnOffer.tsx, trialOnly on settings/BillingTab.tsx:162) carries no data-guide key @ 1fc4004b. -->
-Press **Turn off my trial**. Then press **Turn off my trial** again to confirm, or **Keep my trial** to go back.
+Click **Turn off my trial**. Then click **Turn off my trial** again to confirm, or **Keep my trial** to go back.
 :::
 
 You see: "Your trial is turned off. Check Your Rate stays on until" the end date, "then it stops. Nothing is charged."
 
 :::callout{kind="good-to-know"}
-- On the Check Your Rate plans, press **Manage billing** on the **Billing** tab before the trial ends. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it for you. Only your account's owner or an admin sees **Manage billing**. Anyone else sees: "Only your account's owner or an admin can manage billing."
+- On the Check Your Rate plans, click **Manage billing** on the **Billing** tab before the trial ends. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it for you. Only your account's owner or an admin sees **Manage billing**. Anyone else sees: "Only your account's owner or an admin can manage billing."
 - When Check Your Rate stops, your borrowers' Rate Watch emails stop too. See [[rate-watch-what-your-borrowers-get]].
 :::

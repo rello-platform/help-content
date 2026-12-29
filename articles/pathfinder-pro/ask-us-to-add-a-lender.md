@@ -14,8 +14,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Lender not in the list? On **My Rates**, under **Add a lender**, press **Request a lender**. Tell us the lender's
-  name and where its rate sheets come from, then press **Send request**. Sending a request costs nothing today. Track it
+  Lender not in the list? On **My Rates**, under **Add a lender**, click **Request a lender**. Tell us the lender's
+  name and where its rate sheets come from, then click **Send request**. Sending a request costs nothing today. Track it
   under **Your lender requests**. On Check Your Rate Team, loan officers ask their account owner.
 path: [Your name, My Rates, Add a lender, Request a lender]
 shots:
@@ -70,7 +70,7 @@ Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Open the request form" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
-Under **Add a lender**, below **More lenders coming soon**, press **Request a lender**.
+Under **Add a lender**, below **More lenders coming soon**, click **Request a lender**.
 :::
 
 :::step{title="Name the lender" shot="pfp.my-rates.request-lender" goTo="/dashboard/rates" guide="section:lenders"}
@@ -86,11 +86,11 @@ Under **Sample rate sheet (optional: PDF or Excel, 5 MB at most)**, add a recent
 :::
 
 :::step{title="Send it" shot="pfp.my-rates.request-lender" goTo="/dashboard/rates" guide="section:lenders"}
-Press **Send request**. You see **Thank you! We will investigate adding this lender.**
+Click **Send request**. You see **Thank you! We will investigate adding this lender.**
 :::
 
 :::step{title="Check on it" shot="pfp.my-rates.lender-requests" goTo="/dashboard/rates" guide="section:lenders"}
-Press **Close**. Your request shows under **Your lender requests**, below the button.
+Click **Close**. Your request shows under **Your lender requests**, below the button.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -103,7 +103,7 @@ On **My Rates** you see **Your company's lenders**, with no **Add a lender** or 
 
 :::callout{kind="good-to-know"}
 - **Checking this lender** means we're looking into getting its rate sheets.
-- **Added: find it in the picker** means it's ready. Search for it under **Add a lender** and press **Add**.
+- **Added: find it in the picker** means it's ready. Search for it under **Add a lender** and click **Add**.
 - **We can't add this lender** shows the reason when we have one.
 - Once it's added, set how you're paid for it to turn it on. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::

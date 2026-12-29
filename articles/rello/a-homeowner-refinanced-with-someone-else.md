@@ -24,7 +24,7 @@ shortLink: refinanced-elsewhere
 
 ## How we know
 
-On their page, the homeowner pressed **Loan info not correct?** and ticked **I refinanced elsewhere**. We know it only because they told us.
+On their page, the homeowner clicked **Loan info not correct?** and checked **I refinanced elsewhere**. We know it only because they told us.
 
 ## Where you see it
 

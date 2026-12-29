@@ -15,7 +15,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  No. Asking us to add a lender is free today. On **My Rates**, press **Request a lender** and tell us which lender and
+  No. Asking us to add a lender is free today. On **My Rates**, click **Request a lender** and tell us which lender and
   where its rate sheets come from.
 related:
   - ask-us-to-add-a-lender

@@ -35,7 +35,7 @@ shortLink: checkout-failed
 
 ## What you see
 
-You press **Continue to secure checkout**, and a message shows instead of the payment page.
+You click **Continue to secure checkout**, and a message shows instead of the payment page.
 
 ## Likely causes, in order
 
@@ -56,11 +56,11 @@ If it asks for your email, type it in **Your email**, like name@example.com. If 
 :::
 
 :::step{title="Continue without the add-on" shot="pfp.checkout.without-add-ons"}
-If an add-on isn't offered, press **Continue without add-ons**.
+If an add-on isn't offered, click **Continue without add-ons**.
 :::
 
 :::step{title="Try again" shot="pfp.checkout.retry-continue"}
-If checkout isn't available, wait a minute and press **Continue to secure checkout** again.
+If checkout isn't available, wait a minute and click **Continue to secure checkout** again.
 :::
 
 ## On Check Your Rate Team, as a loan officer
@@ -72,8 +72,8 @@ You don't check out yourself. Your account owner buys the plan, then adds you un
 ## More about this
 
 :::callout{kind="good-to-know"}
-- When checkout works, you pay on a secure payment page, then come straight back signed in.
-- If you can't be signed in, we email you a sign-in link. If the link has expired, type your email on the sign-in page and press **Send me a sign-in link**.
+- When checkout works, you pay on a secure payment page, then come right back, signed in.
+- If you can't be signed in, we email you a sign-in link. If the link has expired, type your email on the sign-in page and click **Send me a sign-in link**.
 :::
 
 :::callout{kind="troubleshooting"}

@@ -144,7 +144,7 @@ export default {
       persona: "owner",
       path: HOME_INSIGHT,
       steps: [{ click: "[data-testid='hi-whose-agent']" }, { waitFor: "text=Tess Arrowood >> visible=true >> nth=0" }],
-      alt: "The Home Insight tab with Agents’ clients pressed. The Whose column names each client's agent.",
+      alt: "The Home Insight tab with Agents’ clients selected. The Whose column names each client's agent.",
       markers: [{ kind: "box", target: "[data-testid='hi-whose-agent']" }],
       mask: [],
       widths: BOTH,
@@ -415,7 +415,7 @@ export default {
       persona: "owner",
       path: "/settings/my-profile/profile?tab=business",
       steps: [{ fill: "input[placeholder^='UT, ID']", value: "UT" }, { press: "Enter" }],
-      alt: "The Business tab with Mortgage Loan Officer ticked, the company, both NMLS numbers and the state filled in.",
+      alt: "The Business tab with Mortgage Loan Officer checked, the company, both NMLS numbers and the state filled in.",
       markers: [
         // no mark: the license tick
         { kind: "box", target: "role=checkbox[name=\"Mortgage Loan Officer (MLO)\"]" },
@@ -465,7 +465,7 @@ export default {
       persona: "partway",
       path: "/team-settings/brand-tenant/brand",
       steps: [{ upload: "text=Upload primary logo", file: "shots/fixtures/demo-logo.png" }],
-      alt: "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to press.",
+      alt: "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to click.",
       markers: [{ kind: "box", target: "role=button[name=\"Save changes\"]" }],
       mask: [],
       widths: BOTH,
@@ -485,7 +485,7 @@ export default {
       persona: "owner",
       path: "/team?tab=realtor-prospects",
       steps: [{ click: "[data-guide='section:realtor-prospects-list'] >> role=tab[name='Converted']" }, { waitFor: "text=Tess Arrowood >> visible=true >> nth=0" }],
-      alt: "Realtor Prospects with Converted pressed, showing the agent you sponsor.",
+      alt: "Realtor Prospects with Converted selected, showing the agent you sponsor.",
       markers: [{ kind: "box", target: "role=tab[name=\"Converted\"]" }],
       mask: ["[role='row'] > [role='cell']:nth-child(6)"], // the date they were added
       widths: BOTH,
@@ -495,7 +495,7 @@ export default {
       persona: "owner",
       path: "/team?tab=realtor-prospects",
       steps: [{ click: "[data-guide='section:realtor-prospects-list'] >> role=tab[name='Converted']" }, { waitFor: "text=Tess Arrowood >> visible=true >> nth=0" }],
-      alt: "Realtor Prospects with Converted pressed, a box to search by name or email, and the agent you sponsor.",
+      alt: "Realtor Prospects with Converted selected, a box to search by name or email, and the agent you sponsor.",
       // no mark: the search box, and the agent's row, which is the link
       markers: [
         { kind: "box", target: "[data-guide='section:realtor-prospects-list'] input[placeholder='Search by name or email']" },
@@ -594,7 +594,7 @@ export default {
       persona: "owner",
       path: "/apps/harvest-home/dashboard?resume=chelpdemouploadplan000001",
       steps: [{ waitFor: "text=/^Execute \\d+ actions?$/" }],
-      alt: "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
+      alt: "The Execution Plan for a list of 30 people, with every row checked, one row showing a cost, and Execute.",
       markers: [{ kind: "box", target: "role=button[name=\"Execute 4 actions\"]" }],
       mask: [],
       widths: BOTH,
@@ -604,7 +604,7 @@ export default {
       persona: "owner",
       path: "/apps/harvest-home/dashboard?resume=chelpdemouploadplan000001",
       steps: [{ waitFor: "text=/^Execute \\d+ actions?$/" }],
-      alt: "The Execution Plan for a list of 30 people. Its four rows are each ticked, and one shows a cost.",
+      alt: "The Execution Plan for a list of 30 people. Its four rows are each checked, and one shows a cost.",
       // no mark: the box that holds the rows is the one whose fourth child is a row
       markers: [{ kind: "box", target: "[role='dialog'] div:has(> :nth-child(4) [data-testid^='action-target-'])" }],
       mask: [],

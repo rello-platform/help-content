@@ -37,11 +37,11 @@ Your rate line is set to **Fade**, which shows one loan at a time. Desktop Outlo
 ## Fix it
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Press **Edit** on your signature.
+Click your name in the top right corner and choose **Email Signature**. Click **Edit** on your signature.
 :::
 
 :::step{title="Go to Style" shot="pfp.email-signature.rate-view" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press the **Style** step. Scroll to **How the rate line shows**.
+Click the **Style** step. Scroll to **How the rate line shows**.
 :::
 
 :::step{title="Choose Still row" shot="pfp.email-signature.rate-view" goTo="/dashboard/email-signature" guide="section:email-signature"}

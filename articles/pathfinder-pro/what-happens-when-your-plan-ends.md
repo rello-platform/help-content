@@ -22,7 +22,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   For 30 days after you cancel and your plan ends, you can sign in to download your data and see Billing. Your signature's rate line
-  goes blank, and the rest of the signature stays. Your Check Your Rate page goes off. To start a plan again, press
+  goes blank, and the rest of the signature stays. Your Check Your Rate page goes off. To start a plan again, click
   **Billing** on that page, or contact us.
 shots:
   - id: pfp.plan-ended
@@ -59,12 +59,12 @@ There is no menu in these 30 days. At the top of the page you see only the app's
 
 :::step{title="Download your data" shot="pfp.plan-ended"}
 <!-- No goTo: /plan-ended carries no data-guide key @ 1fc4004b. -->
-On **Your plan has ended**, press **Download my data**. Check your browser's downloads for the ZIP file. A ZIP file packs many files into one. Open it, often with a double-click, to see them.
+On **Your plan has ended**, click **Download my data**. Check your browser's downloads for the ZIP file. A ZIP file packs many files into one. Open it, often with a double-click, to see them.
 :::
 
 :::step{title="Start a plan again" shot="pfp.plan-ended"}
 <!-- No goTo: as above. -->
-Press **Billing**, then **Manage billing** to open your billing page. If you don't see a way to start a plan there, contact us.
+Click **Billing**, then **Manage billing** to open your billing page. If you don't see a way to start a plan there, contact us.
 :::
 
 :::callout{kind="good-to-know"}

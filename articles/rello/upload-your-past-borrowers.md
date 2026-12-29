@@ -3,8 +3,8 @@
 # (components/leads/home-insight/HomeInsightLeadsTab.tsx:173, lib/home-insight/dashboard-words.ts "Upload borrowers") and
 # Harvest Home origin/main 376b12bd: src/components/CsvUploadZone.tsx:201-400 (Upload Your Leads, the three lists, the
 # file rules and every refusal), ExecutionPlan.tsx:923 and :1282-1286 (Execute N actions, Back to Rallyroo),
-# lib/execution-plan.ts (the rows; email rows start unticked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
-# is ticked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
+# lib/execution-plan.ts (the rows; email rows start unchecked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
+# is checked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
 # The value is read by county + parcel number, else by the full address (Property Engine ae2de4bb county-value.ts:681-707,
 # parcel/county-address.ts:221-257, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
 # .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
@@ -21,8 +21,8 @@
 # src/components/ExecutionPlan.tsx:161-164, :932-944), so the lines about using a computer are out. The rest was not re-read by 468;
 # checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 # Prompt 496, read at Harvest Home bbc535d0: step 4's row that can cost money only (src/lib/execution-plan.ts:88-113, it
-# is there only for people with no phone and no email, shows "Up to $..." and starts ticked; lib/skip-trace.ts:80-102;
-# components/ExecutionPlan.tsx:278-310, the box opens only for people no other ticked row holds).
+# is there only for people with no phone and no email, shows "Up to $..." and starts checked; lib/skip-trace.ts:80-102;
+# components/ExecutionPlan.tsx:278-310, the box opens only for people no other checked row holds).
 # The rest was not re-read by 496.
 # Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
 # guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
@@ -40,7 +40,7 @@ audience: everyone
 lastChecked: "2026-12-27"
 checkedAt: "830d80452"
 quickAnswer: >-
-  Go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop in a .csv file of up to 10,000
+  Go to **Leads**, open **Home Insight** and click **Upload borrowers**. Drop in a .csv file of up to 10,000
   people. Each homeowner gets their own page.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
@@ -54,7 +54,7 @@ video:
   captions: upload-your-past-borrowers.vtt
   poster: upload-your-past-borrowers.webp
   chapters:
-    - { id: press-upload-borrowers, title: "Press Upload borrowers", startSeconds: 0 }
+    - { id: press-upload-borrowers, title: "Click Upload borrowers", startSeconds: 0 }
     - { id: check-the-kind-of-list, title: "Check the kind of list", startSeconds: 21 }
     - { id: drop-in-your-file, title: "Drop in your file", startSeconds: 37 }
     - { id: read-the-execution-plan, title: "Read the Execution Plan", startSeconds: 49 }
@@ -79,8 +79,8 @@ shortLink: upload-borrowers
 
 ## Steps
 
-:::step{title="Press Upload borrowers" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="section:leads-home-insight-upload"}
-Open **Leads** in the menu and choose the **Home Insight** tab. Press **Upload borrowers**. The upload screen opens, called **Upload Your Leads**.
+:::step{title="Click Upload borrowers" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="section:leads-home-insight-upload"}
+Open **Leads** in the menu and choose the **Home Insight** tab. Click **Upload borrowers**. The upload screen opens, called **Upload Your Leads**.
 :::
 
 :::step{title="Check the kind of list" shot="rallyroo.upload.choose-file"}
@@ -93,21 +93,21 @@ Drag your file onto **Drop your CSV here**, or click there to pick it.
 :::
 
 :::step{title="Read the Execution Plan" shot="rallyroo.upload.plan-rows"}
-The **Execution Plan** lists what will happen next, one row at a time. Most rows start ticked. If someone in your file has no phone number and no email, one row looks them up. That can cost money, and the row shows the most it can cost. If you don't want to pay, untick that row first. Untick any other row you don't want, and leave at least one ticked. If a box asks what should happen to some leads, press **Cancel** and leave that row ticked.
+The **Execution Plan** lists what will happen next, one row at a time. Most rows start checked. If someone in your file has no phone number and no email, one row looks them up. That can cost money, and the row shows the most it can cost. If you don't want to pay, uncheck that row first. Uncheck any other row you don't want, and leave at least one checked. If a box asks what should happen to some leads, click **Cancel** and leave that row checked.
 :::
 
 :::step{title="Start it" shot="rallyroo.upload.plan"}
-Press **Execute**. The button also shows how many actions you left ticked. You can close the window while it works. It keeps going.
+Click **Execute**. The button also shows how many actions you left checked. You can close the window while it works. It keeps going.
 :::
 
 :::step{title="Go back to your homeowners" shot="rallyroo.upload.complete"}
-When it says **Import complete**, press **Back to {{app}}**. Your homeowners are on the **Home Insight** tab.
+When it says **Import complete**, click **Back to {{app}}**. Your homeowners are on the **Home Insight** tab.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Every new homeowner in your file gets a page, even if you untick rows in the plan.
+- Every new homeowner in your file gets a page, even if you uncheck rows in the plan.
 - Give each person an email or a phone number, so we can tell who is already in your list.
 - Your homeowners aren't told about their page yet. You send it when you're ready. See [[send-your-homeowners-their-pages]].
 - Leave home values out of your file. We use county records for them.
@@ -128,5 +128,5 @@ Your file needs column names in the first row and at least one person under them
 We couldn't find a name, email or phone column. Check the names in your first row. An .xlsx file can also give this message. Save it as .csv and try again.
 
 ### It says some columns were not recognized.
-Those columns are left out. To keep a column, press **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.
+Those columns are left out. To keep a column, click **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.
 :::

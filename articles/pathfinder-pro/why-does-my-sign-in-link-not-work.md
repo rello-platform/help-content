@@ -16,7 +16,7 @@ checkedAt: "2c7e09bb"
 quickAnswer: >-
   A link you ask for on the sign-in page works once, for 10 minutes. The link we email after you buy, or that your owner
   sends you, lasts 30 minutes. If a link has expired or was already used, the page says so.
-  Type your email and press **Send me a sign-in link** to get a new one.
+  Type your email and click **Send me a sign-in link** to get a new one.
 related:
   - your-account-didnt-finish-setting-up
 shortLink: faq-sign-in-link

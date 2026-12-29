@@ -60,7 +60,7 @@ Pick **Locked** or **Unlocked**. It saves right away and says what changed.
 - **Locked**: every loan officer uses the company's lenders and pricing. Only you can change them.
 - **Unlocked**: each loan officer starts with the company's lenders and pricing and can change their own. Their changes affect only them.
 - A new team starts **Locked**.
-- When it is unlocked, officers see **Your company's lenders**. They can press **Stop using** or **Use again** on a lender, and **Set my own pay**. **Use company settings** goes back to the company's.
+- When it is unlocked, officers see **Your company's lenders**. They can click **Stop using** or **Use again** on a lender, and **Set my own pay**. **Use company settings** goes back to the company's.
 - You can switch back at any time.
 
 ::figure{image="pfp.my-rates.team-lenders-member"}

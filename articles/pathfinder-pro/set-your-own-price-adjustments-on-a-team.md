@@ -13,8 +13,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **My Rates** and find **Your company's lenders**. On a lender that's on, press **My adjustments**. Change, add or
-  remove adjustments, then press **Save my adjustments**. They change only your quotes. Your account owner has to choose
+  Open **My Rates** and find **Your company's lenders**. On a lender that's on, click **My adjustments**. Change, add or
+  remove adjustments, then click **Save my adjustments**. They change only your quotes. Your account owner has to choose
   Unlocked first.
 path: [Your name, My Rates, Your company's lenders, My adjustments]
 shots:
@@ -26,7 +26,7 @@ video:
   poster: set-your-own-price-adjustments-on-a-team.webp
   chapters:
     - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
-    - { id: press-my-adjustments, title: "Press My adjustments", startSeconds: 17 }
+    - { id: press-my-adjustments, title: "Click My adjustments", startSeconds: 17 }
     - { id: change-the-list, title: "Change the list", startSeconds: 38 }
     - { id: save, title: "Save", startSeconds: 71 }
 related:
@@ -48,16 +48,16 @@ shortLink: my-adjustments
 Click your name in the top right corner and choose **My Rates**. Find **Your company's lenders**.
 :::
 
-:::step{title="Press My adjustments" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
-Press **My adjustments** on the lender. You only see it on a lender that is on for you. The first time, the list starts as a copy of your company's adjustments.
+:::step{title="Click My adjustments" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
+Click **My adjustments** on the lender. You only see it on a lender that is on for you. The first time, the list starts as a copy of your company's adjustments.
 :::
 
 :::step{title="Change the list" shot="pfp.my-rates.my-adjustments" goTo="/dashboard/rates" guide="section:lenders"}
-Press **Add adjustment** for a new one, or **Remove** to take one out. For each, pick a **Type**, give it a **Name** and type its **Points**. Points can be from -10 to 10. A plus number adds cost to the loan. A minus number takes cost off.
+Click **Add adjustment** for a new one, or **Remove** to take one out. For each, pick a **Type**, give it a **Name** and type its **Points**. Points can be from -10 to 10. A plus number adds cost to the loan. A minus number takes cost off.
 :::
 
 :::step{title="Save" shot="pfp.my-rates.my-adjustments" goTo="/dashboard/rates" guide="section:lenders"}
-Press **Save my adjustments**. The line under the lender's name then shows how many you have, with **(yours)** after it.
+Click **Save my adjustments**. The line under the lender's name then shows how many you have, with **(yours)** after it.
 :::
 
 ## More about this
@@ -65,13 +65,13 @@ Press **Save my adjustments**. The line under the lender's name then shows how m
 :::callout{kind="good-to-know"}
 - **An adjustment you add isn't limited to one state or one kind of loan.** Picking a **Type** doesn't limit it either. There is one exception. Some lenders waive LLPA costs on HomeReady and Home Possible loans, so a number with the **LLPA** type may not count there.
 - Saving keeps your own copy for that lender. If your company changes its adjustments later, yours stay as they are.
-- To drop yours, press **My adjustments**, then **Use company adjustments**. **Use company settings** also drops your own pay for that lender, and your choice to use it or not.
+- To drop yours, click **My adjustments**, then **Use company adjustments**. **Use company settings** also drops your own pay for that lender, and your choice to use it or not.
 - If your owner locks the team again, your adjustments are kept but not used.
 :::
 
 :::callout{kind="troubleshooting"}
 ### I don't see My adjustments.
-Your team is locked, or the lender is off for you. Read the line at the top of **Your company's lenders**. If the lender is off, press **Use again** or **Use this lender** first.
+Your team is locked, or the lender is off for you. Read the line at the top of **Your company's lenders**. If the lender is off, click **Use again** or **Use this lender** first.
 
 ### It says "points must be a number from -10 to 10."
 Type a number, such as 0.25 or -0.125. Don't add a percent sign.

@@ -3,7 +3,7 @@
 # Re-copy fields: signature/signature-rules.ts:938-946 (RECOPY_FIELDS, D55_FIELDS :374-385) and :948-960 (adding or
 # removing a social network). The notice: signature-rules.ts:45, shown only after a first copy (:963-974).
 # No re-copy: the rate view (email-signature/SignatureEditor.tsx:1759), the banner (email-signature/banner.ts:15), an
-# edited social link (signature-rules.ts:933-937). Photo, logo and colours are in neither list; the article leaves them
+# edited social link (signature-rules.ts:933-937). Photo, logo and colors are in neither list; the article leaves them
 # out (FACTS marks the photo and logo INFERRED). Buttons: CopyPanel.tsx:518 ("Copy again" / "Copy signature").
 # HA-445 (R-55): the Add to Email route needs its own press: CopyPanel.tsx:518 ("Copy again" once copied, else "Copy signature").
 # Checked again at c83804f2 (prompt 328): colors, and a first photo or logo, are in the installed HTML too (the recorded host in signature/__tests__/fixtures), and the app shows no notice for them (signature-rules.ts:938-946).
@@ -67,7 +67,7 @@ Open **Email Signature** from the menu. Your signatures are listed.
 :::
 
 :::step{title="Copy the signature" shot="pfp.email-signature.copy-again" goTo="/dashboard/email-signature" guide="section:email-signature"}
-On the signature's row, press **Copy again**. Or press **Edit**, open the last step, **Add to Email**, and press **Copy again** there. You see "Copied. Paste it into your mail app's signature settings."
+On the signature's row, click **Copy again**. Or click **Edit**, open the last step, **Add to Email**, and click **Copy again** there. You see "Copied. Paste it into your mail app's signature settings."
 :::
 
 :::step{title="Paste it into your mail app"}
@@ -76,5 +76,5 @@ Open your mail app's signature settings. Replace the old signature with the new 
 
 :::callout{kind="good-to-know"}
 - A signature you have copied shows **Copied to email** on its row.
-- Changes save by themselves. A new photo or logo saves when you press **Save** in its window.
+- Changes save by themselves. A new photo or logo saves when you click **Save** in its window.
 :::

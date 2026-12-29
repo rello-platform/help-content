@@ -21,8 +21,8 @@ audience: everyone
 lastChecked: "2026-12-29"
 checkedAt: "f1321fa5"
 quickAnswer: >-
-  Go to **Leads**, open **Home Insight** and press **Add one person**. Type their name and say yes under **Make them a
-  homeowner page?** Add the home's address and press **Create Lead**. You don't need a file.
+  Go to **Leads**, open **Home Insight** and click **Add one person**. Type their name and say yes under **Make them a
+  homeowner page?** Add the home's address and click **Create Lead**. You don't need a file.
 path: [Leads, Home Insight, Add one person]
 shots:
   - id: rallyroo.leads.add-one
@@ -39,8 +39,8 @@ shortLink: add-one
 
 ## Steps
 
-:::step{title="Press Add one person" shot="rallyroo.leads.add-one" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-Open **Leads** in the menu and choose the **Home Insight** tab. Press **Add one person**. A form opens, called **Create New Lead**.
+:::step{title="Click Add one person" shot="rallyroo.leads.add-one" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
+Open **Leads** in the menu and choose the **Home Insight** tab. Click **Add one person**. A form opens, called **Create New Lead**.
 :::
 
 :::step{title="Type who they are"}
@@ -56,8 +56,8 @@ Find **Make them a homeowner page?** Have you closed a loan with them? Pick **Ye
 Under **Home address**, fill in **Street**, **City**, **State** and **ZIP**. We need all four to look for the home. Include the direction and street type, like 123 S Maple St, and any unit number.
 :::
 
-:::step{title="Press Create Lead"}
-The rest of the form can stay empty. Press **Create Lead**. Their record opens. If you see a message instead, look for it at the end of this guide.
+:::step{title="Click Create Lead"}
+The rest of the form can stay empty. Click **Create Lead**. Their record opens. If you see a message instead, look for it at the end of this guide.
 :::
 
 :::step{title="Send them their page"}
@@ -66,11 +66,11 @@ They aren't told about their page until you send it. See [[send-your-homeowners-
 
 ## Give a page to someone you already have
 
-Open the person in **Leads**. If it says "They don't have a homeowner page yet.", press **Make their page**. Say who they are to you, then press **Make their page** again. It says "Their homeowner page is made."
+Open the person in **Leads**. If it says "They don't have a homeowner page yet.", click **Make their page**. Say who they are to you, then click **Make their page** again. It says "Their homeowner page is made."
 
 ::figure{image="rallyroo.lead.make-page"}
 
-If it then says "Add their home address so their page can show a value.", press **Add address**. The boxes may be filled from their mailing address. Make sure **Street**, **City**, **State** and **ZIP** are their home's. Press **Save address**. It says "Address saved. Their page can now show their home."
+If it then says "Add their home address so their page can show a value.", click **Add address**. The boxes may be filled from their mailing address. Make sure **Street**, **City**, **State** and **ZIP** are their home's. Click **Save address**. It says "Address saved. Their page can now show their home."
 
 ::figure{image="rallyroo.lead.add-address"}
 
@@ -90,16 +90,16 @@ If they had no mailing address, this one is saved as their mailing address too. 
 
 :::callout{kind="troubleshooting"}
 ### It says you already have them.
-They're in your leads, so nobody was added twice. If you said yes to a page, press **Use this person and make their page**. If not, press **Open existing**.
+They're in your leads, so nobody was added twice. If you said yes to a page, click **Use this person and make their page**. If not, click **Open existing**.
 
 ### It says "Saved." and something about their page.
-The person is saved. If you see **Make their page**, press it. It never makes two.
+The person is saved. If you see **Make their page**, click it. It never makes two.
 
 ### It says "You had already saved" and their name.
-Your first try worked. What you changed after that isn't saved. Press **Open lead** and change it there. Was the form about someone else by then? Press **This is somebody else. Save them too.**
+Your first try worked. What you changed after that isn't saved. Click **Open lead** and change it there. Was the form about someone else by then? Click **This is somebody else. Save them too.**
 
 ### It says "We couldn't tell whether this person was saved."
-Press **Create Lead** again. It never makes two.
+Click **Create Lead** again. It never makes two.
 
 ### It says their page was turned off.
 It stays off. If you want it back on, message us.

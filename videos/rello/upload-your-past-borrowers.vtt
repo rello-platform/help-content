@@ -2,7 +2,7 @@ WEBVTT
 
 1
 00:00:01.300 --> 00:00:04.880
-1. Press Upload borrowers
+1. Click Upload borrowers
 
 2
 00:00:04.880 --> 00:00:12.530
@@ -10,7 +10,7 @@ Open Leads in the menu and choose the Home Insight tab.
 
 3
 00:00:12.530 --> 00:00:16.270
-Press Upload borrowers.
+Click Upload borrowers.
 
 4
 00:00:16.270 --> 00:00:21.000
@@ -50,7 +50,7 @@ The Execution Plan lists what will happen next, one row at a time.
 
 13
 00:00:58.880 --> 00:01:01.920
-Most rows start ticked.
+Most rows start checked.
 
 14
 00:01:01.920 --> 00:01:09.070
@@ -62,15 +62,15 @@ That can cost money, and the row shows the most it can cost.
 
 16
 00:01:14.900 --> 00:01:20.440
-If you don't want to pay, untick that row first.
+If you don't want to pay, uncheck that row first.
 
 17
 00:01:20.440 --> 00:01:25.830
-Untick any other row you don't want, and leave at least one ticked.
+Uncheck any other row you don't want, and leave at least one checked.
 
 18
 00:01:25.830 --> 00:01:33.000
-If a box asks what should happen to some leads, press Cancel and leave that row ticked.
+If a box asks what should happen to some leads, click Cancel and leave that row checked.
 
 19
 00:01:34.300 --> 00:01:37.340
@@ -78,11 +78,11 @@ If a box asks what should happen to some leads, press Cancel and leave that row 
 
 20
 00:01:37.340 --> 00:01:39.940
-Press Execute.
+Click Execute.
 
 21
 00:01:39.940 --> 00:01:46.020
-The button also shows how many actions you left ticked.
+The button also shows how many actions you left checked.
 
 22
 00:01:46.020 --> 00:01:50.200
@@ -98,7 +98,7 @@ It keeps going.
 
 25
 00:01:58.660 --> 00:02:03.870
-When it says Import complete, press Back to Rallyroo.
+When it says Import complete, click Back to Rallyroo.
 
 26
 00:02:03.870 --> 00:02:08.000

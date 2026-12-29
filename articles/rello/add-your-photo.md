@@ -12,7 +12,7 @@ lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
   Go to **Settings**, then **My Profile**, then the **Profile** tab. Under **Profile Photo**, choose a photo of you. Crop
-  it and press **Save**. That saves your photo.
+  it and click **Save**. That saves your photo.
 path: [Settings, My Profile, Profile]
 shots:
   - id: rallyroo.profile.photo
@@ -47,14 +47,14 @@ Click the box to pick a photo, or drag one onto it.
 
 :::step{title="Crop it and save" shot="rallyroo.profile.photo-crop"}
 <!-- No goTo: the crop window opens only after a photo is chosen. -->
-The **Crop image** window opens. Drag the photo to place it. Move **Zoom** to make it bigger or smaller. Then press **Save**.
+The **Crop image** window opens. Drag the photo to place it. Move **Zoom** to make it bigger or smaller. Then click **Save**.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- Pressing **Save** in the crop window saves your photo. You don't need to press the other **Save** on the page.
-- To use a different photo, press **Change image**.
+- Clicking **Save** in the crop window saves your photo. You don't need to click the other **Save** on the page.
+- To use a different photo, click **Change image**.
 - **Remove** takes your photo off right away.
 :::
 
@@ -66,5 +66,5 @@ Your file is another kind. Save the photo as a JPG or PNG and choose it again.
 Make the photo smaller, or pick another one.
 
 ### It says "Upload failed — please try again".
-Check your internet connection and press **Save** again.
+Check your internet connection and click **Save** again.
 :::

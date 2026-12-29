@@ -16,7 +16,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Settings & Billing** (**Settings** on Full PathfinderPro), choose **Costs & Defaults**, and press **Open →**
+  Open **Settings & Billing** (**Settings** on Full PathfinderPro), choose **Costs & Defaults**, and click **Open →**
   beside **Closing costs**. Save your company fees, then the fees for each state. Until you save a fee, borrowers see
   standard fees. Once you save one, the standard fees stop, so enter them all in one sitting.
 path: [Costs & Defaults, Closing costs]
@@ -53,7 +53,7 @@ shortLink: closing-costs
 ## Steps
 
 :::step{title="Open Costs & Defaults" shot="pfp.settings.costs-defaults" goTo="/dashboard/settings?tab=closing" guide="tab:closing"}
-Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **Costs & Defaults** tab. Beside **Closing costs**, press **Open →**.
+Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **Costs & Defaults** tab. Beside **Closing costs**, click **Open →**.
 :::
 
 :::step{title="Fill in your company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
@@ -64,27 +64,27 @@ Company fees are the same in every state. Fill in the four marked **(required fo
 - **Credit report.**
 - **Verification of Employment.** Type 0 if you don't charge it.
 
-For each fee, choose **$ flat** or **% of loan**. If you charge a fee on some files only, tick **Charged on some files only**. Borrowers see that fee in its own list, **Only if they apply to your loan**. It stays out of the total. **Verification of Employment** starts with this ticked, so untick it if you charge it on every loan.
+For each fee, choose **$ flat** or **% of loan**. If you charge a fee on some files only, check **Charged on some files only**. Borrowers see that fee in its own list, **Only if they apply to your loan**. It stays out of the total. **Verification of Employment** starts with this checked, so uncheck it if you charge it on every loan.
 :::
 
 :::step{title="Fill in the other company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Fill in **Processing fee**, **Flood certification**, **Tax service fee** and **MERS registration fee** if you charge them apart. Leave one blank if your underwriting fee includes it.
+Fill in **Processing fee**, **Flood certification**, **Tax service fee** and **MERS registration fee** if you charge them separately. Leave one blank if your underwriting fee includes it.
 :::
 
 :::step{title="Save your company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Press **Save** and wait for **Saved**. Your standard fees stop here, so do the next steps now.
+Click **Save** and wait for **Saved**. Your standard fees stop here, so do the next steps now.
 :::
 
 :::step{title="Fill in each state" shot="pfp.closing-costs.by-state" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
 Under **By state**, fill in each state's fees:
 
-- **Appraisal** and **Settlement fee.** Both are required for a total. In Idaho, the settlement fee is worked out for each quote, so you don't type it.
+- **Appraisal** and **Settlement fee.** Both are required for a total. In Idaho, the settlement fee is calculated for each quote, so you don't type it.
 - **Title endorsements.** Leave it blank if the settlement fee includes it. In Idaho, type 0 if you don't charge it.
 - **Closing protection letter.** Leave it blank if the lender's title insurance includes it.
 :::
 
 :::step{title="Save each state" shot="pfp.closing-costs.by-state" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Each state has its own **Save**. Press it before you go to the next state. If a state says **Incomplete**, it names what is missing.
+Each state has its own **Save**. Click it before you go to the next state. If a state says **Incomplete**, it names what is missing.
 :::
 
 :::step{title="Check what borrowers see"}
@@ -98,8 +98,8 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 - **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. In some states, standard fees do give a total. In others, a cost has no standard price, so there's no total. Entering your own fees can give one, unless the missing cost is one you can't enter.
 - **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one that isn't on your list.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
-- Does a fee change by loan type? Press **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and press **Add**. It saves right away.
-- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, press **Remove** on it too. One saved fee left behind keeps standard fees off. If every box is blank and standard fees haven't come back, message us.
+- Does a fee change by loan type? Click **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and click **Add**. It saves right away.
+- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, click **Remove** on it too. One saved fee left behind keeps standard fees off. If every box is blank and standard fees haven't come back, message us.
 :::
 
 :::callout{kind="troubleshooting"}

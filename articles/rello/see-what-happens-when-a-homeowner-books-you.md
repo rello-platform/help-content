@@ -18,7 +18,7 @@ audience: everyone
 lastChecked: "2026-12-24"
 checkedAt: "490f7e90"
 quickAnswer: >-
-  When a homeowner presses **Book a call** on their page, you get a request for a call. We email you, and we can text you
+  When a homeowner clicks **Book a call** on their page, you get a request for a call. We email you, and we can text you
   too. No time is set yet, so call them and agree on one.
 path: [Leads, Home Insight, Page activity]
 shots:
@@ -50,12 +50,12 @@ shortLink: booked-call
 ## Steps
 
 :::step{title="Switch on a meeting type" shot="rallyroo.booking-links.list" goTo="/settings/communication/booking-links" guide="section:booking-links-list"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Press **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and press **Start scheduling setup** first.
+Open **Calendar** in the menu, then its **Settings** tab, then **Booking Links**. Click **Switch on** beside one meeting type. If the list is empty, open the **Availability** tab and click **Start scheduling setup** first.
 :::
 
 :::step{title="Your homeowner asks for a call" shot="rallyroo.homeowner-page.book-a-call"}
 <!-- No goTo: this happens on the homeowner's own page. -->
-On their page, they open a question and press **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
+On their page, they open a question and click **Book a call with** and your name. They see "Call requested." and "We'll be in touch to confirm a time."
 :::
 
 :::step{title="You hear about it" shot="rallyroo.leads.home-insight-status"}
@@ -73,7 +73,7 @@ Open **Leads**, then **Home Insight**, then **Page activity**. Find **Booked a c
 - The request doesn't go on your calendar. Add the call yourself once you've agreed on a time.
 - An alert can come at any hour, day or night.
 - Your booking hours don't limit this button. They set the times people can pick on your own booking page.
-- If you open **Preview a page** from your dashboard and press the button, nothing is sent.
+- If you open **Preview a page** from your dashboard and click the button, nothing is sent.
 :::
 
 :::callout{kind="troubleshooting"}

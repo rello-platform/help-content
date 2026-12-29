@@ -25,8 +25,8 @@ audience: everyone
 lastChecked: "2026-12-27"
 checkedAt: "8aa01933"
 quickAnswer: >-
-  Go to **Team**, open **Realtor Prospects** and press **Converted**. To see your agents' clients, go to **Leads**, open **Home
-  Insight** and press **Agents’ clients**.
+  Go to **Team**, open **Realtor Prospects** and click **Converted**. To see your agents' clients, go to **Leads**, open **Home
+  Insight** and click **Agents’ clients**.
 path: [Team, Realtor Prospects, Converted]
 shots:
   - id: rallyroo.team.realtor-prospects-converted
@@ -48,15 +48,15 @@ shortLink: your-agents
 ## Steps
 
 :::step{title="See your agents" shot="rallyroo.team.realtor-prospects-converted" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
-Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Converted**.
+Open **Team** in the menu and choose the **Realtor Prospects** tab. Click **Converted**.
 :::
 
 :::step{title="Find one agent" shot="rallyroo.team.realtor-prospects-search" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
-Type a name or an email in **Search by name or email**. Press the agent to open their record.
+Type a name or an email in **Search by name or email**. Click the agent to open their record.
 :::
 
 :::step{title="See their clients" shot="rallyroo.leads.agents-clients" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Agents’ clients**. The **Whose** column shows each client's agent.
+Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, click **Agents’ clients**. The **Whose** column shows each client's agent.
 :::
 
 ## What the filters mean
@@ -66,7 +66,7 @@ Open **Leads** and choose the **Home Insight** tab. Beside **Whose**, press **Ag
 - **Agents’ clients**: people your agents brought in.
 - **Bought**: people from a list you bought.
 
-In the **Whose** column, **Your lead** is someone you haven't closed a loan with yet. Press **All** to see them.
+In the **Whose** column, **Your lead** is someone you haven't closed a loan with yet. Click **All** to see them.
 
 ## More about this
 
@@ -82,7 +82,7 @@ In the **Whose** column, **Your lead** is someone you haven't closed a loan with
 
 :::callout{kind="troubleshooting"}
 ### An agent isn't under Converted.
-Search for them first. Still not there? Press **Active** and look there. If they're on that list, open their record and press **Sponsor**. See [[sponsor-an-agent]].
+Search for them first. Still not there? Click **Active** and look there. If they're on that list, open their record and click **Sponsor**. See [[sponsor-an-agent]].
 
 ### It says "No homeowners match."
 None of your agents has added a client yet, or your search found no one. Clear the search box and look again.

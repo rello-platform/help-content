@@ -68,7 +68,7 @@ A quote can show more than one option, such as a lower cost now or a lower month
 - what that rate costs at closing, or the lender credit it gives;
 - the loan term.
 
-Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and press **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
+Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It shows a total only when every fee it needs has a price. If one is missing, it shows the fees it has, names the missing ones and gives no total. If you haven't saved any fees, the page uses standard fees. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and click **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
 
 Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo** (**Licensing & contact** in Home Scout on {{term:Full PathfinderPro}}), don't change that. They add the state's advertising wording to a quote, once, in the small print below the prices. To see which quotes show it, read [[turn-on-a-states-advertising-wording]].
 
@@ -81,7 +81,7 @@ To get the details, the borrower gives a name, email and phone. The quote then l
 ## See it for yourself
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list-open-page" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Open **Check Your Rate** from the menu. On your main page's row, press **Open page**. Price a loan the way a borrower would.
+Open **Check Your Rate** from the menu. On your main page's row, click **Open page**. Price a loan the way a borrower would.
 :::
 
 :::callout{kind="good-to-know"}

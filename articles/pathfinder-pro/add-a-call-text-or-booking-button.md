@@ -50,11 +50,11 @@ shortLink: signature-buttons
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Press **Edit** on the signature you want to change.
+Choose **Email Signature** from the menu under your name. Click **Edit** on the signature you want to change.
 :::
 
 :::step{title="Go to Buttons" shot="pfp.email-signature.buttons" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Buttons**. You can set up **Button 1** and **Button 2**.
+Click **Buttons**. You can set up **Button 1** and **Button 2**.
 :::
 
 :::step{title="Type the button words" shot="pfp.email-signature.buttons" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -73,7 +73,7 @@ Look for **This button shows in your signature.** If it says the button will not
 :::
 
 :::step{title="Copy your signature again" shot="pfp.email-signature.copy-again" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Already added this signature to your mail app? Press **Add to Email**, then **Copy again**, and paste it into your mail app again.
+Already added this signature to your mail app? Click **Add to Email**, then **Copy again**, and paste it into your mail app again.
 :::
 
 ## More about this

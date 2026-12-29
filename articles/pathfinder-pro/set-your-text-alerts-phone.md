@@ -15,7 +15,7 @@ lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
   Open **Settings & Billing** (**Settings** on Full PathfinderPro), then the **My Profile** tab. If you see **Text
-  alerts phone**, type your cell number there and press **Save**. We can text you there when a borrower acts.
+  alerts phone**, type your cell number there and click **Save**. We can text you there when a borrower acts.
   Borrowers don't see this number.
 path: [My Profile, Text alerts phone]
 shots:
@@ -48,15 +48,15 @@ Some accounts don't have this box. If yours doesn't, check that **Phone** on the
 :::
 
 :::step{title="Save it" shot="pfp.settings.text-alerts-phone" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Press **Save**, under the box. This box doesn't save by itself. When it works, a line under it shows your number with a check mark.
+Click **Save**, under the box. This box doesn't save by itself. When it works, a line under it shows your number with a check mark.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - Each loan officer with a login sets their own number, if they see the box.
-- The box can look empty when you come back, even with a number saved. To be sure, type the number and press **Save** again.
-- To change the number, type the new one and press **Save**. To take it away, press **Clear**.
+- The box can look empty when you come back, even with a number saved. To be sure, type the number and click **Save** again.
+- To change the number, type the new one and click **Save**. To take it away, click **Clear**.
 - With no number here, we can text the **Phone** on your profile instead.
 - Not everything a borrower does sends a text. Check your quotes often. See [[will-i-get-an-alert-when-a-borrower-prices-on-my-page]].
 - Do agents text you for rates? Use your own cell here, not the number they text. Alerts can't go to that number.
@@ -67,5 +67,5 @@ Press **Save**, under the box. This box doesn't save by itself. When it works, a
 The number isn't a US number we can use. Check each digit, and type all ten.
 
 ### It says it couldn't save.
-Press **Try again**.
+Click **Try again**.
 :::

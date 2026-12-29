@@ -16,7 +16,7 @@ lastChecked: "2026-12-24"
 checkedAt: "8e17ba33"
 quickAnswer: >-
   Go to **Team Settings**, then **Brand & Tenant**, then **Brand & White-Label**. Add your logo under **Primary logo** and
-  press **Save changes**. It isn't saved until you do.
+  click **Save changes**. It isn't saved until you do.
 path: [Team Settings, Brand & Tenant, Brand & White-Label]
 shots:
   - id: rallyroo.brand.tab
@@ -29,7 +29,7 @@ video:
   chapters:
     - { id: open-brand-white-label, title: "Open Brand & White-Label", startSeconds: 0 }
     - { id: choose-your-logo, title: "Choose your logo", startSeconds: 20 }
-    - { id: press-save-changes, title: "Press Save changes", startSeconds: 38 }
+    - { id: press-save-changes, title: "Click Save changes", startSeconds: 38 }
 related:
   - add-your-photo
   - add-your-nmls-and-company
@@ -48,11 +48,11 @@ Open **Team Settings** in the menu, then **Brand & Tenant**, then **Brand & Whit
 :::
 
 :::step{title="Choose your logo" shot="rallyroo.brand.logo-empty" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
-Stay on the **Brand Identity** tab. Under **Primary logo**, press **Upload primary logo** and pick your file. If you already have a logo, press **Replace**.
+Stay on the **Brand Identity** tab. Under **Primary logo**, click **Upload primary logo** and pick your file. If you already have a logo, click **Replace**.
 :::
 
-:::step{title="Press Save changes" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
-You see your new logo before it's saved. If it looks wrong, press **Cancel** under the logo and pick another file. If it looks right, press **Save changes**. The button says **Saved**.
+:::step{title="Click Save changes" shot="rallyroo.brand.logo" goTo="/team-settings/brand-tenant/brand" guide="section:brand-logo"}
+You see your new logo before it's saved. If it looks wrong, click **Cancel** under the logo and pick another file. If it looks right, click **Save changes**. The button says **Saved**.
 :::
 
 ## More about this
@@ -60,7 +60,7 @@ You see your new logo before it's saved. If it looks wrong, press **Cancel** und
 :::callout{kind="good-to-know"}
 - Your logo shows at the top of your homeowners' pages.
 - You can upload a WebP file, but emails don't show that kind. Use a PNG or JPEG.
-- To take your logo off, press **Remove**, then **Save changes**. Your homeowners' pages keep the old logo until you add a new one. If you need it off those pages too, message us.
+- To take your logo off, click **Remove**, then **Save changes**. Your homeowners' pages keep the old logo until you add a new one. If you need it off those pages too, message us.
 :::
 
 :::callout{kind="troubleshooting"}

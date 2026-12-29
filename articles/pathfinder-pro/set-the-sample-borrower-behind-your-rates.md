@@ -15,7 +15,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Your rates are priced for a sample borrower, and clients see that borrower's details under the rate. On **My Rates**,
-  fill in the loan amount, down payment and credit score, check the other details, and press **Save borrower**. On your
+  fill in the loan amount, down payment and credit score, check the other details, and click **Save borrower**. On your
   own plan, or as a team's owner, you need this before any lender can turn on.
 path: [Your name, My Rates, Set Your Default Assumptions, Save borrower]
 shots:
@@ -87,7 +87,7 @@ Under **Other details**, check **Occupancy**, **Purpose**, **Property type** and
 :::
 
 :::step{title="Save it" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Press **Save borrower**. If a line says **Still needed:**, fill in what it names and press **Save borrower** again.
+Click **Save borrower**. If a line says **Still needed:**, fill in what it names and click **Save borrower** again.
 :::
 
 ## More about this
@@ -105,5 +105,5 @@ Press **Save borrower**. If a line says **Still needed:**, fill in what it names
 
 :::callout{kind="troubleshooting"}
 ### My lender still won't turn on.
-Look for a **Still needed:** line under your sample borrower. Fill in each item it names and press **Save borrower**. Then turn the lender on again. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+Look for a **Still needed:** line under your sample borrower. Fill in each item it names and click **Save borrower**. Then turn the lender on again. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::

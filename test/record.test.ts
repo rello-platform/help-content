@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { isWebP, isWebVtt, readMp4 } from "../src/build/video.js";
 import type { HelpArticle, HelpBundle, HelpShotList } from "../src/types.js";
-import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, validateVideoList, type HelpVideoAction, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
+import { assembleVideo, readingMs, runRecord, sectionMismatch, stepCounter, stepWords, strayQuotes, tellsToAct, validateVideoList, type HelpVideoAction, type HelpVideoList, type HelpVideoPlan, type HelpVideoScene, type RecordOptions } from "../scripts/record-core.js";
 import { FIXTURE_PERSONA, startFixture, type Fixture } from "./fixture-app/server.js";
 import videoPlans from "../shots/pathfinder-pro.videos.js";
 
@@ -269,6 +269,10 @@ describe("record: captions are the article's step words (R-88)", () => {
     assert.ok(at !== -1, run.lines.join("\n"));
     assert.ok(at < run.lines.findIndex((l) => l.startsWith("RECORDED ")), "named before the first scene");
     assert.equal((await record()).lines.some((l) => l.startsWith("NOTE ")), false, "a guide with no such mark gets no note");
+  });
+  test("checking a box is an order, and checking that something is right is not", () => {
+    for (const c of ["Under Licensed states, check the box for every state.", "Check the box.", "Read the terms and check the box.", "Check its box, or leave it checked.", "Uncheck that row first.", "For a yearly price, uncheck Monthly."]) assert.equal(tellsToAct(c), true, c);
+    for (const c of ["Check that your lenders are on.", "Check the line under it.", "Check your spam folder.", "Every row starts checked.", "A box you checked stays checked."]) assert.equal(tellsToAct(c), false, c);
   });
   test("a caption stays up long enough to read, never under 2.2 s", () => {
     assert.equal(readingMs("Short."), 2200);

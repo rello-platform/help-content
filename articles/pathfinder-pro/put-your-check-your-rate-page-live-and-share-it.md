@@ -13,7 +13,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **Go Live**, pick your web address and press **Save**. Then switch **Page on**. Only your personal NMLS is
+  On **Go Live**, pick your web address and click **Save**. Then switch **Page on**. Only your personal NMLS is
   required. Share your page with **Copy link**, the QR code, or the code for your website.
 path: [Your name, Check Your Rate, Go Live, Page on]
 shots:
@@ -59,15 +59,15 @@ shortLink: cyr-live
 ## Steps
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on your main page.
+Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on your main page.
 :::
 
 :::step{title="Go to Go Live" shot="pfp.cyr.go-live-step" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Go Live** step.
+Click the **Go Live** step.
 :::
 
 :::step{title="Pick your web address" shot="pfp.cyr.go-live-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Under **Your web address**, type a name for your page. Use 3 to 50 characters. When it says the name is available, press **Save**.
+Under **Your web address**, type a name for your page. Use 3 to 50 characters. When it says the name is available, click **Save**.
 :::
 
 :::step{title="Switch your page on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -75,7 +75,7 @@ At the top, switch **Page on**. The badge changes from **Off** to **Live**.
 :::
 
 :::step{title="Share it" shot="pfp.cyr.share-it" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Under **Share it**, pick one. Press **Copy link** to text or email your page. Press **Download PNG** under **QR code** for a flyer. Or press **Copy code** under **Copy the code for your website** and paste it once on your site.
+Under **Share it**, pick one. Click **Copy link** to text or email your page. Click **Download PNG** under **QR code** for a flyer. Or click **Copy code** under **Copy the code for your website** and paste it once on your site.
 :::
 
 ## More about this
@@ -85,17 +85,17 @@ Under **Share it**, pick one. Press **Copy link** to text or email your page. Pr
 - Your address looks like yourname.pathfinder-pro.app/check-your-rate/.
 - Changes reach your live page in about a minute.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Your personal NMLS is the only thing on it that can stop your page from going live. Quotes work in every state.
-- Most changes save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
+- Most changes save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Click it after you type.
 :::
 
 :::callout{kind="tip"}
-- Press **Open page** under **Your page** to see what borrowers see.
+- Click **Open page** under **Your page** to see what borrowers see.
 - Then price a loan yourself and ask for the details. Your test quote shows in **Pipeline** under **Quotes**. See [[find-the-borrowers-who-priced-a-loan-on-your-page]].
 :::
 
 :::callout{kind="troubleshooting"}
 ### Page on flips back off.
-Your personal NMLS isn't saved yet. Press **Go to Identity →**, save your NMLS, and come back. Then switch **Page on** again.
+Your personal NMLS isn't saved yet. Click **Go to Identity →**, save your NMLS, and come back. Then switch **Page on** again.
 
 ### It says the name is taken.
 Someone already uses that web address. Try another name.

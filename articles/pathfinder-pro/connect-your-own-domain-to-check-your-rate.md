@@ -12,7 +12,7 @@ audience: owner
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **Go Live**, under **Use your own domain**, type a subdomain like rates.yourcompany.com and press **Add domain**.
+  On **Go Live**, under **Use your own domain**, type a subdomain like rates.yourcompany.com and click **Add domain**.
   Then add one CNAME record where your domain's DNS is managed. Only your company's owner account can add a domain.
 path: [Your name, Check Your Rate, Go Live, Use your own domain]
 shots:
@@ -55,15 +55,15 @@ shortLink: cyr-domain
 ## Steps
 
 :::step{title="Open your main page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on your main page.
+Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on your main page.
 :::
 
 :::step{title="Go to Go Live" shot="pfp.cyr.domain-add" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Go Live** step. Under **Share it**, find **Use your own domain**.
+Click the **Go Live** step. Under **Share it**, find **Use your own domain**.
 :::
 
 :::step{title="Add your domain" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-In **Your domain**, type your subdomain, like rates.yourcompany.com. Press **Add domain**.
+In **Your domain**, type your subdomain, like rates.yourcompany.com. Click **Add domain**.
 :::
 
 :::step{title="Add the CNAME record"}
@@ -71,7 +71,7 @@ Sign in where your domain's DNS is managed. Add a record with Type **CNAME**, th
 :::
 
 :::step{title="Wait for Live" shot="pfp.cyr.domain-status" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Back on **Go Live**, watch the status. It goes from **Waiting for your DNS record** to **Securing your domain**, then **Live**. We check for you. To check sooner, press **Check now**.
+Back on **Go Live**, watch the status. It goes from **Waiting for your DNS record** to **Securing your domain**, then **Live**. We check for you. To check sooner, click **Check now**.
 :::
 
 ## More about this
@@ -82,7 +82,7 @@ Back on **Go Live**, watch the status. It goes from **Waiting for your DNS recor
 - Your own domain is included with Check Your Rate.
 - Your page keeps working at your pathfinder-pro.app address too.
 - Your other pages answer on your domain too, at /check-your-rate/ and the page name.
-- To stop using your domain, press **Remove**, then **Remove domain**. Your page stops answering on it right away.
+- To stop using your domain, click **Remove**, then **Remove domain**. Your page stops answering on it right away.
 :::
 
 :::callout{kind="troubleshooting"}
@@ -93,10 +93,10 @@ Only your company's owner account can add one, and it goes on the owner's own pa
 Use a subdomain, like rates.yourcompany.com.
 
 ### It says "Not pointing at us any more".
-Your CNAME record changed or was deleted. Check the Name and Target, then press **Check now**.
+Your CNAME record changed or was deleted. Check the Name and Target, then click **Check now**.
 
 ### It says the domain was removed.
-Press **Add it again**.
+Click **Add it again**.
 
 ### It says the domain is blocked.
 Contact us.

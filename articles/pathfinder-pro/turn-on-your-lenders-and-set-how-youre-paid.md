@@ -17,8 +17,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Your rates come only from the lenders you turn on. Open **My Rates**, press **Add** next to a lender, then pick how
-  you're paid for it and press **Save and turn on**. A loan officer on a Check Your Rate Team works from **Your
+  Your rates come only from the lenders you turn on. Open **My Rates**, click **Add** next to a lender, then pick how
+  you're paid for it and click **Save and turn on**. A loan officer on a Check Your Rate Team works from **Your
   company's lenders** instead.
 path: [Your name, My Rates, Add a lender, Your lenders, Save and turn on]
 shots:
@@ -77,23 +77,23 @@ Click your name in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Add a lender" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
-Go to **Add a lender**. Type a name in **Search lenders**, then press **Add**. The lender now shows under **Your lenders**.
+Go to **Add a lender**. Type a name in **Search lenders**, then click **Add**. The lender now shows under **Your lenders**.
 :::
 
 :::step{title="Open its pay settings" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
-Under **Your lenders**, press the lender's name. Its pay settings open. A new lender opens them by itself.
+Under **Your lenders**, click the lender's name. Its pay settings open. A new lender opens them by itself.
 :::
 
 :::step{title="Pick how you're paid" shot="pfp.my-rates.pay-editor" goTo="/dashboard/rates" guide="section:comp"}
-Paid by the lender? Choose **Lender-paid (LPC)** and type your markup in **Markup % (LPC YSP target)**. Paid by the borrower? Choose **Borrower-paid (BPC)** and type your fee in **Fee charged**. For a dollar fee, tick **Dollar amount (uncheck for % of loan)**.
+Paid by the lender? Choose **Lender-paid (LPC)** and type your markup in **Markup % (LPC YSP target)**. Paid by the borrower? Choose **Borrower-paid (BPC)** and type your fee in **Fee charged**. For a dollar fee, check **Dollar amount (uncheck for % of loan)**.
 :::
 
 :::step{title="Turn the lender on" goTo="/dashboard/rates" guide="section:comp"}
-Press **Save and turn on**. The button reads **Saved ✓**, and the lender now says **On**. Next to it you may see **Updated** with a time, **Rates in**, or **No rates yet** until its first rate sheet arrives. Sometimes there is no time line at all.
+Click **Save and turn on**. The button reads **Saved ✓**, and the lender now says **On**. Next to it you may see **Updated** with a time, **Rates in**, or **No rates yet** until its first rate sheet arrives. Sometimes there is no time line at all.
 :::
 
 :::step{title="Add the rest of your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Do the same for each lender you work with. To turn a lender off, press **×** next to its name.
+Do the same for each lender you work with. To turn a lender off, click **×** next to its name.
 :::
 
 ## Steps as a loan officer on a Check Your Rate Team
@@ -109,15 +109,15 @@ Read the line at the top of the card. If it says your company owner has locked l
 :::
 
 :::step{title="Choose which lenders you use" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
-If your team is unlocked, press **Stop using** next to a lender you don't want for your quotes. Press **Use again** to bring it back. Under **Lenders your company doesn't use**, press **Use this lender** to add one for yourself. If your company has no pay for that lender, a pay form opens instead. Fill it in as in the next step.
+If your team is unlocked, click **Stop using** next to a lender you don't want for your quotes. Click **Use again** to bring it back. Under **Lenders your company doesn't use**, click **Use this lender** to add one for yourself. If your company has no pay for that lender, a pay form opens instead. Fill it in as in the next step.
 :::
 
 :::step{title="Set your own pay" goTo="/dashboard/rates" guide="section:lenders"}
-Did **Use this lender** open a pay form? Then your company has no pay for that lender, and the form is ready to fill in. For any other lender, press **Set my own pay** next to it. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Press **Save pay and use this lender** if the form opened from **Use this lender**. Otherwise press **Save my pay**.
+Did **Use this lender** open a pay form? Then your company has no pay for that lender, and the form is ready to fill in. For any other lender, click **Set my own pay** next to it. Under **How you're paid**, pick **Lender-paid** or **Borrower-paid**, then type your markup or fee. Click **Save pay and use this lender** if the form opened from **Use this lender**. Otherwise click **Save my pay**.
 :::
 
 :::step{title="Go back to the company's settings" goTo="/dashboard/rates" guide="section:lenders"}
-Changed your mind? Press **Use company settings** next to that lender.
+Changed your mind? Click **Use company settings** next to that lender.
 :::
 
 ## More about this
@@ -132,7 +132,7 @@ Changed your mind? Press **Use company settings** next to that lender.
 :::
 
 :::callout{kind="tip"}
-- Lender not in the list? Press **Request a lender** under **Add a lender**. It is free.
+- Lender not in the list? Click **Request a lender** under **Add a lender**. It is free.
 - **Today's rates**, lower on the page, shows which lender wins each loan, in the **From** column.
 :::
 
@@ -141,10 +141,10 @@ Changed your mind? Press **Use company settings** next to that lender.
 You are a loan officer on a Check Your Rate Team. Only the account owner sees them. Use **Your company's lenders** and the steps for loan officers above.
 
 ### It says "Off · set your pay to turn it on" or "Set your comp to turn it on."
-Its pay settings are already open. Pick how you're paid and type your amount. Press **Save and turn on**, or **Save compensation** if the button says that.
+Its pay settings are already open. Pick how you're paid and type your amount. Click **Save and turn on**, or **Save compensation** if the button says that.
 
 ### It says "Fill in the borrower below to turn this lender on."
-Your sample borrower isn't saved yet. Fill it in lower on the page and press **Save borrower**. Then turn the lender on again.
+Your sample borrower isn't saved yet. Fill it in lower on the page and click **Save borrower**. Then turn the lender on again.
 
 ### It says my Default Assumptions are missing or incomplete.
 That is your sample borrower. The message names what is missing. Fill those in and save. See [[set-the-sample-borrower-behind-your-rates]].

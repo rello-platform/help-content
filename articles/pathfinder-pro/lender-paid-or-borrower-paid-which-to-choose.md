@@ -73,11 +73,11 @@ So the same pay can make a different lender win, depending on how you're paid by
 These steps are for Signature, Rates, Check Your Rate, and the owner on Check Your Rate Team. A loan officer on a team, see the next part.
 
 :::step{title="Open the lender's pay" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
-Open **My Rates** from the menu. Under **Your lenders**, press the lender's name. Its pay settings open.
+Open **My Rates** from the menu. Under **Your lenders**, click the lender's name. Its pay settings open.
 :::
 
 :::step{title="Choose and save" shot="pfp.my-rates.pay-editor-changed" goTo="/dashboard/rates" guide="section:comp"}
-Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. Press **Save compensation**. If the lender is off, the button reads **Save and turn on**.
+Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, and type your amount. Click **Save compensation**. If the lender is off, the button reads **Save and turn on**.
 :::
 
 ## On a team: set your own pay (loan officers)

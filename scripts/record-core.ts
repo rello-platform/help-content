@@ -388,8 +388,8 @@ export function strayQuotes(article: { body: HelpBlock[] }, section?: string): {
 /** How long a caption stays up: long enough to read at a steady pace, never under 2.2 s. */
 export const readingMs = (text: string): number => Math.max(2200, 700 + text.split(/\s+/).filter(Boolean).length * 330);
 
-/** What a caption asks of the reader's hands. "Check", "Wait" and "Look" are left out: they are about what a press did. */
-const HANDS = "open|click|press|choose|pick|tick|untick|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|give|go to|change|drag";
+/** What a caption asks of the reader's hands. "Check", "Wait" and "Look" are left out: they are about what a press did. Only a box is checked by hand. */
+const HANDS = "open|click|press|choose|pick|check (?:the|its|each|every|that|this) box(?:es)?|uncheck|select|type|enter|fill in|upload|turn|switch|copy|paste|save|send|add|delete|remove|close|set|use|give|go to|change|drag";
 /**
  * The verb opens the caption (after its "3. "), or follows "then", "and", "so you can" (HA-1800) or a comma. "When you press
  * it" and "You can't change it" are not orders.

@@ -83,14 +83,14 @@ What your clients see depends on where they look, whichever way you're paid:
 
 Every lender you turned on that can price the loan competes for it. The winner has the lowest total cost over 5 years. Your signature and your website widget use that lender's prices. On your Check Your Rate page, the same lenders and pay are used, but the borrower's own answers take the place of your sample borrower.
 
-## 7. The APR is worked out
+## 7. The APR is calculated
 
 For a regular loan, the {{term:APR}} adds in any points shown with the rate, standard loan fees, 15 days of prepaid interest, and mortgage insurance or government fees where they apply.
 
 We don't show your own rate without its APR:
 
 - If a lender's sheet has no APR for a loan, that lender is passed over for it. Another of your lenders can win, or you see the market average, or the loan is left out.
-- If a rate is picked and we can't work out its APR, the loan shows "Contact for pricing" on **My Rates** (**Rates** on {{term:Full PathfinderPro}}) and in your widget. Your email signature leaves that loan out.
+- If a rate is picked and we can't figure out its APR, the loan shows "Contact for pricing" on **My Rates** (**Rates** on {{term:Full PathfinderPro}}) and in your widget. Your email signature leaves that loan out.
 
 A home equity line works another way. Its APR leaves out costs other than interest, and its own words list the fees.
 
@@ -119,7 +119,7 @@ No state filter applies. Your lenders are licensed in all states, so your rates 
 
 :::callout{kind="troubleshooting"}
 ### A rate says "Contact for pricing."
-There is no rate we can show for that loan right now. Often the borrower for a conventional loan puts less than 20% down, so we can't work out the APR. Fixed second loans show it too, and so can home equity lines. Check the down payment for that loan type. See [[a-rate-says-contact-for-pricing]].
+There is no rate we can show for that loan right now. Often the borrower for a conventional loan puts less than 20% down, so we can't figure out the APR. Fixed second loans show it too, and so can home equity lines. Check the down payment for that loan type. See [[a-rate-says-contact-for-pricing]].
 
 ### A rate says "Market average."
 No lender you turned on priced that loan type. Turn on a lender that has rates for it, or check the borrower it is priced for. See [[my-rates-show-market-average]].

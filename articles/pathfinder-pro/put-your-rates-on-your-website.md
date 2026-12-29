@@ -19,8 +19,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open your account menu (your name, top right) and choose **Rate Widget**. Press **+ New rate widget**, pick your
-  loans, look, colors and buttons. On **Add to Website**, press **Copy code** and paste it into your website. Your
+  Open your account menu (your name, top right) and choose **Rate Widget**. Click **+ New rate widget**, pick your
+  loans, look, colors and buttons. On **Add to Website**, click **Copy code** and paste it into your website. Your
   rates update by themselves every day.
 path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
 # Every picture is a stand-in until the screenshot runner shoots it from the demo branch (R-7). M2's step 1 was a
@@ -66,23 +66,23 @@ Click your name in the top right corner. In the menu that opens, choose **Rate W
 :::
 
 :::step{title="Start a new widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Press **+ New rate widget**. Already have one? Press **Edit** on it instead. Every widget saves by itself while you work.
+Click **+ New rate widget**. Already have one? Click **Edit** on it instead. Every widget saves by itself while you work.
 :::
 
 :::step{title="Pick the loans to show" shot="pfp.rate-widget.loans" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Press a preset, such as **Most Popular** or **First-Time Buyers**. If your widget already has other loans, press **Replace** to swap them. Or pick your own with **+ Add a loan**. Then press **Next: Look ›**.
+Click a preset, such as **Most Popular** or **First-Time Buyers**. If your widget already has other loans, click **Replace** to swap them. Or pick your own with **+ Add a loan**. Then click **Next: Look ›**.
 :::
 
 :::step{title="Pick a look" shot="pfp.rate-widget.look" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Choose how your rates sit on the page: **Table**, **Tiles**, **Rounded**, **Stack**, **Strip** or **Ticker**. The preview changes as you click. Then press **Next: Colors ›**, pick your colors, and press **Next: Buttons ›**.
+Choose how your rates sit on the page: **Table**, **Tiles**, **Rounded**, **Stack**, **Strip** or **Ticker**. The preview changes as you click. Then click **Next: Colors ›**, pick your colors, and click **Next: Buttons ›**.
 :::
 
 :::step{title="Add your button" shot="pfp.rate-widget.buttons" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Button under your rates**, type the button words (for example, Apply now) and the web address where borrowers apply. The button stays off until you fill it in. Press **Next: Points ›**. Points is optional, so you can press **Next: Add to Website ›**.
+Under **Button under your rates**, type the button words (for example, Apply now) and the web address where borrowers apply. The button stays off until you fill it in. Click **Next: Points ›**. Points is optional, so you can click **Next: Add to Website ›**.
 :::
 
 :::step{title="Copy the code" shot="pfp.rate-widget.add-to-website" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-On **Add it to your website**, press **Copy code**. The button changes to **Copy again**, so you know it worked.
+On **Add it to your website**, click **Copy code**. The button changes to **Copy again**, so you know it worked.
 :::
 
 :::step{title="Paste it into your website"}
@@ -101,18 +101,18 @@ Open your website builder. Add a block named HTML, Code or Embed where you want 
 :::
 
 :::callout{kind="tip"}
-- No website? Press **‹ All rate widgets**, then **Copy link** on your widget, to share a page of your live rates by text. To give that page its own address and look, see [[make-and-share-a-rates-page]]. To paste a picture of today's rates into an email, press **Copy for email** on **Add to Website**.
-- In the preview, press **Phone** to see how your widget looks on a phone before you copy the code.
+- No website? Click **‹ All rate widgets**, then **Copy link** on your widget, to share a page of your live rates by text. To give that page its own address and look, see [[make-and-share-a-rates-page]]. To paste a picture of today's rates into an email, click **Copy for email** on **Add to Website**.
+- In the preview, click **Phone** to see how your widget looks on a phone before you copy the code.
 - **Strip** fits across the top of a page. **Stack** fits a narrow sidebar.
-- To pick one widget as your main one, press **⋯** on it, then **Make this the default**.
+- To pick one widget as your main one, click **⋯** on it, then **Make this the default**.
 :::
 
 :::callout{kind="troubleshooting"}
 ### The preview says it can't show my rates.
-No lender is turned on yet. Press **Turn on lenders** on the Rate Widget page, or go to **My Rates** and add one.
+No lender is turned on yet. Click **Turn on lenders** on the Rate Widget page, or go to **My Rates** and add one.
 
 ### A loan says "Contact for pricing."
-We have no rate we can show for that loan right now. Your lenders may not price it, or we may not be able to work out its APR. Pick a different loan, or see [[a-rate-says-contact-for-pricing]].
+We have no rate we can show for that loan right now. Your lenders may not price it, or we may not be able to figure out its APR. Pick a different loan, or see [[a-rate-says-contact-for-pricing]].
 
 ### It says "Rates are temporarily unavailable."
 The widget couldn't read a current rate right now. Check again in a few minutes. If it lasts all day, message us.

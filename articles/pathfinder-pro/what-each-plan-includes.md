@@ -19,7 +19,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Four plans are on sale: Signature, Rates, Check Your Rate and Check Your Rate Team. Each plan opens its own screens.
+  Four plans are available: Signature, Rates, Check Your Rate and Check Your Rate Team. Each plan opens its own screens.
   A screen in the menu that isn't on your plan has a lock. Starter, Pro and Team say
   "Full PathfinderPro comes with every Rallyroo plan". You see each
   price before you buy.
@@ -87,11 +87,11 @@ Check Your Rate for a team of loan officers.
 
 :::step{title="Open the plans page" shot="pfp.upgrade.signature"}
 <!-- No goTo: the Compare plans link (rates/my-rates-simple/FullOnlyNote.tsx:13-17) and the plans page (/dashboard/upgrade) carry no data-guide key @ 1fc4004b. -->
-Open **My Rates** from the menu. At the bottom, press **Compare plans**. Your current plan is at the top. Below it are the plans and add-ons you can add. Most show a price. For a plan under **Change your plan**, press **Switch to** to see the price before anything changes.
+Open **My Rates** from the menu. At the bottom, click **Compare plans**. Your current plan is at the top. Below it are the plans and add-ons you can add. Most show a price. For a plan under **Change your plan**, click **Switch to** to see the price before anything changes.
 :::
 
 :::callout{kind="good-to-know"}
-- Press an item with a lock to open a page about it, or the plans page.
+- Click an item with a lock to open a page about it, or the plans page.
 - Only your account's owner or an admin can change your plan. Anyone else sees a line that says so, in place of the buttons. On Check Your Rate Team, a loan officer asks the account owner.
 - Checkout shows the price for paying monthly and for paying yearly.
 :::

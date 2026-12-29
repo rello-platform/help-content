@@ -17,7 +17,7 @@ audience: everyone
 lastChecked: "2026-12-24"
 checkedAt: "95429b59"
 quickAnswer: >-
-  In the menu, press **Apps**. Open **The Oven**, then **Service Providers**. Press **Add provider** and fill in a name, a
+  In the menu, click **Apps**. Open **The Oven**, then **Service Providers**. Click **Add provider** and fill in a name, a
   category and a phone number. They show on your homeowner pages.
 path: [Apps, Service Providers, Add provider]
 shots:
@@ -30,7 +30,7 @@ video:
   poster: add-your-trusted-pros.webp
   chapters:
     - { id: open-service-providers, title: "Open Service Providers", startSeconds: 0 }
-    - { id: press-add-provider, title: "Press Add provider", startSeconds: 19 }
+    - { id: press-add-provider, title: "Click Add provider", startSeconds: 19 }
     - { id: fill-in-their-details, title: "Fill in their details", startSeconds: 30 }
     - { id: save-them, title: "Save them", startSeconds: 64 }
 related:
@@ -44,12 +44,12 @@ Your {{term:trusted pros}} are local people you'd send a homeowner to, like a pl
 ## Steps
 
 :::step{title="Open Service Providers" shot="rallyroo.apps.trusted-pros" goTo="/apps" guide="section:apps-the-oven"}
-In the menu, press **Apps**. Open **The Oven**. Then open **Service Providers**.
+In the menu, click **Apps**. Open **The Oven**. Then open **Service Providers**.
 :::
 
-:::step{title="Press Add provider" shot="rallyroo.trusted-pros.list"}
+:::step{title="Click Add provider" shot="rallyroo.trusted-pros.list"}
 <!-- No goTo from here on: these screens are in another app. -->
-Press **Add provider**. A box opens.
+Click **Add provider**. A box opens.
 :::
 
 :::step{title="Fill in their details" shot="rallyroo.trusted-pros.add"}
@@ -57,18 +57,18 @@ Type the **Provider name**. Pick a **Category**, like plumber or roofer. Type th
 :::
 
 :::step{title="Save them" shot="rallyroo.trusted-pros.add"}
-Press **Add provider** at the bottom of the box. They're now on your list. Do the same for each pro.
+Click **Add provider** at the bottom of the box. They're now on your list. Do the same for each pro.
 :::
 
 ## What your homeowner sees
 
-On their page, your pros are under **Who to call**. Each trade has its own tab, and other trades are under **More**. Your homeowner can press **Call** to phone the pro. If you have no one for a trade, the tab says so and tells them to ask you for a name. Until you add your first pro, **Who to call** says **No providers yet.**
+On their page, your pros are under **Who to call**. Each trade has its own tab, and other trades are under **More**. Your homeowner can click **Call** to call the pro. If you have no one for a trade, the tab says so and tells them to ask you for a name. Until you add your first pro, **Who to call** says **No providers yet.**
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- To change a pro, press the pencil beside their name. Then press **Save changes**.
-- To take a pro off, press the trash can. We ask you first. Your homeowners no longer see them. Next time you open **Service Providers**, they're at the end of the list, marked **Hidden**.
+- To change a pro, click the pencil beside their name. Then click **Save changes**.
+- To take a pro off, click the trash can. We ask you first. Your homeowners no longer see them. Next time you open **Service Providers**, they're at the end of the list, marked **Hidden**.
 :::
 
 :::callout{kind="troubleshooting"}

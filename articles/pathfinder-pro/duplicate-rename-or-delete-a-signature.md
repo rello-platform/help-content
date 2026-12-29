@@ -12,7 +12,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **Email Signature**, press **⋯** on a signature to **Duplicate** or **Delete** it. A copy gets the same name with
+  On **Email Signature**, click **⋯** on a signature to **Duplicate** or **Delete** it. A copy gets the same name with
   the next number, like "Jumbo 01". To rename one, open it with **Edit** and type in **Signature name**. Deleting one stops
   emails that carry it from showing its photo, logo and rates.
 path: [Your name, Email Signature, ⋯]
@@ -59,13 +59,13 @@ Choose **Email Signature** from the menu under your name. You see your list of s
 :::
 
 :::step{title="Duplicate it" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **⋯** on the signature you want to copy, then press **Duplicate**. The copy opens, ready to edit.
+Click **⋯** on the signature you want to copy, then click **Duplicate**. The copy opens, ready to edit.
 :::
 
 ### Rename a signature
 
 :::step{title="Open it" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Edit** on the signature.
+Click **Edit** on the signature.
 :::
 
 :::step{title="Type the new name" shot="pfp.email-signature.top-card" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -75,11 +75,11 @@ At the top, click in **Signature name** and type the new name. It saves on its o
 ### Delete a signature
 
 :::step{title="Start the delete" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **⋯** on the signature, then press **Delete**.
+Click **⋯** on the signature, then click **Delete**.
 :::
 
 :::step{title="Confirm it" shot="pfp.email-signature.delete-question" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Read the question. Press **Delete** to delete it, or **Keep it** to stop.
+Read the question. Click **Delete** to delete it, or **Keep it** to stop.
 :::
 
 ## More about this

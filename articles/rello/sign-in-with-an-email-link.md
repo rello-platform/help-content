@@ -11,8 +11,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "9920c58f"
 quickAnswer: >-
-  There is no password. On the sign-in page, type your email and press **Send magic link**. Open the email we send you and
-  press the link. It works once and lasts 24 hours.
+  There is no password. On the sign-in page, type your email and click **Send magic link**. Open the email we send you and
+  click the link. It works once and lasts 24 hours.
 path: [Sign-in page, Send magic link]
 shots:
   - id: rallyroo.login.email
@@ -36,11 +36,11 @@ shortLink: sign-in
 <!-- No goTo on any step: a reader who needs this guide is signed out. -->
 
 :::step{title="Type your email" shot="rallyroo.login.email"}
-Go to the sign-in page. In **Email address**, type the email you use for {{app}}. Press **Send magic link**.
+Go to the sign-in page. In **Email address**, type the email you use for {{app}}. Click **Send magic link**.
 :::
 
 :::step{title="Open the email" shot="rallyroo.login.check-email"}
-The page says **Check your email**. Find the email from {{app}} and press the link in it.
+The page says **Check your email**. Find the email from {{app}} and click the link in it.
 :::
 
 :::step{title="You're in" shot="rallyroo.login.verified"}
@@ -57,8 +57,8 @@ The page says **You're signed in!** and takes you to your dashboard.
 
 :::callout{kind="troubleshooting"}
 ### The email didn't come.
-Look in your spam or junk folder. Then check the address you typed. The page says **Check your email** even when we don't know the address. Press **Try a different email** to go back.
+Look in your spam or junk folder. Then check the address you typed. The page says **Check your email** even when we don't know the address. Click **Try a different email** to go back.
 
 ### It says "Link invalid or expired".
-The link was already used, is more than 24 hours old, or isn't the newest one. Press **Request a new link**.
+The link was already used, is more than 24 hours old, or isn't the newest one. Click **Request a new link**.
 :::

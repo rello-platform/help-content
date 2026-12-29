@@ -29,9 +29,9 @@ audience: everyone
 lastChecked: "2026-12-24"
 checkedAt: "e7e93d7d"
 quickAnswer: >-
-  If you see **Retry**, press that first. If not, save your list as a .csv file with column names
+  If you see **Retry**, click that first. If not, save your list as a .csv file with column names
   in the first row. Give each person a name, and an email or a phone number. Then go to **Leads**, open **Home
-  Insight**, press **Upload borrowers** and drop the file in.
+  Insight**, click **Upload borrowers** and drop the file in.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.upload.needs-attention
@@ -44,7 +44,7 @@ shortLink: fix-upload
 
 ## What you see
 
-A red message shows when you drop in your file, or the upload stops after you press **Execute**.
+A red message shows when you drop in your file, or the upload stops after you click **Execute**.
 
 ## Likely causes, in order
 
@@ -56,9 +56,9 @@ A red message shows when you drop in your file, or the upload stops after you pr
 
 ## Fix it
 
-:::step{title="If it stopped partway, press Retry" shot="rallyroo.upload.needs-attention"}
+:::step{title="If it stopped partway, click Retry" shot="rallyroo.upload.needs-attention"}
 <!-- No goTo in these steps: the upload screens are in another app. -->
-If you see **Retry**, press that first. Nothing is saved twice. The line under **Import needs attention** or **Import didn't start** tells you how many people are saved, or that we couldn't check. Upload a new file only if you need to fix the file.
+If you see **Retry**, click that first. Nothing is saved twice. The line under **Import needs attention** or **Import didn't start** tells you how many people are saved, or that we couldn't check. Upload a new file only if you need to fix the file.
 :::
 
 :::step{title="Save your list as a .csv file" shot="rallyroo.upload.choose-file"}
@@ -70,14 +70,14 @@ The first row needs column names, like first name, last name, email, phone, addr
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}
-Give each person an email or a phone number, so we can tell who is already in your list. Then go to **Leads**, open **Home Insight** and press **Upload borrowers**. Drop the file in.
+Give each person an email or a phone number, so we can tell who is already in your list. Then go to **Leads**, open **Home Insight** and click **Upload borrowers**. Drop the file in.
 :::
 
 ## What each message means
 
 Find the message you see. What to do comes right after it.
 
-- **"Please select an upload type first."** Press **Past Client Book**, then drop the file in again.
+- **"Please select an upload type first."** Click **Past Client Book**, then drop the file in again.
 - **"Please upload a .csv or .xlsx file"** Save your list as a .csv file.
 - **"File too large. Maximum 10MB."** Split the list into smaller files, each 10 MB or less.
 - **"Error: Maximum 10,000 leads per upload"** Split the list into files of 10,000 people or fewer.
@@ -89,8 +89,8 @@ Find the message you see. What to do comes right after it.
 ## More about this
 
 :::callout{kind="good-to-know"}
-- You can close the window after you press **Execute**. The upload keeps going.
-- If a box asks what should happen to some leads when you untick a row, press **Cancel** and leave the row ticked.
+- You can close the window after you click **Execute**. The upload keeps going.
+- If a box asks what should happen to some leads when you uncheck a row, click **Cancel** and leave the row checked.
 - If some columns were not recognized, those columns are left out.
 - If it still doesn't work, message us and tell us what the message says.
 - If you run a brokerage, your upload button says **Upload past clients**.

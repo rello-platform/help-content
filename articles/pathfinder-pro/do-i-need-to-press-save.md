@@ -10,7 +10,7 @@
 # R-47: a Check Your Rate Team member's sample borrower saves to their own login (MyRatesSimple.tsx:56-59: only the
 # lender cards are the owner's).
 # HA-1077 (audit 32): the three drafts in the page editor, AddressBox.tsx:176, ApplyLinkField.tsx:161, PageAddressField.tsx:113.
-title: Do I need to press Save?
+title: Do I need to click Save?
 type: faq
 topic: account-settings
 plans: [all]
@@ -19,7 +19,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Not on Email Signature, except for a photo or logo: press **Save** in its window. Most of the Check Your Rate page
+  Not on Email Signature, except for a photo or logo: click **Save** in its window. Most of the Check Your Rate page
   editor saves by itself too. But your web address, your apply-now link and an extra page's address each have their
   own **Save** button. So do other forms, like **Save borrower** on My Rates.
 related:
@@ -32,6 +32,6 @@ shortLink: faq-save
 
 ## More
 
-- On Email Signature, the top of the editor says **All changes saved** once your change is in. A new photo or logo is lost if you close its window without pressing **Save**. See [[create-and-design-your-email-signature]].
-- In the Check Your Rate page editor, press **Save** after you type a web address, an **Apply-now link** or an extra page's address. If you leave without pressing it, the change is lost.
+- On Email Signature, the top of the editor says **All changes saved** once your change is in. A new photo or logo is lost if you close its window without clicking **Save**. See [[create-and-design-your-email-signature]].
+- In the Check Your Rate page editor, click **Save** after you type a web address, an **Apply-now link** or an extra page's address. If you leave without clicking it, the change is lost.
 - On Check Your Rate Team, a loan officer saves their own sample borrower the same way.

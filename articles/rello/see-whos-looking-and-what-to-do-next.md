@@ -50,7 +50,7 @@ Open **Today** in the menu. Each row is one person to reach. Some rows have a sm
 
 :::step{title="Open the person" shot="rallyroo.today.person"}
 <!-- No goTo: Today carries no data-guide key (Rello 9920c58fa lib/setup-guide/keys.ts). -->
-Press their name to open their record. Read the line under the name first. It tells you why they're on the list.
+Click their name to open their record. Read the line under the name first. It tells you why they're on the list.
 :::
 
 :::step{title="See everyone's pages" shot="rallyroo.leads.home-insight-status" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
@@ -58,7 +58,7 @@ Open **Leads** and choose the **Home Insight** tab. **Last opened** shows when e
 :::
 
 :::step{title="See what they did" shot="rallyroo.leads.page-activity" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-Press **Page activity**. It lists the newest 50 things homeowners did in the last 30 days, and when.
+Click **Page activity**. It lists the newest 50 things homeowners did in the last 30 days, and when.
 :::
 
 ## What each reason means, and what to do
@@ -98,5 +98,5 @@ When someone asks for a call on their page, call them first. **Today** may not s
 Nothing was recorded on your homeowners' pages in the last 30 days. Check that you've sent the pages. See [[send-your-homeowners-their-pages]].
 
 ### It says "Page activity couldn't be loaded."
-Press **Try again**.
+Click **Try again**.
 :::

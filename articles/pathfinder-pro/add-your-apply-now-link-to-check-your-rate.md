@@ -12,7 +12,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   On **Go Live**, find **Apply-now link** in the **Ready to quote** card. Type the link where borrowers apply with you and
-  press **Save**. Your page uses it for borrowers who are ready to apply.
+  click **Save**. Your page uses it for borrowers who are ready to apply.
 path: [Your name, Check Your Rate, Go Live, Ready to quote]
 shots:
   - id: pfp.cyr.pages-list
@@ -48,15 +48,15 @@ shortLink: cyr-apply
 ## Steps
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on your main page.
+Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on your main page.
 :::
 
 :::step{title="Go to Go Live" shot="pfp.cyr.ready-to-quote" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Go Live** step. Find the **Ready to quote** card.
+Click the **Go Live** step. Find the **Ready to quote** card.
 :::
 
 :::step{title="Type your link" shot="pfp.cyr.apply-link" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-On the **Apply-now link** row, type your link. You can leave out https://, we add it for you. Press **Save**.
+On the **Apply-now link** row, type your link. You can leave out https://, we add it for you. Click **Save**.
 :::
 
 :::step{title="Wait for Done" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -67,16 +67,16 @@ It says **Saved. Checking that it reached your page…**. When your page has it,
 
 :::callout{kind="good-to-know"}
 - Your apply-now link saves to your profile, not only to this page.
-- To change it later, press **Change** on the row.
+- To change it later, click **Change** on the row.
 - Your page can go live without an apply-now link. It can't go live until your personal NMLS is saved.
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says "Use a web address like apply.yourcompany.com."
-Check the link has no spaces and has a dot in it, like apply.yourcompany.com. If it starts with http://, take that part out. We add https:// for you.
+Check that the link has no spaces and has a dot in it, like apply.yourcompany.com. If it starts with http://, take that part out. We add https:// for you.
 
 ### It says "Your apply-now link wasn't saved."
-Press **Try again**.
+Click **Try again**.
 
 ### It says my new link is saved but will show later.
 Your link is saved. It can take a little while to reach your page. Check back later.

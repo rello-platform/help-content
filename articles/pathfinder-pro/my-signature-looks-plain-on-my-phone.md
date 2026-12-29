@@ -34,7 +34,7 @@ You set up your signature in the Gmail phone app. That app sends signatures as p
 ## Fix it
 
 :::step{title="Copy your signature" shot="pfp.email-signature.copy-panel" goTo="/dashboard/email-signature" guide="section:email-signature"}
-On a computer, open **Email Signature**, press **Edit**, then the **Add to Email** step. Press **Copy signature**, or **Copy again** if you've copied it before.
+On a computer, open **Email Signature**, click **Edit**, then the **Add to Email** step. Click **Copy signature**, or **Copy again** if you've copied it before.
 :::
 
 :::step{title="Paste it in Gmail on a computer"}
@@ -42,7 +42,7 @@ Open Gmail on a computer, then Settings (the gear), then See all settings. Under
 :::
 
 :::step{title="Pick it for new emails and replies"}
-Under Signature defaults, pick it for new emails and replies. Press Save Changes at the bottom.
+Under Signature defaults, pick it for new emails and replies. Click Save Changes at the bottom.
 :::
 
 ## More about this

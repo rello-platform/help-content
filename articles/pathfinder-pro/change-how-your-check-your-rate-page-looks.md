@@ -69,21 +69,21 @@ shortLink: cyr-look
 ## Steps
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, press **Edit** on the page you want to change.
+Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on the page you want to change.
 :::
 
 :::step{title="Change the words" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Titles & Paragraph** step. Type in **Title**, **Top paragraph**, **Card title** or **Card wording**. Under **Progress bar**, pick how borrowers see how far along they are.
+Click the **Titles & Paragraph** step. Type in **Title**, **Top paragraph**, **Card title** or **Card wording**. Under **Progress bar**, pick how borrowers see how far along they are.
 :::
 
 :::step{title="Add your logo" shot="pfp.cyr.style-logo" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Style** step. In **Logo**, type the web address of your logo.
+Click the **Style** step. In **Logo**, type the web address of your logo.
 
 If you leave it empty, the page uses the logo from your settings, if you have one. The box then shows that address and says "From your settings". On {{plan:check-your-rate-team}}, the company look's logo comes first. With no logo anywhere, the page shows your company name.
 :::
 
 :::step{title="Pick your colors" shot="pfp.cyr.style-colors" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Under **Main color**, press a color or type a color code, like #1E3A8A. Set **Accent color** and **Button color** the same way.
+Under **Main color**, click a color or type a color code, like #1E3A8A. Set **Accent color** and **Button color** the same way.
 :::
 
 :::step{title="Pick your fonts" shot="pfp.cyr.style-fonts" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -91,7 +91,7 @@ Choose a **Heading font** and a **Body font**.
 :::
 
 :::step{title="Add header links" shot="pfp.cyr.style-header-links" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Under **Header links**, press **+ Add link**. Type a label, like About, and the web address it opens. You can add up to 6.
+Under **Header links**, click **+ Add link**. Type a label, like About, and the web address it opens. You can add up to 6.
 :::
 
 :::step{title="Check how it looks" shot="pfp.cyr.editor-preview" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -105,7 +105,7 @@ Look at **Live preview** as you work. Your changes reach your live page in about
 - **Put back the original** under a box brings back its starting words.
 - **Style** also has **Card graphics** and **Corner radius**.
 - If white text is hard to read on your main color, the editor says so under the colors. Pick a darker color.
-- On {{plan:check-your-rate-team}}, your page starts from the company look. Press **Use company look** to drop this page's own logo, colors and fonts. See [[set-your-company-look-for-every-officers-page]].
+- On {{plan:check-your-rate-team}}, your page starts from the company look. Click **Use company look** to drop this page's own logo, colors and fonts. See [[set-your-company-look-for-every-officers-page]].
 :::
 
 :::callout{kind="tip"}

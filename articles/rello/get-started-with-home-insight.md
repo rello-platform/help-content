@@ -39,6 +39,10 @@ roles: [lo-owner]
 routes: [/mlo, /broker]
 audience: everyone
 # Prompt 549, read at Rello 830d80452: only the tip about adding one borrower without a file (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# And the brokerage's NMLS sentence (Rello f1321fa5 src/lib/home-insight/figures-allowed.ts canShowHomeFigures).
+# The rest was not re-read.
 lastChecked: "2026-12-27"
 checkedAt: "830d80452"
 quickAnswer: >-
@@ -80,9 +84,10 @@ shortLink: start-home-insight
 :::callout{kind="before-you-start"}
 - Have your own {{term:NMLS number}} and your company's.
 - Have a photo of you and your logo as picture files.
-- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+- Have a list of your past borrowers as a .csv file, with each home's street address, city, state and ZIP. Add the county and parcel number if you have them. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, we can also use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 - Keep your phone near you. We text it a code.
 - If you run a brokerage, your upload button says **Upload past clients**.
+- If you run a brokerage, your pages don't wait for your own NMLS number.
 :::
 
 ## Steps

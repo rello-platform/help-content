@@ -14,8 +14,12 @@ audience: everyone
 # components/leads/detail/HomeownerPageCard.tsx, HomeAddressPart.tsx:21-40 (every sentence), :52-102, :131-157 (the form);
 # app/api/leads/[id]/home-address/route.ts:42-75; lib/integrations/hh-home-only.ts:259-268 (the mailing address is filled only
 # where there is none). The rest of the guide: its backing files have no change that touches a sentence since f8ecbba98.
-lastChecked: "2026-12-27"
-checkedAt: "830d80452"
+# Prompt 570, read at Rello f1321fa5: what changed since 830d8045 in the files above (LeadForm.tsx, HomeInsightLeadsTab.tsx;
+# the other six are identical), and the brokerage's line (lib/home-insight/dashboard-words.ts homeownerListWords).
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+lastChecked: "2026-12-29"
+checkedAt: "f1321fa5"
 quickAnswer: >-
   Go to **Leads**, open **Home Insight** and press **Add one person**. Type their name and say yes under **Make them a
   homeowner page?** Add the home's address and press **Create Lead**. You don't need a file.
@@ -77,10 +81,11 @@ If they had no mailing address, this one is saved as their mailing address too. 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Idaho, we need the county and the parcel number, and this form doesn't ask for them. For an Idaho home, upload a file with that one person in it. See [[upload-your-past-borrowers]].
+- We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, the address you type is enough to look for the home. In Idaho, we need the county and the parcel number, and this form doesn't ask for them. For an Idaho home, upload a file with that one person in it. See [[upload-your-past-borrowers]].
 - The form doesn't ask about their loan. They can add it on their own page.
 - If one more homeowner moves your plan up, the form tells you before you save. You can add them either way.
 - In the list on the **Home Insight** tab, **Whose** says **Your borrower** for a past client and **Your lead** for a current lead.
+- If you run a brokerage, **Whose** says **Your client**, not **Your borrower**.
 :::
 
 :::callout{kind="troubleshooting"}

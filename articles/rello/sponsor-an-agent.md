@@ -45,6 +45,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/team?tab=realtor-prospects]
 audience: everyone
+# Prompt 570, Rello f1321fa5: the line saying who the guide is for only (lib/realtor-prospects/purpose-labels.ts
+# isSponsorConvert). The rest was not re-read.
 lastChecked: "2026-12-25"
 checkedAt: "84f871ef"
 quickAnswer: >-
@@ -74,6 +76,7 @@ shortLink: sponsor-agent
 When you {{term:sponsor}} a real estate agent, they get their own sign-in, and their clients get pages too. The agent doesn't pay for the seat.
 
 :::callout{kind="before-you-start"}
+- This guide is for loan officers on a Home Insight plan.
 - Ask the agent for their email, their brokerage, their license number and the state it's from. You can't sponsor them without all four.
 :::
 

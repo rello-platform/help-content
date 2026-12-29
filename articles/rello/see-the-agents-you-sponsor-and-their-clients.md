@@ -20,6 +20,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/team?tab=realtor-prospects, /leads?tab=home-insight]
 audience: everyone
+# Prompt 570, Rello f1321fa5: the line saying who the guide is for only (lib/realtor-prospects/purpose-labels.ts
+# isSponsorConvert). The rest was not re-read.
 lastChecked: "2026-12-27"
 checkedAt: "8aa01933"
 quickAnswer: >-
@@ -69,6 +71,7 @@ In the **Whose** column, **Your lead** is someone you haven't closed a loan with
 ## More about this
 
 :::callout{kind="good-to-know"}
+- This guide is for loan officers on a Home Insight plan.
 - On a phone, swipe the row of tabs if you don't see **Realtor Prospects**.
 - To search in **Realtor Prospects**, type only their first name, only their last name, or their email.
 - After you sponsor an agent from their record, look for them under **Converted**. If you're not sure whether you sponsor them now, message us.

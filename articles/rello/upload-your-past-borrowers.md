@@ -34,6 +34,9 @@ roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
 # Prompt 549, read at Rello 830d80452: only the line about one new borrower under Good to know (HomeInsightLeadsTab.tsx, data-testid hi-add-one, opens /leads/new). The rest was not re-read.
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# The rest was not re-read.
 lastChecked: "2026-12-27"
 checkedAt: "830d80452"
 quickAnswer: >-
@@ -70,7 +73,7 @@ shortLink: upload-borrowers
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
 - For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
 - Add the county and the parcel number if you have them. The parcel number is the county's own number for the home. Together they're the surest way to find a home's county value, and Idaho homes need both.
-- We have county values for homes in Utah and Florida, in many Texas counties, and in some Idaho counties. In Utah, Florida and Texas, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
+- We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, if we don't have both, we can look for the full street address. If that doesn't lead to one single home, we leave out the county value. We never guess.
 - If you run a brokerage, your upload button says **Upload past clients**.
 :::
 

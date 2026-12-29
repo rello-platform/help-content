@@ -23,6 +23,9 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight]
 audience: everyone
+# Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
+# lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
+# The rest was not re-read.
 lastChecked: "2026-12-24"
 checkedAt: "e7e93d7d"
 quickAnswer: >-
@@ -63,7 +66,7 @@ Open your list in your spreadsheet app and save it as a .csv file. Do this even 
 :::
 
 :::step{title="Check the first row"}
-The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah, Florida and Texas, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
+The first row needs column names, like first name, last name, email, phone, address, city, state, zip, county and parcel number. Each person goes on their own row below. Give every home its street address, city, state and ZIP. County and parcel number are the surest way to find a home's county value. In Utah, Florida, Texas and Maryland, if we don't have both, we can use the full street address. In Idaho, we need both the county and the parcel number for a county value.
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}

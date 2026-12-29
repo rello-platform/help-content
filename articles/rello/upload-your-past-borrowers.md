@@ -55,11 +55,11 @@ video:
   poster: upload-your-past-borrowers.webp
   chapters:
     - { id: press-upload-borrowers, title: "Click Upload borrowers", startSeconds: 0 }
-    - { id: check-the-kind-of-list, title: "Check the kind of list", startSeconds: 21 }
-    - { id: drop-in-your-file, title: "Drop in your file", startSeconds: 37 }
-    - { id: read-the-execution-plan, title: "Read the Execution Plan", startSeconds: 49 }
-    - { id: start-it, title: "Start it", startSeconds: 93 }
-    - { id: go-back-to-your-homeowners, title: "Go back to your homeowners", startSeconds: 113 }
+    - { id: check-the-kind-of-list, title: "Check the kind of list", startSeconds: 11 }
+    - { id: drop-in-your-file, title: "Drop in your file", startSeconds: 19 }
+    - { id: read-the-execution-plan, title: "Read the Execution Plan", startSeconds: 25 }
+    - { id: start-it, title: "Start it", startSeconds: 54 }
+    - { id: go-back-to-your-homeowners, title: "Go back to your homeowners", startSeconds: 64 }
 related:
   - send-your-homeowners-their-pages
   - a-homeowners-page-shows-no-value-or-a-number-is-missing

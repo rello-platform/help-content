@@ -40,9 +40,9 @@ video:
   poster: send-your-homeowners-their-pages.webp
   chapters:
     - { id: open-send-page-invites, title: "Open Send page invites", startSeconds: 0 }
-    - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 20 }
-    - { id: press-send, title: "Click Send", startSeconds: 45 }
-    - { id: check-back-in-a-few-days, title: "Check back in a few days", startSeconds: 69 }
+    - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 11 }
+    - { id: press-send, title: "Click Send", startSeconds: 26 }
+    - { id: check-back-in-a-few-days, title: "Check back in a few days", startSeconds: 41 }
 related:
   - what-your-homeowner-sees-and-the-monthly-email
   - see-whos-looking-and-what-to-do-next

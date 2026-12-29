@@ -68,11 +68,11 @@ video:
   section: steps
   chapters:
     - { id: open-the-setup-guide, title: "Open the Setup guide", startSeconds: 0 }
-    - { id: add-your-nmls-and-company, title: "Add your NMLS and company", startSeconds: 34 }
-    - { id: add-your-photo, title: "Add your photo", startSeconds: 79 }
-    - { id: add-your-logo, title: "Add your logo", startSeconds: 104 }
-    - { id: get-texts-when-a-homeowner-books, title: "Get texts when a homeowner books", startSeconds: 132 }
-    - { id: upload-your-past-borrowers, title: "Upload your past borrowers", startSeconds: 168 }
+    - { id: add-your-nmls-and-company, title: "Add your NMLS and company", startSeconds: 18 }
+    - { id: add-your-photo, title: "Add your photo", startSeconds: 46 }
+    - { id: add-your-logo, title: "Add your logo", startSeconds: 59 }
+    - { id: get-texts-when-a-homeowner-books, title: "Get texts when a homeowner books", startSeconds: 74 }
+    - { id: upload-your-past-borrowers, title: "Upload your past borrowers", startSeconds: 92 }
 related:
   - add-your-nmls-and-company
   - upload-your-past-borrowers

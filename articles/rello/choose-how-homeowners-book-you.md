@@ -24,9 +24,9 @@ video:
   poster: choose-how-homeowners-book-you.webp
   chapters:
     - { id: open-booking-links, title: "Open Booking Links", startSeconds: 0 }
-    - { id: switch-one-on, title: "Switch one on", startSeconds: 34 }
-    - { id: make-it-your-default, title: "Make it your default", startSeconds: 53 }
-    - { id: finish-the-list-at-the-top, title: "Finish the list at the top", startSeconds: 81 }
+    - { id: switch-one-on, title: "Switch one on", startSeconds: 24 }
+    - { id: make-it-your-default, title: "Make it your default", startSeconds: 35 }
+    - { id: finish-the-list-at-the-top, title: "Finish the list at the top", startSeconds: 50 }
 related:
   - set-your-booking-hours
   - connect-your-calendar

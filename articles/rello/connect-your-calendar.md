@@ -24,9 +24,9 @@ video:
   poster: connect-your-calendar.webp
   chapters:
     - { id: open-connected-accounts, title: "Open Connected Accounts", startSeconds: 0 }
-    - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 18 }
-    - { id: press-check-connection, title: "Click Check connection", startSeconds: 43 }
-    - { id: choose-your-calendars, title: "Choose your calendars", startSeconds: 59 }
+    - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 11 }
+    - { id: press-check-connection, title: "Click Check connection", startSeconds: 28 }
+    - { id: choose-your-calendars, title: "Choose your calendars", startSeconds: 37 }
 related:
   - set-your-booking-hours
   - choose-how-homeowners-book-you

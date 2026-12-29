@@ -32,9 +32,9 @@ video:
   poster: see-what-happens-when-a-homeowner-books-you.webp
   chapters:
     - { id: switch-on-a-meeting-type, title: "Switch on a meeting type", startSeconds: 0 }
-    - { id: your-homeowner-asks-for-a-call, title: "Your homeowner asks for a call", startSeconds: 26 }
-    - { id: you-hear-about-it, title: "You hear about it", startSeconds: 46 }
-    - { id: call-them-and-set-the-time, title: "Call them and set the time", startSeconds: 65 }
+    - { id: your-homeowner-asks-for-a-call, title: "Your homeowner asks for a call", startSeconds: 18 }
+    - { id: you-hear-about-it, title: "You hear about it", startSeconds: 29 }
+    - { id: call-them-and-set-the-time, title: "Call them and set the time", startSeconds: 41 }
 related:
   - see-whos-looking-and-what-to-do-next
   - what-your-homeowner-sees-and-the-monthly-email

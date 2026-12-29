@@ -26,10 +26,10 @@ video:
   poster: add-your-nmls-and-company.webp
   chapters:
     - { id: open-the-business-tab, title: "Open the Business tab", startSeconds: 0 }
-    - { id: make-sure-your-license-is-ticked, title: "Make sure your license is checked", startSeconds: 15 }
-    - { id: fill-in-your-company-and-numbers, title: "Fill in your company and numbers", startSeconds: 38 }
-    - { id: add-the-states-you-lend-in, title: "Add the states you lend in", startSeconds: 60 }
-    - { id: press-save, title: "Click Save", startSeconds: 77 }
+    - { id: make-sure-your-license-is-ticked, title: "Make sure your license is checked", startSeconds: 8 }
+    - { id: fill-in-your-company-and-numbers, title: "Fill in your company and numbers", startSeconds: 21 }
+    - { id: add-the-states-you-lend-in, title: "Add the states you lend in", startSeconds: 33 }
+    - { id: press-save, title: "Click Save", startSeconds: 43 }
 related:
   - sign-in-with-an-email-link
 shortLink: add-nmls

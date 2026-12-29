@@ -23,8 +23,8 @@ video:
   poster: get-texts-when-a-homeowner-books.webp
   chapters:
     - { id: save-your-mobile-number, title: "Save your mobile number", startSeconds: 0 }
-    - { id: press-send-code, title: "Click Send code", startSeconds: 30 }
-    - { id: type-the-code, title: "Type the code", startSeconds: 45 }
+    - { id: press-send-code, title: "Click Send code", startSeconds: 18 }
+    - { id: type-the-code, title: "Type the code", startSeconds: 26 }
 related:
   - see-what-happens-when-a-homeowner-books-you
   - choose-how-homeowners-book-you

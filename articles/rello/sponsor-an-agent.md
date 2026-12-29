@@ -63,9 +63,9 @@ video:
   poster: sponsor-an-agent.webp
   chapters:
     - { id: open-realtor-prospects, title: "Open Realtor Prospects", startSeconds: 0 }
-    - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 17 }
-    - { id: press-sponsor, title: "Click Sponsor", startSeconds: 55 }
-    - { id: tell-them-to-check-their-email, title: "Tell them to check their email", startSeconds: 91 }
+    - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 10 }
+    - { id: press-sponsor, title: "Click Sponsor", startSeconds: 29 }
+    - { id: tell-them-to-check-their-email, title: "Tell them to check their email", startSeconds: 48 }
 related:
   - see-whos-looking-and-what-to-do-next
   - get-started-with-home-insight

@@ -30,9 +30,9 @@ video:
   poster: add-your-trusted-pros.webp
   chapters:
     - { id: open-service-providers, title: "Open Service Providers", startSeconds: 0 }
-    - { id: press-add-provider, title: "Click Add provider", startSeconds: 19 }
-    - { id: fill-in-their-details, title: "Fill in their details", startSeconds: 30 }
-    - { id: save-them, title: "Save them", startSeconds: 64 }
+    - { id: press-add-provider, title: "Click Add provider", startSeconds: 11 }
+    - { id: fill-in-their-details, title: "Fill in their details", startSeconds: 17 }
+    - { id: save-them, title: "Save them", startSeconds: 34 }
 related:
   - what-your-homeowner-sees-and-the-monthly-email
   - get-started-with-home-insight

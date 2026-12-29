@@ -28,9 +28,9 @@ video:
   poster: set-your-booking-hours.webp
   chapters:
     - { id: open-availability, title: "Open Availability", startSeconds: 0 }
-    - { id: check-your-settings, title: "Check your settings", startSeconds: 26 }
-    - { id: add-your-hours, title: "Add your hours", startSeconds: 53 }
-    - { id: press-confirm-hours, title: "Click Confirm hours", startSeconds: 92 }
+    - { id: check-your-settings, title: "Check your settings", startSeconds: 17 }
+    - { id: add-your-hours, title: "Add your hours", startSeconds: 32 }
+    - { id: press-confirm-hours, title: "Click Confirm hours", startSeconds: 54 }
 related:
   - choose-how-homeowners-book-you
   - connect-your-calendar

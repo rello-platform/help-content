@@ -28,8 +28,8 @@ video:
   poster: add-your-logo.webp
   chapters:
     - { id: open-brand-white-label, title: "Open Brand & White-Label", startSeconds: 0 }
-    - { id: choose-your-logo, title: "Choose your logo", startSeconds: 20 }
-    - { id: press-save-changes, title: "Click Save changes", startSeconds: 38 }
+    - { id: choose-your-logo, title: "Choose your logo", startSeconds: 14 }
+    - { id: press-save-changes, title: "Click Save changes", startSeconds: 28 }
 related:
   - add-your-photo
   - add-your-nmls-and-company

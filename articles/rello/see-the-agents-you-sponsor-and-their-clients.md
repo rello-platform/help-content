@@ -38,8 +38,8 @@ video:
   poster: see-the-agents-you-sponsor-and-their-clients.webp
   chapters:
     - { id: see-your-agents, title: "See your agents", startSeconds: 0 }
-    - { id: find-one-agent, title: "Find one agent", startSeconds: 17 }
-    - { id: see-their-clients, title: "See their clients", startSeconds: 33 }
+    - { id: find-one-agent, title: "Find one agent", startSeconds: 9 }
+    - { id: see-their-clients, title: "See their clients", startSeconds: 17 }
 related:
   - sponsor-an-agent
 shortLink: your-agents

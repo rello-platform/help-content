@@ -43,7 +43,7 @@ video:
       title: "Type your NMLS ID"
       startSeconds: 63
     - id: tick-your-states
-      title: "Check your states"
+      title: "Check the boxes for your states"
       startSeconds: 74
     - id: save
       title: "Save"
@@ -74,7 +74,7 @@ Back on **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}), open *
 Under **Your licensing**, type your number in **Individual NMLS ID**.
 :::
 
-:::step{title="Check your states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
+:::step{title="Check the boxes for your states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
 Under **Licensed states**, check the box for every state you're licensed in.
 :::
 

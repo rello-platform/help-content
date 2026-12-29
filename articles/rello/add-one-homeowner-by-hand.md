@@ -49,7 +49,7 @@ Fill in **First Name** and **Last Name**. Add their **Email** too. You need it t
 :::
 
 :::step{title="Say yes to a homeowner page" shot="rallyroo.lead.add-one-form"}
-Find **Make them a homeowner page?** Have you closed a loan with them? Pick **Yes, they're a past client.** If you haven't yet, pick **Yes, they're a current lead.** Without a yes, they don't get a page.
+Find **Make them a homeowner page?** Have you closed a loan or a sale with them? Pick **Yes, they're a past client.** If you haven't closed with them yet, pick **Yes, they're a current lead.** Without a yes, they don't get a page.
 :::
 
 :::step{title="Type the home's address" shot="rallyroo.lead.add-one-form"}
@@ -70,7 +70,7 @@ Open the person in **Leads**. If it says "They don't have a homeowner page yet."
 
 ::figure{image="rallyroo.lead.make-page"}
 
-If it then says "Add their home address so their page can show a value.", click **Add address**. The boxes may be filled from their mailing address. Make sure **Street**, **City**, **State** and **ZIP** are their home's. Click **Save address**. It says "Address saved. Their page can now show their home."
+If it then says "Add their home address so their page can show a value.", click **Add address**. The boxes may be filled from their mailing address. Make sure **Street**, **City**, **State** and **ZIP** are their home's. Click **Save address**. Look for "Address saved." The message also tells you if their page won't show a value for this home.
 
 ::figure{image="rallyroo.lead.add-address"}
 
@@ -84,13 +84,13 @@ If they had no mailing address, this one is saved as their mailing address too. 
 - We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. In Utah, Florida, Texas and Maryland, the address you type is enough to look for the home. In Idaho, we need the county and the parcel number, and this form doesn't ask for them. For an Idaho home, upload a file with that one person in it. See [[upload-your-past-borrowers]].
 - The form doesn't ask about their loan. They can add it on their own page.
 - If one more homeowner moves your plan up, the form tells you before you save. You can add them either way.
-- In the list on the **Home Insight** tab, **Whose** says **Your borrower** for a past client and **Your lead** for a current lead.
-- If you run a brokerage, **Whose** says **Your client**, not **Your borrower**.
+- If you're a loan officer, **Whose** in the list on the **Home Insight** tab says **Your borrower** for a past client you add and **Your lead** for a current lead.
+- If you run a brokerage, **Whose** can show an agent's name instead. For people you add, that can be your own name.
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says you already have them.
-They're in your leads, so nobody was added twice. If you said yes to a page, click **Use this person and make their page**. If not, click **Open existing**.
+They're already in **Leads**, so nobody was added twice. If you said yes to a page, click **Use this person and make their page**. If not, click **Open existing**.
 
 ### It says "Saved." and something about their page.
 The person is saved. If you see **Make their page**, click it. It never makes two.

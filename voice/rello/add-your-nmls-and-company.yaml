@@ -1,0 +1,39 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: f590a849f8159d48df525df0b34a60533244fbca
+seconds: 91
+lines:
+  - at: 1.3
+    chapter: open-the-business-tab
+    say: "First, open the Business tab."
+  - at: 5.03
+    say: "Go to Settings in the menu, click My Profile, and then click Business."
+  - at: 16.3
+    chapter: make-sure-your-license-is-ticked
+    say: "Next, make sure your license is checked."
+  - at: 20.15
+    say: "Look for Mortgage Loan Officer, and check the box."
+  - at: 25.87
+    say: "If it's already checked, just leave it."
+  - at: 32.14
+    say: "You might see a few red notes. They'll go away once you fill in the boxes below."
+  - at: 39.3
+    chapter: fill-in-your-company-and-numbers
+    say: "Now, let's add your company."
+  - at: 43.15
+    say: "Fill in these three boxes: your company's name, the company's number, and your own number."
+  - at: 55.56
+    say: "Right below, you can see how it'll all look together."
+  - at: 61.3
+    chapter: add-the-states-you-lend-in
+    say: "Next, add the states where you lend."
+  - at: 65.15
+    say: "Type the state's two-letter abbreviation, and hit Enter."
+  - at: 72.59
+    say: "Do that for each state."
+  - at: 78.3
+    chapter: press-save
+    say: "Last step!"
+  - at: 80.9
+    say: "Scroll back up to the top, and click Save."
+  - at: 88.15
+    say: "Once it says Saved, you're all set."

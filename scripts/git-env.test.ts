@@ -147,6 +147,8 @@ const STARTERS: Record<string, Starts> = {
   "scripts/state-masks.test.ts": "no git", // node
   "scripts/strict-test.mjs": "own folder", // runs this repository's own suites
   "scripts/strict-test.test.ts": "no git", // node
+  "scripts/voice-core.ts": "helper",
+  "scripts/voice.test.ts": "helper",
   "test/fake-build.mjs": "helper",
   "test/pause-wrangler.mjs": "no git",
   "test/record-local.test.ts": "no git", // node

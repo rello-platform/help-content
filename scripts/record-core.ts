@@ -1108,14 +1108,14 @@ export async function runRecord(opts: RecordOptions): Promise<RecordRun> {
 
 // ─── Assembling the video ────────────────────────────────────────────────────────────────────────────────────────
 
-const vttTime = (ms: number): string => {
+export const vttTime = (ms: number): string => {
   const t = Math.round(ms);
   const h = Math.floor(t / 3_600_000);
   const m = Math.floor((t % 3_600_000) / 60_000);
   const s = Math.floor((t % 60_000) / 1000);
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(t % 1000).padStart(3, "0")}`;
 };
-const vttText = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-->/g, "→");
+export const vttText = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/-->/g, "→");
 const chapterId = (title: string): string =>
   title
     .toLowerCase()
@@ -1123,8 +1123,9 @@ const chapterId = (title: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-/** The x264 settings (R-111: H.264 that Safari, Chrome and Firefox play; fast-start; silent). */
-export const ENCODER_ARGS = ["-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "24", "-profile:v", "high", "-level:v", "4.0", "-movflags", "+faststart", "-an"];
+/** The x264 settings (R-111: H.264 that Safari, Chrome and Firefox play; fast-start). The recorder adds no sound; scripts/voice-core.ts does. */
+export const X264_ARGS = ["-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "24", "-profile:v", "high", "-level:v", "4.0", "-movflags", "+faststart"];
+export const ENCODER_ARGS = ["-vf", "fps=30,format=yuv420p", ...X264_ARGS, "-an"];
 
 export interface AssembleResult {
   code: 0 | 1;

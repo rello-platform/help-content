@@ -1,0 +1,25 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: ff5bf69bfc94a8f18d30c738a1baa60833ea2510
+seconds: 60
+lines:
+  - at: 1.3
+    chapter: save-your-mobile-number
+    say: "Let's set up texts, so you hear about it when a homeowner books."
+  - at: 5.03
+    say: "Open Settings in the menu, then My Profile, and then the Profile tab."
+  - at: 14.25
+    say: "If your number already says Verified, you're done."
+  - at: 18.43
+    say: "If it doesn't, type your cell number in Phone, and click Save at the top of the card."
+  - at: 31.3
+    chapter: press-send-code
+    say: "Now, under your number, click Send code."
+  - at: 38.56
+    say: "We'll text you four digits."
+  - at: 41.31
+    say: "They're good for ten minutes."
+  - at: 46.3
+    chapter: type-the-code
+    say: "Type them into the code box, and click Verify."
+  - at: 56.41
+    say: "And that's it. Your number says Verified."

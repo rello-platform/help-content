@@ -1,0 +1,32 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 6fb2463d55af776726c748043cfcf5f4702c6f5f
+seconds: 80
+lines:
+  - at: 1.3
+    chapter: open-connected-accounts
+    say: "Let's connect your calendar, so your booking page knows when you're busy."
+  - at: 4.88
+    say: "Open Settings in the menu, then My Profile, and then Connected Accounts."
+  - at: 14.61
+    say: "Look for Calendar Sync."
+  - at: 19.3
+    chapter: connect-your-calendar
+    say: "If your calendar's already listed, skip ahead to the next step."
+  - at: 27.07
+    say: "No calendar there yet? Click Connect Google Calendar, or Connect Outlook Calendar."
+  - at: 32.9
+    say: "If you only see the other kind, click the button for Google or Outlook up here."
+  - at: 38.29
+    say: "Then sign in, and allow what it asks for."
+  - at: 44.3
+    chapter: press-check-connection
+    say: "Now, on your calendar's row, click Check connection. Yours may say Check again."
+  - at: 52.88
+    say: "It should say Working, and a list of your calendars opens."
+  - at: 60.3
+    chapter: choose-your-calendars
+    say: "Under Blocks my time, check the box for each calendar we should look at."
+  - at: 70.12
+    say: "Next, pick the one calendar where new bookings should go."
+  - at: 75
+    say: "Click Save calendar choices, and you're all set."

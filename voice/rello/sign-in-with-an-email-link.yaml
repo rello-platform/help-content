@@ -1,0 +1,21 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 77c0e65a65fda98a70793f02183d76c3c073fbb5
+seconds: 46
+lines:
+  - at: 1.3
+    chapter: type-your-email
+    say: "Here's how to sign in with an email link."
+  - at: 3.9
+    say: "Go to the sign-in page."
+  - at: 7.09
+    say: "Type the email you use for Rallyroo."
+  - at: 15.78
+    say: "Then click Send magic link."
+  - at: 22.3
+    chapter: open-the-email
+    say: "Now go check your email."
+  - at: 28.42
+    say: "Find the one from Rallyroo, and click the link in it."
+  - at: 35.3
+    chapter: youre-in
+    say: "And you're in! It takes you right to your dashboard."

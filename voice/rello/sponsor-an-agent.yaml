@@ -1,0 +1,36 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 4600b96db3174ff878ce35eeebd5cacbcfdbfbfb
+seconds: 107
+lines:
+  - at: 1.3
+    chapter: open-realtor-prospects
+    say: "Ready to sponsor an agent? Here's how."
+  - at: 4.88
+    say: "Open Team in the menu, and choose the Realtor Prospects tab."
+  - at: 12.53
+    say: "Click Add Realtor Prospect."
+  - at: 18.3
+    chapter: fill-in-the-agents-details
+    say: "Type the agent's first name, last name, and email."
+  - at: 33.57
+    say: "Next, add their license number, the license state, and their brokerage."
+  - at: 44.44
+    say: "The rest can wait."
+  - at: 47.48
+    say: "Click Create realtor prospect."
+  - at: 51.22
+    say: "Their record opens up."
+  - at: 56.3
+    chapter: press-sponsor
+    say: "Now click Sponsor, near the top."
+  - at: 63.23
+    say: "A message says the agent is sponsored, and that we sent them a link to sign in."
+  - at: 73.23
+    say: "To find them later, open Team, then Realtor Prospects, and click Converted."
+  - at: 82.45
+    say: "When you search, type only their first name, only their last name, or their email."
+  - at: 92.3
+    chapter: tell-them-to-check-their-email
+    say: "Last thing. Let them know to check their email for that link."
+  - at: 101.13
+    say: "If they want to see how it works, there's a guide called Sign in with an email link."

@@ -75,7 +75,7 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 
 :::step{title="Check where the home is" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
-Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, we may have no home for them. If their lead page says "Add their home address so their page can show a value.", press **Add address**. If not, check that your file has the street, city, state and ZIP. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties. A home anywhere else has no county value. In Idaho, those are Bannock, Bonner, Canyon and Nez Perce counties. We don't have county values for Ada County (Boise) or Travis County (Austin). There is nothing for you to fix.
+Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, we may have no home for them. If their lead page says "Add their home address so their page can show a value.", press **Add address**. If not, check that your file has the street, city, state and ZIP. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties: Bannock, Bonner, Canyon and Nez Perce. A home anywhere else has no county value. That includes Ada County (Boise) and Travis County (Austin). There is nothing for you to fix.
 :::
 
 :::step{title="Check the parcel number"}

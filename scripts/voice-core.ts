@@ -14,13 +14,15 @@
  * slower, so that it fits what is said. The caption is the line, word for word; the voice says "and" for the app's own "&".
  *
  * Everything is checked before a letter is bought, and nothing in the repository is written until every video asked for is
- * made. Then all of it is written, or the old files are put back. An answer that was paid for is kept in the work folder and
- * used again, unless it holds the key.
+ * made. Then all of it is written, or the old files are put back.
+ *
+ * What ElevenLabs sends is read in memory, and never kept or shown as it came (R-197). From a whole and usable take this tool
+ * writes a file of its own into the work folder, with the sound, the letters and their seconds, and uses it again.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { parseDocument } from "yaml";
 import { readMp4, VIDEO_LIMITS } from "../src/build/video.js";
 import { withoutGitLocation } from "./git-env.mjs";
@@ -82,11 +84,12 @@ export interface Piece {
 
 /** A reason to stop that a person can act on. */
 export class VoiceStop extends Error {}
-/** Some files are new and some are old: these are the ones that couldn't be put back. */
+/** Some files are new and some are old: these couldn't be put back, and `folder` holds their old ones. */
 export class HalfWritten extends Error {
   constructor(
     why: string,
     readonly notBack: string[],
+    readonly folder: string,
   ) {
     super(why);
   }
@@ -148,18 +151,14 @@ export function takeText(script: VoiceScript): { text: string; at: { from: numbe
 /** The name an answer is kept under: another word, voice or setting is another purchase. */
 export const takeKey = (text: string): string => createHash("sha256").update(JSON.stringify([VOICE, text])).digest("hex").slice(0, 16);
 
-/** Reads ElevenLabs' answer: the sound, and one time for every letter of `text`. */
-export function readAnswer(json: string, text: string): { mp3: Buffer; letters: Letters } {
-  let v: { audio_base64?: unknown; alignment?: { characters?: unknown; character_start_times_seconds?: unknown; character_end_times_seconds?: unknown } | null };
-  try {
-    v = JSON.parse(json) as typeof v;
-  } catch {
-    return stop("the answer isn't JSON");
-  }
-  const a = v?.alignment;
-  const characters = a?.characters;
-  const starts = a?.character_start_times_seconds;
-  const ends = a?.character_end_times_seconds;
+/** A take: its sound, and one time for every letter of its text. */
+export interface Take {
+  mp3: Buffer;
+  letters: Letters;
+}
+
+/** The take in these four parts, or a stop when they aren't one for `text`. No part is ever quoted. */
+function takeOf(sound: unknown, characters: unknown, starts: unknown, ends: unknown, text: string): Take {
   if (!Array.isArray(characters) || !Array.isArray(starts) || !Array.isArray(ends)) return stop("the answer has no letter times");
   if (characters.join("") !== text) stop("the letter times don't match the script: they are for other words");
   // By UTF-16 unit, as the script's own places are counted: a letter that takes two units gets its time twice.
@@ -177,14 +176,43 @@ export function readAnswer(json: string, text: string): { mp3: Buffer; letters: 
       letters.ends.push(e);
     }
   });
-  return { mp3: typeof v.audio_base64 === "string" ? Buffer.from(v.audio_base64, "base64") : Buffer.alloc(0), letters };
+  return { mp3: typeof sound === "string" ? Buffer.from(sound, "base64") : Buffer.alloc(0), letters };
+}
+
+/** The parts of a JSON object, or none. Node's own message for bad JSON quotes it, so it isn't passed on. */
+function partsOf(json: string): Record<string, unknown> {
+  let v: unknown;
+  try {
+    v = JSON.parse(json);
+  } catch {
+    return stop("the answer isn't JSON");
+  }
+  return v !== null && typeof v === "object" ? (v as Record<string, unknown>) : {};
+}
+
+/** Reads ElevenLabs' answer. */
+export function readAnswer(json: string, text: string): Take {
+  const v = partsOf(json);
+  const a = (v.alignment ?? {}) as Record<string, unknown>;
+  return takeOf(v.audio_base64, a.characters, a.character_start_times_seconds, a.character_end_times_seconds, text);
+}
+
+/** The file this tool keeps a take in. */
+export const keptForm = ({ mp3, letters }: Take): string => `${JSON.stringify({ sound: mp3.toString("base64"), ...letters })}\n`;
+
+/** Reads such a file. */
+export function readKept(json: string, text: string): Take {
+  const v = partsOf(json);
+  return takeOf(v.sound, v.characters, v.starts, v.ends, text);
 }
 
 const RATE = 16_000;
 /** The take as samples, without the low hum under a voice, which would hide a pause. */
-function samplesOf(mp3: string, ffmpeg: string): Int16Array {
-  const r = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", mp3, "-af", "highpass=f=300:p=2,highpass=f=300:p=2", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { maxBuffer: 256 * 1024 * 1024, timeout: 120_000 });
-  if (r.error || r.status !== 0) return stop(`ffmpeg ${r.error ? r.error.message : `exited ${r.status}: ${r.stderr.toString().trim().split("\n").pop() ?? ""}`}`);
+function samplesOf(mp3: Buffer, ffmpeg: string): Int16Array {
+  const r = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-af", "highpass=f=300:p=2,highpass=f=300:p=2", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { input: mp3, maxBuffer: 256 * 1024 * 1024, timeout: 120_000 });
+  // ffmpeg closes its input when it can't use the sound (EPIPE). What it says about the sound isn't passed on.
+  if (r.error && r.status === null) return stop(`ffmpeg ${r.error.message}`);
+  if (r.status !== 0) return stop(`the sound can't be read (ffmpeg exited ${r.status})`);
   return new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length & ~1)));
 }
 
@@ -319,7 +347,6 @@ export interface VoiceOptions {
 
 /** Asks once. Never tried again by itself: an answer that didn't come may have been paid for. */
 async function ask(o: VoiceOptions, key: string, text: string): Promise<string> {
-  const hide = (s: string): string => s.split(key).join("***");
   let r: Response;
   let body: string;
   try {
@@ -331,63 +358,98 @@ async function ask(o: VoiceOptions, key: string, text: string): Promise<string> 
     });
     body = await r.text();
   } catch (err) {
-    const why = err instanceof Error && err.name === "TimeoutError" ? "didn't answer in time" : `couldn't be reached: ${hide(err instanceof Error ? err.message : String(err))}`;
+    const why = err instanceof Error && err.name === "TimeoutError" ? "didn't answer in time" : `couldn't be reached${lineCode(err)}`;
     return stop(`ElevenLabs ${why}. It may have been paid for: look at the account's counter before another run`);
   }
-  if (r.status !== 200) stop(`ElevenLabs answered ${r.status}: ${hide(body).slice(0, 300)}`);
-  if (holds(body, key)) stop("ElevenLabs' answer holds the key, so it isn't kept. It was paid for: look at the account before another run");
+  if (r.status !== 200) stop(`ElevenLabs answered ${r.status}${shortCode(body, key)}`);
   return body;
 }
 
-/** Whether an answer holds the key, as it is or written in JSON's own way (\\u0041). */
-function holds(body: string, key: string): boolean {
-  if (body.includes(key)) return true;
+/** The system's own code for a line that is down (ENOTFOUND), in brackets. Not the message: it can hold what was sent. */
+function lineCode(err: unknown): string {
+  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
+  return typeof code === "string" && /^[A-Z_]{3,40}$/.test(code) ? ` (${code})` : "";
+}
+
+/** The service's own short code for an error (quota_exceeded), in brackets, when it is only small letters and underscores. */
+function shortCode(body: string, key: string): string {
   try {
-    return JSON.stringify(JSON.parse(body)).includes(key);
+    const code = (JSON.parse(body) as { detail?: { status?: unknown } } | null)?.detail?.status;
+    return typeof code === "string" && /^[a-z_]{3,40}$/.test(code) && !code.includes(key) ? ` (${code})` : "";
   } catch {
-    return false; // Not JSON: there is no second way to write it.
+    return ""; // Not JSON: the number is all there is to say.
   }
 }
 
+/** A second look at what is about to be kept: whether the file, or the sound in it, holds the key in one or two bytes a letter. */
+function holdsKey(form: string, mp3: Buffer, key: string): boolean {
+  return form.includes(key) || mp3.includes(key) || mp3.includes(Buffer.from(key, "utf16le").subarray(0, -1));
+}
+
+/** The folder a run lays its files ready in begins with this name. It stands in the repository's root, and git doesn't see it. */
+const LAID = ".voice-files-";
+/** Such a folder of an earlier run, or null. */
+export const leftFolder = (root: string): string | null => {
+  const name = readdirSync(root).find((n) => n.startsWith(LAID));
+  return name === undefined ? null : join(root, name);
+};
+
 /**
- * Writes all of these files, or none. Each is written beside its place first (`.new`), with a copy of the old one (`.old`), and
- * then moved. When a move fails, the ones before it are put back. Throws what went wrong, or HalfWritten when a file couldn't be
- * put back: its old one is still beside it.
+ * Writes all of these files, or none. A folder of this run's own holds the new ones (`new/`) and a copy of the old ones (`old/`),
+ * under their places in the repository; then the new ones are moved. When a move fails, the old ones are put back, and what each
+ * place really holds is read again. Throws what went wrong, or HalfWritten when a place doesn't hold its old file: then the folder
+ * stays. Nothing else is ever touched.
  */
-export function replaceFiles(files: readonly { path: string; bytes: string | Uint8Array }[], move: (from: string, to: string) => void = renameSync): void {
-  const moved: { path: string; old: boolean }[] = [];
-  const notBack: string[] = [];
+export function replaceFiles(root: string, files: readonly { path: string; bytes: string | Uint8Array }[], move: (from: string, to: string) => void = renameSync): void {
+  const own = mkdtempSync(join(root, LAID));
+  const at = (side: "new" | "old", path: string): string => join(own, side, relative(root, path));
+  const lay = (to: string, bytes: string | Uint8Array): void => {
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, bytes);
+  };
+  const reason = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+  const holds = (path: string): Buffer | null => (existsSync(path) ? readFileSync(path) : null);
+  const touched: { path: string; was: Buffer | null }[] = [];
+  let stays = false;
   try {
-    const old = files.map(({ path, bytes }) => {
-      writeFileSync(`${path}.new`, bytes);
-      if (!existsSync(path)) return false;
-      copyFileSync(path, `${path}.old`);
-      return true;
+    const all = files.map(({ path, bytes }) => {
+      const was = holds(path);
+      lay(at("new", path), bytes);
+      if (was) lay(at("old", path), was);
+      return { path, was };
     });
-    files.forEach(({ path }, i) => {
-      move(`${path}.new`, path);
-      moved.push({ path, old: old[i] === true });
-    });
-  } catch (err) {
-    for (const { path, old } of moved) {
-      try {
-        if (old) move(`${path}.old`, path);
-        else rmSync(path);
-      } catch (again) {
-        console.error(`voice: ${path} couldn't be put back: ${again instanceof Error ? again.message : String(again)}`);
-        notBack.push(path);
-      }
+    for (const f of all) {
+      touched.push(f); // Before the move: one that fails may have moved the file all the same.
+      move(at("new", f.path), f.path);
     }
-    if (notBack.length > 0) throw new HalfWritten(err instanceof Error ? err.message : String(err), notBack);
+  } catch (err) {
+    const notBack = touched.flatMap(({ path, was }) => {
+      let why = "it holds something else";
+      try {
+        if (was === null) rmSync(path, { force: true });
+        else move(at("old", path), path);
+      } catch (again) {
+        why = reason(again);
+      }
+      // What the place holds now decides, not what the move said.
+      try {
+        const now = holds(path);
+        if (was === null ? now === null : now !== null && now.equals(was)) return [];
+      } catch (again) {
+        why = reason(again);
+      }
+      console.error(`voice: ${path} couldn't be put back: ${why}`);
+      return [path];
+    });
+    stays = notBack.length > 0;
+    if (stays) throw new HalfWritten(reason(err), notBack, join(own, "old"));
     throw err;
   } finally {
-    for (const { path } of files) {
-      for (const beside of [`${path}.new`, ...(notBack.includes(path) ? [] : [`${path}.old`])]) {
-        try {
-          rmSync(beside, { force: true });
-        } catch (err) {
-          console.error(`voice: ${beside} couldn't be deleted, and isn't needed: ${err instanceof Error ? err.message : String(err)}`);
-        }
+    if (!stays) {
+      try {
+        rmSync(own, { recursive: true, force: true });
+      } catch (err) {
+        console.error(`voice: ${own} isn't needed any more, and couldn't be deleted: ${reason(err)}`);
       }
     }
   }
@@ -408,6 +470,8 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
   let at = "";
   try {
     if (o.slugs.length === 0) stop("no video is named");
+    const left = leftFolder(o.root);
+    if (left) stop(`${left} holds the files of an earlier run that didn't end well, or of one that is still under way. Its folder "old" has them as they were: put back what you need, then delete it`);
     const jobs = o.slugs.map((slug) => {
       at = slug;
       const badFolder = workFolderError(o.root, o.work, slug);
@@ -443,6 +507,7 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
     for (const j of jobs) {
       at = j.slug;
       mkdirSync(j.dir, { recursive: true });
+      const ffmpeg = o.ffmpeg ?? "ffmpeg";
       if (!existsSync(j.kept)) {
         // Again, for what is sent and not for what was planned: a kept answer can be gone by now.
         const all = spent.characters + j.text.length;
@@ -451,31 +516,37 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
         const own = theKey();
         spent.calls += 1;
         spent.characters = all;
-        const body = await ask(o, own, j.text);
-        // Kept before it is read: it is paid for, whatever is in it.
-        writeFileSync(`${j.kept}.part`, body);
+        try {
+          const got = readAnswer(await ask(o, own, j.text), j.text);
+          reachesTheEnd(samplesOf(got.mp3, ffmpeg), got.letters);
+          const form = keptForm(got);
+          if (holdsKey(form, got.mp3, own)) stop("ElevenLabs' answer holds the key");
+          writeFileSync(`${j.kept}.part`, form);
+        } catch (err) {
+          if (err instanceof VoiceStop) err.message += ". Nothing of the answer is kept";
+          throw err;
+        }
         renameSync(`${j.kept}.part`, j.kept);
       }
       const [mp3, film, mp4] = ["take.mp3", "film.mp4", "voiced.mp4"].map((f) => join(j.dir, f)) as [string, string, string];
-      const ffmpeg = o.ffmpeg ?? "ffmpeg";
-      let answer: ReturnType<typeof readAnswer>;
+      let take: Take;
       let samples: Int16Array;
       try {
-        answer = readAnswer(readFileSync(j.kept, "utf8"), j.text);
-        writeFileSync(mp3, answer.mp3);
-        samples = samplesOf(mp3, ffmpeg);
-        reachesTheEnd(samples, answer.letters);
+        take = readKept(readFileSync(j.kept, "utf8"), j.text);
+        samples = samplesOf(take.mp3, ffmpeg);
+        reachesTheEnd(samples, take.letters);
       } catch (err) {
-        if (err instanceof VoiceStop) err.message += `. The answer is kept in ${j.kept}; take it away to buy another`;
+        if (err instanceof VoiceStop) err.message += `. That is the take kept in ${j.kept}; take it away to buy another`;
         throw err;
       }
+      writeFileSync(mp3, take.mp3);
       writeFileSync(film, j.film);
-      const laid = layLines(j.script, answer.letters, (cut) => inThePause(samples, cut));
+      const laid = layLines(j.script, take.letters, (cut) => inThePause(samples, cut));
       const captions = captionsOf(j.script, laid.pieces);
       const article = withSeconds(j.article, chapterSeconds(j.script, laid.pieces));
       const ff = spawnSync(
         ffmpeg,
-        ["-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-i", film, "-filter_complex", filterFor(laid), "-map", "[v]", "-map", "[a]", ...X264_ARGS, "-ac", "1", "-c:a", "aac", "-b:a", "96k", mp4],
+        ["-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-i", film, "-filter_complex", filterFor(laid), "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", ...X264_ARGS, "-ac", "1", "-c:a", "aac", "-b:a", "96k", mp4],
         { encoding: "utf8", timeout: 600_000 },
       );
       if (ff.error || ff.status !== 0) stop(`ffmpeg ${ff.error ? ff.error.message : `exited ${ff.status}: ${(ff.stderr ?? "").trim().split("\n").pop() ?? ""}`}`);
@@ -490,12 +561,12 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
       say(`SPOKEN ${j.slug}: ${laid.seconds.toFixed(1)} s, was ${j.script.seconds} s; ${laid.pieces.length} lines; the film runs at ${Math.min(...speeds).toFixed(2)} to ${Math.max(...speeds).toFixed(2)} times its speed; ${bytes.length} bytes`);
     }
     at = "";
-    replaceFiles(done, o.move);
+    replaceFiles(o.root, done, o.move);
     say(`WRITTEN ${jobs.length} videos, their captions and chapter times. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
     return { code: 0, ...spent };
   } catch (err) {
     const why = err instanceof VoiceStop ? err.message : `something broke: ${err instanceof Error ? err.message : String(err)}`;
-    const files = err instanceof HalfWritten ? `Not put back: ${err.notBack.join(", ")} (the old one is beside it, .old)` : "Nothing was written in the repository";
+    const files = err instanceof HalfWritten ? `Not put back: ${err.notBack.join(", ")}. The old files are in ${err.folder}` : "Nothing was written in the repository";
     say(`VOICE STOPPED${at === "" ? "" : ` at ${at}`}: ${why}. ${files}. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
     return { code: 1, ...spent };
   }

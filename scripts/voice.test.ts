@@ -13,7 +13,7 @@ import { parseDocument } from "yaml";
 import { readMp4 } from "../src/build/video.js";
 import { mp4 } from "../test/mp4-fixture.js";
 import { withoutGitLocation } from "./git-env.mjs";
-import { captionsOf, chapterSeconds, filterFor, inThePause, keyFrom, layLines, reachesTheEnd, readAnswer, readScript, replaceFiles, runVoice, spoken, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
+import { captionsOf, chapterSeconds, filterFor, HalfWritten, inThePause, keptForm, keyFrom, layLines, leftFolder, reachesTheEnd, readAnswer, readKept, readScript, replaceFiles, runVoice, spoken, takeKey, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BLOB = "a".repeat(40);
@@ -122,6 +122,16 @@ describe("ElevenLabs' answer", () => {
     assert.deepEqual(letters.characters, ["H", "i", "!"]);
     // A letter of two UTF-16 units keeps every later letter in its place.
     assert.deepEqual(readAnswer(answer("😀a"), "😀a").letters.starts, [0, 0, 0.05]);
+  });
+
+  it("is kept in this tool's own form, and read back the same", () => {
+    const take = readAnswer(answer("Hi 😀!"), "Hi 😀!");
+    const form = keptForm(take);
+    assert.deepEqual(Object.keys(JSON.parse(form) as object), ["sound", "characters", "starts", "ends"]);
+    assert.deepEqual(readKept(form, "Hi 😀!"), take);
+    stops(() => readKept(form, "Hi there"), /for other words/);
+    stops(() => readKept(answer("Hi there"), "Hi there"), /no letter times/); // the service's form isn't this tool's
+    stops(() => readKept("null", "Hi"), /no letter times/);
   });
 
   it("is refused when its sound ends before its last letter", () => {
@@ -363,13 +373,13 @@ describe("a run", () => {
   });
 
   it("looks at both limits, and at the key, again before each request", async () => {
-    // Both answers are kept when the run is planned, and one is gone when its turn comes.
+    // The take is kept when the run is planned, and gone when its turn comes.
     const gone = async (o: Partial<VoiceOptions>, why: RegExp): Promise<void> => {
-      const s = setup(undefined, { reply: () => new Response(answer("Other words."), { status: 200 }) });
-      await runVoice(s.opts);
-      const kept = readdirSync(join(s.work, "a-guide")).find((f) => f.startsWith("take-")) ?? assert.fail("nothing kept");
-      s.lines.length = s.asked.length = 0;
-      Object.assign(s.opts, o, { say: (l: string) => (s.lines.push(l), l.startsWith("VOICE app") && rmSync(join(s.work, "a-guide", kept))) });
+      const s = setup();
+      const kept = join(s.work, "a-guide", `take-${takeKey(TEXT)}.json`);
+      mkdirSync(dirname(kept), { recursive: true });
+      writeFileSync(kept, keptForm(readAnswer(answer(TEXT), TEXT)));
+      Object.assign(s.opts, o, { say: (l: string) => (s.lines.push(l), l.startsWith("VOICE app") && rmSync(kept)) });
       await refuses(s, why, 0);
       assert.match(s.lines.join("\n"), /0 letters to buy in 0 requests, 1 kept from before/);
     };
@@ -378,24 +388,79 @@ describe("a run", () => {
     await gone({ key: () => null }, /at a-guide: no key/);
   });
 
-  it("never keeps an answer that holds the key", async () => {
-    const good = JSON.parse(answer(TEXT)) as object;
-    const written = [...KEY].map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");
-    for (const body of [`{"echo":"${KEY}"}`, JSON.stringify({ ...good, echo: `Bearer ${KEY}` }), `<p>${KEY}</p>`, `{"echo":"${written}"}`, `{"${written}":1}`]) {
+  /** The key as JSON can write it too. */
+  const written = [...KEY].map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");
+  const onDisk = (s: Setup): string[] => (existsSync(s.work) ? readdirSync(s.work, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : []);
+
+  it("leaves nothing of an answer it can't use but the reason, whatever is in it", async () => {
+    const good = JSON.parse(answer(TEXT)) as { alignment: { characters: string[] } };
+    for (const [body, why] of [
+      [answer("Other words."), /they are for other words/],
+      ["null", /no letter times/],
+      [`<p>${KEY}</p>`, /isn't JSON/],
+      [`{"echo":"${KEY}"}`, /no letter times/],
+      [`{"echo":"${written}"}`, /no letter times/],
+      [`{"echo":"${written}","audio_base64":"AA`, /isn't JSON/], // cut off after the echo
+      [`{"echo":"${written}","echo":null}`, /no letter times/], // the same field twice: only the last one is read
+      [JSON.stringify({ ...good, alignment: { ...good.alignment, characters: [KEY, ...good.alignment.characters.slice(1)] } }), /for other words/],
+    ] as const) {
       const s = setup(undefined, { reply: () => new Response(body, { status: 200 }) });
-      await refuses(s, /at a-guide: ElevenLabs' answer holds the key, so it isn't kept/, 1);
-      const left = readdirSync(s.work, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
-      assert.deepEqual(left, [], "something of the answer is on the disk");
+      await refuses(s, why, 1);
+      const said = s.lines.join("\n");
+      assert.match(said, /Nothing of the answer is kept/);
+      assert.ok(!said.includes(written) && !said.includes("<p>") && !said.includes("Other"), `the answer was shown: ${said}`);
+      assert.deepEqual(onDisk(s), [], "something of the answer is on the disk");
     }
   });
 
-  it("stops at an answer that isn't 200, and hides the key if it is in it", async () => {
-    const s = setup(undefined, { reply: () => new Response(`{"detail":"bad key ${KEY}"}`, { status: 401 }) });
-    await refuses(s, /ElevenLabs answered 401: .*bad key \*\*\*/, 1);
-    assert.equal(existsSync(join(s.work, "a-guide")) && readdirSync(join(s.work, "a-guide")).some((f) => f.startsWith("take-")), false, "a refusal is not kept as an answer");
+  it("keeps only the sound, the letters and their seconds of an answer it can use", { skip }, async () => {
+    const good = JSON.parse(answer(TEXT, 0.05, mp3)) as object;
+    const s = setup(undefined, { reply: () => new Response(`{"echo":"${KEY}","echo":"${written}",${JSON.stringify({ ...good, more: { k: [KEY] } }).slice(1)}`, { status: 200 }) });
+    assert.equal((await runVoice(s.opts)).code, 0, s.lines.join("\n"));
+    const kept = readFileSync(join(s.work, "a-guide", `take-${takeKey(TEXT)}.json`), "utf8");
+    assert.equal(kept, keptForm(readAnswer(answer(TEXT, 0.05, mp3), TEXT)));
+    for (const name of onDisk(s)) assert.ok(!readFileSync(join(s.work, "a-guide", name)).includes(KEY), name);
+  });
+
+  it("puts none of the sound's own labels into the video", { skip }, async () => {
+    const labelled = join(dir, "labelled.mp3");
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", join(dir, "take.mp3"), "-c", "copy", "-metadata", "title=from the service", labelled]);
+    const s = setup(undefined, { reply: () => new Response(answer(TEXT, 0.05, readFileSync(labelled)), { status: 200 }) });
+    assert.equal((await runVoice(s.opts)).code, 0, s.lines.join("\n"));
+    assert.ok(readFileSync(labelled).includes("from the service"), "the sound has its label");
+    assert.ok(!readFileSync(join(s.root, "videos/app/a-guide.mp4")).includes("from the service"));
+  });
+
+  it("looks for the key once more in what it is about to keep", { skip }, async () => {
+    const wide = Buffer.from(KEY, "utf16le");
+    for (const inside of [Buffer.from(KEY), wide, Buffer.from(wide).swap16()]) {
+      const s = setup(undefined, { reply: () => new Response(answer(TEXT, 0.05, Buffer.concat([mp3, inside])), { status: 200 }) });
+      await refuses(s, /at a-guide: ElevenLabs' answer holds the key\. Nothing of the answer is kept/, 1);
+      assert.deepEqual(onDisk(s), []);
+    }
+  });
+
+  it("stops at an answer that isn't 200, and says its number and the service's short code, never its text", async () => {
+    const says = async (body: string | null, status: number, why: RegExp): Promise<void> => {
+      const s = setup(undefined, { reply: () => new Response(body, { status }) });
+      await refuses(s, why, 1);
+      const said = s.lines.join("\n");
+      assert.ok(!said.includes(written) && !/bad|Bad|slow/.test(said), `the answer was shown: ${said}`);
+      assert.deepEqual(onDisk(s), [], "a refusal is not kept as an answer");
+    };
+    await says(`{"detail":"bad key ${KEY}"}`, 401, /ElevenLabs answered 401\. Nothing of/);
+    await says(`{"detail":{"status":"invalid_api_key","message":"bad key ${KEY}"}}`, 401, /ElevenLabs answered 401 \(invalid_api_key\)\. Nothing of/);
+    await says(`{"detail":{"status":"quota_exceeded","message":"bad key ${written}"}}`, 401, /answered 401 \(quota_exceeded\)\. Nothing of/);
+    for (const code of ["Bad", "bad key", written, "bad1", "bad\\nkey", "b".repeat(41)]) await says(`{"detail":{"status":"${code}"}}`, 429, /answered 429\. Nothing of/);
+    await says(`{"detail":{"status":["bad"]}}`, 429, /answered 429\. Nothing of/);
+    await says("null", 500, /answered 500\. Nothing of/);
+    await says(`slow down ${KEY}`, 503, /answered 503\. Nothing of/);
     // Only 200 is an answer: an empty or a partial one isn't.
-    await refuses(setup(undefined, { reply: () => new Response(answer(TEXT), { status: 206 }) }), /answered 206/, 1);
-    await refuses(setup(undefined, { reply: () => new Response(null, { status: 204 }) }), /answered 204/, 1);
+    await says(answer(TEXT), 206, /answered 206/);
+    await says(null, 204, /answered 204/);
+    // A key that looks like a code isn't shown as one.
+    const s = setup(undefined, { key: () => "only_letters", reply: () => new Response(`{"detail":{"status":"for_only_letters"}}`, { status: 401 }) });
+    await refuses(s, /answered 401\. Nothing of/, 1);
   });
 
   it("stops when no answer comes in time or the line is down, and doesn't ask again", async () => {
@@ -407,18 +472,35 @@ describe("a run", () => {
       return new Promise((_ok, no) => init.signal?.addEventListener("abort", () => (clearTimeout(hold), no(init.signal?.reason))));
     }) as unknown as typeof fetch;
     await refuses(hangs, /didn't answer in time\. It may have been paid for/, 1);
-    await refuses(setup(undefined, { reply: () => Promise.reject(new TypeError(`fetch failed ${KEY}`)) }), /couldn't be reached: fetch failed \*\*\*/, 1);
+    const down = async (cause: unknown, why: RegExp): Promise<void> => {
+      const s = setup(undefined, { reply: () => Promise.reject(new TypeError(`fetch failed ${KEY} ${written}`, { cause })) });
+      await refuses(s, why, 1);
+      assert.ok(!s.lines.join("\n").includes("failed"), "the message was shown");
+    };
+    await down({ code: "ENOTFOUND" }, /couldn't be reached \(ENOTFOUND\)\. It may have been paid for/);
+    await down({ code: `E ${KEY}` }, /couldn't be reached\. It may/);
+    await down(undefined, /couldn't be reached\. It may/);
   });
 
-  it("stops at an answer for other words, and keeps what was paid for", async () => {
-    const other = setup(undefined, { reply: () => new Response(answer("Other words."), { status: 200 }) });
-    await refuses(other, /letter times don't match the script.*The answer is kept in/, 1);
-    assert.equal(readdirSync(join(other.work, "a-guide")).filter((f) => /^take-[0-9a-f]{16}\.json$/.test(f)).length, 1);
-    await refuses({ ...other, asked: [], opts: { ...other.opts, fetch: (() => assert.fail("asked again")) as unknown as typeof fetch } }, /letter times don't match/, 0);
+  it("doesn't buy again when the take it kept isn't usable, and says where it is", { skip }, async () => {
+    const s = setup();
+    const kept = join(s.work, "a-guide", `take-${takeKey(TEXT)}.json`);
+    mkdirSync(dirname(kept), { recursive: true });
+    for (const [form, why] of [
+      [answer(TEXT), /no letter times/],
+      [keptForm(readAnswer(answer(TEXT, 0.05, Buffer.from("no sound")), TEXT)), /the sound can't be read \(ffmpeg exited \d+\)/],
+      [keptForm(readAnswer(answer(TEXT, 0.1, mp3), TEXT)), /the sound ends at 4\.\d\d s, and its last letter at 4\.50 s/],
+    ] as const) {
+      writeFileSync(kept, form);
+      s.lines.length = 0;
+      await refuses(s, why, 0);
+      assert.match(s.lines.join("\n"), /That is the take kept in \S+\/a-guide\/take-[0-9a-f]{16}\.json; take it away to buy another/);
+      assert.equal(readFileSync(kept, "utf8"), form);
+    }
   });
 
   it("writes nothing for the first video when the second one stops, a line doesn't fit, or ffmpeg stops", { skip }, async () => {
-    await refuses(setup(["a-guide", "b-guide"], { reply: (n) => (n === 1 ? new Response(answer(TEXT, 0.05, mp3), { status: 200 }) : new Response("busy", { status: 429 })) }), /at b-guide: ElevenLabs answered 429: busy/, 2);
+    await refuses(setup(["a-guide", "b-guide"], { reply: (n) => (n === 1 ? new Response(answer(TEXT, 0.05, mp3), { status: 200 }) : new Response("busy", { status: 429 })) }), /at b-guide: ElevenLabs answered 429\. Nothing of the answer/, 2);
     await refuses(setup(undefined, { reply: () => new Response(answer(TEXT, 0.6, Buffer.concat(Array<Buffer>(8).fill(mp3))), { status: 200 }) }), /line \d doesn't fit/, 1);
     await refuses(setup(undefined, { ffmpeg: "/nowhere/ffmpeg" }), /ffmpeg .*ENOENT/, 1);
   });
@@ -432,7 +514,8 @@ describe("a run", () => {
     const s = setup(undefined, { script, reply: () => new Response(answer(text, 10 / text.length, readFileSync(take)), { status: 200 }) });
     writeFileSync(join(s.root, "articles/app/a-guide.md"), ARTICLE.replace(/ {4}- id: look\n.*\n.*\n/, ""));
     assert.equal(text.length, 46);
-    await refuses(s, /at a-guide: the sound ends at 9\.\d\d s, and its last letter at 10\.00 s.*The answer is kept in/, 1);
+    await refuses(s, /at a-guide: the sound ends at 9\.\d\d s, and its last letter at 10\.00 s\. Nothing of the answer is kept/, 1);
+    assert.deepEqual(onDisk(s), []);
   });
 
   it("counts what the run has sent already against both limits", { skip }, async () => {
@@ -452,19 +535,40 @@ describe("a run", () => {
 
   it("puts the old files back when one can't be moved to its place, and says so", { skip }, async () => {
     for (const nth of [1, 2, 3]) {
-      let n = 0;
-      const s = setup(undefined, { move: (from, to) => (++n === nth ? assert.fail("the disk is full") : renameSync(from, to)) });
-      await refuses(s, /something broke: the disk is full\. Nothing was written in the repository/, 1);
-      assert.ok(n >= nth, `${n} moves`);
+      for (const moves of [false, true]) {
+        let n = 0;
+        const move = (from: string, to: string): void => {
+          const fails = ++n === nth;
+          if (!fails || moves) renameSync(from, to); // A move can fail after the file has moved.
+          if (fails) assert.fail("the disk is full");
+        };
+        const s = setup(undefined, { move });
+        // Files of the same names that somebody else left are not this run's to touch.
+        for (const beside of ["videos/app/a-guide.mp4.old", "videos/app/a-guide.vtt.old", "articles/app/a-guide.md.new"]) writeFileSync(join(s.root, beside), "somebody's");
+        await refuses(s, /something broke: the disk is full\. Nothing was written in the repository/, 1);
+        assert.equal(leftFolder(s.root), null);
+      }
     }
-    // When the old film can't be put back either, the last sentence doesn't say that nothing was written.
+  });
+
+  it("keeps the old files when they can't be put back, says where, and starts no other run until they are seen to", { skip }, async () => {
     let n = 0;
     const s = setup(undefined, { move: (from, to) => (++n > 1 ? assert.fail("the disk is gone") : renameSync(from, to)) });
+    const was = s.state();
     const r = await runVoice(s.opts);
     const said = s.lines.join("\n");
     assert.equal(r.code, 1);
     assert.doesNotMatch(said, /Nothing was written/);
-    assert.match(said, /the disk is gone\. Not put back: \S+videos\/app\/a-guide\.mp4 \(the old one is beside it, \.old\)\. ElevenLabs: 1 requests/);
+    const [, folder] = /the disk is gone\. Not put back: \S+\/videos\/app\/a-guide\.mp4\. The old files are in (\S+\/\.voice-files-\w+\/old)\. ElevenLabs: 1 requests/.exec(said) ?? assert.fail(said);
+    const old = (): string[] => ["videos/app/a-guide.mp4", "videos/app/a-guide.vtt", "articles/app/a-guide.md"].map((f) => readFileSync(join(folder ?? "", f), "latin1"));
+    const were = ["videos/app/a-guide.mp4", "videos/app/a-guide.vtt", "articles/app/a-guide.md"].map((f) => was[f]);
+    assert.deepEqual(old(), were);
+    // Again, with a disk that works and one that doesn't: it stops before it asks, buys or writes.
+    for (const move of [renameSync, () => assert.fail("still gone")]) {
+      s.lines.length = 0;
+      await refuses({ ...s, asked: [], opts: { ...s.opts, move, key: () => assert.fail("the key was asked for") } }, /\.voice-files-\w+ holds the files of an earlier run/, 0);
+      assert.deepEqual(old(), were, "the old files are still there");
+    }
   });
 
   it("reads the silent film from this repository's history, also when another file has its place", async () => {
@@ -495,44 +599,85 @@ describe("replacing files", () => {
     try {
       writeFileSync(join(dir, "one"), "old one");
       writeFileSync(join(dir, "two"), "old two");
-      f(dir, () => Object.fromEntries(readdirSync(dir).sort().map((n) => [n, readFileSync(join(dir, n), "utf8")])));
+      f(dir, () => Object.fromEntries(readdirSync(dir).filter((n) => !n.startsWith(".")).map((n) => [n, readFileSync(join(dir, n), "utf8")])));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   };
-  const files = (dir: string) => ["one", "two", "three"].map((n) => ({ path: join(dir, n), bytes: `new ${n}` }));
+  const file = (dir: string, n: string) => ({ path: join(dir, n), bytes: `new ${n}` });
+  const OLD = { one: "old one", two: "old two" };
 
   it("writes every file, and leaves nothing beside them", () => {
     inFolder((dir, state) => {
-      replaceFiles(files(dir));
-      assert.deepEqual(state(), { one: "new one", three: "new three", two: "new two" });
+      replaceFiles(dir, ["one", "two", "three"].map((n) => file(dir, n)));
+      assert.deepEqual(state(), { one: "new one", two: "new two", three: "new three" });
+      assert.equal(leftFolder(dir), null);
     });
   });
 
-  it("changes nothing when a file can't be written beside its place", () => {
+  it("changes nothing when a file can't be laid ready", () => {
     inFolder((dir, state) => {
-      assert.throws(() => replaceFiles([...files(dir), { path: join(dir, "no", "four"), bytes: "x" }]), /ENOENT/);
-      assert.deepEqual(state(), { one: "old one", two: "old two" });
+      const bad = { path: join(dir, "four"), get bytes(): string { return assert.fail("no room"); } };
+      assert.throws(() => replaceFiles(dir, [file(dir, "one"), bad]), /no room/);
+      assert.deepEqual(state(), OLD);
+      assert.equal(leftFolder(dir), null);
     });
   });
 
   it("takes a file away again that wasn't there before", () => {
     inFolder((dir, state) => {
-      const [one, two, three] = files(dir) as [{ path: string; bytes: string }, { path: string; bytes: string }, { path: string; bytes: string }];
-      assert.throws(() => replaceFiles([three, one, two], (from, to) => (to === two.path && from.endsWith(".new") ? assert.fail("full") : renameSync(from, to))), /full/);
-      assert.deepEqual(state(), { one: "old one", two: "old two" });
+      assert.throws(() => replaceFiles(dir, ["three", "one", "two"].map((n) => file(dir, n)), (from, to) => (to === join(dir, "two") ? assert.fail("full") : renameSync(from, to))), /full/);
+      assert.deepEqual(state(), OLD);
+      assert.equal(leftFolder(dir), null);
     });
   });
 
-  it("says which file it couldn't put back, and keeps the old one beside it", () => {
+  it("names each place that isn't right again, and keeps the old files of all", () => {
     inFolder((dir, state) => {
       let n = 0;
       const once = (from: string, to: string): void => (++n > 1 ? assert.fail("the disk is gone") : renameSync(from, to));
-      assert.throws(() => replaceFiles(files(dir), once), (err: Error & { notBack?: string[] }) => {
-        assert.deepEqual(err.notBack, [join(dir, "one")]);
-        return /the disk is gone/.test(err.message);
+      assert.throws(() => replaceFiles(dir, [file(dir, "one"), file(dir, "two")], once), (err: unknown) => {
+        assert.ok(err instanceof HalfWritten);
+        assert.match(err.message, /the disk is gone/);
+        assert.deepEqual(err.notBack, [join(dir, "one")], "two was never changed");
+        assert.deepEqual(readdirSync(err.folder).map((f) => readFileSync(join(err.folder, f), "utf8")).sort(), ["old one", "old two"]);
+        return true;
       });
-      assert.deepEqual(state(), { one: "new one", "one.old": "old one", two: "old two" });
+      assert.deepEqual(state(), { one: "new one", two: "old two" });
+    });
+  });
+
+  it("goes by what each place holds, not by what the move said", () => {
+    inFolder((dir, state) => {
+      // Every move works, and says that it failed.
+      const liar = (from: string, to: string): void => (renameSync(from, to), assert.fail("no answer from the disk"));
+      assert.throws(() => replaceFiles(dir, [file(dir, "one")], liar), (err: unknown) => !(err instanceof HalfWritten) && /no answer/.test(String(err)));
+      assert.deepEqual(state(), OLD);
+      assert.equal(leftFolder(dir), null);
+      // The way back says that it worked, and did nothing.
+      let n = 0;
+      const lazy = (from: string, to: string): void => (++n === 1 ? liar(from, to) : undefined);
+      assert.throws(() => replaceFiles(dir, [file(dir, "one")], lazy), (err: unknown) => err instanceof HalfWritten && readFileSync(join(err.folder, "one"), "utf8") === "old one");
+    });
+    inFolder((dir) => {
+      // The first move loses the old file, and the way back does nothing: a place that is empty isn't right either.
+      let n = 0;
+      const loses = (_from: string, to: string): void => (++n === 1 ? (rmSync(to), assert.fail("lost")) : undefined);
+      assert.throws(() => replaceFiles(dir, [file(dir, "one")], loses), (err: unknown) => err instanceof HalfWritten && err.notBack.length === 1);
+    });
+  });
+
+  it("two runs at once don't touch each other's files", () => {
+    inFolder((dir, state) => {
+      let inner = false;
+      replaceFiles(dir, [file(dir, "one")], (from, to) => {
+        if (!inner) {
+          inner = true;
+          replaceFiles(dir, [file(dir, "two")]);
+        }
+        renameSync(from, to);
+      });
+      assert.deepEqual(state(), { one: "new one", two: "new two" });
     });
   });
 });

@@ -9,7 +9,8 @@
 - A help video may have one AAC-LC sound track. Two, or one that is anything else, are refused with the reason. A silent video is
   still fine.
 - `npm run voice` puts a voice on a silent film from a script in `voice/<app>/`, with captions and chapter times to match. One run
-  sends at most 40 requests, or `--max-requests`. It writes all of its files, or puts the old ones back.
+  sends at most 40 requests, or `--max-requests`. It writes all of its files, or puts the old ones back. Of what the voice service
+  sends it keeps only a usable take, in a file of its own.
 
 ## Unreleased (prompt 497: one key for each plan name in an article)
 

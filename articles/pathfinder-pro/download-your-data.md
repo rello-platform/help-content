@@ -13,7 +13,7 @@ audience: owner
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open **Settings & Billing**, then the **Billing** tab. Under **Your data**, press **Download my data**. You get one ZIP
+  Open **Settings & Billing**, then the **Billing** tab. Under **Your data**, click **Download my data**. You get one ZIP
   file, with a spreadsheet for each kind of record. After you cancel and your plan ends, you can still download it for 30 days.
 path: [Your name, Settings & Billing, Billing, Your data]
 shots:
@@ -51,7 +51,7 @@ shortLink: download-data
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
+Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Find Your data" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
@@ -59,7 +59,7 @@ Scroll down to **Your data**.
 :::
 
 :::step{title="Download it" shot="pfp.settings.data-export" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Press **Download my data**. It says **Preparing your download…**, then your download starts.
+Click **Download my data**. It says **Preparing your download…**, then your download starts.
 :::
 
 :::step{title="Open the ZIP file" shot="pfp.settings.data-export"}
@@ -73,7 +73,7 @@ Sign in as usual. You see **Your plan has ended**, with the last day you can dow
 :::
 
 :::step{title="Download it" shot="pfp.plan-ended"}
-Press **Download my data**.
+Click **Download my data**.
 :::
 
 ## More about this
@@ -81,7 +81,7 @@ Press **Download my data**.
 :::callout{kind="good-to-know"}
 - While you have a plan, you can download your data at any time.
 - After you cancel and your plan ends, you have 30 days to sign in and download it. If your plan ends because a payment wasn't made, you don't get these 30 days, so download your data before then.
-- To start a plan again, press **Billing** on that page, then **Manage billing**. If you don't see a way to start one there, contact us.
+- To start a plan again, click **Billing** on that page, then **Manage billing**. If you don't see a way to start one there, contact us.
 :::
 
 :::callout{kind="troubleshooting"}
@@ -89,7 +89,7 @@ Press **Download my data**.
 Wait for that download, or try again in a minute.
 
 ### It says my export didn't finish.
-Nothing was downloaded. Press **Download my data** again.
+Nothing was downloaded. Click **Download my data** again.
 
 ### It says my data is larger than one download can hold.
 Contact us, and we'll help you get it.

@@ -22,7 +22,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Each step on Get started checks off by itself when it's done. You never tick it. Save your
+  Each step on Get started checks off by itself when it's done. You never check it off yourself. Save your
   sample borrower before you turn on a lender. A step that couldn't be checked this time hasn't failed: open the page again in a minute.
 shots:
   - id: pfp.get-started.rates
@@ -37,7 +37,7 @@ shortLink: setup-steps
 
 ## How a step checks off
 
-{{app}} looks at what you have saved. When a step is done, its circle checks off. Nothing can be ticked by hand. Press a step's name to go to the spot where you save it.
+{{app}} looks at what you have saved. When a step is done, its circle checks off. Nothing can be checked off by hand. Click a step's name to go to the spot where you save it.
 
 ::figure{image="pfp.get-started.rates" caption="Get started on the Rates plan, with eight steps."}
 
@@ -73,10 +73,10 @@ shortLink: setup-steps
 
 - **A step says it couldn't check.** We couldn't read that step this time. It doesn't count as done, and it doesn't mean the step failed. Open the page again in a minute.
 - **"Still being set up":** your account is still being made. Try again in a minute.
-- **"Didn't finish setting up. Open it to try again or contact us":** open that step and press **Try again**. If you still see it, contact us.
+- **"Didn't finish setting up. Open it to try again or contact us":** open that step and click **Try again**. If you still see it, contact us.
 - **"Add your personal NMLS in Identity first — your page can't go live without it":** your Check Your Rate page can't go live yet. Save your personal NMLS under **Add your Licensing Info and Logo** first.
 
 :::callout{kind="good-to-know"}
-- The Setup Guide on the right walks the same steps. On Get started, press **Show the list here** to make it small.
+- The Setup Guide on the right walks the same steps. On Get started, click **Show the list here** to make it small.
 - A step stays checked as long as its details stay saved. One can open again by itself: **Set assumptions for any rate**, when a lender starts sending a new loan type that your default doesn't fit.
 :::

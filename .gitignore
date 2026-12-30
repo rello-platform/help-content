@@ -8,3 +8,5 @@ node_modules
 /dist/*/current.json
 # wrangler's local state (dry runs, dev)
 .wrangler/
+# Where the voice tool lays its files ready, and the old ones after a run that didn't end well (scripts/voice-core.ts)
+/.voice-files-*/

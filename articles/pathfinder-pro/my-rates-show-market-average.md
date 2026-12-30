@@ -49,8 +49,8 @@ In **Today's rates**, the **From** column says **Market average**, and APR and p
 
 These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and for the account owner on {{plan:check-your-rate-team}}. A Team loan officer doesn't see **Your lenders**: skip to the next section.
 
-:::step{title="Check your lenders are on" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, check each lender says **On**. If none does, see [[my-lender-wont-turn-on]].
+:::step{title="Check that your lenders are on" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
+Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, check that each lender says **On**. If none does, see [[my-lender-wont-turn-on]].
 :::
 
 :::step{title="Turn on more lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
@@ -58,17 +58,17 @@ Add more lenders and turn them on, so more lenders compete for that loan type. S
 :::
 
 :::step{title="Check your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Under **Set Your Default Assumptions**, check the credit score and loan amount make sense for most of your loans. If the loan type has its own borrower under **Custom Assumptions**, check that one instead. See [[set-the-sample-borrower-behind-your-rates]].
+Under **Set Your Default Assumptions**, check that the credit score and loan amount make sense for most of your loans. If the loan type has its own borrower under **Custom Assumptions**, check that one instead. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
 :::step{title="Give the loan type its own borrower" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Find that loan type and press **Assumptions for this rate**. Give it its own borrower, like a jumbo loan amount, then press **Save**. Is it not in the list? Then none of your lenders has rates for it, so turn on a lender that does. See [[give-a-loan-type-its-own-sample-borrower]].
+On {{plan:rates}} and Check Your Rate, scroll to **Custom Assumptions**. Find that loan type and click **Assumptions for this rate**. Give it its own borrower, like a jumbo loan amount, then click **Save**. Is it not in the list? Then none of your lenders has rates for it, so turn on a lender that does. See [[give-a-loan-type-its-own-sample-borrower]].
 :::
 
 ## On Check Your Rate Team, as a loan officer
 
 :::step{title="Use your company's lenders" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Find **Your company's lenders**. If you can change your own, press **Use this lender** on one your company doesn't use. If they are locked, ask your owner to turn on more lenders. Your owner can also unlock them. See [[choose-locked-or-unlocked-lenders-for-your-team]].
+Find **Your company's lenders**. If you can change your own, click **Use this lender** on one your company doesn't use. If they are locked, ask your owner to turn on more lenders. Your owner can also unlock them. See [[choose-locked-or-unlocked-lenders-for-your-team]].
 :::
 
 ## More about this

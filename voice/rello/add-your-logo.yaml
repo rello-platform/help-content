@@ -1,0 +1,29 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: a66008e2370cbc1b287529a0fc396a3be18a2fe0
+seconds: 60
+lines:
+  - at: 1.3
+    chapter: open-brand-white-label
+    say: "Let's get your logo on your homeowner pages."
+  - at: 5.03
+    say: "Open Team Settings in the menu, then Brand & Tenant, and then Brand & White-Label."
+  - at: 13.93
+    say: "If your menu says Configurations instead, click that, and then Brand & White-Label."
+  - at: 21.3
+    chapter: choose-your-logo
+    say: "Now for the logo itself."
+  - at: 24.34
+    say: "You're on the Brand Identity tab, so stay right here."
+  - at: 27.86
+    say: "Under Primary logo, click Upload primary logo, and pick your file."
+  - at: 33.73
+    say: "Already have a logo there? Click Replace."
+  - at: 39.3
+    chapter: press-save-changes
+    say: "You'll see your new logo before it's saved."
+  - at: 46.52
+    say: "If it doesn't look right, click Cancel under the logo, and pick another file."
+  - at: 52.35
+    say: "Looks good? Click Save changes."
+  - at: 56.46
+    say: "When the button says Saved, you're done."

@@ -16,7 +16,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Your page goes live only once your personal NMLS number is saved. If the **Page on** switch flips back off, press
+  Your page goes live only once your personal NMLS number is saved. If the **Page on** switch flips back off, click
   **Go to Identity →**, save your NMLS, then switch **Page on** again. Nothing else on
   the Ready to quote card stops it.
 path: [Your name, Check Your Rate, Page on]
@@ -45,15 +45,15 @@ You switch **Page on**, and it flips back to off. A message says to add your per
 ## Fix it
 
 :::step{title="Open Identity" shot="pfp.cyr.nmls-required" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-In the message at the top of your page, press **Go to Identity →**.
+In the message at the top of your page, click **Go to Identity →**.
 :::
 
 :::step{title="Save your NMLS" shot="pfp.setup.identity-no-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
-Add your personal NMLS number. If you own the account and the company NMLS number isn't there, add it too. Press **Save changes**. If you don't own the account, ask the owner to add the company number. Your page can go live without it. See [[save-your-nmls-and-licensed-states]].
+Add your personal NMLS number. If you own the account and the company NMLS number isn't there, add it too. Click **Save changes**. If you don't own the account, ask the owner to add the company number. Your page can go live without it. See [[save-your-nmls-and-licensed-states]].
 :::
 
 :::step{title="Switch Page on again" shot="pfp.cyr.page-on-after-nmls" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Press **Edit** on your main page and switch **Page on**. The badge at the top says **Live**.
+Click your name in the top right corner and choose **Check Your Rate**. Click **Edit** on your main page and switch **Page on**. The badge at the top says **Live**.
 :::
 
 ## More about this
@@ -65,11 +65,11 @@ Click your name in the top right corner and choose **Check Your Rate**. Press **
 
 :::callout{kind="troubleshooting"}
 ### It says "Your change was not saved. Check your connection."
-Check your internet connection, then press **Try again** beside the message. Leave **Page on** as it is.
+Check your internet connection, then click **Try again** beside the message. Leave **Page on** as it is.
 
 ### It says my device clock looks wrong.
-Set your computer's date and time to update by itself, then press **Try again** beside the message.
+Set your computer's date and time to update by itself, then click **Try again** beside the message.
 
 ### It says it couldn't check my NMLS.
-Wait a minute, then press **Try again** beside the message. Leave **Page on** as it is.
+Wait a minute, then click **Try again** beside the message. Leave **Page on** as it is.
 :::

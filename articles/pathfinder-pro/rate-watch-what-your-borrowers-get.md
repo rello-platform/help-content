@@ -1,7 +1,7 @@
 ---
 # FACTS-PFP-HELP-261209 E-6 (§2C Rate Watch). Checked at PathfinderPro origin/main 1fc4004b.
 # Included: checkout/pricing-rules.ts:89 ("Rate Watch included"); gateway/CyrAddOnOffer.tsx:91 ("Rate Watch keeps them
-# with you."); logo: gateway/hs-embed.ts:360. Ends: check-your-rate/rate-watch-end.ts:1-12 (add-on cancelled; main page
+# with you."); logo: gateway/hs-embed.ts:360. Ends: check-your-rate/rate-watch-end.ts:1-12 (add-on canceled; main page
 # switched off), api/check-your-rate/route.ts:558-565 (main page only, S-30). Billing line: settings/RateWatchWarning.tsx:8-12.
 # LEFT OUT (not in PathfinderPro's code; the emails are sent by another app): how often the emails go, what they say,
 # and how a borrower joins or leaves. The plan card's "every 14 days, and right away if their rate moves more than 0.25%"

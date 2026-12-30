@@ -51,7 +51,7 @@ terms:
   - term: Markup
     meaning: "Your lender-paid pay, in points (0 to 9.9999)."
   - term: NMLS
-    meaning: "Your licence number. Your personal NMLS is required for Check Your Rate to go live."
+    meaning: "Your license number. Your personal NMLS is required for Check Your Rate to go live."
     seeAlso: save-your-nmls-and-licensed-states
   - term: Page on
     meaning: "The switch that publishes your Check Your Rate page."

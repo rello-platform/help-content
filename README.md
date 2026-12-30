@@ -206,8 +206,9 @@ video:
       startSeconds: 0
 ```
 
-The build refuses a missing file, a wrong type (by name or by its bytes), an MP4 that is not H.264, not fast-start or
-has a sound track, a file over its limit (MP4 10 MB, VTT 100 KB, poster 1 MB), chapters out of order, a repeated
+The build refuses a missing file, a wrong type (by name or by its bytes), an MP4 that is not H.264 or not fast-start, one with
+two sound tracks, or with one that is not AAC-LC by its own audio configuration (no sound is fine: a silent film stays a good
+video), a file over its limit (MP4 10 MB, VTT 100 KB, poster 1 MB), chapters out of order, a repeated
 chapter id, a chapter at or past the end, and a video on any other kind of article. It measures `durationSeconds` from
 the MP4 (it is never typed) and emits R-111's object: `src`, `captions` and `poster` at
 `/<app>/video/<sha8>.<ext>`, the transcript (the article's steps), `durationSeconds` and `chapters`. Publish uploads the
@@ -222,6 +223,47 @@ every frame. Run it once per persona the plan names, then with `--assemble` to w
 the front matter (needs ffmpeg with libx264: `brew install ffmpeg`; the build itself needs no encoder). The captions are
 the article's own step words; a click that tries to write fails its scene, so controls that save are pointed at. The work folder is refused
 before anything is deleted or written when it, the article's folder in it, or a link on the way to either leads into this repository.
+
+**A voice on a video (R-191).** The recorder writes a silent film. `npm run voice -- --app <app> --work <dir outside the repo>
+--max-characters <n> [--max-requests <n>] [--env-file <file>] <slug> [<slug> …]` (scripts/voice-core.ts) speaks its script and
+writes the `.mp4`, the `.vtt` and the article's chapter seconds. A script is `voice/<app>/<slug>.yaml`:
+
+```yaml
+film: 0123456789abcdef0123456789abcdef01234567 # the silent film's git blob id
+seconds: 60 # how long the film runs
+lines:
+  - at: 1.3 # the second in the silent film this line belongs to
+    chapter: open-your-profile # on the line that opens a chapter; every chapter, in order
+    say: "Let's add a photo of you."
+```
+
+- **The silent film stays the source.** It is kept in main's history, and the script names it by its blob id, so the tool needs a
+  clone with the whole history. For a new film: record it, commit it, put `git rev-parse HEAD:videos/<app>/<slug>.mp4` in `film`,
+  then add the voice. Never voice a voiced video.
+- **The caption is the line, word for word.** Write the app's own names as the app does; an `&` in one is read "and". Don't write
+  an abbreviation that would be spelled out letter by letter (a test looks at Rallyroo's scripts).
+- One request buys the whole script in one take. The film runs up to twice as fast between two lines, and down to half its speed
+  where a line is longer than its moment.
+- **It costs money.** `ELEVENLABS_API_KEY` is read from the environment or from `--env-file`; it is never an argument and never
+  printed. A usable take is kept in the work folder, in a file this tool writes itself (the sound, the letters and their seconds):
+  a take that is saved there is not bought again. Changing one word buys that whole script again. A take in the older form (it
+  holds an `alignment`) stops the run. Don't delete it, or it is bought again: convert it, with `readAnswer` and then `keptForm` from
+  `scripts/voice-core.ts`. Nothing else of
+  what ElevenLabs sends is kept or shown: an answer that can't be used leaves only the reason, and an error its number and, when
+  there is one, ElevenLabs' own short code for it.
+- It stops, and writes nothing in the repository, with no key, more letters than `--max-characters`, more requests than
+  `--max-requests` (40 when not given), an answer that isn't 200 or doesn't come in time, letter times for other words, sound that
+  ends before the last letter, a line that doesn't fit its moment, or a missing film. It never asks twice by itself. No test calls ElevenLabs.
+- Before the first request it proves, by doing it, that this computer can do what comes after one: read an MP3, make H.264 and AAC
+  with the settings of the finished film, and write, move and delete a file in the work folder. If ffmpeg fails after a request all
+  the same (gone, stopped, out of time), the take is kept, its sound not yet checked: run the same command again. If the take
+  can't be written, the last line says that it was paid for and is lost.
+- In a video's work folder the tool's own names are `take-….json`, `take-….json.part`, `take.mp3`, `film.mp4` and `voiced.mp4`. Keep
+  nothing of your own under these names. It proves what it can do in a new folder, `proof-` and six letters, and deletes that folder.
+  Any other file there is left alone.
+- Finished files are laid ready in a folder of the run's own, `.voice-files-…` in the repository's root, with a copy of the old ones,
+  and then moved. When one can't be moved, the old ones are put back. If that fails too, the last line names the files and the folder
+  with the old ones, and no other run starts until that folder is gone.
 
 **An app filmed from its own local demo (Rallyroo, prompt 469).** Start the demo as for the pictures ("Shoot an app from its own
 local demo") and add `--sessions <that clone>/node_modules/.cache/help-demo`; leave out `--db-branch`, `--branch-expires` and

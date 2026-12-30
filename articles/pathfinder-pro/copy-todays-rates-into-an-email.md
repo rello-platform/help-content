@@ -11,7 +11,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On **My Rates**, find **Today's rates** and press **Copy as email table**. It copies a table of each loan with its
+  On **My Rates**, find **Today's rates** and click **Copy as email table**. It copies a table of each loan with its
   rate, APR, points and the lender it came from. Paste it into any email.
 path: [Your name, My Rates, Today's rates, Copy as email table]
 shots:
@@ -60,7 +60,7 @@ Scroll to **Today's rates**, below your lenders. It lists each loan with its **R
 :::
 
 :::step{title="Copy the table" shot="pfp.my-rates.todays-rates"}
-Press **Copy as email table**. A moment later, **Copied** shows beside the button.
+Click **Copy as email table**. A moment later, **Copied** shows beside the button.
 :::
 
 :::step{title="Paste it into your email"}
@@ -83,8 +83,8 @@ Open your email and paste where you want the rates.
 
 :::callout{kind="troubleshooting"}
 ### I don't see Copy as email table.
-The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On {{plan:check-your-rate-team}}, a loan officer who isn't the owner sees **Your company's lenders** instead. If your owner unlocked lenders, press **Use this lender** on one. If they are locked, ask your owner which lenders are on.
+The button shows only when there are rates to copy. If the card says **No rates to show yet.**, turn on a lender first. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On {{plan:check-your-rate-team}}, a loan officer who isn't the owner sees **Your company's lenders** instead. If your owner unlocked lenders, click **Use this lender** on one. If they are locked, ask your owner which lenders are on.
 
 ### It says "Couldn't copy. Try again."
-Your browser didn't allow copying. Press the button again.
+Your browser didn't allow copying. Click the button again.
 :::

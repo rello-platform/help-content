@@ -62,7 +62,7 @@ Late is only a warning. The lender's last sheet keeps pricing your rates for up 
 
 {{app}} won't show a rate it can't stand behind. Common reasons:
 
-- We picked a lender's rate, but we can't work out its {{term:APR}}. We don't show your own rate without one.
+- We picked a lender's rate, but we can't figure out its {{term:APR}}. We don't show your own rate without one.
 - The loan is a fixed second mortgage, or a home equity line {{app}} can't show the full disclosure for.
 - A lender has no pay saved. This is rare, because a lender with no pay stays off.
 
@@ -71,11 +71,11 @@ Late is only a warning. The lender's last sheet keeps pricing your rates for up 
 A loan officer on a team doesn't see **Your lenders**, so there is no line under each lender. They see **Your company's lenders** and **Today's rates**, with the same words in the table.
 
 - If your owner chose **Locked**, ask your account owner about a "Market average", "Contact for pricing" or "Set comp for" row. Only the owner changes the company's lenders and pay.
-- If your owner chose **Unlocked**, you can press **Use this lender** on one your company doesn't use, or **Set my own pay**, under **Your company's lenders**. See [[lender-paid-or-borrower-paid-which-to-choose]].
+- If your owner chose **Unlocked**, you can click **Use this lender** on one your company doesn't use, or **Set my own pay**, under **Your company's lenders**. See [[lender-paid-or-borrower-paid-which-to-choose]].
 
 :::callout{kind="troubleshooting"}
 ### Every row says "Market average".
-None of your lenders is on, or none prices these loans. You also see **Add a lender to show your own rates**. Turn on more lenders. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On a team, a loan officer asks the account owner. If the team is Unlocked, they can also press **Use this lender** under **Your company's lenders**.
+None of your lenders is on, or none prices these loans. You also see **Add a lender to show your own rates**. Turn on more lenders. See [[turn-on-your-lenders-and-set-how-youre-paid]]. On a team, a loan officer asks the account owner. If the team is Unlocked, they can also click **Use this lender** under **Your company's lenders**.
 
 ### A lender has been late for days.
 Its last sheet prices your rates for up to 7 days. Other lenders you turned on keep competing. If one lender stays late, turning on more lenders keeps your rates showing. On a team, the owner turns on the company's lenders.

@@ -16,7 +16,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Changes take about a minute to reach your live page, so wait and reload. Then check the borrower has the right
+  Changes take about a minute to reach your live page, so wait and reload. Then check that the borrower has the right
   page's link, then look at your menu. A 🔒 beside **Check Your Rate**, or the word **Resubscribe**, means your plan or add-on isn't on. The
   editor's Live badge doesn't check your plan.
 path: [Your name, Check Your Rate, Edit]
@@ -54,7 +54,7 @@ Wait about a minute, then ask the borrower to reload the page.
 :::
 
 :::step{title="Check which page is live" shot="pfp.cyr.pages-list-copy-link" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check the page the borrower has says **Page on**. Press **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
+Click your name in the top right corner and choose **Check Your Rate**. On your list of pages, check that the page the borrower has says **Page on**. Click **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
 :::
 
 :::step{title="Check your plan" shot="pfp.account-menu.locked" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}

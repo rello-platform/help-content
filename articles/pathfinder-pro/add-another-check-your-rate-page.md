@@ -10,7 +10,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  On your list of pages, press **+ New page**, or press **⋯** and **Duplicate** on a page you have. A new page starts off,
+  On your list of pages, click **+ New page**, or click **⋯** and **Duplicate** on a page you have. A new page starts off,
   with no address. Give it a **Page address** on **Go Live**, then switch **Page on**.
 path: [Your name, Check Your Rate, + New page]
 shots:
@@ -57,7 +57,7 @@ Click your name in the top right corner and choose **Check Your Rate**. You see 
 :::
 
 :::step{title="Make the new page" shot="pfp.cyr.page-more" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press **+ New page** for a blank page. Or, to copy a page, press **⋯** on its row, then **Duplicate**. The new page opens in the editor.
+Click **+ New page** for a blank page. Or, to copy a page, click **⋯** on its row, then **Duplicate**. The new page opens in the editor.
 :::
 
 :::step{title="Set it up" shot="pfp.cyr.editor-steps" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -65,7 +65,7 @@ Work through **Titles & Paragraph**, **Style** and **Loans**, as on your main pa
 :::
 
 :::step{title="Give it a page address" shot="pfp.cyr.page-address" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Press the **Go Live** step. In **Page address**, type a short name, like va or jumbo-loans. Use lowercase letters, numbers and hyphens. Press **Save**.
+Click the **Go Live** step. In **Page address**, type a short name, like va or jumbo-loans. Use lowercase letters, numbers and hyphens. Click **Save**.
 :::
 
 :::step{title="Switch it on" shot="pfp.cyr.second-page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
@@ -79,7 +79,7 @@ At the top, switch **Page on**.
 - All your pages share one web address. Change it on your main page.
 - Your main page can't be deleted. It is the page at /check-your-rate/, and your texted quotes point to it.
 - Every page prices all the loans on its **Loans** step. A loan shows when your lenders price it for the visitor's answers. You can't pick the loans for one page yet.
-- To delete an extra page, press **⋯** on its row, then **Delete**, then **Delete** again. If it was live, its link stops working.
+- To delete an extra page, click **⋯** on its row, then **Delete**, then **Delete** again. If it was live, its link stops working.
 :::
 
 :::callout{kind="tip"}

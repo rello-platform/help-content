@@ -2,7 +2,7 @@
 # FACTS-PFP-HELP-261209 §4.1 H-19 (§1.5 "Cancel a plan"). Labels checked at PathfinderPro origin/main 3648dc36
 # (settings/BillingTab.tsx, RateWatchWarning.tsx:8-12, billing-owner-lines.ts; the "Manage billing" button is rello-ui
 # v2.62.0 SpendPanel.tsx:161). What the billing portal offers is set in the payment provider, not in PFP code: FACTS's
-# "cards, invoices and cancelling" was kept in the first draft; HA-362 / R-51 replaced it: PFP opens the portal with only a
+# "cards, invoices and canceling" was kept in the first draft; HA-362 / R-51 replaced it: PFP opens the portal with only a
 # return address (settings/BillingTab.tsx:79-85), and no code we hold shows the portal's cancel setting, so the article says
 # only what the code holds (card, invoices) and R-51's cancel words, exactly.
 # Second read (328 amended), PathfinderPro 2c7e09bb: a plan that ends by nonpayment opens no 30 days
@@ -16,7 +16,7 @@ audience: owner
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open **Settings & Billing** and the **Billing** tab. Press **Manage billing** to open your billing page, where you can
+  Open **Settings & Billing** and the **Billing** tab. Click **Manage billing** to open your billing page, where you can
   update your card and see invoices. If you see Cancel plan there, use it. If you don't, contact us and we'll cancel it
   for you. Only your account's owner or an admin can do this.
 path: [Your name, Settings & Billing, Billing, Manage billing]
@@ -50,17 +50,17 @@ shortLink: billing
 
 :::callout{kind="before-you-start"}
 - Only your account's owner or an admin can manage billing.
-- Thinking of cancelling? Download your data first. See [[download-your-data]].
+- Thinking of canceling? Download your data first. See [[download-your-data]].
 :::
 
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
+Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Open your billing page" shot="pfp.settings.billing-manage" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Press **Manage billing**. Your billing page opens.
+Click **Manage billing**. Your billing page opens.
 :::
 
 :::step{title="Make your change"}
@@ -87,8 +87,8 @@ When you are done, use the page's link back. You return to **Billing**.
 Only your account's owner or an admin sees it. If you see a line about your account's owner, ask them. If you are the owner and don't see it, reload the page. If it's still missing, contact us.
 
 ### It says "Could not open the billing portal. Please try again."
-Press **Manage billing** again. If it still fails, contact us.
+Click **Manage billing** again. If it still fails, contact us.
 
 ### It says "We couldn't load your billing usage right now."
-Press **Try again**. **Manage billing** shows once your billing loads.
+Click **Try again**. **Manage billing** shows once your billing loads.
 :::

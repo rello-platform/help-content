@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (prompt 573: American words, and a voice on the videos)
+
+- Every guide, caption, term, topic and picture text says it as an American would: check a box, click a button, press a key. No
+  step means anything else. Chapter ids keep their old words, because people may have saved a link to one. The step headings that
+  changed have a new `#address`. A test fails when the word tick, untick, or one with -s, -ed or -ing comes back in the text of a
+  built guide, term or topic, in a caption, or in a picture's description.
+- A help video may have one AAC-LC sound track. Two, or one that is anything else, are refused with the reason. A silent video is
+  still fine.
+- `npm run voice` puts a voice on a silent film from a script in `voice/<app>/`, with captions and chapter times to match. One run
+  sends at most 40 requests, or `--max-requests`. It writes all of its files, or puts the old ones back; if that fails too, a
+  folder with the old ones stays, and no other run starts until it is gone. Of what the voice service sends it keeps only a
+  take, in a file of its own. It sends no request before this computer has shown that it can do all that comes after one.
+
 ## Unreleased (prompt 497: one key for each plan name in an article)
 
 - The build writes one plan key for each plan name into an article, the first in the app file, so the page prints each name

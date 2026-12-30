@@ -45,15 +45,15 @@ Under **Use your own domain** on **Go Live**, your domain doesn't reach **Live**
 ## Fix it
 
 :::step{title="Read the status" shot="pfp.cyr.domain-status" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Open your main page, press the **Go Live** step and read the status under **Use your own domain**. For the whole setup, see [[connect-your-own-domain-to-check-your-rate]].
+Open your main page, click the **Go Live** step and read the status under **Use your own domain**. For the whole setup, see [[connect-your-own-domain-to-check-your-rate]].
 :::
 
 :::step{title="Check the record"}
-Sign in where your domain's {{term:DNS}} is managed. DNS is your domain's settings: they tell the internet where your domain points. They are often kept by the company you bought the domain from. A {{term:CNAME}} record is the one record that points your domain at your page. Check it is Type **CNAME**, with the **Name** Go Live shows and Target **domains.pathfinder-pro.app**. Fix any typo and save.
+Sign in where your domain's {{term:DNS}} is managed. DNS is your domain's settings: they tell the internet where your domain points. They are often kept by the company you bought the domain from. A {{term:CNAME}} record is the one record that points your domain at your page. Check that it is Type **CNAME**, with the **Name** Go Live shows and Target **domains.pathfinder-pro.app**. Fix any typo and save.
 :::
 
 :::step{title="Check now" shot="pfp.cyr.domain-status" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Back on **Go Live**, press **Check now**. We also check for you, often at first and then daily for 7 days.
+Back on **Go Live**, click **Check now**. We also check for you, often at first and then daily for 7 days.
 :::
 
 ## What each status means
@@ -62,8 +62,8 @@ Back on **Go Live**, press **Check now**. We also check for you, often at first 
 - **Waiting for your DNS record**: we haven't seen your CNAME record yet.
 - **Securing your domain**: your record works. The secure connection is being set up. It's nearly done.
 - **Live**: your page answers on your domain.
-- **Not pointing at us any more**: the record changed. Check it, then press **Check now**.
-- If it says the domain was removed, press **Add it again**.
+- **Not pointing at us any more**: the record changed. Check it, then click **Check now**.
+- If it says the domain was removed, click **Add it again**.
 - If it says the domain was blocked, contact us.
 :::
 

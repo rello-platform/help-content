@@ -1,0 +1,40 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: b7bf3bfccc319cc6cfd31dc7893d02f584c63eed
+seconds: 99
+lines:
+  - at: 1.3
+    chapter: open-booking-links
+    say: "Let's choose the kind of call homeowners can book with you."
+  - at: 4.88
+    say: "Open Calendar in the menu, click its Settings tab, and then Booking Links."
+  - at: 14.1
+    say: "If you see Start scheduling setup, go ahead and click it."
+  - at: 18.98
+    say: "That adds some meeting types for you. They all start switched off."
+  - at: 25.5
+    say: "After that, your booking page won't offer any times until you confirm your hours."
+  - at: 30.56
+    say: "There's a guide for that, too. It's called Set your booking hours."
+  - at: 35.3
+    chapter: switch-one-on
+    say: "If you've already switched one on, you can skip ahead."
+  - at: 42.92
+    say: "If not, find one that suits you. We'll go with the 10-Minute Call."
+  - at: 48.09
+    say: "Click Switch on."
+  - at: 54.3
+    chapter: make-it-your-default
+    say: "Is your main one switched on, and does it say Default? Then you're good here."
+  - at: 62.55
+    say: "If it's off, switch it on."
+  - at: 66.61
+    say: "If it doesn't say Default yet, click Make default."
+  - at: 71.82
+    say: "There, now it says Default."
+  - at: 75.7
+    say: "That's the one the Copy link button at the top shares."
+  - at: 82.3
+    chapter: finish-the-list-at-the-top
+    say: "One more thing. The list at the top shows what your booking page still needs, like your weekly hours."
+  - at: 92.97
+    say: "Click Go there next to a step, and you can take care of it."

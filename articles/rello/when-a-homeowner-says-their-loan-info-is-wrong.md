@@ -12,7 +12,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  They can fix it themselves. On their page, they press **Loan info not correct?**, fill in what they know and press **Save**.
+  They can fix it themselves. On their page, they click **Loan info not correct?**, fill in what they know and click **Save**.
   You see **Updated their loan** in **Page activity**. Ask what changed when you call.
 shots:
   - id: rallyroo.homeowner-page.loan
@@ -28,9 +28,9 @@ shortLink: loan-info-wrong
 
 Ask them to open their page and find their mortgage details. Then:
 
-1. Press **Loan info not correct?**
+1. Click **Loan info not correct?**
 2. Fill in what they know: **Balance**, **Rate (%)**, **Monthly payment** or **Lender**. They can leave the rest blank.
-3. Press **Save**.
+3. Click **Save**.
 
 ::figure{image="rallyroo.homeowner-page.loan"}
 
@@ -40,7 +40,7 @@ A saved change can take a short while to show. The monthly payment isn't shown o
 
 ## How you find out
 
-- On **Leads**, open the **Home Insight** tab and press **Page activity**. It says **Updated their loan** beside their name.
+- On **Leads**, open the **Home Insight** tab and click **Page activity**. It says **Updated their loan** beside their name.
 - On **Today**, they may have the tag **loan updated**.
 
 ## What to do next
@@ -52,5 +52,5 @@ If they told you they have a new loan with another lender, see [[a-homeowner-ref
 ## If they can't fix it
 
 - If the link isn't on their page, ask them to open the page again later. You won't see the link yourself when you preview a page.
-- If it says "Not saved. Try again.", ask them to press **Try again**. If it keeps saying that, message us.
+- If it says "Not saved. Try again.", ask them to click **Try again**. If it keeps saying that, message us.
 - If they can't open their page at all, see [[a-homeowner-cant-get-into-their-page]].

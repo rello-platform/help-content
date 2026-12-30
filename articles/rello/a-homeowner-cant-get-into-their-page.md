@@ -21,8 +21,8 @@ audience: everyone
 lastChecked: "2026-12-27"
 checkedAt: "8aa01933"
 quickAnswer: >-
-  Send them a new sign-in link. It works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and press **Send page
-  invites**. Press **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
+  Send them a new sign-in link. It works once and lasts 24 hours. Go to **Leads**, open **Home Insight** and click **Send page
+  invites**. Click **Send** or **Resend** on their row. They can also ask for a new link on the sign-in page.
 path: [Leads, Home Insight, Send page invites]
 shots:
   - id: rallyroo.homeowner-page.sign-in
@@ -50,20 +50,20 @@ A homeowner tells you their link doesn't work, or they can't sign in. The page m
 
 :::step{title="Check their email address" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: each lead's record has its own address. -->
-Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, press **Add**, type the right one and press **Add** again. Then press the star beside it. We send the link to the address whose star is filled in.
+Open the homeowner in **Leads** and read the email address. Ask if it's the one they use. If it's wrong, open the **Contact** tab. Under **Email Addresses**, click **Add**, type the right one and click **Add** again. Then click the star beside it. We send the link to the address whose star is filled in.
 :::
 
 :::step{title="Send a new link" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-On the **Home Insight** tab, press **Send page invites**. Type their name in **Search by name…** and press **Send** or **Resend** on their row. If you see a message under their row, see [[send-your-homeowners-their-pages]] for what to do.
+On the **Home Insight** tab, click **Send page invites**. Type their name in **Search by name…** and click **Send** or **Resend** on their row. If you see a message under their row, see [[send-your-homeowners-their-pages]] for what to do.
 :::
 
 :::step{title="Ask them to look for it"}
-Ask them to check their inbox and their spam folder. The email's subject starts with "Your home dashboard link". They should open the newest one and press the button in it, within 24 hours.
+Ask them to check their inbox and their spam folder. The email's subject starts with "Your home dashboard link". They should open the newest one and click the button in it, within 24 hours.
 :::
 
 :::step{title="Or have them ask for one" shot="rallyroo.homeowner-page.sign-in"}
 <!-- No goTo: this is the homeowner's own page. -->
-On the sign-in page, they type their email in **Email address** and press **Send sign-in link**. It has to be the address you have for them. They can ask for up to three links an hour.
+On the sign-in page, they type their email in **Email address** and click **Send sign-in link**. It has to be the address you have for them. They can ask for up to three links an hour.
 :::
 
 ## More about this
@@ -75,12 +75,12 @@ On the sign-in page, they type their email in **Email address** and press **Send
 :::
 
 :::callout{kind="troubleshooting"}
-### You see a message when you press Send or Resend.
+### You see a message when you click Send or Resend.
 See [[send-your-homeowners-their-pages]]. It lists the messages and what to do about each one.
 
 ### It says "This link is for a different agent".
 Send them a new link and ask them to use that.
 
 ### It says "That link doesn't look right".
-Part of the link is missing. Ask them to press it in the email instead of copying it.
+Part of the link is missing. Ask them to click it in the email instead of copying it.
 :::

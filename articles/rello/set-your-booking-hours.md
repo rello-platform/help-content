@@ -16,7 +16,7 @@ lastChecked: "2026-12-24"
 checkedAt: "8376d23b"
 quickAnswer: >-
   Open **Calendar**, then its **Settings** tab, then **Availability**. If you see **Start scheduling
-  setup**, press it. Press **Add window** for each day you take calls. Then press **Confirm hours**.
+  setup**, click it. Click **Add window** for each day you take calls. Then click **Confirm hours**.
 path: [Calendar, Settings, Availability]
 shots:
   - id: rallyroo.availability.tab
@@ -28,9 +28,9 @@ video:
   poster: set-your-booking-hours.webp
   chapters:
     - { id: open-availability, title: "Open Availability", startSeconds: 0 }
-    - { id: check-your-settings, title: "Check your settings", startSeconds: 26 }
-    - { id: add-your-hours, title: "Add your hours", startSeconds: 53 }
-    - { id: press-confirm-hours, title: "Press Confirm hours", startSeconds: 92 }
+    - { id: check-your-settings, title: "Check your settings", startSeconds: 17 }
+    - { id: add-your-hours, title: "Add your hours", startSeconds: 32 }
+    - { id: press-confirm-hours, title: "Click Confirm hours", startSeconds: 54 }
 related:
   - choose-how-homeowners-book-you
   - connect-your-calendar
@@ -43,33 +43,33 @@ Your booking page is where people pick a time to meet with you. These hours set 
 ## Steps
 
 :::step{title="Open Availability" shot="rallyroo.availability.tab" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, press it. Your booking page then offers no times until you press **Confirm hours**, so finish every step here today.
+Open **Calendar** in the menu, then its **Settings** tab, then **Availability**. If you see **Start scheduling setup**, click it. Your booking page then offers no times until you click **Confirm hours**, so finish every step here today.
 :::
 
 :::step{title="Check your settings" shot="rallyroo.availability.settings" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Make sure **Time zone** is right. **Minimum notice** is how much warning you want before a meeting. The buffers leave time before and after each one. If you change anything, press **Save settings**.
+Make sure **Time zone** is right. **Minimum notice** is how much warning you want before a meeting. The buffers leave time before and after each one. If you change anything, click **Save settings**.
 :::
 
 :::step{title="Add your hours" shot="rallyroo.availability.add-window" goTo="/settings/communication/availability" guide="section:availability-hours"}
-If you already have hours here, check them and go on. If not, press **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and press **Add** at the bottom. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
+If you already have hours here, check them and go on. If not, click **Add window**. Pick the **Day of week**, set the **Start time** and **End time**, and click **Add** at the bottom. Do that for each day you take calls. You can add two windows to one day, like a morning and an afternoon.
 :::
 
-:::step{title="Press Confirm hours" shot="rallyroo.availability.settings" goTo="/settings/communication/availability" guide="section:availability-hours"}
-Go back to the top. If it already says **Hours confirmed**, you're done. If not, press **Confirm hours**. **Hours are a draft** changes to **Hours confirmed**.
+:::step{title="Click Confirm hours" shot="rallyroo.availability.settings" goTo="/settings/communication/availability" guide="section:availability-hours"}
+Go back to the top. If it already says **Hours confirmed**, you're done. If not, click **Confirm hours**. **Hours are a draft** changes to **Hours confirmed**.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - These hours don't limit the button on a homeowner's page. That button asks you for a call and sets no time.
-- To take a day off, pick the date and press **Add day off**.
-- Going away for longer? Press **Pause**. Your settings are kept. Press **Resume** when you're back.
-- To change a window, press the pencil beside it. To stop offering it, press the trash can, then **Disable**.
+- To take a day off, pick the date and click **Add day off**.
+- Going away for longer? Click **Pause**. Your settings are kept. Click **Resume** when you're back.
+- To change a window, click the pencil beside it. To stop offering it, click the trash can, then **Disable**.
 :::
 
 :::callout{kind="troubleshooting"}
-### I can't press Confirm hours.
-Add at least one window first. If you changed a setting, press **Save settings** too.
+### I can't click Confirm hours.
+Add at least one window first. If you changed a setting, click **Save settings** too.
 
 ### It says "End time must be after start time".
 Check the start and the end. A window can't run past midnight.

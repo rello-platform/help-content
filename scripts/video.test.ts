@@ -9,7 +9,7 @@ import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { mp4, sha8, VIDEO_LIMITS, VTT, WEBP } from "../test/mp4-fixture.js";
+import { mp4, sha8, soundEntry, VIDEO_LIMITS, VTT, WEBP } from "../test/mp4-fixture.js";
 import { buildApp, type AppBuild, type GitInfo } from "./build.js";
 import { loadApp } from "./load-content.js";
 import type { HelpInline } from "../src/types.js";
@@ -103,7 +103,9 @@ describe("R-111: check:content and the build refuse a video that can't be served
     refused(repo(READY, { "intro.mp4": mp4(), "intro.vtt": mp4(), "intro.webp": WEBP }), "video.captions", /is not WebVTT/);
     refused(repo(READY, { "intro.mp4": mp4(), "intro.vtt": VTT, "intro.webp": VTT }), "video.poster", /is not a WebP/);
     refused(repo(READY, { "intro.mp4": mp4({ mdatFirst: true }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /not fast-start/);
-    refused(repo(READY, { "intro.mp4": mp4({ audio: true }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /sound track/);
+    refused(repo(READY, { "intro.mp4": mp4({ sound: [[soundEntry()], [soundEntry()]] }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /2 sound tracks/);
+    refused(repo(READY, { "intro.mp4": mp4({ sound: [[soundEntry("ac-3", null)]] }), "intro.vtt": VTT, "intro.webp": WEBP }), "video.src", /ac-3, not AAC/);
+    assert.deepEqual(checked(repo(READY, { "intro.mp4": mp4({ sound: [[soundEntry()]] }), "intro.vtt": VTT, "intro.webp": WEBP })), [], "one AAC track is taken");
   });
 
   it(`a file over its size limit (MP4 ${VIDEO_LIMITS.mp4} bytes): one byte over is refused, the limit itself is not`, () => {

@@ -50,8 +50,8 @@ audience: everyone
 lastChecked: "2026-12-25"
 checkedAt: "84f871ef"
 quickAnswer: >-
-  Go to **Team**, open **Realtor Prospects** and press **Add Realtor Prospect**. Fill in their email, brokerage, license
-  number and license state, and save. Then press **Sponsor**. They get an email with a link to sign in.
+  Go to **Team**, open **Realtor Prospects** and click **Add Realtor Prospect**. Fill in their email, brokerage, license
+  number and license state, and save. Then click **Sponsor**. They get an email with a link to sign in.
 path: [Team, Realtor Prospects, Add Realtor Prospect]
 shots:
   - id: rallyroo.team.realtor-prospects
@@ -63,9 +63,9 @@ video:
   poster: sponsor-an-agent.webp
   chapters:
     - { id: open-realtor-prospects, title: "Open Realtor Prospects", startSeconds: 0 }
-    - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 17 }
-    - { id: press-sponsor, title: "Press Sponsor", startSeconds: 55 }
-    - { id: tell-them-to-check-their-email, title: "Tell them to check their email", startSeconds: 91 }
+    - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 10 }
+    - { id: press-sponsor, title: "Click Sponsor", startSeconds: 29 }
+    - { id: tell-them-to-check-their-email, title: "Tell them to check their email", startSeconds: 48 }
 related:
   - see-whos-looking-and-what-to-do-next
   - get-started-with-home-insight
@@ -83,17 +83,17 @@ When you {{term:sponsor}} a real estate agent, they get their own sign-in, and t
 ## Steps
 
 :::step{title="Open Realtor Prospects" shot="rallyroo.team.realtor-prospects" goTo="/team?tab=realtor-prospects" guide="section:realtor-prospects-list"}
-Open **Team** in the menu and choose the **Realtor Prospects** tab. Press **Add Realtor Prospect**.
+Open **Team** in the menu and choose the **Realtor Prospects** tab. Click **Add Realtor Prospect**.
 :::
 
 :::step{title="Fill in the agent's details" shot="rallyroo.realtor-prospect.new"}
 <!-- No goTo: the form carries no data-guide key; the button in step 1 opens it. -->
-Type their first name, last name and email. Then add their **License number**, **License state** and **Brokerage**. The rest can wait. Press **Create realtor prospect**. Their record opens.
+Type their first name, last name and email. Then add their **License number**, **License state** and **Brokerage**. The rest can wait. Click **Create realtor prospect**. Their record opens.
 :::
 
-:::step{title="Press Sponsor" shot="rallyroo.realtor-prospect.sponsor"}
+:::step{title="Click Sponsor" shot="rallyroo.realtor-prospect.sponsor"}
 <!-- No goTo: each agent's record has its own address. -->
-On their record, press **Sponsor**. A message at the top of the page says the agent is now sponsored, and that we sent them a link to sign in. To find them later, open **Team**, then **Realtor Prospects**, and press **Converted**. To search, type only their first name, only their last name, or their email.
+On their record, click **Sponsor**. A message at the top of the page says the agent is now sponsored, and that we sent them a link to sign in. To find them later, open **Team**, then **Realtor Prospects**, and click **Converted**. To search, type only their first name, only their last name, or their email.
 :::
 
 :::step{title="Tell them to check their email"}
@@ -110,20 +110,20 @@ We email them a link to sign in. See [[sign-in-with-an-email-link]] for what the
 
 :::callout{kind="troubleshooting"}
 ### There is no Sponsor button.
-Do you see **Convert to Agent** instead? Don't press it. Reload the page. If it still says that, message us. Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else and there is no **Edit** button, message us. If there is one, their email, license number or license state is missing. Press **Edit**, fill it in and press **Save changes**. The button shows once all three are saved.
+Do you see **Convert to Agent** instead? Don't click it. Reload the page. If it still says that, message us. Does their record say **Converted**? Then you can't sponsor them again from that record. If you're not sure who sponsors them now, message us. If it says **Dropped**, you can't sponsor them from that record: message us. If it says anything else and there is no **Edit** button, message us. If there is one, their email, license number or license state is missing. Click **Edit**, fill it in and click **Save changes**. The button shows once all three are saved.
 
 ### It says "Missing required field".
-The message names what is missing, like their brokerage. Press **Open edit page**, fill it in and press **Save changes**. Then press **Sponsor** again.
+The message names what is missing, like their brokerage. Click **Open edit page**, fill it in and click **Save changes**. Then click **Sponsor** again.
 
 ### It says "Email already in use".
-Someone in your account already uses that email. If it's the right email for this agent, they may already be in your account: press **Close** and message us. If it isn't, press **Close**, then **Edit**. Type this agent's own email and press **Save changes**. Then press **Sponsor** again.
+Someone in your account already uses that email. If it's the right email for this agent, they may already be in your account: click **Close** and message us. If it isn't, click **Close**, then **Edit**. Type this agent's own email and click **Save changes**. Then click **Sponsor** again.
 
 ### It says "Sponsorship failed".
 Read the line under it.
 
-- If it says your plan changed, reload the page. If the button still says **Sponsor**, press it again. If it says something else, don't press it: message us.
-- If it says the agent was dropped or wasn't found, press **Close** and message us.
-- If it says anything else, press **Close**, then press **Sponsor** again. If it still fails, message us.
+- If it says your plan changed, reload the page. If the button still says **Sponsor**, click it again. If it says something else, don't click it: message us.
+- If it says the agent was dropped or wasn't found, click **Close** and message us.
+- If it says anything else, click **Close**, then click **Sponsor** again. If it still fails, message us.
 
 ### It says "Already sponsored".
 Read the line under it. If it says another lender sponsors them, see "This agent is already sponsored by another lender." below. If it doesn't, you sponsor them already. There's nothing more to do.
@@ -135,7 +135,7 @@ Their email already has a sign-in with us, outside your account. Another lender 
 This record has already been used to add them as an agent, so you can't sponsor them from it. If you want to sponsor them, or you're not sure who sponsors them now, message us.
 
 ### It says "The sign-in email may not have gone out."
-The agent is sponsored. If the email doesn't arrive, ask them to go to the sign-in page, type the email address the message shows, and press **Send magic link**.
+The agent is sponsored. If the email doesn't arrive, ask them to go to the sign-in page, type the email address the message shows, and click **Send magic link**.
 
 ### The agent didn't get the email.
 Ask them to check their spam folder. If it isn't there, they can ask for a new link with the same email address. See [[sign-in-with-an-email-link]].

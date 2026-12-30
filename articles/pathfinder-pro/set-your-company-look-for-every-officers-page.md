@@ -12,7 +12,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   Open **Settings & Billing**, then the **Billing** tab, and find **Company look**. Set the logo, colors and fonts, then
-  press **Save company look**. Every loan officer's Check Your Rate page starts from this look.
+  click **Save company look**. Every loan officer's Check Your Rate page starts from this look.
 path: [Your name, Settings & Billing, Billing, Company look]
 shots:
   - id: pfp.settings.billing-tab
@@ -52,7 +52,7 @@ shortLink: company-look
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Press the **Billing** tab.
+Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Find Company look" shot="pfp.settings.company-look" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
@@ -68,14 +68,14 @@ Type a **Main color**, **Accent color** and **Button color**, like #1E3A8A. Pick
 :::
 
 :::step{title="Save it" shot="pfp.settings.company-look" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Press **Save company look**. It says **Saved. Every loan officer's page uses it wherever they haven't chosen their own.**
+Click **Save company look**. It says **Saved. Every loan officer's page uses it wherever they haven't chosen their own.**
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - Anything an officer leaves empty on their page uses the company look. Anything they change is theirs.
-- An officer who changed their page can go back to yours. On the **Style** step of their page, they press **Use company look**.
+- An officer who changed their page can go back to yours. On the **Style** step of their page, they click **Use company look**.
 - **Button color** left empty uses each page's main color.
 :::
 
@@ -87,8 +87,8 @@ Only the account owner can change it.
 It works only on {{plan:check-your-rate-team}}.
 
 ### It says "The company look was not saved. Try again."
-Press **Save company look** again.
+Click **Save company look** again.
 
 ### An officer's page doesn't use my colors.
-They chose their own. Ask them to press **Use company look** on **Style**.
+They chose their own. Ask them to click **Use company look** on **Style**.
 :::

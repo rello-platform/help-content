@@ -1,0 +1,32 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: b63e0b9b77062800cd59344db887ee2596c80a68
+seconds: 78
+lines:
+  - at: 1.3
+    chapter: start-with-today
+    say: "Not sure who to call first? Start with Today."
+  - at: 4.88
+    say: "It's right here in the menu."
+  - at: 9.31
+    say: "Each row is one person to reach."
+  - at: 13.16
+    say: "Some rows have a small tag by the name that says why, like checking, or loan updated."
+  - at: 20.31
+    say: "The card called Why these five counts up the reasons."
+  - at: 26.3
+    chapter: open-the-person
+    say: "Pick someone, and click their name to open their record."
+  - at: 33.19
+    say: "Read the line under the name first. It tells you why they're on the list."
+  - at: 44.3
+    chapter: see-everyones-pages
+    say: "Want to see everyone? Open Leads, and choose the Home Insight tab."
+  - at: 54.54
+    say: "Last opened is when each person last looked at their page."
+  - at: 59.71
+    say: "Status shows you where they stand."
+  - at: 64.3
+    chapter: see-what-they-did
+    say: "To see what they did, click Page activity."
+  - at: 71.23
+    say: "You'll get the newest 50 things homeowners did in the last 30 days, and when."

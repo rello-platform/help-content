@@ -793,7 +793,7 @@
       }
     },
     "pfp.cyr.rate-check-ready": {
-      "alt": "Rate Check by Text with the form filled in and the setup fee ticked, so Submit can be pressed.",
+      "alt": "Rate Check by Text with the form filled in and the setup fee checked, so Submit can be clicked.",
       "shotAt": "2026-12-11T17:07:33.901Z",
       "markers": [
         {
@@ -1398,7 +1398,7 @@
       }
     },
     "pfp.email-signature.match-my-design-form": {
-      "alt": "The Match my design form: add a screenshot of your current signature, say what to keep, tick the purchase terms, then Send request.",
+      "alt": "The Match my design form: add a screenshot of your current signature, say what to keep, check the box for the purchase terms, then Send request.",
       "shotAt": "2026-12-23T00:42:19.169Z",
       "markers": [
         {
@@ -1773,7 +1773,7 @@
       }
     },
     "pfp.my-rates.lender-not-on": {
-      "alt": "A lender that is not on yet: its pay form open below its name, to choose how you're paid and press Save and turn on.",
+      "alt": "A lender that is not on yet: its pay form open below its name, to choose how you're paid and click Save and turn on.",
       "shotAt": "2026-12-11T16:59:36.239Z",
       "markers": [
         {
@@ -1918,7 +1918,7 @@
       }
     },
     "pfp.my-rates.pay-editor-changed": {
-      "alt": "A lender's pay settings on My Rates with the amount changed: Lender-paid (LPC) chosen, a new Markup %, and Save compensation ready to press.",
+      "alt": "A lender's pay settings on My Rates with the amount changed: Lender-paid (LPC) chosen, a new Markup %, and Save compensation ready to click.",
       "shotAt": "2026-12-22T23:44:42.055Z",
       "markers": [
         {
@@ -2435,7 +2435,7 @@
       }
     },
     "pfp.settings.compliance-save": {
-      "alt": "The licensing page after one more state is ticked: the Save your licensing button, under the list of states, can be pressed now.",
+      "alt": "The licensing page after one more state is checked: the Save your licensing button, under the list of states, can be clicked now.",
       "shotAt": "2026-12-23T07:31:15.226Z",
       "markers": [
         {
@@ -2588,7 +2588,7 @@
       }
     },
     "pfp.settings.people-no-login-terms": {
-      "alt": "People in Settings after adding a loan officer without a login: the extra signature's terms, a box to tick, and Confirm and Cancel. Nothing is added yet.",
+      "alt": "People in Settings after adding a loan officer without a login: the extra signature's terms, a box to check, and Confirm and Cancel. Nothing is added yet.",
       "shotAt": "2026-12-11T17:03:54.295Z",
       "markers": [
         {
@@ -2634,7 +2634,7 @@
       }
     },
     "pfp.settings.people-terms": {
-      "alt": "People in Settings after adding a team login: the terms to read, a box to tick, and Confirm and Cancel. Nothing is added yet.",
+      "alt": "People in Settings after adding a team login: the terms to read, a box to check, and Confirm and Cancel. Nothing is added yet.",
       "shotAt": "2026-12-11T16:50:22.832Z",
       "markers": [
         {
@@ -2695,7 +2695,7 @@
       }
     },
     "pfp.setup.identity": {
-      "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      "alt": "The identity page with Home Scout's licensing editor scrolled to the bottom: the state advertising disclosures and Save changes.",
       "shotAt": "2026-12-23T00:11:20.872Z",
       "markers": [
         {
@@ -2718,7 +2718,7 @@
       }
     },
     "pfp.setup.identity-no-nmls": {
-      "alt": "The identity page with Home Scout's licensing editor scrolled to its foot: the state advertising disclosures and Save changes.",
+      "alt": "The identity page with Home Scout's licensing editor scrolled to the bottom: the state advertising disclosures and Save changes.",
       "shotAt": "2026-12-23T15:14:36.693Z",
       "markers": [
         {
@@ -2779,7 +2779,7 @@
       }
     },
     "pfp.setup.state-disclosures": {
-      "alt": "State advertising disclosures: a box to tick for each state that needs extra wording. The boxes for Illinois and Texas come first.",
+      "alt": "State advertising disclosures: a box to check for each state that needs extra wording. The boxes for Illinois and Texas come first.",
       "shotAt": "2026-12-22T13:08:22.628Z",
       "markers": [],
       "desktop": {

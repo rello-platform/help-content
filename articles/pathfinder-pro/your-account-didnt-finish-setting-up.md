@@ -13,7 +13,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Something on our side didn't finish setting up your account, so that part can't open yet. Press **Try again**. If you
+  Something on our side didn't finish setting up your account, so that part can't open yet. Click **Try again**. If you
   still see the message, contact us and we'll finish it for you.
 path: [Your name, Get Started]
 shots:
@@ -38,18 +38,18 @@ Your account was bought more than 15 minutes ago, and one part of it still isn't
 
 ## Fix it
 
-:::step{title="Press Try again" shot="pfp.setup.not-finished" goTo="/dashboard/setup/identity" guide="section:identity"}
-On the page with the message, press **Try again**. It checks again and changes nothing, so you can press it more than once.
+:::step{title="Click Try again" shot="pfp.setup.not-finished" goTo="/dashboard/setup/identity" guide="section:identity"}
+On the page with the message, click **Try again**. It checks again and changes nothing, so you can click it more than once.
 :::
 
 :::step{title="Contact us" shot="pfp.setup.not-finished" goTo="/dashboard/setup/identity" guide="section:identity"}
-If you still see the message, press **Contact us** and tell us which page shows it. We'll finish it for you.
+If you still see the message, click **Contact us** and tell us which page shows it. We'll finish it for you.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- On {{plan:check-your-rate-team}}, anyone who sees the message can press **Contact us**. You don't need to be the account's owner.
+- On {{plan:check-your-rate-team}}, anyone who sees the message can click **Contact us**. You don't need to be the account's owner.
 - In the first 15 minutes after you buy, these pages say **Still being set up** instead. See [[still-being-set-up]].
 - You can still open **Billing** and the plans page while this part isn't finished. See [[cancel-or-manage-your-billing]] and [[change-your-plan]].
 :::

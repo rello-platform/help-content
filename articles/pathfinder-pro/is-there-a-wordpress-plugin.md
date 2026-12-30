@@ -16,7 +16,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Not for Check Your Rate: its **WordPress plugin** row on **Go Live** shows a lock. Press **Copy code** under **Copy
+  Not for Check Your Rate: its **WordPress plugin** row on **Go Live** shows a lock. Click **Copy code** under **Copy
   the code for your website** and paste the code into a WordPress page instead.
 related:
   - put-your-rates-on-your-website

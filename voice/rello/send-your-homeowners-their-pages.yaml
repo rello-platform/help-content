@@ -1,0 +1,40 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: bf71dbfda81b19a5a267a4c1569670ec0c94154f
+seconds: 87
+lines:
+  - at: 1.3
+    chapter: open-send-page-invites
+    say: "Let's send your homeowners their pages."
+  - at: 5.03
+    say: "Open Leads in the menu, and choose the Home Insight tab."
+  - at: 12.68
+    say: "Click Send page invites."
+  - at: 16.42
+    say: "This is the Invites list."
+  - at: 21.3
+    chapter: find-the-homeowner
+    say: "You'll see one person on each row."
+  - at: 27.53
+    say: "Looking for someone? Type their name in the search box."
+  - at: 33.25
+    say: "The people you haven't invited yet are at the top."
+  - at: 37.43
+    say: "If you see Show more, click it for more rows."
+  - at: 41.28
+    say: "The Page column shows if they've signed in."
+  - at: 46.3
+    chapter: press-send
+    say: "Found your homeowner? Click Send on their row."
+  - at: 53.23
+    say: "It says Sending, and then Sent."
+  - at: 55.98
+    say: "That doesn't prove the email got there."
+  - at: 59.06
+    say: "If it can't be sent, look for a message under their row."
+  - at: 64.56
+    say: "When Page says Signed in, they've opened their page."
+  - at: 70.3
+    chapter: check-back-in-a-few-days
+    say: "Come back in a few days, and see who's signed in."
+  - at: 78.66
+    say: "If it says Not yet, and you see Resend, click that to send a new link."

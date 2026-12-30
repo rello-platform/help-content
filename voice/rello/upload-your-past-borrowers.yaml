@@ -1,0 +1,48 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: e56e192bfed3a3b731ef76394464624c342487b7
+seconds: 128
+lines:
+  - at: 1.3
+    chapter: press-upload-borrowers
+    say: "Let's bring in your past clients."
+  - at: 4.88
+    say: "Open Leads in the menu, and choose the Home Insight tab."
+  - at: 12.53
+    say: "Click Upload borrowers."
+  - at: 16.27
+    say: "The upload screen opens."
+  - at: 22.3
+    chapter: check-the-kind-of-list
+    say: "Past Client Book is already picked, so leave it."
+  - at: 31.94
+    say: "The default relationship should say Past Client."
+  - at: 38.3
+    chapter: drop-in-your-file
+    say: "Now drag your file onto the box, or click the box to pick it."
+  - at: 50.3
+    chapter: read-the-execution-plan
+    say: "Next, you'll see the Execution Plan. It lists what will happen, one row at a time."
+  - at: 58.88
+    say: "Most rows start out checked."
+  - at: 61.92
+    say: "If someone in your file has no phone number and no email, one row looks them up."
+  - at: 69.07
+    say: "That can cost money, and the row shows the most it can cost."
+  - at: 74.9
+    say: "Don't want to pay for that? Uncheck the row first."
+  - at: 80.44
+    say: "Uncheck anything else you don't want, but leave at least one row checked."
+  - at: 85.83
+    say: "If a box asks what should happen to some of these people, click Cancel, and leave that row checked."
+  - at: 94.3
+    chapter: start-it
+    say: "All set? Click Execute."
+  - at: 99.94
+    say: "The button also shows how many actions you left checked."
+  - at: 106.02
+    say: "You can close this window while it works. It keeps going."
+  - at: 114.3
+    chapter: go-back-to-your-homeowners
+    say: "When it says Import complete, click Back to Rallyroo."
+  - at: 123.87
+    say: "And here are your homeowners, on the Home Insight tab."

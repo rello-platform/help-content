@@ -52,11 +52,11 @@ shortLink: signature-banner
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Press **Edit** on the signature you want to change.
+Choose **Email Signature** from the menu under your name. Click **Edit** on the signature you want to change.
 :::
 
 :::step{title="Go to Banner" shot="pfp.email-signature.banner-step" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Banner**.
+Click **Banner**.
 :::
 
 :::step{title="Type your banner" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -72,7 +72,7 @@ In **Banner link (optional)**, type the web address a reader goes to when they c
 :::
 
 :::step{title="Set the days" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Under **When it shows**, pick a **Start date** and an **End date**. A blank start date starts it now. A blank end date keeps it on. To show it every day with no dates, tick **Always on**.
+Under **When it shows**, pick a **Start date** and an **End date**. A blank start date starts it now. A blank end date keeps it on. To show it every day with no dates, check **Always on**.
 :::
 
 ## More about this
@@ -80,7 +80,7 @@ Under **When it shows**, pick a **Start date** and an **End date**. A blank star
 :::callout{kind="good-to-know"}
 - A banner change shows up in signatures already in your mail app. You don't need to copy your signature again.
 - After the end date, the banner stops showing. Your signature stays the same.
-- Ticking **Always on** greys out the dates. Untick it before you leave the editor to use them again. If you leave first, set the dates again.
+- Checking **Always on** grays out the dates. Uncheck it before you leave the editor to use them again. If you leave first, set the dates again.
 - Everything saves on its own. There is no Save button.
 :::
 

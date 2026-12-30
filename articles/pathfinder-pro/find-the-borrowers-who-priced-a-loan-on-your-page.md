@@ -56,7 +56,7 @@ Click your name in the top right corner. Choose **Pipeline (Quotes)**, or **Pipe
 :::
 
 :::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
-Press **Quotes**. Your newest quote is at the top. The tab lists your 200 most recent quotes.
+Click **Quotes**. Your newest quote is at the top. The tab lists your 200 most recent quotes.
 :::
 
 :::step{title="Read the quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="section:test-quote"}
@@ -77,7 +77,7 @@ Call, text or email the borrower with the details on the card.
 :::
 
 :::callout{kind="tip"}
-- Try it yourself. With no quotes yet, press **Open my page**. Price a loan and ask for the details. Your test quote shows here.
+- Try it yourself. With no quotes yet, click **Open my page**. Price a loan and ask for the details. Your test quote shows here.
 :::
 
 :::callout{kind="troubleshooting"}

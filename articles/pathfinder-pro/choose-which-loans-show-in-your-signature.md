@@ -52,11 +52,11 @@ shortLink: signature-loans
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Press **Edit** on the signature you want to change.
+Choose **Email Signature** from the menu under your name. Click **Edit** on the signature you want to change.
 :::
 
 :::step{title="Go to Style" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Style**. Scroll to **Loans in the rate line (up to 4)**.
+Click **Style**. Scroll to **Loans in the rate line (up to 4)**.
 :::
 
 :::step{title="Pick your first loan" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -68,7 +68,7 @@ Open **Loan 2**, **Loan 3** and **Loan 4** and choose a loan in each. Leave one 
 :::
 
 :::step{title="Choose how the rate line shows" shot="pfp.email-signature.rate-view" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Under **How the rate line shows**, press **Fade**, **Still row** or **Headline**. The **Preview** changes as you press.
+Under **How the rate line shows**, click **Fade**, **Still row** or **Headline**. The **Preview** changes as you click.
 :::
 
 ## More about this

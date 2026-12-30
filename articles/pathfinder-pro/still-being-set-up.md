@@ -18,7 +18,7 @@ lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
   We're finishing your account. There's nothing you need to do: check back in a few minutes. If it isn't
-  ready 15 minutes after you bought, the message changes to say it didn't finish setting up: press Try again or contact us. Email Signature keeps its message: reload it later, and if it stays, contact us.
+  ready 15 minutes after you bought, the message changes to say it didn't finish setting up: click Try again or contact us. Email Signature keeps its message: reload it later, and if it stays, contact us.
 path: [Your name, Get Started]
 shots:
   - id: pfp.setup.still-setting-up

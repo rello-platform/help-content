@@ -12,7 +12,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "7a14fc7d"
 quickAnswer: >-
-  Go to **Settings**, then **My Profile**, then **Connected Accounts**. Press **Connect Google Calendar** or **Connect Outlook
+  Go to **Settings**, then **My Profile**, then **Connected Accounts**. Click **Connect Google Calendar** or **Connect Outlook
   Calendar** and sign in. Then choose which calendars block your time.
 path: [Settings, My Profile, Connected Accounts]
 shots:
@@ -24,9 +24,9 @@ video:
   poster: connect-your-calendar.webp
   chapters:
     - { id: open-connected-accounts, title: "Open Connected Accounts", startSeconds: 0 }
-    - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 18 }
-    - { id: press-check-connection, title: "Press Check connection", startSeconds: 43 }
-    - { id: choose-your-calendars, title: "Choose your calendars", startSeconds: 59 }
+    - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 11 }
+    - { id: press-check-connection, title: "Click Check connection", startSeconds: 28 }
+    - { id: choose-your-calendars, title: "Choose your calendars", startSeconds: 37 }
 related:
   - set-your-booking-hours
   - choose-how-homeowners-book-you
@@ -42,29 +42,29 @@ Open **Settings** in the menu, then **My Profile**, then **Connected Accounts**.
 :::
 
 :::step{title="Connect your calendar" shot="rallyroo.connected-accounts.calendars" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-If your calendar is already listed, go to the next step. If no calendar is listed, press **Connect Google Calendar** or **Connect Outlook Calendar**. If only the other kind is listed, press **+ Google** or **+ Outlook**. Sign in and allow what it asks for.
+If your calendar is already listed, go to the next step. If no calendar is listed, click **Connect Google Calendar** or **Connect Outlook Calendar**. If only the other kind is listed, click **+ Google** or **+ Outlook**. Sign in and allow what it asks for.
 :::
 
-:::step{title="Press Check connection" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-On your calendar's row, press **Check connection** or **Check again**. It should say **Working**, and a list of your calendars opens.
+:::step{title="Click Check connection" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
+On your calendar's row, click **Check connection** or **Check again**. It should say **Working**, and a list of your calendars opens.
 :::
 
 :::step{title="Choose your calendars" shot="rallyroo.connected-accounts.calendar-choices" goTo="/settings/my-profile/connected-accounts" guide="section:calendar-connections"}
-Under **Blocks my time**, tick each calendar we should check. Under **New bookings go here**, pick one calendar. Then press **Save calendar choices**.
+Under **Blocks my time**, check the box for each calendar we should look at. Under **New bookings go here**, pick one calendar. Then click **Save calendar choices**.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - The button on a homeowner's page asks for a call and sets no time, so it doesn't check your calendar.
-- You can connect one Google account and one Outlook account. To add the other kind, press **+ Google** or **+ Outlook**. A second Google account takes the place of the first.
-- If you've pressed **Start scheduling setup** and you disconnect your calendar, your booking page offers no times. Connect it again. Or open **Calendar**, then its **Settings** tab, then **Booking Links**. Press **No calendar check**, then **Yes, take bookings with no calendar check**.
+- You can connect one Google account and one Outlook account. To add the other kind, click **+ Google** or **+ Outlook**. A second Google account takes the place of the first.
+- If you've clicked **Start scheduling setup** and you disconnect your calendar, your booking page offers no times. Connect it again. Or open **Calendar**, then its **Settings** tab, then **Booking Links**. Click **No calendar check**, then **Yes, take bookings with no calendar check**.
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says "Reconnect needed" or "Missing permission".
-Press **Reconnect**, sign in again and allow everything it asks for.
+Click **Reconnect**, sign in again and allow everything it asks for.
 
 ### My booking page offers no times.
-If we can't read a calendar you ticked, we offer no times until we can. A ticked calendar that you've deleted doesn't stop them. Press **Check connection** or **Check again** on your calendar's row.
+If we can't read a calendar whose box you checked, we offer no times until we can. A checked calendar that you've deleted doesn't stop them. Click **Check connection** or **Check again** on your calendar's row.
 :::

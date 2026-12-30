@@ -12,9 +12,9 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open **Email Signature** and press **New signature**. It starts with your profile, your loans and design 01. Work
+  Open **Email Signature** and click **New signature**. It starts with your profile, your loans and design 01. Work
   through the six steps: Design, Style, Buttons, Wording, Banner and Add to Email. Changes save on their own. A new
-  photo or logo saves when you press **Save** in its window.
+  photo or logo saves when you click **Save** in its window.
 path: [Your name, Email Signature, New signature]
 shots:
   - id: pfp.email-signature.page
@@ -61,19 +61,19 @@ Click your name in the top right corner. In the menu, choose **Email Signature**
 :::
 
 :::step{title="Start a new signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **New signature**. It starts with your profile, your loans and design 01. Your first one is named Default 1.
+Click **New signature**. It starts with your profile, your loans and design 01. Your first one is named Default 1.
 :::
 
 :::step{title="Pick a design" shot="pfp.email-signature.design" goTo="/dashboard/email-signature" guide="section:email-signature"}
-On **Design**, press one of the ten tiles, 01 to 10. The one you chose says **Selected**. Each design lays out the same details its own way.
+On **Design**, click one of the ten tiles, 01 to 10. The one you chose says **Selected**. Each design lays out the same details its own way.
 :::
 
 :::step{title="Add your photo and logo" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Style**. If your profile has a photo, your signature uses it until you add one here. Under **Headshot**, press **Choose an image** and pick a square photo. Move it into place, then press **Save**. Your **Logo** starts from your settings. To use a different one, press **Change image**, pick it and press **Save**.
+Click **Next: Style**. If your profile has a photo, your signature uses it until you add one here. Under **Headshot**, click **Choose an image** and pick a square photo. Move it into place, then click **Save**. Your **Logo** starts from your settings. To use a different one, click **Change image**, pick it and click **Save**.
 :::
 
 :::step{title="Pick your colors" shot="pfp.email-signature.style-colors" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Under **Colors**, set **Name and text**, **Buttons and links**, **Details** and **Divider**. Press a color. Or type its 6-character color code, like #1A73E8, if you have one from your brand.
+Under **Colors**, set **Name and text**, **Buttons and links**, **Details** and **Divider**. Click a color. Or type its 6-character color code, like #1A73E8, if you have one from your brand.
 :::
 
 :::step{title="Choose your loans" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -81,25 +81,25 @@ Under **Loans in the rate line (up to 4)**, pick your loans. Then pick **How the
 :::
 
 :::step{title="Add your buttons" shot="pfp.email-signature.buttons" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Buttons**. Give each button its words and a link. See [[add-a-call-text-or-booking-button]].
+Click **Next: Buttons**. Give each button its words and a link. See [[add-a-call-text-or-booking-button]].
 :::
 
 :::step{title="Check your wording" shot="pfp.email-signature.wording" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Wording**. Your name, business name, phone and web address come from your profile. Leave a box blank to keep your profile's words. You can add a **Job title**, an **Address** and **Social links**.
+Click **Next: Wording**. Your name, business name, phone and web address come from your profile. Leave a box blank to keep your profile's words. You can add a **Job title**, an **Address** and **Social links**.
 :::
 
 :::step{title="Add a banner if you want one" shot="pfp.email-signature.banner" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Banner**. A banner is a short note at the bottom of your signature. You can skip it. See [[run-a-banner-for-a-few-days]].
+Click **Next: Banner**. A banner is a short note at the bottom of your signature. You can skip it. See [[run-a-banner-for-a-few-days]].
 :::
 
 :::step{title="Copy it into your email" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Next: Add to Email**, then press **Copy signature**, or **Copy again** if you've copied it before. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Click **Next: Add to Email**, then click **Copy signature**, or **Copy again** if you've copied it before. Paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A change saves on its own a moment after you stop typing. A new photo or logo saves when you press **Save** in its window. The top of the editor says **All changes saved**.
+- A change saves on its own a moment after you stop typing. A new photo or logo saves when you click **Save** in its window. The top of the editor says **All changes saved**.
 - The **Preview** shows your signature as you work. On a small screen it sits below the settings.
 - Your rates update on their own. If your rates go more than 4 days without an update, the rate line hides until they're current again.
 - Your NMLS numbers always come from your settings. You can't change them in the signature.
@@ -108,17 +108,17 @@ Press **Next: Add to Email**, then press **Copy signature**, or **Copy again** i
 :::
 
 :::callout{kind="tip"}
-- Want more than one? Press **New signature** again. For example, make one for purchase clients and one for refinance.
+- Want more than one? Click **New signature** again. For example, make one for purchase clients and one for refinance.
 - Like the signature you use now? See [[have-us-match-your-current-signature-design]].
 :::
 
 :::callout{kind="troubleshooting"}
 ### It says "This signature was not saved because…"
-The line names what is wrong and where to fix it. Press **Go to** to open that field. Your other changes still save.
+The line names what is wrong and where to fix it. Click **Go to** to open that field. Your other changes still save.
 
 ### It says "Your profile is still being set up."
 We are still getting your account ready. Try again in a minute.
 
 ### It says "We couldn't load your signature."
-Press **Try again**. If it keeps happening, contact us.
+Click **Try again**. If it keeps happening, contact us.
 :::

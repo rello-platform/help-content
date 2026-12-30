@@ -28,7 +28,7 @@ audience: everyone
 lastChecked: "2026-12-27"
 checkedAt: "8aa01933"
 quickAnswer: >-
-  Go to **Leads**, open **Home Insight** and press **Send page invites**. Press **Send** beside a homeowner to ask us to
+  Go to **Leads**, open **Home Insight** and click **Send page invites**. Click **Send** beside a homeowner to ask us to
   email them a link to their own page. Once they've used it, **Page** says "Signed in".
 path: [Leads, Home Insight, Send page invites]
 shots:
@@ -40,9 +40,9 @@ video:
   poster: send-your-homeowners-their-pages.webp
   chapters:
     - { id: open-send-page-invites, title: "Open Send page invites", startSeconds: 0 }
-    - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 20 }
-    - { id: press-send, title: "Press Send", startSeconds: 45 }
-    - { id: check-back-in-a-few-days, title: "Check back in a few days", startSeconds: 69 }
+    - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 11 }
+    - { id: press-send, title: "Click Send", startSeconds: 26 }
+    - { id: check-back-in-a-few-days, title: "Check back in a few days", startSeconds: 41 }
 related:
   - what-your-homeowner-sees-and-the-monthly-email
   - see-whos-looking-and-what-to-do-next
@@ -52,25 +52,25 @@ shortLink: send-pages
 
 :::callout{kind="before-you-start"}
 - Save your NMLS number first. Without it, the page they open shows no value, equity or loan numbers. See [[add-your-nmls-and-company]].
-- Look at one page yourself. Open a homeowner in **Leads** who has an email. On the **Homeowner Hub** card, press **Preview Hub**.
+- Look at one page yourself. Open a homeowner in **Leads** who has an email. On the **Homeowner Hub** card, click **Preview Hub**.
 :::
 
 ## Steps
 
 :::step{title="Open Send page invites" shot="rallyroo.leads.home-insight" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}
-Open **Leads** in the menu and choose the **Home Insight** tab. Press **Send page invites**. The **Invites** list opens.
+Open **Leads** in the menu and choose the **Home Insight** tab. Click **Send page invites**. The **Invites** list opens.
 :::
 
 :::step{title="Find the homeowner" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. If you see **Show more**, press it to see more rows. **Page** shows if they've signed in.
+Each row is one person. To find someone, type their name in **Search by name…**. People you haven't invited are at the top. If you see **Show more**, click it to see more rows. **Page** shows if they've signed in.
 :::
 
-:::step{title="Press Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-Press **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. If it can't be sent, look for a message under their row. When **Page** says "Signed in", they've opened their page.
+:::step{title="Click Send" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
+Click **Send** on their row. It says **Sending…**, then **Sent**. That doesn't prove the email arrived. If it can't be sent, look for a message under their row. When **Page** says "Signed in", they've opened their page.
 :::
 
 :::step{title="Check back in a few days" shot="rallyroo.leads.invites" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight-invites"}
-When **Page** says **Signed in**, they've opened their page. If it says **Not yet** and you see **Resend**, press it to send a new link.
+When **Page** says **Signed in**, they've opened their page. If it says **Not yet** and you see **Resend**, click it to send a new link.
 :::
 
 ## More about this
@@ -83,7 +83,7 @@ When **Page** says **Signed in**, they've opened their page. If it says **Not ye
 
 :::callout{kind="troubleshooting"}
 ### It says "No email on file" or "Not sent. There is no email address on file."
-We have no email address for that person. Add one to their lead. Then open the list again and press **Send** or **Resend**.
+We have no email address for that person. Add one to their lead. Then open the list again and click **Send** or **Resend**.
 
 ### It says "Not sent. They unsubscribed from email."
 They asked not to get email, so we don't send it. You can't send it anyway.
@@ -92,32 +92,32 @@ They asked not to get email, so we don't send it. You can't send it anyway.
 An email to them came back, or they are on a list of people not to email. We don't send it, and you can't send it anyway.
 
 ### It says they are marked as pre-foreclosure or in foreclosure.
-The list won't send to them. An email about their home may not be welcome now, so send it only if they ask you for it. Then open them in **Leads**. On the **Homeowner Hub** card, press **Send Hub Link**, or **Resend** if you've sent it before. A box asks if you're sure. Press **Send anyway** or **Resend anyway**.
+The list won't send to them. An email about their home may not be welcome now, so send it only if they ask you for it. Then open them in **Leads**. On the **Homeowner Hub** card, click **Send Hub Link**, or **Resend** if you've sent it before. A box asks if you're sure. Click **Send anyway** or **Resend anyway**.
 
 ### It says "Not sent. Their email is marked do not contact."
 Their email address is marked as one not to email, so we don't send to it. You can't send it from their lead page either. If you think the mark is wrong, message us.
 
 ### It says "They already had an invite, so we didn't send another."
-Nothing new went out. To send it again, press **Resend**.
+Nothing new went out. To send it again, click **Resend**.
 
 ### It says "Not sent. We couldn't check whether they can get email. Try again."
-Nothing was sent. Wait a few minutes, then press **Send** or **Resend** again. If it keeps saying that, message us.
+Nothing was sent. Wait a few minutes, then click **Send** or **Resend** again. If it keeps saying that, message us.
 
 ### It says "Not sent. This homeowner can't get an invite right now."
 Nothing was sent. Try again later. If it keeps saying that, message us.
 
 ### It says the invite couldn't be sent, "Failed to issue Hub link" or "Failed to resend Hub link".
-The email may still arrive. Wait a few minutes. If it doesn't, press **Send** or **Resend** again. If it keeps failing, message us.
+The email may still arrive. Wait a few minutes. If it doesn't, click **Send** or **Resend** again. If it keeps failing, message us.
 
 ### It says "Unauthorized".
-You may be signed out. Sign in again, then press **Send** or **Resend**. See [[sign-in-with-an-email-link]].
+You may be signed out. Sign in again, then click **Send** or **Resend**. See [[sign-in-with-an-email-link]].
 
 ### It says "Lead not found".
-That person may have been deleted, or joined with another record. Reload the page and look for them by name. If you can't find them, message us.
+That person may have been deleted, or merged with another record. Reload the page and look for them by name. If you can't find them, message us.
 
 ### It says something that isn't on this list.
-Check your internet connection and reload the page. The email may have gone out, so ask them first. If it didn't arrive, press **Send** or **Resend** again. If the message comes back, message us and tell us what it says.
+Check your internet connection and reload the page. The email may have gone out, so ask them first. If it didn't arrive, click **Send** or **Resend** again. If the message comes back, message us and tell us what it says.
 
 ### Preview Hub doesn't open.
-Reload the page and press **Preview Hub** again. If it still doesn't open, message us.
+Reload the page and click **Preview Hub** again. If it still doesn't open, message us.
 :::

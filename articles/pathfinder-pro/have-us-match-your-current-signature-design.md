@@ -58,7 +58,7 @@ shortLink: match-my-design
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Press **Edit** on a signature.
+Choose **Email Signature** from the menu under your name. Click **Edit** on a signature.
 :::
 
 :::step{title="Find Match my design" shot="pfp.email-signature.match-my-design" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -66,11 +66,11 @@ On **Design**, scroll below the design tiles to **Match my design**. The price s
 :::
 
 :::step{title="Open the form" shot="pfp.email-signature.match-my-design" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Match my design**.
+Click **Match my design**.
 :::
 
 :::step{title="Add your screenshot" shot="pfp.email-signature.match-my-design-form" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Under **Screenshot**, press **Choose a screenshot** and pick your picture.
+Under **Screenshot**, click **Choose a screenshot** and pick your picture.
 :::
 
 :::step{title="Tell us what to keep" shot="pfp.email-signature.match-my-design-form" goTo="/dashboard/email-signature" guide="section:email-signature"}
@@ -78,11 +78,11 @@ In **Notes**, tell us what to match, such as the fonts, the colors or the layout
 :::
 
 :::step{title="Agree to the charge" shot="pfp.email-signature.match-my-design-form" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Read the price and terms, then tick the box.
+Read the price and terms, then check the box.
 :::
 
 :::step{title="Send it" shot="pfp.email-signature.match-my-design-form" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press **Send request**. The button shows the price. When it's sent, the card says **Request sent**. It then names what we charged, or says we'll send you an invoice.
+Click **Send request**. The button shows the price. When it's sent, the card says **Request sent**. It then names what we charged, or says we'll send you an invoice.
 :::
 
 ## More about this

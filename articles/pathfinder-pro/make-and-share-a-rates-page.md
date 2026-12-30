@@ -15,8 +15,8 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "6d75a9ae"
 quickAnswer: >-
-  Open **Rate Widget** and press **+ Rates Page**. Choose your page's address, its look and the rates it shows, then
-  press **Save**. Press **Copy URL** to share it. You don't need a website.
+  Open **Rate Widget** and click **+ Rates Page**. Choose your page's address, its look and the rates it shows, then
+  click **Save**. Click **Copy URL** to share it. You don't need a website.
 path: [Your name, Rate Widget, + Rates Page]
 shots:
   - id: pfp.rate-widget.list
@@ -53,7 +53,7 @@ shortLink: rates-page
 ## Steps
 
 :::step{title="Open Rate Widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Click your name in the top right corner and choose **Rate Widget**. Press **+ Rates Page**. **Your main rates page** opens.
+Click your name in the top right corner and choose **Rate Widget**. Click **+ Rates Page**. **Your main rates page** opens.
 :::
 
 :::step{title="Choose your address" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -65,15 +65,15 @@ Pick a **Font** and your **Colors**. Fill in **Title**, **Subtitle** and **Parag
 :::
 
 :::step{title="Choose the rates it shows" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Under **Rates on this page, in order**, tick each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Tick it, or leave it ticked, to show the card.
+Under **Rates on this page, in order**, check the box for each widget to show. Use the arrows to change the order. If your Check Your Rate page is on, you also see **Show my Check Your Rate card**. Check its box, or leave it checked, to show the card.
 :::
 
 :::step{title="Save it" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Press **Save** and wait for **Saved.** This page doesn't save by itself.
+Click **Save** and wait for **Saved.** This page doesn't save by itself.
 :::
 
 :::step{title="Share it" shot="pfp.rate-widget.rates-page-rates" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Press **Preview** to see the page as borrowers do. Then press **Copy URL** and paste the link anywhere. **Text it to me** starts a text with the link in it, on a device that can send texts.
+Click **Preview** to see the page as borrowers do. Then click **Copy URL** and paste the link anywhere. **Text it to me** starts a text with the link in it, on a device that can send texts.
 :::
 
 ## Make a page for one widget
@@ -81,7 +81,7 @@ Press **Preview** to see the page as borrowers do. Then press **Copy URL** and p
 Your main page can show all your rates. One widget can also have its own page, such as a page for VA loans.
 
 :::step{title="Open the widget's last step" shot="pfp.rate-widget.shareable-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Save your main page's address first. Then press **Edit** on the widget and go to **Add to Website**. Press **Shareable rates page** to open it.
+Save your main page's address first. Then click **Edit** on the widget and go to **Add to Website**. Click **Shareable rates page** to open it.
 :::
 
 :::step{title="Give it an address" shot="pfp.rate-widget.shareable-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -89,16 +89,16 @@ Type a word under **Page address**, such as va, and click outside the box. The p
 :::
 
 :::step{title="Share the widget's page" shot="pfp.rate-widget.shareable-page-share" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Press **Copy URL**, or **Preview** to look first.
+Click **Copy URL**, or **Preview** to look first.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
 - The rates on your page come from the same widgets as your website, so they update by themselves.
-- A widget you make later starts hidden on your main page. Open **+ Rates Page**, tick it and press **Save**.
+- A widget you make later starts hidden on your main page. Open **+ Rates Page**, check its box and click **Save**.
 - **Changing an address:** someone who opens your old link sees "This page has moved." and a link to your main page. For your main address, that lasts 12 months. Send people the new link.
-- **To turn off one widget's page,** open **Shareable rates page** and press the switch beside **Page is on**.
+- **To turn off one widget's page,** open **Shareable rates page** and click the switch beside **Page is on**.
 - Your pages stop showing if your plan ends, or if you switch to {{plan:signature}}, {{plan:check-your-rate}} or {{plan:check-your-rate-team}}.
 :::
 
@@ -110,5 +110,5 @@ It comes with the {{plan:rates}} plan. If you have that plan, reload the page. I
 Someone else uses that name. Add your city or your company to it.
 
 ### Preview and Copy URL are gray.
-Nothing is saved yet, or the widget's page is off. On the main page, press **Save**. On a widget's page, save the main page's address first, then add a **Page address**. If it says **Page is off**, press the switch beside it.
+Nothing is saved yet, or the widget's page is off. On the main page, click **Save**. On a widget's page, save the main page's address first, then add a **Page address**. If it says **Page is off**, click the switch beside it.
 :::

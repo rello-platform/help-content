@@ -84,7 +84,7 @@ shortLink: start-cyr
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
@@ -92,27 +92,27 @@ Open **Add your Licensing Info and Logo**. Type your personal NMLS number. If yo
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
+Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then click **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and press **Save**. Or press **Set Default**, then **Match all to Default**. Read the warning, then press **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
+Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and click **Save**. Or click **Set Default**, then **Match all to Default**. Read the warning, then click **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
-Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
+Under **Add a lender**, find a lender you work with and click **Add**. Do this for each of your lenders.
 :::
 
 :::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
-Under **Your lenders**, each new lender's pay form is already open. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+Under **Your lenders**, each new lender's pay form is already open. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and click **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
 :::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed states**. Press **Save your licensing**.
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and check the box for each state under **Licensed states**. Click **Save your licensing**.
 :::
 
 :::step{title="Set up your page and turn it on" shot="pfp.cyr.page-on" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Open **Check Your Rate** from the menu. If you see your list of pages, press **Edit** on your main page. Work through **Titles & Paragraph**, **Style**, **Loans** and **Go Live**. Then switch **Page on**. See [[put-your-check-your-rate-page-live-and-share-it]].
+Open **Check Your Rate** from the menu. If you see your list of pages, click **Edit** on your main page. Work through **Titles & Paragraph**, **Style**, **Loans** and **Go Live**. Then switch **Page on**. See [[put-your-check-your-rate-page-live-and-share-it]].
 :::
 
 :::step{title="Send yourself a test quote" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}
@@ -122,11 +122,11 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A step checks off by itself when it's done. You never tick it. **Set up Check Your Rate** checks off once your page is on.
+- A step checks off by itself when it's done. You never check it off yourself. **Set up Check Your Rate** checks off once your page is on.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
 - **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing. See [[add-your-closing-costs]].
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
-- Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Press it after you type.
+- Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Click it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
@@ -136,7 +136,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 
 :::callout{kind="troubleshooting"}
 ### My page won't turn on.
-Your personal NMLS isn't saved yet. Press **Go to Identity →**, save your NMLS, then come back and switch **Page on** again.
+Your personal NMLS isn't saved yet. Click **Go to Identity →**, save your NMLS, then come back and switch **Page on** again.
 
 ### A step says it couldn't check.
 We couldn't read that step this time. It doesn't mean the step failed. Open the page again in a minute.

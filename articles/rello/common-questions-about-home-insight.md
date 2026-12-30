@@ -43,7 +43,7 @@ No. You send each one when you're ready. See [[send-your-homeowners-their-pages]
 
 ## Can I add one person without a file?
 
-Yes. On the **Home Insight** tab, press **Add one person**. See [[add-one-homeowner-by-hand]].
+Yes. On the **Home Insight** tab, click **Add one person**. See [[add-one-homeowner-by-hand]].
 
 ## What does a homeowner see?
 
@@ -65,7 +65,7 @@ The home may be in a place we have no county values for. Or we couldn't find it 
 
 Look for **Booked a call** under **Status** on the **Home Insight** tab, and call them first. Then open **Today**. It shows who else to call and why. See [[see-whos-looking-and-what-to-do-next]].
 
-## What happens when someone presses Book a call?
+## What happens when someone clicks Book a call?
 
 You get a request for a call. No time is set yet, so call them and agree on one. See [[see-what-happens-when-a-homeowner-books-you]].
 

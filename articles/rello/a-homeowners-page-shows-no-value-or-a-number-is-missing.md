@@ -75,7 +75,7 @@ If the pages themselves show no numbers for anyone, open **Settings**, then **My
 
 :::step{title="Check where the home is" shot="rallyroo.lead.contact-address"}
 <!-- No goTo: the address is on the lead's own record, which has no fixed address in the app. -->
-Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, we may have no home for them. If their lead page says "Add their home address so their page can show a value.", press **Add address**. If not, check that your file has the street, city, state and ZIP. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties: Bannock, Bonner, Canyon and Nez Perce. A home anywhere else has no county value. That includes Ada County (Boise) and Travis County (Austin). There is nothing for you to fix.
+Open the homeowner in **Leads**, then open the **Contact** tab. Read the city and state under **Property Address**. If you don't see **Property Address**, we may have no home for them. If their lead page says "Add their home address so their page can show a value.", click **Add address**. If not, check that your file has the street, city, state and ZIP. We have county values for many homes in Utah, Florida and Maryland, in many Texas counties, and in a few Idaho counties: Bannock, Bonner, Canyon and Nez Perce. A home anywhere else has no county value. That includes Ada County (Boise) and Travis County (Austin). There is nothing for you to fix.
 :::
 
 :::step{title="Check the parcel number"}
@@ -85,7 +85,7 @@ We look when a home is saved, by upload or by hand, not later. If their home is 
 :::
 
 :::step{title="Ask the homeowner about their loan" shot="rallyroo.homeowner-page.loan"}
-If the balance or rate is missing, the homeowner can add it. On their page, they press **Loan info not correct?**, fill in what they know and press **Save**.
+If the balance or rate is missing, the homeowner can add it. On their page, they click **Loan info not correct?**, fill in what they know and click **Save**.
 :::
 
 :::step{title="Wait, if it says can't check right now" goTo="/leads?tab=home-insight" guide="tab:leads-home-insight"}

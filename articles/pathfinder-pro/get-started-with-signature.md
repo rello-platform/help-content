@@ -75,7 +75,7 @@ shortLink: start-signature
 
 :::step{title="Open Get started" shot="pfp.get-started.signature"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your six steps. If the page says your steps are in the guide, press **Show the list here** to see the card. Press a step's name to go to that spot.
+Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your six steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
@@ -83,31 +83,31 @@ Open **Add your Licensing Info and Logo**. Type your personal NMLS number and yo
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then press **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
+Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amount**, **Down payment (%)** and **Credit score**. Then click **Save borrower**. See [[set-the-sample-borrower-behind-your-rates]].
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
-Under **Add a lender**, find a lender you work with and press **Add**. Do this for each of your lenders.
+Under **Add a lender**, find a lender you work with and click **Add**. Do this for each of your lenders.
 :::
 
 :::step{title="Set how you're paid" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:comp"}
-Under **Your lenders**, each new lender's pay form is already open. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and press **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
+Under **Your lenders**, each new lender's pay form is already open. Choose **Lender-paid (LPC)** or **Borrower-paid (BPC)**, type your amount, and click **Save and turn on**. See [[turn-on-your-lenders-and-set-how-youre-paid]].
 :::
 
 :::step{title="Confirm your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}
-Open **Confirm your licensed states**. Type your **Individual NMLS ID** and tick each state under **Licensed states**. Press **Save your licensing**.
+Open **Confirm your licensed states**. Type your **Individual NMLS ID** and check the box for each state under **Licensed states**. Click **Save your licensing**.
 :::
 
 :::step{title="Make your signature and add it to your email" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Open **Email Signature** from the menu and press **New signature**. Work through each tab. On **Add to Email**, press **Copy signature** and paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
+Open **Email Signature** from the menu and click **New signature**. Work through each tab. On **Add to Email**, click **Copy signature** and paste it into your mail app. See [[add-your-signature-to-gmail-outlook-or-apple-mail]].
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- A step checks off by itself when it's done. You never tick it.
-- The Setup Guide on the side of your screen walks the same steps. Press **Show me where** to see where each one is.
-- Your signature saves as you go. A new photo or logo saves when you press **Save** in its window. The other steps save when you press their save button.
+- A step checks off by itself when it's done. You never check it off yourself.
+- The Setup Guide on the side of your screen walks the same steps. Click **Show me where** to see where each one is.
+- Your signature saves as you go. A new photo or logo saves when you click **Save** in its window. The other steps save when you click their save button.
 - Your rates update on their own. You don't need to copy your signature again when they change.
 - On the {{plan:signature}} plan, **Rate Widget** shows a lock. It comes with the {{plan:rates}} plan.
 :::

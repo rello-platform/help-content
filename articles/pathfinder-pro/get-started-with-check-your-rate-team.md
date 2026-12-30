@@ -57,7 +57,7 @@ Open **Invite your loan officers**. Or choose **Settings & Billing** from the me
 :::
 
 :::step{title="Add a loan officer" shot="pfp.settings.people" goTo="/dashboard/settings?tab=billing" guide="section:team"}
-Press **Team login**. Type their **First name**, **Last name** and **Email**. Press **Add**. Do this for each loan officer.
+Click **Team login**. Type their **First name**, **Last name** and **Email**. Click **Add**. Do this for each loan officer.
 :::
 
 :::step{title="Choose who sets lenders and pay" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}
@@ -87,5 +87,5 @@ Each loan officer signs in and sees their own **Get started** list of nine steps
 Only the account owner can add people. Ask your account owner to add them.
 
 ### Adding a person asks me to agree to terms.
-That loan officer adds a charge to your plan. Read the terms, tick the box and press **Confirm**. Nothing is added until you do.
+That loan officer adds a charge to your plan. Read the terms, check the box and click **Confirm**. Nothing is added until you do.
 :::

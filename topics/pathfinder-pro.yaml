@@ -4,7 +4,7 @@ app: pathfinder-pro
 topics:
   - key: plan-billing
     title: Your plan & billing
-    blurb: Plans, upgrades, your card and cancelling
+    blurb: Plans, upgrades, your card and canceling
     order: 1
     featured:
       - checkout-didnt-go-through

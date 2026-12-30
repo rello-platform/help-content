@@ -15,7 +15,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open your signature, go to the **Add to Email** step and press **Copy signature**. Then paste it into your mail
+  Open your signature, go to the **Add to Email** step and click **Copy signature**. Then paste it into your mail
   app's signature settings. Do this on a computer, not a phone. Your rates update by themselves after that.
 path: [Your name, Email Signature, Edit, Add to Email, Copy signature]
 shots:
@@ -50,7 +50,7 @@ shortLink: add-signature
 ---
 
 :::callout{kind="before-you-start"}
-- Make your signature first. On **Email Signature**, press **New signature** and work through the tabs.
+- Make your signature first. On **Email Signature**, click **New signature** and work through the tabs.
 - Save your personal and company NMLS numbers. The signature won't copy without them.
 - Use a computer. The Gmail phone app sends signatures as plain text.
 :::
@@ -58,29 +58,29 @@ shortLink: add-signature
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Press **Edit** on the signature you want.
+Click your name in the top right corner and choose **Email Signature**. Click **Edit** on the signature you want.
 :::
 
 :::step{title="Copy it" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Press the **Add to Email** step. Press **Copy signature**. You see "Copied. Paste it into your mail app's signature settings." The button now reads **Copy again**.
+Click the **Add to Email** step. Click **Copy signature**. You see "Copied. Paste it into your mail app's signature settings." The button now reads **Copy again**.
 :::
 
 :::step{title="Paste it into Gmail"}
-Open Gmail on a computer. Press the gear, then **See all settings**. Under **General**, find **Signature** and press **Create new**. Name it, click in the box and paste. Under **Signature defaults**, pick it for new emails and replies. Press **Save Changes** at the bottom.
+Open Gmail on a computer. Click the gear, then **See all settings**. Under **General**, find **Signature** and click **Create new**. Name it, click in the box and paste. Under **Signature defaults**, pick it for new emails and replies. Click **Save Changes** at the bottom.
 :::
 
 :::step{title="Or paste it into Outlook"}
-In Outlook on the web, open **Settings**, then **Mail**, then **Compose and reply**. In Outlook for Windows or Mac, open **Settings**, then **Signatures**. Add a new signature, name it and paste. Choose it for new messages and replies, then press **Save**.
+In Outlook on the web, open **Settings**, then **Mail**, then **Compose and reply**. In Outlook for Windows or Mac, open **Settings**, then **Signatures**. Add a new signature, name it and paste. Choose it for new messages and replies, then click **Save**.
 :::
 
 :::step{title="Or paste it into Apple Mail"}
-Open Mail, then **Settings**, then **Signatures**. Choose your account and press **+**. Untick **Always match my default message font**. Click in the signature area and paste. Close Settings.
+Open Mail, then **Settings**, then **Signatures**. Choose your account and click **+**. Uncheck **Always match my default message font**. Click in the signature area and paste. Close Settings.
 :::
 
 ## More about this
 
 :::callout{kind="good-to-know"}
-- The **Add to Email** step has the same steps for each mail app. Press **Gmail**, **Outlook** or **Apple Mail** to see them.
+- The **Add to Email** step has the same steps for each mail app. Click **Gmail**, **Outlook** or **Apple Mail** to see them.
 - Your rates, the way the rate line shows, and your banner update by themselves. You don't copy again for those.
 - Copy again after you change the wording, the design, the colors, a button, your name, business name, phone, web address, address or job title. Do the same when you add or remove a social network, give an icon its first link or take away its only one, or add a photo or logo for the first time. For most of these, the screen tells you: "Saved. Copy your signature again and paste it into your mail app to use the new wording."
 - If your rates go more than 4 days without an update, the rate line hides until they are current again.
@@ -105,5 +105,5 @@ Gmail keeps a copy of pictures for a few minutes, so a change can take a little 
 The signature is selected for you instead. Press Ctrl+C, or Cmd+C on a Mac, to copy it. Then paste it into your mail app.
 
 ### It says my NMLS number is missing.
-Nothing was copied. Press **Add it in your identity settings** and save the number there. Then press the copy button again.
+Nothing was copied. Click **Add it in your identity settings** and save the number there. Then click the copy button again.
 :::

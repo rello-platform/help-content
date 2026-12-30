@@ -183,7 +183,7 @@
       }
     },
     "rallyroo.brand.logo": {
-      "alt": "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to press.",
+      "alt": "Brand Identity with a new logo chosen under Primary logo, and Save changes ready to click.",
       "shotAt": "2026-12-23T00:18:13.981Z",
       "markers": [
         {
@@ -577,7 +577,7 @@
       }
     },
     "rallyroo.leads.agents-clients": {
-      "alt": "The Home Insight tab with Agents’ clients pressed. The Whose column names each client's agent.",
+      "alt": "The Home Insight tab with Agents’ clients selected. The Whose column names each client's agent.",
       "shotAt": "2026-12-28T01:50:35.136Z",
       "markers": [
         {
@@ -821,7 +821,7 @@
       }
     },
     "rallyroo.profile.business": {
-      "alt": "The Business tab with Mortgage Loan Officer ticked, the company, both NMLS numbers and the state filled in.",
+      "alt": "The Business tab with Mortgage Loan Officer checked, the company, both NMLS numbers and the state filled in.",
       "shotAt": "2026-12-22T08:55:32.292Z",
       "markers": [
         {
@@ -1112,7 +1112,7 @@
       }
     },
     "rallyroo.team.realtor-prospects-converted": {
-      "alt": "Realtor Prospects with Converted pressed, showing the agent you sponsor.",
+      "alt": "Realtor Prospects with Converted selected, showing the agent you sponsor.",
       "shotAt": "2026-12-23T00:16:25.261Z",
       "markers": [
         {
@@ -1135,7 +1135,7 @@
       }
     },
     "rallyroo.team.realtor-prospects-search": {
-      "alt": "Realtor Prospects with Converted pressed, a box to search by name or email, and the agent you sponsor.",
+      "alt": "Realtor Prospects with Converted selected, a box to search by name or email, and the agent you sponsor.",
       "shotAt": "2026-12-23T06:55:17.778Z",
       "markers": [
         {
@@ -1384,7 +1384,7 @@
       }
     },
     "rallyroo.upload.plan": {
-      "alt": "The Execution Plan for a list of 30 people, with every row ticked, one row showing a cost, and Execute.",
+      "alt": "The Execution Plan for a list of 30 people, with every row checked, one row showing a cost, and Execute.",
       "shotAt": "2026-12-24T17:32:58.190Z",
       "markers": [
         {
@@ -1407,7 +1407,7 @@
       }
     },
     "rallyroo.upload.plan-rows": {
-      "alt": "The Execution Plan for a list of 30 people. Its four rows are each ticked, and one shows a cost.",
+      "alt": "The Execution Plan for a list of 30 people. Its four rows are each checked, and one shows a cost.",
       "shotAt": "2026-12-24T17:33:05.686Z",
       "markers": [
         {

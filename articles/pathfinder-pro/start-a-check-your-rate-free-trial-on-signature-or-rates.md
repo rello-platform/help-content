@@ -16,7 +16,7 @@ audience: owner
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Choose **Check Your Rate** in your menu. It shows a 🔒 on your plan. Press **Start your free 14-day trial**, then
+  Choose **Check Your Rate** in your menu. It shows a 🔒 on your plan. Click **Start your free 14-day trial**, then
   confirm. You get a free trial the first time you add it, and nothing is charged today. The trial is usually 14 days,
   and the screen shows the day it ends.
 path: [Your name, Check Your Rate, Start your free 14-day trial]
@@ -70,15 +70,15 @@ Click your name in the top right corner. Choose **Check Your Rate**. On your pla
 :::
 
 :::step{title="Go to the trial" shot="pfp.upgrade.signature"}
-Press **Start your free 14-day trial**. The plans page opens on the **Check Your Rate** card.
+Click **Start your free 14-day trial**. The plans page opens on the **Check Your Rate** card.
 :::
 
 :::step{title="Read the trial terms" shot="pfp.upgrade.cyr-confirm"}
-On the card, press **Start your free 14-day trial**. Read the terms under **Start your free trial?**. If there is a box to tick, tick it.
+On the card, click **Start your free 14-day trial**. Read the terms under **Start your free trial?**. If there is a box to check, check it.
 :::
 
 :::step{title="Start the trial" shot="pfp.upgrade.cyr-confirm"}
-Press **Start your free 14-day trial** again to confirm. If your account already has a card, the card then says **Check Your Rate is on. Your free trial runs until** the date your trial runs until, and lists the price after the trial, your reminder and how to cancel.
+Click **Start your free 14-day trial** again to confirm. If your account already has a card, the card then says **Check Your Rate is on. Your free trial runs until** the date your trial runs until, and lists the price after the trial, your reminder and how to cancel.
 :::
 
 :::step{title="Add a card if asked" shot="pfp.upgrade.cyr-started"}
@@ -96,11 +96,11 @@ Choose **Check Your Rate** in your menu again. It opens now. See [[put-your-chec
 - The card shows the price after the trial.
 - We email you a reminder at least 3 days before your trial ends.
 - Check Your Rate is billed on its own, so nothing on your plan changes.
-- To stop, press **Turn off my trial** before the trial ends. You find it on the trial card in **Settings & Billing**, under **Billing**. A box asks you to confirm: press **Turn off my trial** again, or **Keep my trial** to go back. You aren't charged, and Check Your Rate stays on until the trial ends.
+- To stop, click **Turn off my trial** before the trial ends. You find it on the trial card in **Settings & Billing**, under **Billing**. A box asks you to confirm: click **Turn off my trial** again, or **Keep my trial** to go back. You aren't charged, and Check Your Rate stays on until the trial ends.
 :::
 
 :::callout{kind="tip"}
-- Press **Try it for yourself →** on the card to see a sample page first.
+- Click **Try it for yourself →** on the card to see a sample page first.
 :::
 
 :::callout{kind="troubleshooting"}
@@ -108,8 +108,8 @@ Choose **Check Your Rate** in your menu again. It opens now. See [[put-your-chec
 Ask your account owner to start the trial.
 
 ### It says no card was added.
-Your trial hasn't started, and nothing was charged. Press the button again and add a card.
+Your trial hasn't started, and nothing was charged. Click the button again and add a card.
 
 ### It says my free trial is starting.
-Wait a minute, then press **Refresh**.
+Wait a minute, then click **Refresh**.
 :::

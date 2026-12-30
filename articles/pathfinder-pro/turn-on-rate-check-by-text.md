@@ -6,7 +6,7 @@
 # HA-360 (R-51): the form's variants, settings/RateCheckTextSection.tsx @ 1fc4004b (unchanged since 3648dc36): registered
 # team business :547-553 ("Your team's business is already registered … You don't need to enter business details again");
 # no EIN question for Sole proprietorship / Branch of a brokerage :505-509, :579-581 (contract.ts:138); company pays
-# :454-464 (status-copy.ts:95 COMPANY_PAYS_SETUP_COPY) in place of the fee checkbox :465-485; Submit off until ticked :662.
+# :454-464 (status-copy.ts:95 COMPANY_PAYS_SETUP_COPY) in place of the fee checkbox :465-485; Submit off until checked :662.
 # Second read (328 amended), PathfinderPro 2c7e09bb: rate-check/step-status.ts:26-27, contract.ts:209, status-copy.ts:39-51, :200-214.
 title: Turn on Rate Check by Text so agents can text you for a rate
 type: how-to
@@ -67,11 +67,11 @@ shortLink: rate-check-text
 ## Steps
 
 :::step{title="Open Rate Check by Text" shot="pfp.cyr.rate-check" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Open your main page and press the last step, **Rate Check by Text**.
+Click your name in the top right corner and choose **Check Your Rate**. Open your main page and click the last step, **Rate Check by Text**.
 :::
 
 :::step{title="Start the setup" shot="pfp.cyr.rate-check" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Press **Turn on Rate Check by text**.
+Click **Turn on Rate Check by text**.
 :::
 
 :::step{title="Fill in your business details" shot="pfp.cyr.rate-check-form" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
@@ -81,13 +81,13 @@ Otherwise, choose your **Business type**. Most types then ask **Do you have an E
 :::
 
 :::step{title="Agree to the setup fee" shot="pfp.cyr.rate-check-fee" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is nothing to tick. Go to the next step.
+If you see "Texting setup fee: paid by your company. Nothing is charged to you.", there is no box to check. Go to the next step.
 
-Otherwise, read the **Texting setup fee** box and tick it. If a second box asks you to agree to the terms, read it and tick it too. **Submit** stays off until every box is ticked.
+Otherwise, read the **Texting setup fee** box and check it. If a second box asks you to agree to the terms, read it and check it too. **Submit** stays off until every box is checked.
 :::
 
 :::step{title="Send it" shot="pfp.cyr.rate-check-ready" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Press **Submit**. Your details go to the mobile carriers for review.
+Click **Submit**. Your details go to the mobile carriers for review.
 :::
 
 :::step{title="Watch the status" shot="pfp.cyr.rate-check-status" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
@@ -108,10 +108,10 @@ Come back to this step to see where it stands. The words change as it moves alon
 
 :::callout{kind="troubleshooting"}
 ### It says to reply YES to a text.
-Reply YES to that text within 24 hours. If the code runs out, press **Send a new code**.
+Reply YES to that text within 24 hours. If the code runs out, click **Send a new code**.
 
 ### It says "Your registration needs a fix".
-Press **Edit and resubmit**. Fill in your details again, with the boxes it names put right. Then press **Resubmit**.
+Click **Edit and resubmit**. Fill in your details again, and correct the boxes it names. Then click **Resubmit**.
 
 ### I don't see Rate Check by Text.
 Check Your Rate isn't on for your account. Turn it on first, then look again.

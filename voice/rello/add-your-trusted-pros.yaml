@@ -1,0 +1,32 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 2596822cba48eec3f856f863777b20bf9ccff3d7
+seconds: 81
+lines:
+  - at: 1.3
+    chapter: open-service-providers
+    say: "Know a good plumber or roofer? Let's add them to your list."
+  - at: 4.88
+    say: "Click Apps in the menu."
+  - at: 9.31
+    say: "Open The Oven, and then Service Providers."
+  - at: 20.3
+    chapter: press-add-provider
+    say: "Now click Add provider."
+  - at: 27.08
+    say: "A box opens for their details."
+  - at: 31.3
+    chapter: fill-in-their-details
+    say: "Start with the provider's name."
+  - at: 40.5
+    say: "Then pick a category. This one's a landscaper."
+  - at: 46.29
+    say: "Add their phone number."
+  - at: 54.53
+    say: "You can put in a website and a description, too."
+  - at: 65.3
+    chapter: save-them
+    say: "When you're ready, click Add provider at the bottom of the box."
+  - at: 73.55
+    say: "And there they are, on your list."
+  - at: 76.74
+    say: "Do the same for each pro you want to add."

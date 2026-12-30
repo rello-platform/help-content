@@ -24,7 +24,7 @@ video:
   poster: update-your-profile.webp
   chapters:
     - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
-    - { id: change-your-details, title: "Change your details", startSeconds: 11 }
+    - { id: change-your-details, title: "Change your details", startSeconds: 12 }
     - { id: check-that-it-saved, title: "Check that it saved", startSeconds: 25 }
 related:
   - set-your-text-alerts-phone
@@ -44,7 +44,7 @@ Type over anything that's wrong. You can change your name, title, phone, license
 :::
 
 :::step{title="Check that it saved" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave. If a line under the box says "This change will apply shortly.", your change is kept, and we try it again. Come back later and check the box.
+Stop typing for a moment. The page says **Saving...**, then **Saved**. Wait for **Saved** before you leave. If a line under the box says "This change will apply shortly.", your change is kept, and we try it again. Come back later and look at the box again.
 :::
 
 ## More about this

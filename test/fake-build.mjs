@@ -5,7 +5,8 @@
 //   $FAKE_BUILD = {"refuse": true}                   prints a refusal and exits 1, writing nothing
 //   $FAKE_BUILD = {"refuse": true, "apps": [...]}    writes those apps, THEN prints a refusal and exits 1
 //   $FAKE_BUILD = {"apps": [{"app", "articles", "images": [<sha8>...], "corruptSha"?: true, "pointerPatch"?: {...},
-//                   "video"?: {"src": "<sha8>.mp4", "captions": "<sha8>.vtt", "poster"?: "<sha8>.webp"}}]}   (R-111: on article-0)
+//                   "video"?: {"src": "<sha8>.mp4", "captions": "<sha8>.vtt", "poster"?: "<sha8>.webp",
+//                               "phone"?: {"src": "<sha8>.mp4", "poster": "<sha8>.webp"}}}]}   (R-111, R-208: on article-0)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -29,6 +30,8 @@ if (!out || argv.indexOf("--out") < 0 || !argv.includes("--all")) {
 const git = (...args) => execFileSync("git", args, { env: withoutGitLocation(), encoding: "utf8" }).trim();
 const commit = git("rev-parse", "HEAD");
 const commitTime = new Date(git("log", "-1", "--format=%cI", "HEAD")).toISOString();
+/** Every file name as its address; the phone's film is an object of its own. */
+const onHost = (app, files) => Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? `/${app}/video/${v}` : onHost(app, v)]));
 for (const a of spec.apps ?? []) {
   const images = Object.fromEntries(
     (a.images ?? []).map((sha8, i) => [`shot-${i}`, { id: `shot-${i}`, alt: "A screen", standIn: false, desktop: { src: `/${a.app}/img/${sha8}.webp`, w: 10, h: 10 }, markers: [], shotAt: commitTime }]),
@@ -45,7 +48,7 @@ for (const a of spec.apps ?? []) {
         ? {
             video: {
               status: "ready",
-              ...Object.fromEntries(Object.entries(a.video).map(([k, v]) => [k, `/${a.app}/video/${v}`])),
+              ...onHost(a.app, a.video),
               transcript: [],
               durationSeconds: 60,
               chapters: [],

@@ -64,3 +64,71 @@ export const sha8 = (b: Buffer): string => createHash("sha256").update(b).digest
 
 /** R-111: the size limits (src/build/video.ts VIDEO_LIMITS; video-mp4.test.ts holds them equal), typed here so the build tests run on a tree without that module. */
 export const VIDEO_LIMITS = { mp4: 10_000_000, vtt: 100_000 };
+
+const u16 = (n: number): Buffer => {
+  const b = Buffer.alloc(2);
+  b.writeUInt16BE(n);
+  return b;
+};
+export interface FilmOpts {
+  width?: number;
+  height?: number;
+  /** Pictures, 30 to a second. */
+  frames?: number;
+  /** How long a picture stands, in 15,360ths of a second. */
+  tick?: number;
+  /** The sound's own bytes, or null for a silent film. */
+  sound?: string | null;
+  /** How many pieces of sound lie together in the file: the same sound can be laid down in other places. */
+  perChunk?: number;
+  /** The first chunk holds one piece only, whatever `perChunk` says. */
+  shortStart?: boolean;
+}
+/** R-208: a made-up film whose tables say how large its picture is, how many pictures it has, and where its sound lies. */
+export function film(o: FilmOpts = {}): Buffer {
+  const frames = o.frames ?? 2502;
+  const sound = o.sound === undefined ? "the voice of this film, word for word" : o.sound;
+  const table = (type: string, ...n: number[]): Buffer => box(type, u32(0), ...n.map(u32));
+  const trak = (handler: string, duration: number, timescale: number, ...tables: Buffer[]): Buffer =>
+    box("trak", box("mdia", box("mdhd", u32(0), u32(0), u32(0), u32(timescale), u32(duration), u32(0)), hdlr(handler), box("minf", box("stbl", ...tables))));
+  const entry = box("avc1", Buffer.alloc(24), u16(o.width ?? 1440), u16(o.height ?? 900), Buffer.alloc(50));
+  // The sound in pieces of 7 bytes, `perChunk` pieces together, with a picture's bytes between two such chunks.
+  const bytes = Buffer.from(sound ?? "", "utf8");
+  const pieces = Array.from({ length: Math.ceil(bytes.length / 7) }, (_, i) => bytes.subarray(i * 7, i * 7 + 7));
+  const per = o.perChunk ?? 2;
+  const chunks: Buffer[][] = [];
+  for (let i = 0; i < pieces.length; i += chunks.at(-1)?.length ?? 1) chunks.push(pieces.slice(i, i + (o.shortStart && i === 0 ? 1 : per)));
+  // A new entry wherever a chunk holds another number of pieces than the one before.
+  const runs = chunks.flatMap((c, i) => (c.length === chunks[i - 1]?.length ? [] : [[i + 1, c.length, 1]]));
+  const stsc = [runs.length, ...runs.flat()];
+  const build = (at: number): Buffer => {
+    let here = at + 8; // past the mdat box's own header
+    const offsets = chunks.map((c) => {
+      here += 5;
+      const start = here;
+      here += c.reduce((n, x) => n + x.length, 0);
+      return start;
+    });
+    const tracks = [
+      trak("vide", frames * (o.tick ?? 512), 15_360, box("stsd", u32(0), u32(1), entry), table("stsz", 9, frames)),
+      ...(sound === null
+        ? []
+        : [trak("soun", 1, 1, box("stsd", u32(0), u32(1), soundEntry()), table("stsc", ...stsc), table("stsz", 0, pieces.length, ...pieces.map((x) => x.length)), table("stco", offsets.length, ...offsets))]),
+    ];
+    return box("moov", box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(Math.round((frames * 1000) / 30)), Buffer.alloc(80)), ...tracks);
+  };
+  const ftyp = box("ftyp", Buffer.from("isom", "latin1"), u32(512), Buffer.from("isomavc1", "latin1"));
+  const moov = build(ftyp.length + build(0).length);
+  return Buffer.concat([ftyp, moov, box("mdat", ...chunks.flatMap((c) => [Buffer.alloc(5, 7), ...c]))]);
+}
+/** R-208: a WebP that says how large it is, in each of the three forms an encoder writes. */
+export function webp(width: number, height: number, form: "VP8 " | "VP8L" | "VP8X" = "VP8 "): Buffer {
+  const le = (n: number, bytes: number): Buffer => Buffer.from(Array.from({ length: bytes }, (_, i) => (n >> (8 * i)) & 0xff));
+  const body =
+    form === "VP8 "
+      ? Buffer.concat([Buffer.from([0x10, 0, 0, 0x9d, 0x01, 0x2a]), le(width, 2), le(height, 2)])
+      : form === "VP8L"
+        ? Buffer.concat([Buffer.from([0x2f]), le((width - 1) | ((height - 1) << 14), 4), Buffer.alloc(8)])
+        : Buffer.concat([Buffer.alloc(4), le(width - 1, 3), le(height - 1, 3)]);
+  return Buffer.concat([Buffer.from("RIFF", "latin1"), le(12 + body.length, 4), Buffer.from("WEBP", "latin1"), Buffer.from(form, "latin1"), le(body.length, 4), body]);
+}

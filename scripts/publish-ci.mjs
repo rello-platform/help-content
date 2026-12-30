@@ -260,18 +260,20 @@ function readBuild(root, out, head) {
         pictures.set(m[1], file);
       }
     }
-    // R-111: every video file a ready video names (src, captions, poster) is on disk under videos/<app>/.
+    // R-111, R-208: every video file a ready video names (src, captions, poster; its phone's src and poster) is on disk under videos/<app>/.
     const videoFiles = filesOnDisk(root, `videos/${app}`, VIDEO_EXTS);
     /** @type {Map<string, { file: string, ext: "mp4" | "vtt" | "webp" }>} sha8.ext → file */
     const videos = new Map();
-    /** @type {{ slug?: unknown, video?: { status?: unknown, src?: unknown, captions?: unknown, poster?: unknown } | null }[]} */
+    /** @type {{ slug?: unknown, video?: { status?: unknown, src?: unknown, captions?: unknown, poster?: unknown, phone?: { src?: unknown, poster?: unknown } | null } | null }[]} */
     const articles = Array.isArray(bundle.articles) ? bundle.articles : [];
     for (const article of articles) {
       const v = article?.video;
       if (!v || v.status !== "ready") continue;
-      for (const field of ["src", "captions", "poster"]) {
-        const value = v[field];
-        if (value === undefined && field === "poster") continue;
+      /** @type {[string, unknown][]} */
+      const named = [["src", v.src], ["captions", v.captions]];
+      if (v.poster !== undefined) named.push(["poster", v.poster]);
+      if (v.phone !== undefined) named.push(["phone src", v.phone?.src], ["phone poster", v.phone?.poster]);
+      for (const [field, value] of named) {
         const m = typeof value === "string" ? new RegExp(`^/${app}/video/([0-9a-f]{8})\\.(mp4|vtt|webp)$`).exec(value) : null;
         if (!m?.[1] || !m[2]) throw bad(`article ${String(article.slug)} has video ${field} ${String(value)}`);
         const file = videoFiles.get(`${m[1]}.${m[2]}`);

@@ -527,6 +527,28 @@ describe("publish-ci: video files (R-111)", () => {
     assert.equal(r.object(`${APP}/video/${names.mp4}`), "movie bytes");
   });
 
+  it("uploads the film for a phone and its poster too (R-208), and one that isn't on disk stops the app", async () => {
+    const { root, commit, names } = videoRepo();
+    writeFileSync(join(root, "videos", APP, "intro-phone.mp4"), "upright movie bytes");
+    writeFileSync(join(root, "videos", APP, "intro-phone.webp"), "RIFF.up.WEBP");
+    git(root, ["add", "-A"], T);
+    git(root, ["commit", "-q", "-m", "phone"], T);
+    const sha = (s: string): string => createHash("sha256").update(s).digest("hex").slice(0, 8);
+    const phone = { src: `${sha("upright movie bytes")}.mp4`, poster: `${sha("RIFF.up.WEBP")}.webp` };
+    const video = { src: names.mp4, captions: names.vtt, poster: names.webp };
+    const r = await run(root, { apps: [{ app: APP, video: { ...video, phone } }] });
+    assert.equal(r.code, 0, r.out.join("\n"));
+    const head = git(root, ["rev-parse", "HEAD"]);
+    assert.notEqual(head, commit);
+    for (const name of [phone.src, phone.poster]) assert.ok(puts(r).includes(`${APP}/video/${name}`) && puts(r).indexOf(`${APP}/video/${name}`) < puts(r).indexOf(`${APP}/v/${head}/bundle.json`), `${name} before the bundle`);
+    assert.equal(r.object(`${APP}/video/${phone.src}`), "upright movie bytes");
+    for (const bad of [{ ...phone, src: "00000000.mp4" }, { ...phone, poster: "00000000.webp" }, { src: phone.src }]) {
+      const no = await run(root, { apps: [{ app: APP, video: { ...video, phone: bad } }] });
+      assert.notEqual(no.code, 0, JSON.stringify(bad));
+      assert.deepEqual(puts(no), [], JSON.stringify(bad));
+    }
+  });
+
   it("a bundle naming a video file that isn't in videos/<app>/ uploads nothing", async () => {
     const { root, names } = videoRepo();
     const r = await run(root, { apps: [{ app: APP, video: { src: "00000000.mp4", captions: names.vtt } }] });

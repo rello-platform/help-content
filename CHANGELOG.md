@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (prompt 594: a film for a phone on all 56 videos)
+
+- A video may have a film of its own for a phone, upright, 4 to 5: `video.phone` with `src`, `poster`, `width` and `height`
+  (`HelpVideoPhone`). It is optional, and `schemaVersion` stays 1: an app that doesn't know it plays the film it played before. The
+  loader makes both addresses absolute, so an app needs this version of the package before its player uses the field.
+- The build refuses a phone film that isn't the same film as the computer's (pictures, length, sound) or was made from an
+  earlier take of it. Publishing uploads both files before the bundle.
+- All 56 videos have one. The tool that makes them is `tools/phone-films`.
+
 ## Unreleased (prompt 594: quicker publishing, and a small install)
 
 - Publishing asks for up to 6 pictures and video files at the same time instead of one after another. The bundle and then the

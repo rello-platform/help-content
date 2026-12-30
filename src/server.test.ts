@@ -564,14 +564,15 @@ function assetBundle(commit: string, at: (path: string) => string): HelpBundle {
         video: {
           status: "ready", src: at(`/${APP}/video/intro.mp4`), captions: at(`/${APP}/video/intro.vtt`), poster: at(`/${APP}/img/dddddddd.webp`),
           transcript: [{ t: "figure", imageId: "pfp.a.two" }],
+          phone: { src: at(`/${APP}/video/intro-phone.mp4`), poster: at(`/${APP}/img/eeeeeeee.webp`), width: 1080, height: 1350 },
         },
       },
     ],
   });
 }
 
-/** pictures: one desktop+phone, one desktop only; video: src, captions, poster. */
-const ASSET_COUNT = 6;
+/** pictures: one desktop+phone, one desktop only; video: src, captions, poster; its film for a phone (R-208): src, poster. */
+const ASSET_COUNT = 8;
 
 describe("createHelpLoader: asset addresses (R-96)", () => {
   let port = 4500;
@@ -638,6 +639,7 @@ describe("createHelpLoader: asset addresses (R-96)", () => {
       { images: { a: null, b: "x", c: { desktop: null, phone: 7 }, d: { desktop: { src: 42 } }, e: { desktop: {} } } },
       { articles: [{ ...article, video: { status: "coming-soon" } }] },
       { articles: [{ ...article, video: "no" }] },
+      { articles: [{ ...article, video: { status: "ready", phone: "no" } }] },
       { articles: [{ ...article, video: undefined }] },
     ] as Record<string, unknown>[]) {
       const published = bundleFor(C1, over);

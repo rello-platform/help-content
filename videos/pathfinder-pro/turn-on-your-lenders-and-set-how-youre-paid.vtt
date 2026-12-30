@@ -1,101 +1,109 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.340
-1. Open My Rates
+00:00:00.650 --> 00:00:02.433
+Let's turn on your lenders.
 
 2
-00:00:04.340 --> 00:00:09.220
-Click your name in the top right corner.
+00:00:02.433 --> 00:00:04.873
+Click your name at the top right.
 
 3
-00:00:09.220 --> 00:00:14.000
+00:00:04.873 --> 00:00:07.913
 In the menu, choose My Rates.
 
 4
-00:00:15.300 --> 00:00:19.180
-2. Add a lender
+00:00:07.913 --> 00:00:09.853
+First, add a lender.
 
 5
-00:00:19.180 --> 00:00:22.370
+00:00:09.853 --> 00:00:11.918
 Go to Add a lender.
 
 6
-00:00:22.370 --> 00:00:30.600
-Type a name in Search lenders, then click Add.
+00:00:11.918 --> 00:00:16.033
+Type a name in Search lenders, and then click Add.
 
 7
-00:00:30.600 --> 00:00:35.000
-The lender now shows under Your lenders.
+00:00:16.033 --> 00:00:18.883
+Now it shows under Your lenders.
 
 8
-00:00:36.300 --> 00:00:39.490
-3. Open its pay settings
+00:00:18.883 --> 00:00:21.362
+Next, open its pay settings.
 
 9
-00:00:39.490 --> 00:00:43.340
+00:00:21.362 --> 00:00:24.090
 Under Your lenders, click the lender's name.
 
 10
-00:00:43.340 --> 00:00:46.140
+00:00:24.090 --> 00:00:26.012
 Its pay settings open.
 
 11
-00:00:46.140 --> 00:00:50.000
-A new lender opens them by itself.
+00:00:26.012 --> 00:00:28.749
+For a new lender, they open by themselves.
 
 12
-00:00:51.300 --> 00:00:54.490
-4. Pick how you're paid
+00:00:28.749 --> 00:00:30.764
+Now, pick how you're paid.
 
 13
-00:00:54.490 --> 00:00:57.530
-Paid by the lender?
+00:00:30.764 --> 00:00:32.654
+Does the lender pay you?
 
 14
-00:00:57.530 --> 00:01:05.260
-Choose Lender-paid (LPC) and type your markup in Markup % (LPC YSP target).
+00:00:32.654 --> 00:00:36.519
+Choose Lender-paid, and type your markup in the box below.
 
 15
-00:01:05.260 --> 00:01:08.300
-Paid by the borrower?
+00:00:36.519 --> 00:00:38.460
+Does the borrower pay you?
 
 16
-00:01:08.300 --> 00:01:13.840
-Choose Borrower-paid (BPC) and type your fee in Fee charged.
+00:00:38.460 --> 00:00:42.234
+Choose Borrower-paid, and type your fee in Fee charged.
 
 17
-00:01:13.840 --> 00:01:21.000
-For a dollar fee, check Dollar amount (uncheck for % of loan).
+00:00:42.234 --> 00:00:46.464
+If your fee is in dollars, check the box called Dollar amount.
 
 18
-00:01:22.300 --> 00:01:25.490
-5. Turn the lender on
+00:00:46.464 --> 00:00:49.103
+And now, turn the lender on.
 
 19
-00:01:25.490 --> 00:01:29.380
+00:00:49.103 --> 00:00:51.048
 Click Save and turn on.
 
 20
-00:01:29.380 --> 00:01:34.310
-The button reads Saved ✓, and the lender now says On.
+00:00:51.048 --> 00:00:54.424
+The button says Saved, and the lender now says On.
 
 21
-00:01:34.310 --> 00:01:42.870
-Next to it you may see Updated with a time, Rates in, or No rates yet until its first rate sheet arrives.
+00:00:54.424 --> 00:00:58.380
+Next to it, you may see Updated with a time, or Rates in.
 
 22
-00:01:42.870 --> 00:01:47.000
-Sometimes there is no time line at all.
+00:00:58.380 --> 00:01:02.259
+Or it says No rates yet, until its first rate sheet arrives.
 
 23
-00:01:48.300 --> 00:01:52.990
-6. Add the rest of your lenders
+00:01:02.259 --> 00:01:04.974
+Sometimes there's no time at all.
 
 24
-00:01:52.990 --> 00:02:06.110
-Do the same for each lender you work with.
+00:01:04.974 --> 00:01:07.319
+Now add the rest of your lenders.
 
 25
-00:02:06.110 --> 00:02:14.000
-To turn a lender off, click × next to its name.
+00:01:07.319 --> 00:01:10.107
+Do the same for each lender you work with.
+
+26
+00:01:10.107 --> 00:01:13.917
+Find the next one, click Add, and set how you're paid.
+
+27
+00:01:13.917 --> 00:01:18.308
+To turn a lender off, click the X next to its name.

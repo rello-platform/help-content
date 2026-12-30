@@ -39,14 +39,14 @@ video:
   poster: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.webp
   chapters:
     - { id: open-billing, title: "Open Billing", startSeconds: 0 }
-    - { id: choose-the-kind-of-person, title: "Choose the kind of person", startSeconds: 17 }
-    - { id: add-the-loan-officer, title: "Add the loan officer", startSeconds: 30 }
-    - { id: agree-to-the-charge-if-asked, title: "Agree to the charge, if asked", startSeconds: 60 }
-    - { id: open-their-signatures, title: "Open their signatures", startSeconds: 82 }
-    - { id: make-their-signature, title: "Make their signature", startSeconds: 98 }
-    - { id: check-the-name-the-phone-and-both-nmls-numbers, title: "Check the name, the phone and both NMLS numbers", startSeconds: 120 }
-    - { id: copy-it-and-send-it, title: "Copy it and send it", startSeconds: 221 }
-    - { id: go-back-to-your-own, title: "Go back to your own", startSeconds: 279 }
+    - { id: choose-the-kind-of-person, title: "Choose the kind of person", startSeconds: 10 }
+    - { id: add-the-loan-officer, title: "Add the loan officer", startSeconds: 18 }
+    - { id: agree-to-the-charge-if-asked, title: "Agree to the charge, if asked", startSeconds: 37 }
+    - { id: open-their-signatures, title: "Open their signatures", startSeconds: 52 }
+    - { id: make-their-signature, title: "Make their signature", startSeconds: 61 }
+    - { id: check-the-name-the-phone-and-both-nmls-numbers, title: "Check the name, the phone and both NMLS numbers", startSeconds: 74 }
+    - { id: copy-it-and-send-it, title: "Copy it and send it", startSeconds: 139 }
+    - { id: go-back-to-your-own, title: "Go back to your own", startSeconds: 177 }
 related:
   - create-and-design-your-email-signature
   - add-your-signature-to-gmail-outlook-or-apple-mail

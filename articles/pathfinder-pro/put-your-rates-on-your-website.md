@@ -38,12 +38,12 @@ video:
   poster: put-your-rates-on-your-website.webp
   chapters:
     - { id: open-the-rate-widget-page, title: "Open the Rate Widget page", startSeconds: 0 }
-    - { id: start-a-new-widget, title: "Start a new widget", startSeconds: 16 }
-    - { id: pick-the-loans-to-show, title: "Pick the loans to show", startSeconds: 36 }
-    - { id: pick-a-look, title: "Pick a look", startSeconds: 62 }
-    - { id: add-your-button, title: "Add your button", startSeconds: 89 }
-    - { id: copy-the-code, title: "Copy the code", startSeconds: 125 }
-    - { id: paste-it-into-your-website, title: "Paste it into your website", startSeconds: 142 }
+    - { id: start-a-new-widget, title: "Start a new widget", startSeconds: 8 }
+    - { id: pick-the-loans-to-show, title: "Pick the loans to show", startSeconds: 19 }
+    - { id: pick-a-look, title: "Pick a look", startSeconds: 35 }
+    - { id: add-your-button, title: "Add your button", startSeconds: 52 }
+    - { id: copy-the-code, title: "Copy the code", startSeconds: 72 }
+    - { id: paste-it-into-your-website, title: "Paste it into your website", startSeconds: 81 }
 # M2's Related list.
 related:
   - turn-on-your-lenders-and-set-how-youre-paid

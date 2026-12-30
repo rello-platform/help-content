@@ -24,8 +24,8 @@ video:
   poster: update-your-profile.webp
   chapters:
     - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
-    - { id: change-your-details, title: "Change your details", startSeconds: 19 }
-    - { id: check-that-it-saved, title: "Check that it saved", startSeconds: 40 }
+    - { id: change-your-details, title: "Change your details", startSeconds: 11 }
+    - { id: check-that-it-saved, title: "Check that it saved", startSeconds: 25 }
 related:
   - set-your-text-alerts-phone
   - save-your-nmls-and-licensed-states

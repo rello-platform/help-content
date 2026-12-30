@@ -26,8 +26,8 @@ video:
   poster: set-your-text-alerts-phone.webp
   chapters:
     - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
-    - { id: type-your-cell-number, title: "Type your cell number", startSeconds: 19 }
-    - { id: save-it, title: "Save it", startSeconds: 56 }
+    - { id: type-your-cell-number, title: "Type your cell number", startSeconds: 12 }
+    - { id: save-it, title: "Save it", startSeconds: 35 }
 related:
   - will-i-get-an-alert-when-a-borrower-prices-on-my-page
   - turn-on-rate-check-by-text

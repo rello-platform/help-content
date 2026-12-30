@@ -26,9 +26,9 @@ video:
   poster: set-your-own-price-adjustments-on-a-team.webp
   chapters:
     - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
-    - { id: press-my-adjustments, title: "Click My adjustments", startSeconds: 17 }
-    - { id: change-the-list, title: "Change the list", startSeconds: 38 }
-    - { id: save, title: "Save", startSeconds: 71 }
+    - { id: press-my-adjustments, title: "Click My adjustments", startSeconds: 9 }
+    - { id: change-the-list, title: "Change the list", startSeconds: 21 }
+    - { id: save, title: "Save", startSeconds: 39 }
 related:
   - whose-rates-show-on-a-team
   - choose-locked-or-unlocked-lenders-for-your-team

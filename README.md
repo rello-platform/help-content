@@ -207,7 +207,8 @@ video:
 ```
 
 The build refuses a missing file, a wrong type (by name or by its bytes), an MP4 that is not H.264 or not fast-start, one with
-two sound tracks or a sound track that is not AAC (none is fine: a silent film stays a good video), a file over its limit (MP4 10 MB, VTT 100 KB, poster 1 MB), chapters out of order, a repeated
+two sound tracks, or with one that is not AAC-LC by its own audio configuration (no sound is fine: a silent film stays a good
+video), a file over its limit (MP4 10 MB, VTT 100 KB, poster 1 MB), chapters out of order, a repeated
 chapter id, a chapter at or past the end, and a video on any other kind of article. It measures `durationSeconds` from
 the MP4 (it is never typed) and emits R-111's object: `src`, `captions` and `poster` at
 `/<app>/video/<sha8>.<ext>`, the transcript (the article's steps), `durationSeconds` and `chapters`. Publish uploads the
@@ -224,8 +225,8 @@ the article's own step words; a click that tries to write fails its scene, so co
 before anything is deleted or written when it, the article's folder in it, or a link on the way to either leads into this repository.
 
 **A voice on a video (R-191).** The recorder writes a silent film. `npm run voice -- --app <app> --work <dir outside the repo>
---max-characters <n> [--env-file <file>] <slug> [<slug> …]` (scripts/voice-core.ts) speaks its script and writes the `.mp4`, the
-`.vtt` and the article's chapter seconds. A script is `voice/<app>/<slug>.yaml`:
+--max-characters <n> [--max-requests <n>] [--env-file <file>] <slug> [<slug> …]` (scripts/voice-core.ts) speaks its script and
+writes the `.mp4`, the `.vtt` and the article's chapter seconds. A script is `voice/<app>/<slug>.yaml`:
 
 ```yaml
 film: 0123456789abcdef0123456789abcdef01234567 # the silent film's git blob id
@@ -245,10 +246,11 @@ lines:
   where a line is longer than its moment.
 - **It costs money.** `ELEVENLABS_API_KEY` is read from the environment or from `--env-file`; it is never an argument and never
   printed. The answer is kept in the work folder: the same words are never bought twice while that folder is there. Changing one word
-  buys that whole script again.
-- It stops, and writes nothing in the repository, with no key, more letters than `--max-characters`, an answer that isn't 200 or
-  doesn't come in time, letter times for other words, a line that doesn't fit its moment, or a missing film. It never asks twice by
-  itself. No test calls ElevenLabs.
+  buys that whole script again. An answer that holds the key is not kept.
+- It stops, and writes nothing in the repository, with no key, more letters than `--max-characters`, more requests than
+  `--max-requests` (40 when not given), an answer that isn't 200 or doesn't come in time, letter times for other words, sound that
+  ends before the last letter, a line that doesn't fit its moment, or a missing film. When a finished file can't be written, the old
+  ones are put back, and its last line says so if one couldn't be. It never asks twice by itself. No test calls ElevenLabs.
 
 **An app filmed from its own local demo (Rallyroo, prompt 469).** Start the demo as for the pictures ("Shoot an app from its own
 local demo") and add `--sessions <that clone>/node_modules/.cache/help-demo`; leave out `--db-branch`, `--branch-expires` and

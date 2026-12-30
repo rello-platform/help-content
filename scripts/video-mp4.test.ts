@@ -36,6 +36,35 @@ describe("R-111: the MP4's running time is read from the file", () => {
     assert.deepEqual(readMp4(mp4({ sound: [[soundEntry("mp4a", 0x40, { flags: 0xa0 })]] })), fine);
   });
 
+  it("R-195: takes AAC-LC under both of its codings, and nothing else that calls itself MPEG-4 audio", () => {
+    const heard = (coding: number, config: number[] | null): string => why(mp4({ sound: [[soundEntry("mp4a", coding, { config })]] }));
+    assert.equal(readMp4(mp4({ sound: [[soundEntry("mp4a", 0x67)]] })).ok, true, "MPEG-2 AAC-LC");
+    assert.equal(readMp4(mp4({ sound: [[soundEntry("mp4a", 0x40, { config: [0x12, 0x10, 0x56, 0xe5, 0x00] })]] })).ok, true, "a longer configuration");
+    // MP3 can sit under 0x40 too: object type 34, written as 31 and then 2 more.
+    assert.match(heard(0x40, [0xf8, 0x48, 0x20]), /sound track that is mp4a \(coding 0x40, audio type 34, MP3\), not AAC-LC/);
+    assert.match(heard(0x40, [0x2b, 0x8a, 0x08, 0x00]), /audio type 5, HE-AAC\), not AAC-LC/);
+    assert.match(heard(0x40, [0xeb, 0x8a, 0x08, 0x00]), /audio type 29, HE-AAC v2\)/);
+    assert.match(heard(0x40, [0x0a, 0x08]), /audio type 1, AAC Main\)/);
+    assert.match(heard(0x40, [0x9a, 0x08]), /audio type 19\)/, "one without a name here keeps its number");
+    assert.match(heard(0x67, [0x2b, 0x8a]), /coding 0x67, audio type 5, HE-AAC\)/);
+    for (const other of [0x66, 0x68]) assert.match(heard(other, [0x12, 0x08]), new RegExp(`mp4a \\(coding 0x${other.toString(16)}\\), not AAC-LC`));
+    // No configuration, an empty one, and one that is cut off.
+    assert.match(heard(0x40, null), /mp4a \(coding 0x40, no audio configuration\)/);
+    assert.match(heard(0x40, []), /no audio configuration/);
+    assert.match(heard(0x40, [0xf8]), /no audio configuration/);
+    assert.match(heard(0x67, null), /mp4a \(coding 0x67, no audio configuration\)/);
+    // The same two bytes under another tag, or with a length that runs past its box, are no configuration.
+    const planted = (from: number[], to: number[]): string => {
+      const b = mp4({ sound: [[soundEntry()]] });
+      const at = b.indexOf(Buffer.from(from));
+      assert.ok(at > 0, "the configuration is in the file");
+      Buffer.from(to).copy(b, at);
+      return why(b);
+    };
+    assert.match(planted([5, 0x80, 0x80, 0x80, 2, 0x12, 0x08], [6]), /no audio configuration/);
+    assert.match(planted([5, 0x80, 0x80, 0x80, 2, 0x12, 0x08], [5, 0x80, 0x80, 0x80, 100]), /no audio configuration/);
+  });
+
   it("R-191: refuses a second sound track, and says how many there are", () => {
     assert.match(why(mp4({ sound: [[soundEntry()], [soundEntry()]] })), /has 2 sound tracks; a help video has one or none/);
     assert.match(why(mp4({ sound: [[soundEntry()], [soundEntry("ac-3", null)]] })), /has 2 sound tracks/);

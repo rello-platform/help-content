@@ -1,7 +1,7 @@
 /**
- * The guides are in American English: a box is checked, never "ticked". Every word a reader can read is looked at: the
- * built bundle (guides, chapter titles, terms, topics, picture descriptions), the captions of the videos, and the picture
- * lists. Ids and addresses are not words: `#video-tick-your-states` is a link people may have saved, so it stays.
+ * The guides are in American English: a box is checked, never "ticked". This looks for tick and untick, alone or with -s, -ed or
+ * -ing, and for no other British word. It reads the built bundle (guides, chapter titles, terms, topics, picture descriptions), the
+ * captions of the videos, and the picture lists. Ids and addresses are not words: `#video-tick-your-states` is a link people may have saved, so it stays.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";

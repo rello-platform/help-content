@@ -66,5 +66,5 @@ Under **Blocks my time**, check the box for each calendar we should look at. Und
 Click **Reconnect**, sign in again and allow everything it asks for.
 
 ### My booking page offers no times.
-If we can't read a calendar you checked, we offer no times until we can. A checked calendar that you've deleted doesn't stop them. Click **Check connection** or **Check again** on your calendar's row.
+If we can't read a calendar whose box you checked, we offer no times until we can. A checked calendar that you've deleted doesn't stop them. Click **Check connection** or **Check again** on your calendar's row.
 :::

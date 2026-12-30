@@ -30,12 +30,12 @@ video:
   poster: add-your-closing-costs.webp
   chapters:
     - { id: open-costs-defaults, title: "Open Costs & Defaults", startSeconds: 0 }
-    - { id: fill-in-your-company-fees, title: "Fill in your company fees", startSeconds: 23 }
-    - { id: fill-in-the-other-company-fees, title: "Fill in the other company fees", startSeconds: 91 }
-    - { id: save-your-company-fees, title: "Save your company fees", startSeconds: 114 }
-    - { id: fill-in-each-state, title: "Fill in each state", startSeconds: 130 }
-    - { id: save-each-state, title: "Save each state", startSeconds: 174 }
-    - { id: check-what-borrowers-see, title: "Check what borrowers see", startSeconds: 194 }
+    - { id: fill-in-your-company-fees, title: "Fill in your company fees", startSeconds: 15 }
+    - { id: fill-in-the-other-company-fees, title: "Fill in the other company fees", startSeconds: 59 }
+    - { id: save-your-company-fees, title: "Save your company fees", startSeconds: 74 }
+    - { id: fill-in-each-state, title: "Fill in each state", startSeconds: 83 }
+    - { id: save-each-state, title: "Save each state", startSeconds: 110 }
+    - { id: check-what-borrowers-see, title: "Check what borrowers see", startSeconds: 122 }
 related:
   - what-borrowers-see-on-your-check-your-rate-page
   - get-started-with-check-your-rate

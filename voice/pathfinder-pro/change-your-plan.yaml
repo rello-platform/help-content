@@ -1,0 +1,54 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: f1e9f0f10d2a6c4ac2f282f059931fc07766fbf9
+seconds: 124
+lines:
+  - at: 1.3
+    chapter: open-the-plans-page
+    say: "Here's how to change your plan."
+  - at: 4.49
+    say: "At the top of the screen, click Upgrade."
+  - at: 8.83
+    say: "Don't see it? Open My Rates from your menu, and click Compare plans at the bottom."
+  - at: 20.3
+    chapter: find-the-plan-you-want
+    say: "Now find the plan you want."
+  - at: 24.66
+    say: "If Rates or Email signature isn't in your plan yet, it has its own card."
+  - at: 31.99
+    say: "Every other plan is farther down, under Change your plan."
+  - at: 40.3
+    chapter: add-a-discount-code
+    say: "Do you have a discount code?"
+  - at: 44.33
+    say: "If you do, type it in Discount code."
+  - at: 49.33
+    say: "If not, skip this."
+  - at: 54.3
+    chapter: see-the-price
+    say: "Next, see the price."
+  - at: 57.34
+    say: "Click Switch to, with the name of the plan."
+  - at: 62.59
+    say: "Nothing changes yet."
+  - at: 65.63
+    say: "You'll see each line of your new bill, the Total, and what's Due now."
+  - at: 74.3
+    chapter: agree-to-the-terms
+    say: "Next, agree to the terms."
+  - at: 77.65
+    say: "If there's a box to check, read the terms, and check the box."
+  - at: 83.48
+    say: "Sometimes that box shows up in the next step, after you click Review and confirm."
+  - at: 92.3
+    chapter: confirm-the-change
+    say: "Now, confirm the change."
+  - at: 95.5
+    say: "Click Switch to and the plan's name again."
+  - at: 99.84
+    say: "If you see Review and confirm instead, click that, and check the details."
+  - at: 107.91
+    say: "If there's a box to check there, read the terms, and check it."
+  - at: 114.07
+    say: "Then click Confirm the change."
+  - at: 117.42
+    say: "When it's done, it says Your plan has changed."

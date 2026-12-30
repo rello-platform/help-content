@@ -1,0 +1,21 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 0aba69671eb20fe009bf5338b34386e3d08763b7
+seconds: 39
+lines:
+  - at: 1.3
+    chapter: open-my-rates
+    say: "Can your loan officers set their own lenders? You choose."
+  - at: 4.34
+    say: "Click your name at the top right, and choose My Rates."
+  - at: 14.3
+    chapter: find-the-team-card
+    say: "Now find the card for your team."
+  - at: 18.33
+    say: "It's called Lenders and pricing for your team."
+  - at: 24.3
+    chapter: pick-locked-or-unlocked
+    say: "With Unlocked, each loan officer can set their own."
+  - at: 28.33
+    say: "With Locked, everyone uses the company's."
+  - at: 32.07
+    say: "Pick one. It saves right away, and says what changed."

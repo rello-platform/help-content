@@ -37,22 +37,22 @@ video:
       startSeconds: 0
     - id: change-the-words
       title: "Change the words"
-      startSeconds: 21
+      startSeconds: 11
     - id: add-your-logo
       title: "Add your logo"
-      startSeconds: 47
+      startSeconds: 26
     - id: pick-your-colors
       title: "Pick your colors"
-      startSeconds: 92
+      startSeconds: 54
     - id: pick-your-fonts
       title: "Pick your fonts"
-      startSeconds: 111
+      startSeconds: 64
     - id: add-header-links
       title: "Add header links"
-      startSeconds: 123
+      startSeconds: 71
     - id: check-how-it-looks
       title: "Check how it looks"
-      startSeconds: 148
+      startSeconds: 84
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - add-another-check-your-rate-page

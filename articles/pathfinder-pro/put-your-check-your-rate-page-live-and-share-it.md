@@ -32,16 +32,16 @@ video:
       startSeconds: 0
     - id: go-to-go-live
       title: "Go to Go Live"
-      startSeconds: 20
+      startSeconds: 10
     - id: pick-your-web-address
       title: "Pick your web address"
-      startSeconds: 29
+      startSeconds: 15
     - id: switch-your-page-on
       title: "Switch your page on"
-      startSeconds: 51
+      startSeconds: 28
     - id: share-it
       title: "Share it"
-      startSeconds: 64
+      startSeconds: 35
 related:
   - get-started-with-check-your-rate
   - find-the-borrowers-who-priced-a-loan-on-your-page

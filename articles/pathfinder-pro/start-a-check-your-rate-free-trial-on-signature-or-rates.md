@@ -36,19 +36,19 @@ video:
       startSeconds: 0
     - id: go-to-the-trial
       title: "Go to the trial"
-      startSeconds: 16
+      startSeconds: 9
     - id: read-the-trial-terms
       title: "Read the trial terms"
-      startSeconds: 29
+      startSeconds: 17
     - id: start-the-trial
       title: "Start the trial"
-      startSeconds: 47
+      startSeconds: 29
     - id: add-a-card-if-asked
       title: "Add a card if asked"
-      startSeconds: 72
+      startSeconds: 45
     - id: set-up-your-page
       title: "Set up your page"
-      startSeconds: 93
+      startSeconds: 56
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

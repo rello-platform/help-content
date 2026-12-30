@@ -31,19 +31,19 @@ video:
       startSeconds: 0
     - id: duplicate-it
       title: "Duplicate it"
-      startSeconds: 16
+      startSeconds: 11
     - id: open-it
       title: "Open it"
-      startSeconds: 33
+      startSeconds: 20
     - id: type-the-new-name
       title: "Type the new name"
-      startSeconds: 44
+      startSeconds: 25
     - id: start-the-delete
       title: "Start the delete"
-      startSeconds: 61
+      startSeconds: 34
     - id: confirm-it
       title: "Confirm it"
-      startSeconds: 75
+      startSeconds: 41
 related:
   - create-and-design-your-email-signature
   - have-us-match-your-current-signature-design

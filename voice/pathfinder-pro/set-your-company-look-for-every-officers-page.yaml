@@ -1,0 +1,39 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: d54bbd42e0596b1ae3d68e3db8566328bc5c84fd
+seconds: 93
+lines:
+  - at: 1.3
+    chapter: open-billing
+    say: "Let's give your whole team one look."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Settings & Billing."
+  - at: 12.95
+    say: "Then click the Billing tab."
+  - at: 19.3
+    chapter: find-company-look
+    say: "Now find Company look."
+  - at: 23.18
+    say: "Just scroll down until you see it."
+  - at: 29.3
+    chapter: set-your-logo
+    say: "First, set your logo."
+  - at: 32.34
+    say: "Under Logo address, type the web address of your logo."
+  - at: 42.29
+    say: "Or leave it empty, and each officer can use their own logo."
+  - at: 50.3
+    chapter: set-colors-and-fonts
+    say: "Next, set your colors and fonts."
+  - at: 53.49
+    say: "Type a Main color, an Accent color, and a Button color, as color codes like these."
+  - at: 63.7
+    say: "Pick a Heading font and a Body font."
+  - at: 68.88
+    say: "If you leave any of these empty, each page keeps its own."
+  - at: 77.3
+    chapter: save-it
+    say: "Last, save it."
+  - at: 80.34
+    say: "Click Save company look."
+  - at: 84.62
+    say: "It says Saved. Every loan officer's page uses it wherever they haven't chosen their own."

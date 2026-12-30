@@ -29,16 +29,16 @@ video:
       startSeconds: 0
     - id: make-the-new-page
       title: "Make the new page"
-      startSeconds: 17
+      startSeconds: 9
     - id: set-it-up
       title: "Set it up"
-      startSeconds: 40
+      startSeconds: 21
     - id: give-it-a-page-address
       title: "Give it a page address"
-      startSeconds: 62
+      startSeconds: 34
     - id: switch-it-on
       title: "Switch it on"
-      startSeconds: 87
+      startSeconds: 48
 related:
   - change-how-your-check-your-rate-page-looks
   - put-your-check-your-rate-page-live-and-share-it

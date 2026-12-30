@@ -35,25 +35,25 @@ video:
       startSeconds: 0
     - id: find-custom-assumptions
       title: "Find Custom Assumptions"
-      startSeconds: 15
+      startSeconds: 8
     - id: pick-the-loan-type
       title: "Pick the loan type"
-      startSeconds: 26
+      startSeconds: 15
     - id: open-its-assumptions
       title: "Open its assumptions"
-      startSeconds: 43
+      startSeconds: 24
     - id: fill-it-in-and-save
       title: "Fill it in and save"
-      startSeconds: 65
+      startSeconds: 37
     - id: open-set-default
       title: "Open Set Default"
-      startSeconds: 97
+      startSeconds: 55
     - id: match-all-to-it
       title: "Match all to it"
-      startSeconds: 114
+      startSeconds: 66
     - id: confirm
       title: "Confirm"
-      startSeconds: 131
+      startSeconds: 77
 related:
   - set-the-sample-borrower-behind-your-rates
   - how-the-rates-your-clients-see-are-made

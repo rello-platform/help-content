@@ -36,19 +36,19 @@ video:
       startSeconds: 0
     - id: find-the-plan-you-want
       title: "Find the plan you want"
-      startSeconds: 19
+      startSeconds: 10
     - id: add-a-discount-code
       title: "Add a discount code"
-      startSeconds: 39
+      startSeconds: 21
     - id: see-the-price
       title: "See the price"
-      startSeconds: 53
+      startSeconds: 29
     - id: agree-to-the-terms
       title: "Agree to the terms"
-      startSeconds: 73
+      startSeconds: 40
     - id: confirm-the-change
       title: "Confirm the change"
-      startSeconds: 91
+      startSeconds: 50
 related:
   - cancel-or-manage-your-billing
   - start-a-check-your-rate-free-trial-on-signature-or-rates

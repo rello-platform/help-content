@@ -28,9 +28,9 @@ video:
   poster: get-started-with-check-your-rate-team.webp
   chapters:
     - { id: open-get-started, title: "Open Get started", startSeconds: 0 }
-    - { id: open-people, title: "Open People", startSeconds: 28 }
-    - { id: add-a-loan-officer, title: "Add a loan officer", startSeconds: 48 }
-    - { id: choose-who-sets-lenders-and-pay, title: "Choose who sets lenders and pay", startSeconds: 77 }
+    - { id: open-people, title: "Open People", startSeconds: 16 }
+    - { id: add-a-loan-officer, title: "Add a loan officer", startSeconds: 27 }
+    - { id: choose-who-sets-lenders-and-pay, title: "Choose who sets lenders and pay", startSeconds: 44 }
 related:
   - get-started-with-check-your-rate
   - put-your-check-your-rate-page-live-and-share-it

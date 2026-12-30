@@ -1,0 +1,32 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: b367da0613b1ae9f1988b5c273fa867b1892cc6f
+seconds: 74
+lines:
+  - at: 1.3
+    chapter: open-your-page
+    say: "Let's add the link where borrowers apply with you."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Check Your Rate."
+  - at: 12.95
+    say: "If you see a list of pages, click Edit on your main page."
+  - at: 22.3
+    chapter: go-to-go-live
+    say: "Next, click the Go Live step."
+  - at: 30.76
+    say: "Look for the card called Ready to quote."
+  - at: 37.3
+    chapter: type-your-link
+    say: "Now for your link."
+  - at: 40.34
+    say: "On the Apply-now link row, type the web address."
+  - at: 49.18
+    say: "You can skip the very beginning of it. We add that for you."
+  - at: 54.02
+    say: "Then click Save."
+  - at: 60.3
+    chapter: wait-for-done
+    say: "Give it a moment."
+  - at: 63.5
+    say: "It says Saved, and then it checks that your page has the link."
+  - at: 68.01
+    say: "Once your page has it, the row says Done."

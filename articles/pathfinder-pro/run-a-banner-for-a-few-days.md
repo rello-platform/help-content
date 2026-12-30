@@ -30,19 +30,19 @@ video:
       startSeconds: 0
     - id: go-to-banner
       title: "Go to Banner"
-      startSeconds: 19
+      startSeconds: 10
     - id: type-your-banner
       title: "Type your banner"
-      startSeconds: 29
+      startSeconds: 15
     - id: pick-a-color
       title: "Pick a color"
-      startSeconds: 56
+      startSeconds: 32
     - id: add-a-link-if-you-want-one
       title: "Add a link if you want one"
-      startSeconds: 70
+      startSeconds: 39
     - id: set-the-days
       title: "Set the days"
-      startSeconds: 94
+      startSeconds: 51
 related:
   - create-and-design-your-email-signature
   - add-a-call-text-or-booking-button

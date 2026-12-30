@@ -99,20 +99,22 @@ describe("a script", () => {
     stops(() => readScript(SCRIPT.replace("    chapter: open-it\n", "").replace("at: 5\n", "at: 5\n    chapter: open-it\n"), CHAPTERS), /first line opens the first chapter/);
   });
 
-  it("every script in the repository fits its article, and says nothing a colleague wouldn't", () => {
-    const folder = join(ROOT, "voice", "rello");
-    const files = readdirSync(folder);
-    const voiced = readdirSync(join(ROOT, "videos", "rello")).filter((f) => f.endsWith(".mp4")).map((f) => f.replace(/mp4$/, "yaml"));
-    assert.deepEqual(files.sort(), voiced.sort(), "one script for each Rallyroo video");
-    for (const f of files) {
-      const slug = f.replace(/\.yaml$/, "");
-      const front = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(ROOT, "articles", "rello", `${slug}.md`), "utf8"))?.[1] ?? "";
-      const chapters = (parseDocument(front).toJS() as { video: { chapters: { id: string }[] } }).video.chapters.map((c) => c.id);
-      const s = readScript(readFileSync(join(folder, f), "utf8"), chapters);
-      const { text } = takeText(s);
-      assert.doesNotMatch(text, /&|\bAI\b|\b(?:NMLS|MLO|CSV|DNC|DTI|LTV|APR)\b/, `${slug}: an abbreviation is spelled out letter by letter`);
-    }
-  });
+  for (const app of ["rello", "pathfinder-pro"]) {
+    it(`${app}: every script fits its article, and says nothing a colleague wouldn't`, () => {
+      const folder = join(ROOT, "voice", app);
+      const files = readdirSync(folder);
+      const voiced = readdirSync(join(ROOT, "videos", app)).filter((f) => f.endsWith(".mp4")).map((f) => f.replace(/mp4$/, "yaml"));
+      assert.deepEqual(files.sort(), voiced.sort(), "one script for each video");
+      for (const f of files) {
+        const slug = f.replace(/\.yaml$/, "");
+        const front = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(ROOT, "articles", app, `${slug}.md`), "utf8"))?.[1] ?? "";
+        const chapters = (parseDocument(front).toJS() as { video: { chapters: { id: string }[] } }).video.chapters.map((c) => c.id);
+        const s = readScript(readFileSync(join(folder, f), "utf8"), chapters);
+        const { text } = takeText(s);
+        assert.doesNotMatch(text, /&|\bAI\b|\b(?:NMLS|MLO|CSV|DNC|DTI|LTV|APR|LPC|BPC|YSP|EIN|MERS|URL|DNS|CNAME|HTML|PNG)\b/, `${slug}: an abbreviation is spelled out letter by letter`);
+      }
+    });
+  }
 });
 
 describe("ElevenLabs' answer", () => {

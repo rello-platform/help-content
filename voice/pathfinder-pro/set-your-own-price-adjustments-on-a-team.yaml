@@ -1,0 +1,40 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: f92085bb2c3347194ee94be2eb84651f3d359e5e
+seconds: 88
+lines:
+  - at: 1.3
+    chapter: open-my-rates
+    say: "Let's set your own price adjustments."
+  - at: 4.34
+    say: "Click your name at the top right, and choose My Rates."
+  - at: 12.62
+    say: "Then find Your company's lenders."
+  - at: 18.3
+    chapter: press-my-adjustments
+    say: "Next, open your adjustments."
+  - at: 21.34
+    say: "Click My adjustments on the lender."
+  - at: 25.72
+    say: "You only see it on a lender that's on for you."
+  - at: 31.38
+    say: "The first time, the list starts as a copy of your company's adjustments."
+  - at: 39.3
+    chapter: change-the-list
+    say: "Now, change the list."
+  - at: 42.34
+    say: "Click Add adjustment for a new one, or Remove to take one out."
+  - at: 48.87
+    say: "For each one, pick a Type, give it a Name, and type its Points."
+  - at: 57.58
+    say: "Points can go from minus 10 to 10."
+  - at: 61.59
+    say: "A plus number adds cost to the loan."
+  - at: 65.93
+    say: "A minus number takes cost off."
+  - at: 72.3
+    chapter: save
+    say: "And now, save."
+  - at: 75.34
+    say: "Click Save my adjustments."
+  - at: 79.08
+    say: "The line under the lender's name shows how many you have. It says yours after it."

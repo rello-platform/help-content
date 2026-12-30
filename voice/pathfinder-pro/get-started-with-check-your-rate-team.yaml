@@ -1,0 +1,44 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 74a942909ccb157ec6014ace57889fa338d81253
+seconds: 96
+lines:
+  - at: 1.3
+    chapter: open-get-started
+    say: "Welcome! Let's set up your team."
+  - at: 4.34
+    say: "Click your name at the top right."
+  - at: 9.22
+    say: "In the menu, choose Get Started."
+  - at: 13.44
+    say: "As the owner, you see ten steps."
+  - at: 17.45
+    say: "The first nine are the same as in Get started with Check Your Rate."
+  - at: 23.44
+    say: "Do those first."
+  - at: 29.3
+    chapter: open-people
+    say: "Next, find your people."
+  - at: 32.34
+    say: "Open Invite your loan officers."
+  - at: 37.17
+    say: "Or choose Settings & Billing from the menu."
+  - at: 43.43
+    say: "Then find People."
+  - at: 49.3
+    chapter: add-a-loan-officer
+    say: "Now, add a loan officer."
+  - at: 52.49
+    say: "Click Team login."
+  - at: 56.23
+    say: "Type their First name, their Last name, and their Email address."
+  - at: 67.87
+    say: "Click Add. Do this for each loan officer."
+  - at: 71.77
+    say: "If it shows you terms, read them, check the box, and click Confirm."
+  - at: 78.3
+    chapter: choose-who-sets-lenders-and-pay
+    say: "Last, choose who sets the lenders and pay."
+  - at: 82.15
+    say: "Open My Rates."
+  - at: 87.97
+    say: "Under Lenders and pricing for your team, choose Locked or Unlocked."

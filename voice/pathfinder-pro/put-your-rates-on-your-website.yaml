@@ -1,0 +1,73 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: c3e6087bd26c5031b675a90eb95eb55ff77d3c69
+seconds: 165
+lines:
+  - at: 1.3
+    chapter: open-the-rate-widget-page
+    say: "Let's put your rates on your website."
+  - at: 4.82
+    say: "Click your name at the top right."
+  - at: 9.7
+    say: "In the menu, choose Rate Widget."
+  - at: 17.3
+    chapter: start-a-new-widget
+    say: "Now start a new one."
+  - at: 20.49
+    say: "Click New rate widget."
+  - at: 24.54
+    say: "Do you already have one?"
+  - at: 27.74
+    say: "Then click Edit on it instead."
+  - at: 31.09
+    say: "Every widget saves by itself while you work."
+  - at: 37.3
+    chapter: pick-the-loans-to-show
+    say: "First, pick the loans to show."
+  - at: 40.82
+    say: "Click a preset, like Most Popular or First-Time Buyers."
+  - at: 46.52
+    say: "If your widget already has other loans, click Replace to swap them."
+  - at: 52.02
+    say: "Or pick your own with Add a loan."
+  - at: 57.37
+    say: "Then click Next: Look."
+  - at: 63.3
+    chapter: pick-a-look
+    say: "Now, pick a look."
+  - at: 66.34
+    say: "For your rates, choose Table, Tiles, Rounded, Stack, Strip, or Ticker."
+  - at: 73.93
+    say: "The preview changes as you click."
+  - at: 78.29
+    say: "Then click Next: Colors, pick your colors, and click Next: Buttons."
+  - at: 90.3
+    chapter: add-your-button
+    say: "Next, add your button."
+  - at: 93.34
+    say: "Under Button under your rates, type what the button says, like Apply now."
+  - at: 100.94
+    say: "Then type the web address where borrowers apply."
+  - at: 108.56
+    say: "The button stays off until you fill it in."
+  - at: 113.91
+    say: "Then click Next: Points."
+  - at: 118.49
+    say: "Points is optional, so you can click Next: Add to Website."
+  - at: 126.3
+    chapter: copy-the-code
+    say: "Now, copy the code."
+  - at: 130.18
+    say: "On Add it to your website, click Copy code."
+  - at: 135.39
+    say: "The button changes to Copy again, so you know it worked."
+  - at: 143.3
+    chapter: paste-it-into-your-website
+    say: "Last, put it on your website."
+  - at: 146.98
+    say: "Open your website builder."
+  - at: 150.18
+    say: "Where you want your rates, add a block named Code or Embed."
+  - at: 156.17
+    say: "Paste the code, and then publish the page."
+  - at: 160.02
+    say: "You only do this once."

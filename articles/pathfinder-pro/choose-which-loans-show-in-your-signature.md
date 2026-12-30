@@ -32,16 +32,16 @@ video:
       startSeconds: 0
     - id: go-to-style
       title: "Go to Style"
-      startSeconds: 16
+      startSeconds: 9
     - id: pick-your-first-loan
       title: "Pick your first loan"
-      startSeconds: 29
+      startSeconds: 15
     - id: add-up-to-three-more
       title: "Add up to three more"
-      startSeconds: 46
+      startSeconds: 25
     - id: choose-how-the-rate-line-shows
       title: "Choose how the rate line shows"
-      startSeconds: 73
+      startSeconds: 39
 related:
   - create-and-design-your-email-signature
   - set-the-sample-borrower-behind-your-rates

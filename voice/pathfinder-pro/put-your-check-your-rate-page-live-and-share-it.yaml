@@ -1,0 +1,41 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: efc08be575456f39c0109b3974b870afffb00be7
+seconds: 94
+lines:
+  - at: 1.3
+    chapter: open-your-page
+    say: "Let's get your page live."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Check Your Rate."
+  - at: 12.95
+    say: "If you see a list of pages, click Edit on your main page."
+  - at: 21.3
+    chapter: go-to-go-live
+    say: "Next, click the Go Live step."
+  - at: 30.3
+    chapter: pick-your-web-address
+    say: "Now, pick your web address."
+  - at: 33.49
+    say: "Under Your web address, type a name for your page."
+  - at: 38.33
+    say: "It can be from 3 to 50 characters."
+  - at: 43.61
+    say: "When it says the name is available, click Save."
+  - at: 52.3
+    chapter: switch-your-page-on
+    say: "Now, switch your page on."
+  - at: 55.49
+    say: "At the top, switch Page on."
+  - at: 60.25
+    say: "It changes from Off to Live."
+  - at: 65.3
+    chapter: share-it
+    say: "And now you can share it."
+  - at: 69.18
+    say: "Under Share it, pick one."
+  - at: 72.37
+    say: "Click Copy link to text or email your page."
+  - at: 78.12
+    say: "Making a flyer? Click the download button under QR code."
+  - at: 82.63
+    say: "Or put it on your website. Click Copy code, and paste it once on your site."

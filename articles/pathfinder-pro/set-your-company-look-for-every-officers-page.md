@@ -27,16 +27,16 @@ video:
       startSeconds: 0
     - id: find-company-look
       title: "Find Company look"
-      startSeconds: 18
+      startSeconds: 10
     - id: set-your-logo
       title: "Set your logo"
-      startSeconds: 28
+      startSeconds: 15
     - id: set-colors-and-fonts
       title: "Set colors and fonts"
-      startSeconds: 49
+      startSeconds: 26
     - id: save-it
       title: "Save it"
-      startSeconds: 76
+      startSeconds: 41
 related:
   - change-how-your-check-your-rate-page-looks
   - get-started-with-check-your-rate-team

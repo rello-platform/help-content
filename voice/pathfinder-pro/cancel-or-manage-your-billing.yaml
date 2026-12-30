@@ -1,0 +1,34 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: d95939401df268978e6fed1c12a2c18637d93284
+seconds: 62
+lines:
+  - at: 1.3
+    chapter: open-billing
+    say: "Here's how to manage your billing."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Settings & Billing."
+  - at: 12.95
+    say: "Then click the Billing tab."
+  - at: 19.3
+    chapter: open-your-billing-page
+    say: "Next, click Manage billing."
+  - at: 24.99
+    say: "That opens your billing page."
+  - at: 29.3
+    chapter: make-your-change
+    say: "Now make your change."
+  - at: 31.8
+    say: "On your billing page, you can update your card, or see your invoices."
+  - at: 36.43
+    say: "Just follow the steps there."
+  - at: 38.93
+    say: "Want to cancel? If you see Cancel plan there, use it."
+  - at: 43.23
+    say: "If you don't see it, contact us, and we'll cancel it for you."
+  - at: 50.3
+    chapter: come-back
+    say: "All done?"
+  - at: 52.8
+    say: "Use the link on that page to come back."
+  - at: 57.31
+    say: "You'll be on the Billing tab again."

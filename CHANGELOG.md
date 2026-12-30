@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (prompt 574: a voice on the PathfinderPro videos)
+
+- All 40 PathfinderPro videos have the same voice as the Rallyroo ones, captions that say the same words, and chapter and running
+  times to match. No film was taken again; each runs at the pace of its words. The scripts are in `voice/pathfinder-pro/`.
+
 ## Unreleased (prompt 573: American words, and a voice on the videos)
 
 - Every guide, caption, term, topic and picture text says it as an American would: check a box, click a button, press a key. No

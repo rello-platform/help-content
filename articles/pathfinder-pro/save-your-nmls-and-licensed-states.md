@@ -38,16 +38,16 @@ video:
       startSeconds: 0
     - id: open-your-licensed-states
       title: "Open your licensed states"
-      startSeconds: 48
+      startSeconds: 30
     - id: type-your-nmls-id
       title: "Type your NMLS ID"
-      startSeconds: 63
+      startSeconds: 38
     - id: tick-your-states
       title: "Check the boxes for your states"
-      startSeconds: 74
+      startSeconds: 45
     - id: save
       title: "Save"
-      startSeconds: 85
+      startSeconds: 52
 related:
   - get-started-with-rates
   - get-started-with-check-your-rate

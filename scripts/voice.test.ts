@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -13,7 +13,7 @@ import { parseDocument } from "yaml";
 import { readMp4 } from "../src/build/video.js";
 import { mp4 } from "../test/mp4-fixture.js";
 import { withoutGitLocation } from "./git-env.mjs";
-import { captionsOf, chapterSeconds, filterFor, HalfWritten, inThePause, keptForm, keyFrom, layLines, leftFolder, reachesTheEnd, readAnswer, readKept, readScript, replaceFiles, runVoice, spoken, takeKey, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
+import { captionsOf, chapterSeconds, filterFor, HalfWritten, inThePause, keptForm, keyFrom, layLines, leftFolder, proveFolder, reachesTheEnd, readAnswer, readKept, readScript, replaceFiles, runVoice, spoken, takeKey, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BLOB = "a".repeat(40);
@@ -132,7 +132,7 @@ describe("ElevenLabs' answer", () => {
     assert.deepEqual(Object.keys(JSON.parse(form) as object), ["sound", "characters", "starts", "ends"]);
     assert.deepEqual(readKept(form, "Hi 😀!"), take);
     stops(() => readKept(form, "Hi there"), /for other words/);
-    stops(() => readKept(answer("Hi there"), "Hi there"), /no letter times/); // the service's form isn't this tool's
+    assert.throws(() => readKept(answer("Hi there"), "Hi there"), /older form/); // the service's form isn't this tool's
     stops(() => readKept("null", "Hi"), /no letter times/);
   });
 
@@ -365,7 +365,7 @@ describe("a run", () => {
     await refuses(two, /at b-guide/, 0);
   });
 
-  it("stops at 40 requests, or at --max-requests, before the first one", async () => {
+  it("stops at 40 requests, or at --max-requests, before the first one", { skip }, async () => {
     const many = Array.from({ length: 41 }, (_, i) => `guide-${i + 1}`);
     await refuses(setup(many, { maxCharacters: 100_000 }), /41 requests are more than --max-requests 40/, 0);
     // 40 may go: the first one is sent.
@@ -394,7 +394,7 @@ describe("a run", () => {
   const written = [...KEY].map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");
   const onDisk = (s: Setup): string[] => (existsSync(s.work) ? readdirSync(s.work, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : []);
 
-  it("leaves nothing of an answer it can't use but the reason, whatever is in it", async () => {
+  it("leaves nothing of an answer it can't use but the reason, whatever is in it", { skip }, async () => {
     const good = JSON.parse(answer(TEXT)) as { alignment: { characters: string[] } };
     for (const [body, why] of [
       [answer("Other words."), /they are for other words/],
@@ -403,6 +403,7 @@ describe("a run", () => {
       [`{"echo":"${KEY}"}`, /no letter times/],
       [`{"echo":"${written}"}`, /no letter times/],
       [`{"echo":"${written}","audio_base64":"AA`, /isn't JSON/], // cut off after the echo
+      [`{"alignment":{"characters":[{"toString":1,"valueOf":1}],"character_start_times_seconds":[0],"character_end_times_seconds":[1]}}`, /the answer can't be read/],
       [`{"echo":"${written}","echo":null}`, /no letter times/], // the same field twice: only the last one is read
       [JSON.stringify({ ...good, alignment: { ...good.alignment, characters: [KEY, ...good.alignment.characters.slice(1)] } }), /for other words/],
     ] as const) {
@@ -442,7 +443,7 @@ describe("a run", () => {
     }
   });
 
-  it("stops at an answer that isn't 200, and says its number and the service's short code, never its text", async () => {
+  it("stops at an answer that isn't 200, and says its number and the service's short code, never its text", { skip }, async () => {
     const says = async (body: string | null, status: number, why: RegExp): Promise<void> => {
       const s = setup(undefined, { reply: () => new Response(body, { status }) });
       await refuses(s, why, 1);
@@ -465,7 +466,7 @@ describe("a run", () => {
     await refuses(s, /answered 401\. Nothing of/, 1);
   });
 
-  it("stops when no answer comes in time or the line is down, and doesn't ask again", async () => {
+  it("stops when no answer comes in time or the line is down, and doesn't ask again", { skip }, async () => {
     const hangs = setup(undefined, { timeoutMs: 30 });
     hangs.opts.fetch = ((_: string, init: RequestInit) => {
       hangs.asked.push({ url: "", init });
@@ -484,12 +485,156 @@ describe("a run", () => {
     await down(undefined, /couldn't be reached\. It may/);
   });
 
+  it("keeps nothing of a sound that ffmpeg gives up on before it has read it all", { skip }, async () => {
+    const s = setup(undefined, { reply: () => new Response(answer(TEXT, 0.05, Buffer.alloc(3_000_000, 65)), { status: 200 }) });
+    await refuses(s, /the sound can't be read \(ffmpeg exited \d+\)\. Nothing of the answer is kept/, 1);
+    assert.deepEqual(onDisk(s), []);
+  });
+
+  /** An ffmpeg that can be changed while a run is under way: `is` writes it anew, `gone` takes it away. */
+  function ownFfmpeg() {
+    const path = join(dir, `ffmpeg-${++made}`);
+    const is = (body: string): void => {
+      writeFileSync(path, `#!/bin/sh\n${body}\n`);
+      chmodSync(path, 0o755);
+    };
+    is('exec ffmpeg "$@"');
+    return { path, is, gone: () => rmSync(path) };
+  }
+  const keptName = `take-${takeKey(TEXT)}.json`;
+
+  it("sends no request when this computer can't read an MP3, make the film, or write in the work folder", async () => {
+    await refuses(setup(undefined, { ffmpeg: "/nowhere/ffmpeg" }), /at a-guide: this computer can't read an MP3: ffmpeg failed on this computer: .*ENOENT\. No request was sent/, 0);
+    // Root may write anywhere, so for root this folder is no hindrance.
+    if (process.getuid?.() !== 0) {
+      const s = setup();
+      mkdirSync(join(s.work, "a-guide"), { recursive: true });
+      chmodSync(join(s.work, "a-guide"), 0o555);
+      await refuses(s, /can't write, move and delete a file in \S+a-guide: EACCES/, 0);
+      chmodSync(join(s.work, "a-guide"), 0o755);
+    }
+    // It can write there, but not move.
+    const stuck = setup();
+    mkdirSync(join(stuck.work, "a-guide", "proof", "full"), { recursive: true });
+    await refuses(stuck, /can't write, move and delete a file in \S+a-guide/, 0);
+    assert.deepEqual(readdirSync(join(stuck.work, "a-guide")), ["proof"], "what it wrote is gone again");
+    // Each folder counts, before the first video is bought.
+    const two = setup(["a-guide", "b-guide"]);
+    mkdirSync(join(two.work, "b-guide", "proof", "full"), { recursive: true });
+    await refuses(two, /at b-guide: this computer can't write/, 0);
+  });
+
+  it("wants room for a whole take in the work folder, not for a small file", () => {
+    // In a process of its own that may write 2 MB to a file.
+    const prove = `import { proveFolder } from ${JSON.stringify(resolve(ROOT, "scripts/voice-core.ts"))}; try { proveFolder(${JSON.stringify(join(dir, "narrow"))}); } catch (e) { console.log(e.message); }`;
+    const run = (limit: string): string => execFileSync("bash", ["-c", `${limit} exec "$0" --import tsx --input-type=module -e "$1"`, process.execPath, prove], { cwd: ROOT, encoding: "utf8" });
+    assert.match(run("ulimit -f 2048;"), /can't write, move and delete a file in \S+narrow: EFBIG/);
+    assert.equal(run(""), "");
+    assert.deepEqual(readdirSync(join(dir, "narrow")), []);
+  });
+
+  it("sends no request with an ffmpeg that can't do all of it", { skip }, async () => {
+    const without = async (body: string, why: RegExp): Promise<void> => {
+      const own = ownFfmpeg();
+      own.is(body);
+      const s = setup(undefined, { ffmpeg: own.path });
+      await refuses(s, why, 0);
+      assert.deepEqual(onDisk(s), []);
+    };
+    await without("exit 0", /can't read an MP3: two seconds of sound came out too short/);
+    await without("exit 1", /can't read an MP3: .*it reads no sound at all \(exited 1\)/);
+    await without('case "$*" in *libx264*) echo "Unknown encoder libx264" >&2; exit 8;; esac; exec ffmpeg "$@"', /can't make a film \(H\.264 and AAC\): ffmpeg exited 8: Unknown encoder libx264/);
+    // It says that all is well, and the film has no sound.
+    await without('case "$*" in *libx264*) for out; do :; done; exec ffmpeg -v error -y -f lavfi -i color=d=9 -pix_fmt yuv420p -movflags +faststart "$out";; esac; exec ffmpeg "$@"', /can't make a film .*: the finished video runs 9 s, not 1\.0 s/);
+  });
+
+  it("keeps the take when this computer fails after the answer, and the next run makes the film without buying", { skip }, async () => {
+    for (const [breaks, why] of [
+      ["", /ENOENT/],
+      ["kill -9 $$", /it was stopped by SIGKILL/],
+      ["exit 255", /it was told to stop/],
+      ["trap 'kill $!; exit 183' TERM; sleep 60 & wait", /ETIMEDOUT/],
+      ["exit 1", /it reads no sound at all \(exited 1\)/],
+      ['case "$(cat | wc -c)" in *) kill -9 $$;; esac', /SIGKILL/],
+    ] as const) {
+      const own = ownFfmpeg();
+      const s = setup(undefined, { ffmpeg: own.path, soundMs: breaks.startsWith("trap") ? 5000 : 120_000, reply: () => (breaks === "" ? own.gone() : own.is(breaks), new Response(answer(TEXT, 0.05, mp3), { status: 200 })) });
+      await refuses(s, why, 1);
+      const said = s.lines.join("\n");
+      assert.match(said, /at a-guide: ffmpeg failed on this computer: .*\. The take is kept in \S+\.json, and its sound isn't checked yet\. Nothing was written/);
+      assert.match(said, /Takes bought and kept: 1\. The same command doesn't buy them again$/);
+      assert.deepEqual(onDisk(s), [keptName]);
+      assert.equal(readFileSync(join(s.work, "a-guide", keptName), "utf8"), keptForm(readAnswer(answer(TEXT, 0.05, mp3), TEXT)));
+      // Still broken: the take stays, and nobody is told to take it away.
+      s.lines.length = 0;
+      const free = { ...s, asked: [], opts: { ...s.opts, maxCharacters: 0, maxRequests: 0, key: () => assert.fail("no key is needed") } };
+      await refuses(free, why, 0);
+      assert.match(s.lines.join("\n"), /The take stays in \S+\.json: run the same command again, and it isn't bought again\. Nothing/);
+      assert.doesNotMatch(s.lines.join("\n"), /take it away/);
+      own.is('exec ffmpeg "$@"');
+      assert.deepEqual(await runVoice(free.opts), { code: 0, calls: 0, characters: 0 }, s.lines.join("\n"));
+      assert.equal(s.asked.length, 1);
+    }
+  });
+
+  it("keeps nothing it knows to be no good, also when ffmpeg fails, and looks at the sound of a kept take before it uses it", { skip }, async () => {
+    for (const [body, why] of [
+      [answer("Other words.", 0.05, mp3), /for other words/],
+      [answer(TEXT, 0.05, Buffer.concat([mp3, Buffer.from(KEY)])), /holds the key/],
+    ] as const) {
+      const own = ownFfmpeg();
+      const s = setup(undefined, { ffmpeg: own.path, reply: () => (own.gone(), new Response(body, { status: 200 })) });
+      await refuses(s, why, 1);
+      assert.match(s.lines.join("\n"), /Nothing of the answer is kept/);
+      assert.doesNotMatch(s.lines.join("\n"), /Takes bought and kept/);
+      assert.deepEqual(onDisk(s), []);
+    }
+    const own = ownFfmpeg();
+    const s = setup(undefined, { ffmpeg: own.path, reply: () => (own.gone(), new Response(answer(TEXT, 0.05, Buffer.from("no sound")), { status: 200 })) });
+    await refuses(s, /its sound isn't checked yet/, 1);
+    own.is('exec ffmpeg "$@"');
+    s.lines.length = s.asked.length = 0;
+    await refuses(s, /the sound can't be read \(ffmpeg exited \d+\)\. That is the take kept in \S+; take it away to buy another/, 0);
+  });
+
+  it("says so when a take that was paid for can't be kept", { skip }, async () => {
+    const good = (): Response => new Response(answer(TEXT, 0.05, mp3), { status: 200 });
+    const lost = setup(undefined, { reply: () => (rmSync(join(lost.work, "a-guide"), { recursive: true }), good()) });
+    await refuses(lost, /at a-guide: the take was paid for, and couldn't be written, so it is lost \(ENOENT/, 1);
+    assert.doesNotMatch(lost.lines.join("\n"), /Takes bought and kept/);
+    // Written, but its name is taken: it isn't lost.
+    const kept = (s: Setup): string => join(s.work, "a-guide", keptName);
+    const unnamed = setup(undefined, { reply: () => (mkdirSync(kept(unnamed)), good()) });
+    await refuses(unnamed, new RegExp(`the take was paid for, and couldn't be given its name\\. It is in \\S+\\.part: rename it to ${keptName}, or the next run buys it again`), 1);
+    rmSync(kept(unnamed), { recursive: true });
+    renameSync(`${kept(unnamed)}.part`, kept(unnamed));
+    assert.equal((await runVoice({ ...unnamed.opts, maxCharacters: 0 })).code, 0);
+  });
+
+  it("looks at the work folder again before each request, and at ffmpeg once", { skip }, async () => {
+    const own = ownFfmpeg();
+    const log = `${own.path}.log`;
+    own.is(`echo "$*" >> '${log}'; exec ffmpeg "$@"`);
+    const s = setup(["a-guide", "b-guide"], { ffmpeg: own.path });
+    // b's folder is gone when a is made.
+    s.opts.say = (l) => (s.lines.push(l), l.startsWith("SPOKEN a-guide") ? rmSync(join(s.work, "b-guide"), { recursive: true }) : undefined);
+    assert.equal((await runVoice(s.opts)).code, 0, s.lines.join("\n"));
+    assert.equal(s.asked.length, 2);
+    const calls = readFileSync(log, "utf8").trim().split("\n");
+    assert.equal(calls.filter((c) => c.includes("libx264")).length, 3, "one proof and two films");
+    assert.ok(!onDisk(s).some((f) => f.startsWith("proof")), "the proof leaves nothing");
+  });
+
   it("doesn't buy again when the take it kept isn't usable, and says where it is", { skip }, async () => {
     const s = setup();
     const kept = join(s.work, "a-guide", `take-${takeKey(TEXT)}.json`);
     mkdirSync(dirname(kept), { recursive: true });
+    writeFileSync(kept, answer(TEXT, 0.05, mp3));
+    await refuses(s, /the take is in the older form: \S+\/take-[0-9a-f]{16}\.json\. Convert it, as the README says\. Don't delete it, or it is bought again\. Nothing/, 0);
+    assert.equal(readFileSync(kept, "utf8"), answer(TEXT, 0.05, mp3));
+    assert.doesNotMatch(s.lines.join("\n"), /take it away/);
     for (const [form, why] of [
-      [answer(TEXT), /no letter times/],
+      ["{}", /no letter times/],
       [keptForm(readAnswer(answer(TEXT, 0.05, Buffer.from("no sound")), TEXT)), /the sound can't be read \(ffmpeg exited \d+\)/],
       [keptForm(readAnswer(answer(TEXT, 0.1, mp3), TEXT)), /the sound ends at 4\.\d\d s, and its last letter at 4\.50 s/],
     ] as const) {
@@ -501,10 +646,9 @@ describe("a run", () => {
     }
   });
 
-  it("writes nothing for the first video when the second one stops, a line doesn't fit, or ffmpeg stops", { skip }, async () => {
+  it("writes nothing for the first video when the second one stops, or a line doesn't fit", { skip }, async () => {
     await refuses(setup(["a-guide", "b-guide"], { reply: (n) => (n === 1 ? new Response(answer(TEXT, 0.05, mp3), { status: 200 }) : new Response("busy", { status: 429 })) }), /at b-guide: ElevenLabs answered 429\. Nothing of the answer/, 2);
     await refuses(setup(undefined, { reply: () => new Response(answer(TEXT, 0.6, Buffer.concat(Array<Buffer>(8).fill(mp3))), { status: 200 }) }), /line \d doesn't fit/, 1);
-    await refuses(setup(undefined, { ffmpeg: "/nowhere/ffmpeg" }), /ffmpeg .*ENOENT/, 1);
   });
 
   it("stops at a take whose sound ends before its last letter, and the old video stays", { skip }, async () => {

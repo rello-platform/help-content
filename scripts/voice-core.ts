@@ -18,11 +18,14 @@
  *
  * What ElevenLabs sends is read in memory, and never kept or shown as it came (R-197). From a whole and usable take this tool
  * writes a file of its own into the work folder, with the sound, the letters and their seconds, and uses it again.
+ *
+ * Before the first request it does once, on this computer, everything that comes after one. If this computer fails after a
+ * request all the same, the take is kept with its sound not yet checked, and the next run goes on with it (R-199).
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { parseDocument } from "yaml";
 import { readMp4, VIDEO_LIMITS } from "../src/build/video.js";
 import { withoutGitLocation } from "./git-env.mjs";
@@ -84,6 +87,7 @@ export interface Piece {
 
 /** A reason to stop that a person can act on. */
 export class VoiceStop extends Error {}
+const reason = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 /** Some files are new and some are old: these couldn't be put back, and `folder` holds their old ones. */
 export class HalfWritten extends Error {
   constructor(
@@ -200,20 +204,52 @@ export function readAnswer(json: string, text: string): Take {
 /** The file this tool keeps a take in. */
 export const keptForm = ({ mp3, letters }: Take): string => `${JSON.stringify({ sound: mp3.toString("base64"), ...letters })}\n`;
 
+/** The take is in the form of the service's answer, as this tool kept it at first. It was paid for, so nobody is told to delete it. */
+class OlderForm extends Error {}
+
 /** Reads such a file. */
 export function readKept(json: string, text: string): Take {
   const v = partsOf(json);
+  if (v.alignment !== undefined) throw new OlderForm("the take is in the older form");
   return takeOf(v.sound, v.characters, v.starts, v.ends, text);
 }
 
 const RATE = 16_000;
-/** The take as samples, without the low hum under a voice, which would hide a pause. */
-function samplesOf(mp3: Buffer, ffmpeg: string): Int16Array {
-  const r = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-af", "highpass=f=300:p=2,highpass=f=300:p=2", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { input: mp3, maxBuffer: 256 * 1024 * 1024, timeout: 120_000 });
-  // ffmpeg closes its input when it can't use the sound (EPIPE). What it says about the sound isn't passed on.
-  if (r.error && r.status === null) return stop(`ffmpeg ${r.error.message}`);
-  if (r.status !== 0) return stop(`the sound can't be read (ffmpeg exited ${r.status})`);
-  return new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length & ~1)));
+/** The ffmpeg of this computer. */
+interface Machine {
+  ffmpeg: string;
+  soundMs: number;
+}
+
+/**
+ * Two seconds of a hum, as an MP3 like the ones that are asked for (44.1 kHz, 128 kbit/s, mono): 77 frames, each a header, a side
+ * info that says "64 low tones of size 1", and zeros, which are those tones.
+ */
+const HUM = Buffer.concat(Array<Buffer>(77).fill(Buffer.concat([Buffer.from("fffb90c000000200017c0000000840002f80000001", "hex"), Buffer.alloc(396)])));
+
+/** Runs ffmpeg on a sound. `ours` says what failed when it wasn't the sound: ffmpeg didn't start, was stopped, or ran out of time. */
+function decode(mp3: Buffer, { ffmpeg, soundMs }: Machine): { status: number | null; pcm: Buffer; ours: string | null } {
+  const r = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-af", "highpass=f=300:p=2,highpass=f=300:p=2", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { input: mp3, maxBuffer: 256 * 1024 * 1024, timeout: soundMs });
+  // EPIPE: ffmpeg closed its input, as it does when it can't use the sound. 255: ffmpeg's own way to end when it is told to stop.
+  const failed = r.error && (r.error as NodeJS.ErrnoException).code !== "EPIPE" ? r.error.message : null;
+  const ours = failed ?? (r.status === null ? `it was stopped by ${r.signal}` : r.status === 255 ? "it was told to stop" : null);
+  return { status: r.status, pcm: r.stdout, ours };
+}
+
+/**
+ * The take as samples, without the low hum under a voice, which would hide a pause. A VoiceStop means that the sound is no good:
+ * ffmpeg read it and refused it, and still reads a good one. Any other error is this computer's. What ffmpeg says about the
+ * sound isn't passed on.
+ */
+function samplesOf(mp3: Buffer, machine: Machine): Int16Array {
+  const r = decode(mp3, machine);
+  if (r.ours !== null) throw new Error(`ffmpeg failed on this computer: ${r.ours}`);
+  if (r.status !== 0) {
+    const good = decode(HUM, machine);
+    if (good.status !== 0) throw new Error(`ffmpeg failed on this computer: it reads no sound at all (${good.ours ?? `exited ${good.status}`})`);
+    return stop(`the sound can't be read (ffmpeg exited ${r.status})`);
+  }
+  return new Int16Array(r.pcm.buffer.slice(r.pcm.byteOffset, r.pcm.byteOffset + (r.pcm.length & ~1)));
 }
 
 /** Stops when the take, decoded, ends before its last letter does: the end of the last line would be missing. */
@@ -340,6 +376,8 @@ export interface VoiceOptions {
   timeoutMs?: number;
   film?: (root: string, blob: string) => Uint8Array | null;
   ffmpeg?: string;
+  /** How long ffmpeg may take to read a sound. */
+  soundMs?: number;
   /** Moves a finished file to its place. */
   move?: (from: string, to: string) => void;
   say?: (line: string) => void;
@@ -381,6 +419,78 @@ function shortCode(body: string, key: string): string {
   }
 }
 
+/** Makes the finished film, and reads it back. */
+function encode(ffmpeg: string, files: { mp3: string; film: string; mp4: string }, laid: ReturnType<typeof layLines>): Uint8Array {
+  const ff = spawnSync(
+    ffmpeg,
+    ["-hide_banner", "-loglevel", "error", "-y", "-i", files.mp3, "-i", files.film, "-filter_complex", filterFor(laid), "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", ...X264_ARGS, "-ac", "1", "-c:a", "aac", "-b:a", "96k", files.mp4],
+    { encoding: "utf8", timeout: 600_000 },
+  );
+  if (ff.error || ff.status !== 0) stop(`ffmpeg ${ff.error ? ff.error.message : `exited ${ff.status}: ${(ff.stderr ?? "").trim().split("\n").pop() ?? ""}`}`);
+  const bytes = new Uint8Array(readFileSync(files.mp4));
+  const read = readMp4(bytes);
+  if (!read.ok) return stop(`the finished video ${read.reason}`);
+  if (Math.abs(read.value.durationSeconds - laid.seconds) > 1) stop(`the finished video runs ${read.value.durationSeconds} s, not ${laid.seconds.toFixed(1)} s`);
+  if (bytes.length > VIDEO_LIMITS.mp4) stop(`the finished video is ${bytes.length} bytes; at most ${VIDEO_LIMITS.mp4}`);
+  return bytes;
+}
+
+/** More than a take of the longest script needs. */
+const ROOM = 8 * 1024 * 1024;
+/** What a stop before a request says: what this computer can't do, and why. */
+function can(what: string, f: () => void): void {
+  try {
+    f();
+  } catch (err) {
+    stop(`this computer can't ${what}: ${reason(err)}. No request was sent for this video`);
+  }
+}
+
+/** Writes, moves and deletes a file as big as a take in this folder. */
+export const proveFolder = (dir: string): void =>
+  can(`write, move and delete a file in ${dir}`, () => {
+    mkdirSync(dir, { recursive: true });
+    const [one, two] = [join(dir, "proof.part"), join(dir, "proof")];
+    try {
+      writeFileSync(one, Buffer.alloc(ROOM));
+      renameSync(one, two);
+      rmSync(two); // Fails when it isn't there, so the move is proved too.
+    } finally {
+      rmSync(one, { force: true });
+    }
+  });
+
+/** Reads a sound and makes a second of finished film with it, by the same code as the real ones. */
+function proveFfmpeg(machine: Machine, dir: string, film: Uint8Array): void {
+  can("read an MP3", () => {
+    if (samplesOf(HUM, machine).length < RATE) stop("two seconds of sound came out too short");
+  });
+  can("make a film (H.264 and AAC)", () => {
+    const files = { mp3: join(dir, "proof.mp3"), film: join(dir, "proof-film.mp4"), mp4: join(dir, "proof.mp4") };
+    try {
+      writeFileSync(files.mp3, HUM);
+      writeFileSync(files.film, film);
+      const half = { runs: 0.5, speed: 1 };
+      encode(machine.ffmpeg, files, { opening: { filmTo: 0, runs: 0 }, pieces: [{ cutFrom: 0, cutTo: 0.5, filmFrom: 0, filmTo: 0.5, startsAt: 0, ...half }, { cutFrom: 0.5, cutTo: 1, filmFrom: 0.5, filmTo: 1, startsAt: 0.5, ...half }], seconds: 1 });
+    } finally {
+      for (const f of Object.values(files)) rmSync(f, { force: true });
+    }
+  });
+}
+
+/** Keeps a take that was paid for. If that can't be done after all, the reason says where it is, or that it is lost. */
+function keep(kept: string, form: string): void {
+  const part = `${kept}.part`;
+  let whole = false;
+  try {
+    writeFileSync(part, form);
+    whole = true;
+    renameSync(part, kept);
+  } catch (err) {
+    stop(`the take was paid for, and ${whole ? `couldn't be given its name. It is in ${part}: rename it to ${basename(kept)}, or the next run buys it again` : "couldn't be written, so it is lost"} (${reason(err)})`);
+  }
+}
+
 /** A second look at what is about to be kept: whether the file, or the sound in it, holds the key in one or two bytes a letter. */
 function holdsKey(form: string, mp3: Buffer, key: string): boolean {
   return form.includes(key) || mp3.includes(key) || mp3.includes(Buffer.from(key, "utf16le").subarray(0, -1));
@@ -407,7 +517,6 @@ export function replaceFiles(root: string, files: readonly { path: string; bytes
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, bytes);
   };
-  const reason = (err: unknown): string => (err instanceof Error ? err.message : String(err));
   const holds = (path: string): Buffer | null => (existsSync(path) ? readFileSync(path) : null);
   const touched: { path: string; was: Buffer | null }[] = [];
   let stays = false;
@@ -466,6 +575,7 @@ export interface VoiceResult {
 export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
   const say = o.say ?? ((l: string) => console.log(l));
   const spent = { calls: 0, characters: 0 };
+  let saved = 0;
   const maxRequests = o.maxRequests ?? MAX_REQUESTS;
   let at = "";
   try {
@@ -501,60 +611,69 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
     if (toBuy.length > maxRequests) stop(`${toBuy.length} requests are more than --max-requests ${maxRequests}`);
     let key: string | null = null;
     const theKey = (): string => (key ??= o.key()) || stop("no key: ELEVENLABS_API_KEY is not set, in this program's environment or in the file --env-file names");
+    const machine: Machine = { ffmpeg: o.ffmpeg ?? "ffmpeg", soundMs: o.soundMs ?? 120_000 };
+    let proved = false;
+    // The folder every time: it can be gone by now. ffmpeg once: a take outlives an ffmpeg that fails later.
+    const prove = (j: (typeof jobs)[number]): void => {
+      proveFolder(j.dir);
+      if (!proved) proveFfmpeg(machine, j.dir, j.film);
+      proved = true;
+    };
     if (toBuy.length > 0) theKey();
+    toBuy.forEach((j) => {
+      at = j.slug;
+      prove(j);
+    });
 
     const done: { path: string; bytes: string | Uint8Array }[] = [];
     for (const j of jobs) {
       at = j.slug;
-      mkdirSync(j.dir, { recursive: true });
-      const ffmpeg = o.ffmpeg ?? "ffmpeg";
       if (!existsSync(j.kept)) {
         // Again, for what is sent and not for what was planned: a kept answer can be gone by now.
         const all = spent.characters + j.text.length;
         if (spent.calls + 1 > maxRequests) stop(`one more request is more than --max-requests ${maxRequests}`);
         if (all > o.maxCharacters) stop(`${all} letters are more than --max-characters ${o.maxCharacters}`);
         const own = theKey();
+        prove(j);
         spent.calls += 1;
         spent.characters = all;
+        let form: string;
+        let unchecked: string | null = null;
         try {
           const got = readAnswer(await ask(o, own, j.text), j.text);
-          reachesTheEnd(samplesOf(got.mp3, ffmpeg), got.letters);
-          const form = keptForm(got);
+          form = keptForm(got);
           if (holdsKey(form, got.mp3, own)) stop("ElevenLabs' answer holds the key");
-          writeFileSync(`${j.kept}.part`, form);
+          try {
+            reachesTheEnd(samplesOf(got.mp3, machine), got.letters);
+          } catch (err) {
+            // Only a sound that was read and is no good loses the take. Whatever else went wrong went wrong here.
+            if (err instanceof VoiceStop) throw err;
+            unchecked = reason(err);
+          }
         } catch (err) {
-          if (err instanceof VoiceStop) err.message += ". Nothing of the answer is kept";
-          throw err;
+          return stop(`${err instanceof VoiceStop ? err.message : "the answer can't be read"}. Nothing of the answer is kept`);
         }
-        renameSync(`${j.kept}.part`, j.kept);
+        keep(j.kept, form);
+        saved += 1;
+        if (unchecked !== null) stop(`${unchecked}. The take is kept in ${j.kept}, and its sound isn't checked yet`);
       }
       const [mp3, film, mp4] = ["take.mp3", "film.mp4", "voiced.mp4"].map((f) => join(j.dir, f)) as [string, string, string];
       let take: Take;
       let samples: Int16Array;
       try {
         take = readKept(readFileSync(j.kept, "utf8"), j.text);
-        samples = samplesOf(take.mp3, ffmpeg);
+        samples = samplesOf(take.mp3, machine);
         reachesTheEnd(samples, take.letters);
       } catch (err) {
-        if (err instanceof VoiceStop) err.message += `. That is the take kept in ${j.kept}; take it away to buy another`;
-        throw err;
+        if (err instanceof OlderForm) return stop(`${err.message}: ${j.kept}. Convert it, as the README says. Don't delete it, or it is bought again`);
+        return stop(`${reason(err)}. ${err instanceof VoiceStop ? `That is the take kept in ${j.kept}; take it away to buy another` : `The take stays in ${j.kept}: run the same command again, and it isn't bought again`}`);
       }
       writeFileSync(mp3, take.mp3);
       writeFileSync(film, j.film);
       const laid = layLines(j.script, take.letters, (cut) => inThePause(samples, cut));
       const captions = captionsOf(j.script, laid.pieces);
       const article = withSeconds(j.article, chapterSeconds(j.script, laid.pieces));
-      const ff = spawnSync(
-        ffmpeg,
-        ["-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-i", film, "-filter_complex", filterFor(laid), "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", ...X264_ARGS, "-ac", "1", "-c:a", "aac", "-b:a", "96k", mp4],
-        { encoding: "utf8", timeout: 600_000 },
-      );
-      if (ff.error || ff.status !== 0) stop(`ffmpeg ${ff.error ? ff.error.message : `exited ${ff.status}: ${(ff.stderr ?? "").trim().split("\n").pop() ?? ""}`}`);
-      const bytes = new Uint8Array(readFileSync(mp4));
-      const read = readMp4(bytes);
-      if (!read.ok) return stop(`the finished video ${read.reason}`);
-      if (Math.abs(read.value.durationSeconds - laid.seconds) > 1) stop(`the finished video runs ${read.value.durationSeconds} s, not ${laid.seconds.toFixed(1)} s`);
-      if (bytes.length > VIDEO_LIMITS.mp4) stop(`the finished video is ${bytes.length} bytes; at most ${VIDEO_LIMITS.mp4}`);
+      const bytes = encode(machine.ffmpeg, { mp3, film, mp4 }, laid);
       const out = join(o.root, "videos", o.app, j.slug);
       done.push({ path: `${out}.mp4`, bytes }, { path: `${out}.vtt`, bytes: captions }, { path: j.files.article, bytes: article });
       const speeds = laid.pieces.map((p) => p.speed);
@@ -567,7 +686,7 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
   } catch (err) {
     const why = err instanceof VoiceStop ? err.message : `something broke: ${err instanceof Error ? err.message : String(err)}`;
     const files = err instanceof HalfWritten ? `Not put back: ${err.notBack.join(", ")}. The old files are in ${err.folder}` : "Nothing was written in the repository";
-    say(`VOICE STOPPED${at === "" ? "" : ` at ${at}`}: ${why}. ${files}. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
+    say(`VOICE STOPPED${at === "" ? "" : ` at ${at}`}: ${why}. ${files}. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters${saved > 0 ? `. Takes bought and kept: ${saved}. The same command doesn't buy them again` : ""}`);
     return { code: 1, ...spent };
   }
 }

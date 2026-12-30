@@ -33,7 +33,7 @@ lines:
   - at: 60.9
     say: "For each fee, choose a flat amount, or a percent of the loan."
   - at: 65.74
-    say: "Do you only charge a fee on some files? Check Charged on some files only."
+    say: "Do you only charge a fee on some files? Check the box for Charged on some files only."
   - at: 72.39
     say: "Borrowers see that fee in a list of its own, called Only if they apply to your loan."
   - at: 79.04

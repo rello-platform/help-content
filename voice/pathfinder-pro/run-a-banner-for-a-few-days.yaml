@@ -47,4 +47,4 @@ lines:
   - at: 112.63
     say: "A blank end date keeps it on."
   - at: 116.48
-    say: "To show it every day with no dates, check Always on."
+    say: "To show it every day with no dates, check the box for Always on."

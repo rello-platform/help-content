@@ -241,7 +241,7 @@ lines:
   clone with the whole history. For a new film: record it, commit it, put `git rev-parse HEAD:videos/<app>/<slug>.mp4` in `film`,
   then add the voice. Never voice a voiced video.
 - **The caption is the line, word for word.** Write the app's own names as the app does; an `&` in one is read "and". Don't write
-  an abbreviation that would be spelled out letter by letter (a test looks at Rallyroo's scripts).
+  an abbreviation that would be spelled out letter by letter (a test looks at every script).
 - One request buys the whole script in one take. The film runs up to twice as fast between two lines, and down to half its speed
   where a line is longer than its moment.
 - **It costs money.** `ELEVENLABS_API_KEY` is read from the environment or from `--env-file`; it is never an argument and never

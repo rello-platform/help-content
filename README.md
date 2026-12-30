@@ -258,6 +258,9 @@ lines:
   with the settings of the finished film, and write, move and delete a file in the work folder. If ffmpeg fails after a request all
   the same (gone, stopped, out of time), the take is kept, its sound not yet checked: run the same command again. If the take
   can't be written, the last line says that it was paid for and is lost.
+- In a video's work folder the tool's own names are `take-….json`, `take-….json.part`, `take.mp3`, `film.mp4` and `voiced.mp4`. Keep
+  nothing of your own under these names. It proves what it can do in a new folder, `proof-` and six letters, and deletes that folder.
+  Any other file there is left alone.
 - Finished files are laid ready in a folder of the run's own, `.voice-files-…` in the repository's root, with a copy of the old ones,
   and then moved. When one can't be moved, the old ones are put back. If that fails too, the last line names the files and the folder
   with the old ones, and no other run starts until that folder is gone.

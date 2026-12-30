@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -513,15 +513,12 @@ describe("a run", () => {
       await refuses(s, /can't write, move and delete a file in \S+a-guide: EACCES/, 0);
       chmodSync(join(s.work, "a-guide"), 0o755);
     }
-    // It can write there, but not move.
-    const stuck = setup();
-    mkdirSync(join(stuck.work, "a-guide", "proof", "full"), { recursive: true });
-    await refuses(stuck, /can't write, move and delete a file in \S+a-guide/, 0);
-    assert.deepEqual(readdirSync(join(stuck.work, "a-guide")), ["proof"], "what it wrote is gone again");
-    // Each folder counts, before the first video is bought.
-    const two = setup(["a-guide", "b-guide"]);
-    mkdirSync(join(two.work, "b-guide", "proof", "full"), { recursive: true });
-    await refuses(two, /at b-guide: this computer can't write/, 0);
+    // Each folder counts, before ffmpeg is asked anything and before the first video is bought. b's leads to a place that isn't there.
+    const two = setup(["a-guide", "b-guide"], { ffmpeg: "/nowhere/ffmpeg" });
+    mkdirSync(two.work, { recursive: true });
+    symlinkSync(join(two.work, "gone", "far"), join(two.work, "b-guide"));
+    await refuses(two, /at b-guide: this computer can't write, move and delete a file in \S+b-guide/, 0);
+    assert.deepEqual(readdirSync(join(two.work, "a-guide")), [], "what it wrote is gone again");
   });
 
   it("wants room for a whole take in the work folder, not for a small file", () => {
@@ -531,6 +528,46 @@ describe("a run", () => {
     assert.match(run("ulimit -f 2048;"), /can't write, move and delete a file in \S+narrow: EFBIG/);
     assert.equal(run(""), "");
     assert.deepEqual(readdirSync(join(dir, "narrow")), []);
+  });
+
+  /** Somebody's own files in the work folder, some with names a proof might like. The function says whether they are as they were. */
+  function saved(s: Setup): (alsoThere?: string[]) => void {
+    const names = ["proof.part", "proof", "proof.mp3", "proof-film.mp4", "proof.mp4", "other.txt"];
+    const folder = join(s.work, "a-guide");
+    mkdirSync(folder, { recursive: true });
+    for (const n of names) writeFileSync(join(folder, n), `my own ${n}`);
+    return (alsoThere = []) => {
+      for (const n of names) assert.equal(readFileSync(join(folder, n), "utf8"), `my own ${n}`);
+      assert.deepEqual(readdirSync(folder).sort(), [...names, ...alsoThere].sort());
+    };
+  }
+
+  it("leaves somebody's own files in the work folder alone when ffmpeg isn't there", async () => {
+    const s = setup(undefined, { ffmpeg: "/nowhere/ffmpeg" });
+    const asTheyWere = saved(s);
+    await refuses(s, /can't read an MP3/, 0);
+    asTheyWere();
+  });
+
+  it("leaves them alone when the proof succeeds and when it fails, and writes only the names the README lists", { skip }, async () => {
+    const good = setup();
+    const afterGood = saved(good);
+    assert.equal((await runVoice(good.opts)).code, 0, good.lines.join("\n"));
+    afterGood([keptName, "take.mp3", "film.mp4", "voiced.mp4"]);
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+    for (const n of ["take-….json", "take-….json.part", "take.mp3", "film.mp4", "voiced.mp4"]) assert.ok(readme.includes(`\`${n}\``), n);
+
+    const refused = setup(undefined, { reply: () => new Response("{}", { status: 429 }) });
+    const afterRefused = saved(refused);
+    await refuses(refused, /answered 429/, 1);
+    afterRefused();
+
+    const own = ownFfmpeg();
+    own.is('case "$*" in *libx264*) for out; do :; done; echo half > "$out"; exit 8;; esac; exec ffmpeg "$@"');
+    const failed = setup(undefined, { ffmpeg: own.path });
+    const afterFailed = saved(failed);
+    await refuses(failed, /can't make a film/, 0);
+    afterFailed();
   });
 
   it("sends no request with an ffmpeg that can't do all of it", { skip }, async () => {
@@ -622,7 +659,7 @@ describe("a run", () => {
     assert.equal(s.asked.length, 2);
     const calls = readFileSync(log, "utf8").trim().split("\n");
     assert.equal(calls.filter((c) => c.includes("libx264")).length, 3, "one proof and two films");
-    assert.ok(!onDisk(s).some((f) => f.startsWith("proof")), "the proof leaves nothing");
+    assert.deepEqual(readdirSync(join(s.work, "b-guide")).sort(), [keptName, "film.mp4", "take.mp3", "voiced.mp4"].sort(), "the proof leaves nothing");
   });
 
   it("doesn't buy again when the take it kept isn't usable, and says where it is", { skip }, async () => {

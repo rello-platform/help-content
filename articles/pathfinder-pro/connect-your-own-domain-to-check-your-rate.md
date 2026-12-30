@@ -29,16 +29,16 @@ video:
       startSeconds: 0
     - id: go-to-go-live
       title: "Go to Go Live"
-      startSeconds: 20
+      startSeconds: 11
     - id: add-your-domain
       title: "Add your domain"
-      startSeconds: 34
+      startSeconds: 19
     - id: add-the-cname-record
       title: "Add the CNAME record"
-      startSeconds: 51
+      startSeconds: 29
     - id: wait-for-live
       title: "Wait for Live"
-      startSeconds: 73
+      startSeconds: 43
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - add-another-check-your-rate-page

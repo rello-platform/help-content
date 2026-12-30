@@ -25,8 +25,8 @@ video:
   poster: choose-locked-or-unlocked-lenders-for-your-team.webp
   chapters:
     - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
-    - { id: find-the-team-card, title: "Find the team card", startSeconds: 13 }
-    - { id: pick-locked-or-unlocked, title: "Pick Locked or Unlocked", startSeconds: 23 }
+    - { id: find-the-team-card, title: "Find the team card", startSeconds: 9 }
+    - { id: pick-locked-or-unlocked, title: "Pick Locked or Unlocked", startSeconds: 14 }
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - get-started-with-check-your-rate-team

@@ -35,22 +35,22 @@ video:
       startSeconds: 0
     - id: open-the-request-form
       title: "Open the request form"
-      startSeconds: 15
+      startSeconds: 9
     - id: name-the-lender
       title: "Name the lender"
-      startSeconds: 30
+      startSeconds: 17
     - id: say-where-its-rate-sheets-come-from
       title: "Say where its rate sheets come from"
-      startSeconds: 42
+      startSeconds: 23
     - id: add-a-sample-sheet-if-you-have-one
       title: "Add a sample sheet if you have one"
-      startSeconds: 61
+      startSeconds: 33
     - id: send-it
       title: "Send it"
-      startSeconds: 83
+      startSeconds: 47
     - id: check-on-it
       title: "Check on it"
-      startSeconds: 98
+      startSeconds: 55
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

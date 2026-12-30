@@ -34,13 +34,13 @@ video:
       startSeconds: 0
     - id: open-your-billing-page
       title: "Open your billing page"
-      startSeconds: 18
+      startSeconds: 9
     - id: make-your-change
       title: "Make your change"
-      startSeconds: 28
+      startSeconds: 14
     - id: come-back
       title: "Come back"
-      startSeconds: 49
+      startSeconds: 30
 related:
   - change-your-plan
   - download-your-data

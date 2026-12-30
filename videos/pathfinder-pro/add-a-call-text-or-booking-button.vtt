@@ -1,81 +1,77 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.340
-1. Open your signature
+00:00:00.650 --> 00:00:02.554
+Let's add a button to your signature.
 
 2
-00:00:04.340 --> 00:00:11.630
-Choose Email Signature from the menu under your name.
+00:00:02.554 --> 00:00:06.199
+Click your name at the top right, and choose Email Signature.
 
 3
-00:00:11.630 --> 00:00:19.000
-Click Edit on the signature you want to change.
+00:00:06.199 --> 00:00:10.534
+Then click Edit on the one you want to change.
 
 4
-00:00:20.300 --> 00:00:23.340
-2. Go to Buttons
+00:00:10.534 --> 00:00:14.194
+Go to the Buttons step.
 
 5
-00:00:23.340 --> 00:00:27.620
-Click Buttons.
+00:00:14.194 --> 00:00:17.752
+There's room for two, Button 1 and Button 2.
 
 6
-00:00:27.620 --> 00:00:33.000
-You can set up Button 1 and Button 2.
+00:00:17.752 --> 00:00:19.909
+First, pick the words for your button.
 
 7
-00:00:34.300 --> 00:00:37.490
-3. Type the button words
+00:00:19.909 --> 00:00:25.166
+Under Button wording, type something like Call me, Text me, or Book a call.
 
 8
-00:00:37.490 --> 00:00:46.990
-In Button wording, type what the button says, such as Call me, Text me or Book a call.
+00:00:25.166 --> 00:00:28.586
+Keep it short. You have 24 characters.
 
 9
-00:00:46.990 --> 00:00:51.000
-You have 24 characters.
+00:00:28.586 --> 00:00:30.655
+Next comes the link.
 
 10
-00:00:52.300 --> 00:00:55.340
-4. Type the link
+00:00:30.655 --> 00:00:35.570
+Want it to call you? Follow the call example under the box, with your own number.
 
 11
-00:00:55.340 --> 00:01:05.170
-In Link, type where the button goes: To call you: tel: and your number, like tel:801-555-1234.
+00:00:35.570 --> 00:00:38.927
+There's an example for texts, too, right next to it.
 
 12
-00:01:05.170 --> 00:01:09.840
-To text you: sms: and your number, like sms:801-555-1234.
+00:00:38.927 --> 00:00:42.451
+For a booking button, paste your booking page's web address.
 
 13
-00:01:09.840 --> 00:01:14.510
-To book a time: your booking page's web address.
+00:00:42.451 --> 00:00:46.022
+You can skip the very beginning of the address. We add that for you.
 
 14
-00:01:14.510 --> 00:01:19.000
-https:// is added for you.
+00:00:46.022 --> 00:00:48.157
+Now check the line under your button.
 
 15
-00:01:20.300 --> 00:01:23.820
-5. Check the line under it
+00:00:48.157 --> 00:00:51.962
+You want it to say, This button shows in your signature.
 
 16
-00:01:23.820 --> 00:01:29.000
-Look for This button shows in your signature.
-
-17
-00:01:29.000 --> 00:01:37.000
+00:00:51.962 --> 00:00:56.612
 If it says the button will not show, fill in both the words and the link.
 
+17
+00:00:56.612 --> 00:00:58.442
+One last thing.
+
 18
-00:01:38.300 --> 00:01:41.150
-6. Copy your signature again
+00:00:58.442 --> 00:01:01.262
+Did you already add this signature to your mail app?
 
 19
-00:01:41.150 --> 00:01:45.330
-Already added this signature to your mail app?
-
-20
-00:01:45.330 --> 00:01:57.000
-Click Add to Email, then Copy again, and paste it into your mail app again.
+00:01:01.262 --> 00:01:07.221
+Then click Add to Email, click Copy again, and paste it into your mail app again.

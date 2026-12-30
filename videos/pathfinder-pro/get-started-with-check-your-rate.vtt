@@ -1,197 +1,201 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.340
-1. Open Get started
+00:00:00.650 --> 00:00:02.816
+Welcome! Let's get you set up.
 
 2
-00:00:04.340 --> 00:00:09.220
-Click your name in the top right corner.
+00:00:02.816 --> 00:00:05.256
+Click your name at the top right.
 
 3
-00:00:09.220 --> 00:00:13.440
+00:00:05.256 --> 00:00:07.688
 In the menu, choose Get Started.
 
 4
-00:00:13.440 --> 00:00:17.950
-The card Get set up lists your nine steps.
+00:00:07.688 --> 00:00:11.203
+The card called Get set up lists your nine steps.
 
 5
-00:00:17.950 --> 00:00:24.920
-If the page says your steps are in the guide, click Show the list here to see the card.
+00:00:11.203 --> 00:00:15.436
+If the page says your steps are in the guide, click Show the list here.
 
 6
-00:00:24.920 --> 00:00:28.590
+00:00:15.436 --> 00:00:18.220
 Click a step's name to go to that spot.
 
 7
-00:00:28.590 --> 00:00:36.000
-On Full PathfinderPro, choose Setup guide from that menu instead, which has its own list of steps.
+00:00:18.220 --> 00:00:23.765
+On Full PathfinderPro, choose Setup guide instead. It has its own list of steps.
 
 8
-00:00:37.300 --> 00:00:41.150
-2. Add your licensing info and logo
+00:00:23.765 --> 00:00:26.654
+First up, your licensing and your logo.
 
 9
-00:00:41.150 --> 00:00:45.700
+00:00:26.654 --> 00:00:29.601
 Open Add your Licensing Info and Logo.
 
 10
-00:00:45.700 --> 00:00:50.210
-Type your personal NMLS number.
+00:00:29.601 --> 00:00:32.403
+Type your own license number in the first box.
 
 11
-00:00:50.210 --> 00:00:57.610
-If you own the account, add your company NMLS number and your logo too.
+00:00:32.403 --> 00:00:36.439
+If you own the account, add your company's number and your logo, too.
 
 12
-00:00:57.610 --> 00:01:04.860
+00:00:36.439 --> 00:00:40.064
 If you don't, ask the owner to add or correct them.
 
 13
-00:01:04.860 --> 00:01:07.760
+00:00:40.064 --> 00:00:41.677
 Then save.
 
 14
-00:01:07.760 --> 00:01:13.000
-Your page needs your personal NMLS to go live.
+00:00:41.677 --> 00:00:44.947
+Your page can't go live without your own number.
 
 15
-00:01:14.300 --> 00:01:17.490
-3. Set your sample borrower
+00:00:44.947 --> 00:00:47.191
+Next, your sample borrower.
 
 16
-00:01:17.490 --> 00:01:22.880
+00:00:47.191 --> 00:00:50.546
 Open Help clients see your best rates.
 
 17
-00:01:22.880 --> 00:01:32.650
-On My Rates, fill in Loan amount, Down payment (%) and Credit score.
+00:00:50.546 --> 00:00:55.431
+On My Rates, fill in the Loan amount, the Down payment, and the Credit score.
 
 18
-00:01:32.650 --> 00:01:35.550
+00:00:55.431 --> 00:00:57.468
 Then click Save borrower.
 
 19
-00:01:35.550 --> 00:01:40.000
-See Set the sample borrower behind your rates.
+00:00:57.468 --> 00:01:01.584
+For more, see Set the sample borrower behind your rates.
 
 20
-00:01:41.300 --> 00:01:45.810
-4. Set a borrower for each kind of loan
+00:01:01.584 --> 00:01:04.358
+Now, set a borrower for each kind of loan.
 
 21
-00:01:45.810 --> 00:01:50.030
+00:01:04.358 --> 00:01:06.910
 Open Set assumptions for any rate.
 
 22
-00:01:50.030 --> 00:01:57.180
-If it says No lenders are on yet, do the next two steps first, then come back.
+00:01:06.910 --> 00:01:12.086
+If it says No lenders are on yet, do the next two steps first, and then come back.
 
 23
-00:01:57.180 --> 00:02:11.910
-Under Custom Assumptions, open a loan type, fill in its boxes and click Save.
+00:01:12.086 --> 00:01:19.451
+Under Custom Assumptions, open a loan type, fill in its boxes, and click Save.
 
 24
-00:02:11.910 --> 00:02:20.210
-Or click Set Default, then Match all to Default.
+00:01:19.451 --> 00:01:23.601
+Or click Set Default, and then Match all to Default.
 
 25
-00:02:20.210 --> 00:02:23.590
-Read the warning, then click Proceed.
+00:01:23.601 --> 00:01:26.171
+Read the warning, and then click Proceed.
 
 26
-00:02:23.590 --> 00:02:29.900
-Your sample borrower is copied to every loan type it fits, over any values you saved there.
+00:01:26.171 --> 00:01:32.007
+That copies your sample borrower to every loan type it fits, over any values you saved there.
 
 27
-00:02:29.900 --> 00:02:37.000
-A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
+00:01:32.007 --> 00:01:38.032
+If it doesn't fit one, like jumbo, that loan type needs its own borrower before this step checks off.
 
 28
-00:02:38.300 --> 00:02:42.330
-5. Turn on your lenders
+00:01:38.032 --> 00:01:40.429
+Next, turn on your lenders.
 
 29
-00:02:42.330 --> 00:02:48.020
-Under Add a lender, find a lender you work with and click Add.
+00:01:40.429 --> 00:01:44.530
+Under Add a lender, find a lender you work with, and click Add.
 
 30
-00:02:48.020 --> 00:02:52.000
+00:01:44.530 --> 00:01:47.170
 Do this for each of your lenders.
 
 31
-00:02:53.300 --> 00:02:57.330
-6. Set how you're paid
+00:01:47.170 --> 00:01:49.623
+Now, set how you're paid.
 
 32
-00:02:57.330 --> 00:03:02.500
+00:01:49.623 --> 00:01:53.598
 Under Your lenders, each new lender's pay form is already open.
 
 33
-00:03:02.500 --> 00:03:11.290
-Choose Lender-paid (LPC) or Borrower-paid (BPC), type your amount, and click Save and turn on.
+00:01:53.598 --> 00:01:58.872
+Choose Lender-paid or Borrower-paid, type your amount, and click Save and turn on.
 
 34
-00:03:11.290 --> 00:03:16.000
-See Turn on your lenders and set how you're paid.
+00:01:58.872 --> 00:02:02.727
+There's a guide called Turn on your lenders and set how you're paid.
 
 35
-00:03:17.300 --> 00:03:20.490
-7. Confirm your licensed states
+00:02:02.727 --> 00:02:05.337
+Next, your licensed states.
 
 36
-00:03:20.490 --> 00:03:24.380
+00:02:05.337 --> 00:02:08.398
 Open Confirm your licensed states.
 
 37
-00:03:24.380 --> 00:03:33.280
-Type your Individual NMLS ID and check the box for each state under Licensed states.
+00:02:08.398 --> 00:02:13.170
+Type your own license number in the first box, and check the box for each of your states.
 
 38
-00:03:33.280 --> 00:03:37.000
-Click Save your licensing.
+00:02:13.170 --> 00:02:15.680
+Then click Save your licensing.
 
 39
-00:03:38.300 --> 00:03:42.810
-8. Set up your page and turn it on
+00:02:15.680 --> 00:02:18.885
+Now set up your page, and turn it on.
 
 40
-00:03:42.810 --> 00:03:48.600
+00:02:18.885 --> 00:02:21.780
 Open Check Your Rate from the menu.
 
 41
-00:03:48.600 --> 00:03:55.530
-If you see your list of pages, click Edit on your main page.
+00:02:21.780 --> 00:02:25.570
+If you see a list of pages, click Edit on your main page.
 
 42
-00:03:55.530 --> 00:04:04.090
-Work through Titles &amp; Paragraph, Style, Loans and Go Live.
+00:02:25.570 --> 00:02:30.286
+Work through Titles &amp; Paragraph, Style, Loans, and Go Live.
 
 43
-00:04:04.090 --> 00:04:09.510
+00:02:30.286 --> 00:02:32.996
 Then switch Page on.
 
 44
-00:04:09.510 --> 00:04:15.000
-See Put your Check Your Rate page live and share it.
+00:02:32.996 --> 00:02:37.032
+For more, see Put your Check Your Rate page live and share it.
 
 45
-00:04:16.300 --> 00:04:19.820
-9. Send yourself a test quote
+00:02:37.032 --> 00:02:39.646
+Last, send yourself a test quote.
 
 46
-00:04:19.820 --> 00:04:25.980
-Open your page and price a loan the way a borrower would.
+00:02:39.646 --> 00:02:42.967
+Open your page, and price a loan the way a borrower would.
 
 47
-00:04:25.980 --> 00:04:29.020
+00:02:42.967 --> 00:02:44.834
 Ask for the details.
 
 48
-00:04:29.020 --> 00:04:40.010
-Then open Pipeline (Quotes), or Pipeline on Signature, Rates and Full PathfinderPro, from the menu and look under Quotes.
+00:02:44.834 --> 00:02:49.219
+Then open Pipeline from the menu. It may say Quotes next to it.
 
 49
-00:04:40.010 --> 00:04:45.000
-See Find the borrowers who priced a loan on your page.
+00:02:49.219 --> 00:02:51.743
+Look for your test quote under Quotes.
+
+50
+00:02:51.743 --> 00:02:56.915
+There's a guide called Find the borrowers who priced a loan on your page.

@@ -28,19 +28,19 @@ video:
       startSeconds: 0
     - id: go-to-buttons
       title: "Go to Buttons"
-      startSeconds: 19
+      startSeconds: 10
     - id: type-the-button-words
       title: "Type the button words"
-      startSeconds: 33
+      startSeconds: 17
     - id: type-the-link
       title: "Type the link"
-      startSeconds: 51
+      startSeconds: 28
     - id: check-the-line-under-it
       title: "Check the line under it"
-      startSeconds: 79
+      startSeconds: 46
     - id: copy-your-signature-again
       title: "Copy your signature again"
-      startSeconds: 97
+      startSeconds: 56
 related:
   - create-and-design-your-email-signature
   - add-your-signature-to-gmail-outlook-or-apple-mail

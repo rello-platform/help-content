@@ -1,0 +1,34 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 34a74e54006047eef54448f8a0d7d0d7adee3f20
+seconds: 70
+lines:
+  - at: 1.3
+    chapter: open-billing
+    say: "Let's download your data."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Settings & Billing."
+  - at: 12.95
+    say: "Then click the Billing tab."
+  - at: 19.3
+    chapter: find-your-data
+    say: "Next, find Your data."
+  - at: 23.18
+    say: "Scroll down until you see it."
+  - at: 29.3
+    chapter: download-it
+    say: "Now, download it."
+  - at: 32.34
+    say: "Click Download my data."
+  - at: 36.28
+    say: "It gets everything ready, and then your download starts."
+  - at: 44.3
+    chapter: open-the-zip-file
+    say: "Then open the zip file."
+  - at: 47.65
+    say: "Look for it in your browser's downloads."
+  - at: 51.99
+    say: "A zip file is one file with many files packed inside."
+  - at: 56.33
+    say: "Open it to see them. A double-click often does it."
+  - at: 60.84
+    say: "You'll find a spreadsheet for each kind of record, and a short file called Read Me that explains each one."

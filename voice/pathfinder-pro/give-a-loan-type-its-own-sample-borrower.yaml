@@ -1,0 +1,68 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: b2f83c437a17ececbd78aff59797e784cc6785be
+seconds: 151
+lines:
+  - at: 1.3
+    chapter: open-my-rates
+    say: "Some loans need their own sample borrower."
+  - at: 4.34
+    say: "Click your name at the top right."
+  - at: 9.22
+    say: "In the menu, choose My Rates."
+  - at: 16.3
+    chapter: find-custom-assumptions
+    say: "Now find Custom Assumptions."
+  - at: 20.18
+    say: "Scroll down. It's below your sample borrower."
+  - at: 27.3
+    chapter: pick-the-loan-type
+    say: "Next, pick the loan type."
+  - at: 30.49
+    say: "Click the tab for the kind of loan. On a phone, choose it from the list."
+  - at: 38.34
+    say: "Then find the loan type you want."
+  - at: 44.3
+    chapter: open-its-assumptions
+    say: "Now open its assumptions."
+  - at: 48.18
+    say: "On that loan type, click Assumptions for this rate."
+  - at: 53.39
+    say: "To start from your default borrower, click Set to Default."
+  - at: 59.47
+    say: "That saves it for this loan type right away."
+  - at: 66.3
+    chapter: fill-it-in-and-save
+    say: "Now fill it in, and save."
+  - at: 69.82
+    say: "Fill in every box to fit the usual borrower for this loan."
+  - at: 79.46
+    say: "Only the box called Debt-to-Income can stay blank."
+  - at: 84.7
+    say: "If another box is blank, this borrower isn't used."
+  - at: 89.21
+    say: "When you're done, click Save."
+  - at: 98.3
+    chapter: open-set-default
+    say: "You can also copy your default to your other loan types."
+  - at: 102.18
+    say: "In Custom Assumptions, click Set Default."
+  - at: 105.86
+    say: "Once a default is saved, the button says Default set, too."
+  - at: 115.3
+    chapter: match-all-to-it
+    say: "Now match them all to it."
+  - at: 118.49
+    say: "Click Match all to Default."
+  - at: 122.92
+    say: "A warning names any loan types your default doesn't fit."
+  - at: 127.92
+    say: "Those are skipped."
+  - at: 132.3
+    chapter: confirm
+    say: "Last, confirm it."
+  - at: 135.34
+    say: "Click Proceed."
+  - at: 139.62
+    say: "Your default is copied to every loan type it fits."
+  - at: 144.62
+    say: "If one of them already had its own values, they're overwritten."

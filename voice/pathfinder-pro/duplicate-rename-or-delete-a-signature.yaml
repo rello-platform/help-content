@@ -1,0 +1,40 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: bc0ce86d050b252d58f87d4488195cb100eb88d3
+seconds: 94
+lines:
+  - at: 1.3
+    chapter: open-your-signatures
+    say: "Let's copy, rename, or delete a signature."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Email Signature."
+  - at: 9.55
+    say: "Here's your list of signatures."
+  - at: 17.3
+    chapter: duplicate-it
+    say: "First, make a copy."
+  - at: 20.34
+    say: "Click the three dots on the one you want to copy, and then Duplicate."
+  - at: 28.32
+    say: "The copy opens, ready to edit."
+  - at: 34.3
+    chapter: open-it
+    say: "Want to rename one? Here's how."
+  - at: 38.58
+    say: "Click Edit on it."
+  - at: 45.3
+    chapter: type-the-new-name
+    say: "Now give it a new name."
+  - at: 48.49
+    say: "At the top, click in Signature name, and type the new name."
+  - at: 56.11
+    say: "It saves on its own."
+  - at: 62.3
+    chapter: start-the-delete
+    say: "And if you want to delete one, do this."
+  - at: 67.42
+    say: "Click the three dots on it, and then Delete."
+  - at: 76.3
+    chapter: confirm-it
+    say: "Read the question. Any email with that signature stops showing its photo, logo, and rates."
+  - at: 82.38
+    say: "Click Delete to delete it, or Keep it to stop."

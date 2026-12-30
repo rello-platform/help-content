@@ -1,0 +1,39 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 3bfb9717aa8af26d0b802b3ffc51ef90c0265d9b
+seconds: 96
+lines:
+  - at: 1.3
+    chapter: open-your-signature
+    say: "Let's pick the loans in your signature."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Email Signature."
+  - at: 10.79
+    say: "Then click Edit on the one you want to change."
+  - at: 17.3
+    chapter: go-to-style
+    say: "Click the Style step."
+  - at: 24.08
+    say: "Scroll down to Loans in the rate line."
+  - at: 30.3
+    chapter: pick-your-first-loan
+    say: "Start with your first loan."
+  - at: 33.49
+    say: "Open Loan 1, and choose a loan."
+  - at: 39.28
+    say: "Loan 1 can't be empty, so your rate line always has at least one loan picked."
+  - at: 47.3
+    chapter: add-up-to-three-more
+    say: "You can add up to three more."
+  - at: 50.82
+    say: "Open Loan 2, Loan 3, and Loan 4, and choose a loan in each."
+  - at: 62.64
+    say: "Want nothing in one? Leave it at the dash."
+  - at: 67.22
+    say: "Once you pick a loan in one box, the others don't offer it."
+  - at: 74.3
+    chapter: choose-how-the-rate-line-shows
+    say: "Next, choose how the rate line shows."
+  - at: 78.99
+    say: "Under How the rate line shows, click Fade, Still row, or Headline."
+  - at: 89.23
+    say: "Watch the Preview. It changes as you click."

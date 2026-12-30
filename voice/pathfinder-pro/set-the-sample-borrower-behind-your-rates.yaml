@@ -1,0 +1,53 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 47b132754d7def546f9da4b1b768c3f944f6f9bd
+seconds: 109
+lines:
+  - at: 1.3
+    chapter: open-my-rates
+    say: "Let's set the sample borrower for your rates."
+  - at: 4.34
+    say: "Click your name at the top right."
+  - at: 9.22
+    say: "In the menu, choose My Rates."
+  - at: 15.3
+    chapter: find-your-sample-borrower
+    say: "Now find your sample borrower."
+  - at: 19.33
+    say: "Scroll down to Set Your Default Assumptions."
+  - at: 23.66
+    say: "On some plans, it also says Used for Email Signature."
+  - at: 31.3
+    chapter: type-the-loan-amount
+    say: "First, the loan amount."
+  - at: 34.49
+    say: "Under Loan amount, type the loan size most of your buyers have."
+  - at: 41.74
+    say: "The screen suggests one."
+  - at: 46.3
+    chapter: type-the-down-payment
+    say: "Next, the down payment."
+  - at: 49.49
+    say: "Type the share of the price the buyer pays up front, as a percent."
+  - at: 57.29
+    say: "The screen suggests one here, too."
+  - at: 62.3
+    chapter: type-the-credit-score
+    say: "Then, the credit score."
+  - at: 65.49
+    say: "Under Credit score, type a score."
+  - at: 70.43
+    say: "There's a suggestion for this one, too."
+  - at: 75.3
+    chapter: check-the-other-details
+    say: "Now, check the other details."
+  - at: 78.49
+    say: "Under Other details, check Occupancy, Purpose, Property type, and Rate lock."
+  - at: 85.34
+    say: "They start as a main home, a purchase, a single-family home, and a 30-day lock."
+  - at: 93.3
+    chapter: save-it
+    say: "Last, save it."
+  - at: 96.34
+    say: "Click Save borrower."
+  - at: 100.08
+    say: "If a line says Still needed, fill in what it names, and click Save borrower again."

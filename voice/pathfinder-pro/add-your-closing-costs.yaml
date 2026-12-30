@@ -1,0 +1,93 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 64306deebc3ae2f7f4ab50877e049024dbcda200
+seconds: 211
+lines:
+  - at: 1.3
+    chapter: open-costs-defaults
+    say: "Let's put in your closing costs."
+  - at: 4.49
+    say: "Click your name at the top right, and choose Settings & Billing."
+  - at: 9.39
+    say: "On Full PathfinderPro, it just says Settings."
+  - at: 13.58
+    say: "Choose the Costs & Defaults tab."
+  - at: 17.8
+    say: "Next to Closing costs, click Open."
+  - at: 24.3
+    chapter: fill-in-your-company-fees
+    say: "First, your company fees."
+  - at: 27.82
+    say: "These are the same in every state."
+  - at: 32
+    say: "You need four of them for a total. The first is the Origination fee."
+  - at: 37.17
+    say: "If the lender pays you, and your pay is already in the rate, type zero."
+  - at: 44.32
+    say: "Next is the Underwriting fee."
+  - at: 48.89
+    say: "Then the Credit report."
+  - at: 53.35
+    say: "And Verification of Employment."
+  - at: 56.39
+    say: "If you don't charge that one, type zero."
+  - at: 60.9
+    say: "For each fee, choose a flat amount, or a percent of the loan."
+  - at: 65.74
+    say: "Do you only charge a fee on some files? Check Charged on some files only."
+  - at: 72.39
+    say: "Borrowers see that fee in a list of its own, called Only if they apply to your loan."
+  - at: 79.04
+    say: "It stays out of the total."
+  - at: 82.72
+    say: "Verification of Employment starts out checked. If you charge it on every loan, uncheck it."
+  - at: 92.3
+    chapter: fill-in-the-other-company-fees
+    say: "Next, the other company fees."
+  - at: 96.99
+    say: "Fill in Processing fee, Flood certification, and Tax service fee, if you charge them separately."
+  - at: 103.99
+    say: "Do the same with the registration fee, at the bottom."
+  - at: 107.97
+    say: "If your underwriting fee includes one, leave it blank."
+  - at: 115.3
+    chapter: save-your-company-fees
+    say: "Now save your company fees."
+  - at: 119.33
+    say: "Click Save, and wait until it says Saved."
+  - at: 123.71
+    say: "The standard fees stop here, so do the next steps right away."
+  - at: 131.3
+    chapter: fill-in-each-state
+    say: "Next, the fees for each state."
+  - at: 135.33
+    say: "Under By state, start with the Appraisal and the Settlement fee."
+  - at: 142.29
+    say: "You need both for a total."
+  - at: 145.97
+    say: "In Idaho, we figure the settlement fee for each quote, so you don't type it."
+  - at: 152.79
+    say: "Then, Title endorsements."
+  - at: 155.99
+    say: "If the settlement fee includes them, leave it blank."
+  - at: 160.66
+    say: "In Idaho, type zero if you don't charge it."
+  - at: 165.17
+    say: "And the Closing protection letter."
+  - at: 168.37
+    say: "If the lender's title insurance includes it, leave it blank."
+  - at: 175.3
+    chapter: save-each-state
+    say: "Now save each state."
+  - at: 178.34
+    say: "Every state has its own Save button."
+  - at: 181.86
+    say: "Click it before you go on to the next state."
+  - at: 188.07
+    say: "If a state says Incomplete, it tells you what's missing."
+  - at: 195.3
+    chapter: check-what-borrowers-see
+    say: "Last, check what borrowers see."
+  - at: 198.65
+    say: "Open your Check Your Rate page, and price a loan in one of your states."
+  - at: 205.3
+    say: "Look for Estimated closing costs, under the options."

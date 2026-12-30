@@ -1,0 +1,61 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 68598a2e1b50d099d5bd8c99e81157a88ba1bca9
+seconds: 120
+lines:
+  - at: 1.3
+    chapter: open-your-signature
+    say: "Let's put your signature in your email."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Email Signature."
+  - at: 12.62
+    say: "Then click Edit on the one you want."
+  - at: 19.3
+    chapter: copy-it
+    say: "First, copy it."
+  - at: 22.34
+    say: "Click the Add to Email step."
+  - at: 27.1
+    say: "Then click Copy signature."
+  - at: 31.38
+    say: "It says Copied, and tells you to paste it into your mail app."
+  - at: 36.55
+    say: "Now the button says Copy again."
+  - at: 41.3
+    chapter: paste-it-into-gmail
+    say: "If you use Gmail, here's what to do."
+  - at: 45.73
+    say: "Open Gmail on a computer."
+  - at: 48.92
+    say: "Click the gear, and then See all settings."
+  - at: 52.77
+    say: "Under General, find Signature, and click Create new."
+  - at: 56.95
+    say: "Give it a name, click in the box, and paste."
+  - at: 61.13
+    say: "Under Signature defaults, pick it for new emails and for replies."
+  - at: 65.97
+    say: "Then click Save Changes, at the bottom."
+  - at: 71.3
+    chapter: or-paste-it-into-outlook
+    say: "Do you use Outlook? Here's how that goes."
+  - at: 76.06
+    say: "On the web, open Settings, then Mail, and then Compose and reply."
+  - at: 81.89
+    say: "On Windows or a Mac, open Settings, and then Signatures."
+  - at: 86.73
+    say: "Add a new signature, name it, and paste."
+  - at: 90.91
+    say: "Choose it for new messages and for replies, and click Save."
+  - at: 97.3
+    chapter: or-paste-it-into-apple-mail
+    say: "And if you use Apple Mail, do this."
+  - at: 102.39
+    say: "Open Mail, then Settings, and then Signatures."
+  - at: 105.91
+    say: "Choose your account, and click the plus sign."
+  - at: 109.43
+    say: "Uncheck Always match my default message font."
+  - at: 113.28
+    say: "Click in the signature area, and paste."
+  - at: 117.13
+    say: "Close Settings, and you're all set."

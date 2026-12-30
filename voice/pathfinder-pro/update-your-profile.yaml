@@ -1,0 +1,31 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 6f9bdb3d8853ebaf0d39c4e568e2caaedea6f4d8
+seconds: 71
+lines:
+  - at: 1.3
+    chapter: open-my-profile
+    say: "Let's update your profile."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Settings & Billing. On Full PathfinderPro, it just says Settings."
+  - at: 13.43
+    say: "Then choose the My Profile tab."
+  - at: 20.3
+    chapter: change-your-details
+    say: "Now, change your details."
+  - at: 23.34
+    say: "Type over anything that's wrong."
+  - at: 32.57
+    say: "You can change your name, title, phone, licenses, website, tagline, bio, and brand colors here."
+  - at: 41.3
+    chapter: check-that-it-saved
+    say: "Last, check that it saved."
+  - at: 44.65
+    say: "Stop typing for a moment."
+  - at: 48.68
+    say: "The page says Saving, and then Saved."
+  - at: 52.36
+    say: "Wait for Saved before you leave."
+  - at: 56.04
+    say: "If it says This change will apply shortly, your change is kept, and we try it again."
+  - at: 64.67
+    say: "Come back later, and check the box."

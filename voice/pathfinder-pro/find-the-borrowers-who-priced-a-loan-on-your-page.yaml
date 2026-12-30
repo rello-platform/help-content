@@ -1,0 +1,36 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: f87f6a6ccd75f6238c67e663e1a088f4291ff178
+seconds: 76
+lines:
+  - at: 1.3
+    chapter: open-pipeline
+    say: "Let's find the borrowers from your page."
+  - at: 4.34
+    say: "Click your name at the top right."
+  - at: 9.22
+    say: "Choose Pipeline. Your menu may say Quotes next to it."
+  - at: 18.3
+    chapter: open-the-quotes-tab
+    say: "Now open your quotes."
+  - at: 21.49
+    say: "Click Quotes."
+  - at: 25.23
+    say: "Your newest one is at the top."
+  - at: 28.24
+    say: "You'll see your 200 most recent quotes here."
+  - at: 34.3
+    chapter: read-the-quote
+    say: "Next, read the quote."
+  - at: 37.34
+    say: "Each card has the borrower's name, email, and phone, and when it came in."
+  - at: 43.5
+    say: "You'll see the loan they priced: Purpose, Loan amount, Down payment, and Product."
+  - at: 49.33
+    say: "Below that are the rates for the loan type they chose, with the payments, and the closing costs or credit."
+  - at: 58.28
+    say: "If we don't have a number, we leave it out."
+  - at: 64.3
+    chapter: reach-out
+    say: "And now, reach out."
+  - at: 67.34
+    say: "Call, text, or email the borrower, with the details on the card."

@@ -1,0 +1,87 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 5c165cd69a4a1896c6cdb31eba888019ca19914b
+seconds: 204
+lines:
+  - at: 1.3
+    chapter: open-rate-widget
+    say: "Let's make a page for your rates."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Rate Widget."
+  - at: 11.78
+    say: "Then click Rates Page."
+  - at: 15.52
+    say: "Your main rates page opens."
+  - at: 21.3
+    chapter: choose-your-address
+    say: "First, choose your address."
+  - at: 24.34
+    say: "Under Your rates page address, keep the name in the box, or type your own."
+  - at: 30.83
+    say: "Use lowercase letters, numbers, or hyphens. You can have from 3 to 63."
+  - at: 38.28
+    say: "Start and end with a letter or a number."
+  - at: 42.79
+    say: "Wait until it says That name is free."
+  - at: 46.8
+    say: "If you already use the name, it says That name is yours."
+  - at: 52.63
+    say: "Your address ends in currentrates.app."
+  - at: 57.3
+    chapter: set-the-look
+    say: "Next, set the look."
+  - at: 61.18
+    say: "Pick a Font and your Colors."
+  - at: 64.7
+    say: "If you want them, fill in a Title, a Subtitle, and a Paragraph."
+  - at: 75.32
+    say: "Live preview shows your changes before you save."
+  - at: 82.3
+    chapter: choose-the-rates-it-shows
+    say: "Now choose the rates it shows."
+  - at: 86.66
+    say: "Under Rates on this page, check the box for each widget to show."
+  - at: 92.16
+    say: "Use the arrows to change the order."
+  - at: 96.17
+    say: "If your Check Your Rate page is on, you also see Show my Check Your Rate card."
+  - at: 103.48
+    say: "To show the card, check its box, or leave it checked."
+  - at: 110.3
+    chapter: save-it
+    say: "Then, save it."
+  - at: 114.18
+    say: "Click Save, and wait until it says Saved."
+  - at: 119.4
+    say: "This page doesn't save by itself."
+  - at: 124.3
+    chapter: share-it
+    say: "Now, share it."
+  - at: 127.34
+    say: "Click Preview to see the page the way borrowers do."
+  - at: 131.85
+    say: "To copy the link, click the button next to Preview. Then paste it anywhere."
+  - at: 137.9
+    say: "Text it to me starts a text with the link in it, on a device that can send texts."
+  - at: 148.3
+    chapter: open-the-widgets-last-step
+    say: "One widget can have its own page, too."
+  - at: 151.98
+    say: "First, save your main page's address."
+  - at: 156.34
+    say: "Then click Edit on the widget, and go to Add to Website."
+  - at: 164.62
+    say: "Click Shareable rates page to open it."
+  - at: 170.3
+    chapter: give-it-an-address
+    say: "Now give it an address."
+  - at: 173.49
+    say: "Under Page address, type a word for it, and then click outside the box."
+  - at: 181.66
+    say: "The page turns on by itself."
+  - at: 185.34
+    say: "Changes to its look save by themselves, too."
+  - at: 191.3
+    chapter: share-the-widgets-page
+    say: "Last, share the widget's page."
+  - at: 195.33
+    say: "Copy the link with the button next to Preview, or click Preview to look first."

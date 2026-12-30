@@ -1,0 +1,64 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 0078f6ba33ccb8c885a19fe0306ffd653b5ba084
+seconds: 134
+lines:
+  - at: 1.3
+    chapter: open-my-rates
+    say: "Let's turn on your lenders."
+  - at: 4.34
+    say: "Click your name at the top right."
+  - at: 9.22
+    say: "In the menu, choose My Rates."
+  - at: 15.3
+    chapter: add-a-lender
+    say: "First, add a lender."
+  - at: 19.18
+    say: "Go to Add a lender."
+  - at: 22.37
+    say: "Type a name in Search lenders, and then click Add."
+  - at: 30.6
+    say: "Now it shows under Your lenders."
+  - at: 36.3
+    chapter: open-its-pay-settings
+    say: "Next, open its pay settings."
+  - at: 39.49
+    say: "Under Your lenders, click the lender's name."
+  - at: 43.34
+    say: "Its pay settings open."
+  - at: 46.14
+    say: "For a new lender, they open by themselves."
+  - at: 51.3
+    chapter: pick-how-youre-paid
+    say: "Now, pick how you're paid."
+  - at: 54.49
+    say: "Does the lender pay you?"
+  - at: 57.53
+    say: "Choose Lender-paid, and type your markup in the box below."
+  - at: 65.26
+    say: "Does the borrower pay you?"
+  - at: 68.3
+    say: "Choose Borrower-paid, and type your fee in Fee charged."
+  - at: 73.84
+    say: "If your fee is in dollars, check the box called Dollar amount."
+  - at: 82.3
+    chapter: turn-the-lender-on
+    say: "And now, turn the lender on."
+  - at: 85.49
+    say: "Click Save and turn on."
+  - at: 89.38
+    say: "The button says Saved, and the lender now says On."
+  - at: 94.31
+    say: "Next to it, you may see Updated with a time, or Rates in."
+  - at: 98.91
+    say: "Or it says No rates yet, until its first rate sheet arrives."
+  - at: 102.87
+    say: "Sometimes there's no time at all."
+  - at: 108.3
+    chapter: add-the-rest-of-your-lenders
+    say: "Now add the rest of your lenders."
+  - at: 112.99
+    say: "Do the same for each lender you work with."
+  - at: 118.49
+    say: "Find the next one, click Add, and set how you're paid."
+  - at: 126.11
+    say: "To turn a lender off, click the X next to its name."

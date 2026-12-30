@@ -323,7 +323,7 @@
       "id": "rallyroo.leads.invites",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.leads.invites.desktop.78c1824f.webp",
+      "file": "rallyroo.leads.invites.desktop.a4a083b8.webp",
       "articles": [
         "a-homeowner-cant-get-into-their-page",
         "send-your-homeowners-their-pages"
@@ -332,8 +332,8 @@
     {
       "id": "rallyroo.leads.invites",
       "width": "phone",
-      "changed": 0.0384,
-      "file": "rallyroo.leads.invites.phone.85fe418b.webp",
+      "changed": null,
+      "file": "rallyroo.leads.invites.phone.9751238f.webp",
       "articles": [
         "a-homeowner-cant-get-into-their-page",
         "send-your-homeowners-their-pages"
@@ -601,7 +601,7 @@
       "id": "rallyroo.upload.choose-file",
       "width": "desktop",
       "changed": null,
-      "file": "rallyroo.upload.choose-file.desktop.3ad44d99.webp",
+      "file": "rallyroo.upload.choose-file.desktop.2719feec.webp",
       "articles": [
         "fix-an-upload-that-didnt-work",
         "upload-your-past-borrowers"
@@ -611,7 +611,7 @@
       "id": "rallyroo.upload.choose-file",
       "width": "phone",
       "changed": null,
-      "file": "rallyroo.upload.choose-file.phone.f147ee26.webp",
+      "file": "rallyroo.upload.choose-file.phone.cd9a04ec.webp",
       "articles": [
         "fix-an-upload-that-didnt-work",
         "upload-your-past-borrowers"

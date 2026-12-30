@@ -3,7 +3,7 @@
 # origin/main 9920c58fa: settings/my-profile/profile/page.tsx:1500-1660 (Business & Licensing, Save at the top, the check
 # box that saves at once, Mortgage Company, Company NMLS #, Your NMLS #, Compliance display, MLO Licensed States).
 # Prompt 468, read at Rello c4059b64: sign-up checks the MLO box for a loan officer's own account, not for a broker's or an
-# agent's (src/lib/billing/tenant-create-core.ts:336-343); pressing a checkbox asks first (settings/my-profile/profile/
+# agent's (src/lib/billing/tenant-create-core.ts:336-343); pressing an already checked box asks first (settings/my-profile/profile/
 # page.tsx:1081, :337 the question, :349 Cancel). Words ruled by the Rallyroo KA, 12-24 02:30Z. The rest was not re-read.
 title: Add your NMLS number and company
 type: how-to

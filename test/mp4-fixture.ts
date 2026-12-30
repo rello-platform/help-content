@@ -21,10 +21,18 @@ const track = (handler: string, entry: string): Buffer => stsd(handler, [box(ent
 /** One MPEG-4 descriptor; its length takes `width` bytes, as encoders write it (ffmpeg writes 4). */
 const descriptor = (tag: number, body: Buffer, width = 4): Buffer =>
   Buffer.concat([Buffer.from([tag, ...Array.from({ length: width }, (_, i) => ((body.length >> (7 * (width - 1 - i))) & 0x7f) | (i < width - 1 ? 0x80 : 0))]), body]);
-/** A sound sample entry: its 28 fixed bytes, then `esds`, which names the coding (0x40 = MPEG-4 AAC, 0x6b = MP3). */
-export const soundEntry = (type = "mp4a", coding: number | null = 0x40, o: { flags?: number; width?: number } = {}): Buffer => {
+/** An audio configuration ffmpeg writes: AAC-LC (object type 2), 44.1 kHz, one channel. */
+export const AAC_LC = [0x12, 0x08];
+/**
+ * A sound sample entry: its 28 fixed bytes, then `esds`, which names the coding (0x40 = MPEG-4 audio, 0x6b = MP3) and holds
+ * the audio configuration, whose first bits say what the sound is. `config: null` leaves the configuration out.
+ */
+export const soundEntry = (type = "mp4a", coding: number | null = 0x40, o: { flags?: number; width?: number; config?: number[] | null } = {}): Buffer => {
   const extra = Buffer.alloc(((o.flags ?? 0) & 0x80 ? 2 : 0) + ((o.flags ?? 0) & 0x20 ? 2 : 0));
-  const es = coding === null ? [] : [box("esds", u32(0), descriptor(3, Buffer.concat([Buffer.from([0, 1, o.flags ?? 0]), extra, descriptor(4, Buffer.from([coding, 0x15, 0, 0, 0]), o.width)]), o.width))];
+  const config = o.config === null ? [] : [descriptor(5, Buffer.from(o.config ?? AAC_LC), o.width)];
+  // The coding, the stream's kind and buffer (4 bytes), its two bit rates (8 bytes), then the configuration.
+  const decoder = Buffer.concat([Buffer.from([coding ?? 0, 0x15, 0, 0, 0]), Buffer.alloc(8), ...config]);
+  const es = coding === null ? [] : [box("esds", u32(0), descriptor(3, Buffer.concat([Buffer.from([0, 1, o.flags ?? 0]), extra, descriptor(4, decoder, o.width), descriptor(6, Buffer.from([2]), o.width)]), o.width))];
   return box(type, Buffer.alloc(28), ...es);
 };
 

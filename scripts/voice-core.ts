@@ -14,11 +14,12 @@
  * slower, so that it fits what is said. The caption is the line, word for word; the voice says "and" for the app's own "&".
  *
  * Everything is checked before a letter is bought, and nothing in the repository is written until every video asked for is
- * made. An answer that was paid for is kept in the work folder and used again.
+ * made. Then all of it is written, or the old files are put back. An answer that was paid for is kept in the work folder and
+ * used again, unless it holds the key.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDocument } from "yaml";
 import { readMp4, VIDEO_LIMITS } from "../src/build/video.js";
@@ -26,7 +27,7 @@ import { withoutGitLocation } from "./git-env.mjs";
 import { vttText, vttTime, X264_ARGS } from "./record-core.js";
 import { workFolderError } from "./work-folder.js";
 
-/** The voice Kelly chose (R-191), and how it is asked for. The same text with the same settings is the same purchase. */
+/** The approved voice (R-191), and how it is asked for. The same text with the same settings is the same purchase. */
 export const VOICE = Object.freeze({
   voiceId: "kPzsL2i3teMYv0FxEYQ6",
   model: "eleven_v3",
@@ -44,6 +45,10 @@ const FASTEST = 2;
 const SLOWEST = 0.5;
 /** How much sound follows the last letter. */
 const TAIL = 0.3;
+/** The sound may end this much before its last letter does: the coding's own difference, in seconds. */
+const SHORT_BY = 0.1;
+/** The most requests one run sends, when --max-requests doesn't say. */
+const MAX_REQUESTS = 40;
 
 export interface VoiceLine {
   at: number;
@@ -77,6 +82,15 @@ export interface Piece {
 
 /** A reason to stop that a person can act on. */
 export class VoiceStop extends Error {}
+/** Some files are new and some are old: these are the ones that couldn't be put back. */
+export class HalfWritten extends Error {
+  constructor(
+    why: string,
+    readonly notBack: string[],
+  ) {
+    super(why);
+  }
+}
 const stop = (why: string): never => {
   throw new VoiceStop(why);
 };
@@ -163,11 +177,7 @@ export function readAnswer(json: string, text: string): { mp3: Buffer; letters: 
       letters.ends.push(e);
     }
   });
-  const mp3 = typeof v.audio_base64 === "string" ? Buffer.from(v.audio_base64, "base64") : Buffer.alloc(0);
-  // 128 kbit/s is 16,000 bytes a second. Less sound than letters would cut the last line off.
-  const speaks = letters.ends.at(-1) ?? 0;
-  if (mp3.length < speaks * 16_000 * 0.95) stop(`the sound is shorter than its letter times (${(mp3.length / 16_000).toFixed(1)} s for ${speaks.toFixed(1)} s)`);
-  return { mp3, letters };
+  return { mp3: typeof v.audio_base64 === "string" ? Buffer.from(v.audio_base64, "base64") : Buffer.alloc(0), letters };
 }
 
 const RATE = 16_000;
@@ -176,6 +186,13 @@ function samplesOf(mp3: string, ffmpeg: string): Int16Array {
   const r = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", mp3, "-af", "highpass=f=300:p=2,highpass=f=300:p=2", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { maxBuffer: 256 * 1024 * 1024, timeout: 120_000 });
   if (r.error || r.status !== 0) return stop(`ffmpeg ${r.error ? r.error.message : `exited ${r.status}: ${r.stderr.toString().trim().split("\n").pop() ?? ""}`}`);
   return new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length & ~1)));
+}
+
+/** Stops when the take, decoded, ends before its last letter does: the end of the last line would be missing. */
+export function reachesTheEnd(samples: Int16Array, letters: Letters): void {
+  const speaks = letters.ends.at(-1) ?? 0;
+  const lasts = samples.length / RATE;
+  if (lasts < speaks - SHORT_BY) stop(`the sound ends at ${lasts.toFixed(2)} s, and its last letter at ${speaks.toFixed(2)} s`);
 }
 
 /**
@@ -287,12 +304,16 @@ export interface VoiceOptions {
   work: string;
   /** The most letters this run may buy. */
   maxCharacters: number;
+  /** The most requests this run may send. 40 when not given. */
+  maxRequests?: number;
   /** Reads the key when it is needed, and not before. */
   key: () => string | null;
   fetch?: typeof fetch;
   timeoutMs?: number;
   film?: (root: string, blob: string) => Uint8Array | null;
   ffmpeg?: string;
+  /** Moves a finished file to its place. */
+  move?: (from: string, to: string) => void;
   say?: (line: string) => void;
 }
 
@@ -314,7 +335,62 @@ async function ask(o: VoiceOptions, key: string, text: string): Promise<string> 
     return stop(`ElevenLabs ${why}. It may have been paid for: look at the account's counter before another run`);
   }
   if (r.status !== 200) stop(`ElevenLabs answered ${r.status}: ${hide(body).slice(0, 300)}`);
+  if (holds(body, key)) stop("ElevenLabs' answer holds the key, so it isn't kept. It was paid for: look at the account before another run");
   return body;
+}
+
+/** Whether an answer holds the key, as it is or written in JSON's own way (\\u0041). */
+function holds(body: string, key: string): boolean {
+  if (body.includes(key)) return true;
+  try {
+    return JSON.stringify(JSON.parse(body)).includes(key);
+  } catch {
+    return false; // Not JSON: there is no second way to write it.
+  }
+}
+
+/**
+ * Writes all of these files, or none. Each is written beside its place first (`.new`), with a copy of the old one (`.old`), and
+ * then moved. When a move fails, the ones before it are put back. Throws what went wrong, or HalfWritten when a file couldn't be
+ * put back: its old one is still beside it.
+ */
+export function replaceFiles(files: readonly { path: string; bytes: string | Uint8Array }[], move: (from: string, to: string) => void = renameSync): void {
+  const moved: { path: string; old: boolean }[] = [];
+  const notBack: string[] = [];
+  try {
+    const old = files.map(({ path, bytes }) => {
+      writeFileSync(`${path}.new`, bytes);
+      if (!existsSync(path)) return false;
+      copyFileSync(path, `${path}.old`);
+      return true;
+    });
+    files.forEach(({ path }, i) => {
+      move(`${path}.new`, path);
+      moved.push({ path, old: old[i] === true });
+    });
+  } catch (err) {
+    for (const { path, old } of moved) {
+      try {
+        if (old) move(`${path}.old`, path);
+        else rmSync(path);
+      } catch (again) {
+        console.error(`voice: ${path} couldn't be put back: ${again instanceof Error ? again.message : String(again)}`);
+        notBack.push(path);
+      }
+    }
+    if (notBack.length > 0) throw new HalfWritten(err instanceof Error ? err.message : String(err), notBack);
+    throw err;
+  } finally {
+    for (const { path } of files) {
+      for (const beside of [`${path}.new`, ...(notBack.includes(path) ? [] : [`${path}.old`])]) {
+        try {
+          rmSync(beside, { force: true });
+        } catch (err) {
+          console.error(`voice: ${beside} couldn't be deleted, and isn't needed: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+    }
+  }
 }
 
 export interface VoiceResult {
@@ -328,6 +404,7 @@ export interface VoiceResult {
 export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
   const say = o.say ?? ((l: string) => console.log(l));
   const spent = { calls: 0, characters: 0 };
+  const maxRequests = o.maxRequests ?? MAX_REQUESTS;
   let at = "";
   try {
     if (o.slugs.length === 0) stop("no video is named");
@@ -357,36 +434,42 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
     const letters = toBuy.reduce((n, j) => n + j.text.length, 0);
     say(`VOICE ${o.app}: ${jobs.length} videos, ${letters} letters to buy in ${toBuy.length} requests, ${jobs.length - toBuy.length} kept from before`);
     if (letters > o.maxCharacters) stop(`${letters} letters are more than --max-characters ${o.maxCharacters}`);
+    if (toBuy.length > maxRequests) stop(`${toBuy.length} requests are more than --max-requests ${maxRequests}`);
     let key: string | null = null;
-    if (toBuy.length > 0) {
-      key = o.key();
-      if (!key) stop("no key: ELEVENLABS_API_KEY is not set, in this program's environment or in the file --env-file names");
-    }
+    const theKey = (): string => (key ??= o.key()) || stop("no key: ELEVENLABS_API_KEY is not set, in this program's environment or in the file --env-file names");
+    if (toBuy.length > 0) theKey();
 
     const done: { path: string; bytes: string | Uint8Array }[] = [];
     for (const j of jobs) {
       at = j.slug;
       mkdirSync(j.dir, { recursive: true });
       if (!existsSync(j.kept)) {
+        // Again, for what is sent and not for what was planned: a kept answer can be gone by now.
+        const all = spent.characters + j.text.length;
+        if (spent.calls + 1 > maxRequests) stop(`one more request is more than --max-requests ${maxRequests}`);
+        if (all > o.maxCharacters) stop(`${all} letters are more than --max-characters ${o.maxCharacters}`);
+        const own = theKey();
         spent.calls += 1;
-        spent.characters += j.text.length;
-        const body = await ask(o, key ?? "", j.text);
+        spent.characters = all;
+        const body = await ask(o, own, j.text);
         // Kept before it is read: it is paid for, whatever is in it.
         writeFileSync(`${j.kept}.part`, body);
         renameSync(`${j.kept}.part`, j.kept);
       }
+      const [mp3, film, mp4] = ["take.mp3", "film.mp4", "voiced.mp4"].map((f) => join(j.dir, f)) as [string, string, string];
+      const ffmpeg = o.ffmpeg ?? "ffmpeg";
       let answer: ReturnType<typeof readAnswer>;
+      let samples: Int16Array;
       try {
         answer = readAnswer(readFileSync(j.kept, "utf8"), j.text);
+        writeFileSync(mp3, answer.mp3);
+        samples = samplesOf(mp3, ffmpeg);
+        reachesTheEnd(samples, answer.letters);
       } catch (err) {
         if (err instanceof VoiceStop) err.message += `. The answer is kept in ${j.kept}; take it away to buy another`;
         throw err;
       }
-      const [mp3, film, mp4] = ["take.mp3", "film.mp4", "voiced.mp4"].map((f) => join(j.dir, f)) as [string, string, string];
-      writeFileSync(mp3, answer.mp3);
       writeFileSync(film, j.film);
-      const ffmpeg = o.ffmpeg ?? "ffmpeg";
-      const samples = samplesOf(mp3, ffmpeg);
       const laid = layLines(j.script, answer.letters, (cut) => inThePause(samples, cut));
       const captions = captionsOf(j.script, laid.pieces);
       const article = withSeconds(j.article, chapterSeconds(j.script, laid.pieces));
@@ -407,12 +490,13 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
       say(`SPOKEN ${j.slug}: ${laid.seconds.toFixed(1)} s, was ${j.script.seconds} s; ${laid.pieces.length} lines; the film runs at ${Math.min(...speeds).toFixed(2)} to ${Math.max(...speeds).toFixed(2)} times its speed; ${bytes.length} bytes`);
     }
     at = "";
-    for (const d of done) writeFileSync(d.path, d.bytes);
+    replaceFiles(done, o.move);
     say(`WRITTEN ${jobs.length} videos, their captions and chapter times. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
     return { code: 0, ...spent };
   } catch (err) {
     const why = err instanceof VoiceStop ? err.message : `something broke: ${err instanceof Error ? err.message : String(err)}`;
-    say(`VOICE STOPPED${at === "" ? "" : ` at ${at}`}: ${why}. Nothing was written in the repository. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
+    const files = err instanceof HalfWritten ? `Not put back: ${err.notBack.join(", ")} (the old one is beside it, .old)` : "Nothing was written in the repository";
+    say(`VOICE STOPPED${at === "" ? "" : ` at ${at}`}: ${why}. ${files}. ElevenLabs: ${spent.calls} requests, ${spent.characters} letters`);
     return { code: 1, ...spent };
   }
 }

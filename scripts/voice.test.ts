@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -13,7 +13,7 @@ import { parseDocument } from "yaml";
 import { readMp4 } from "../src/build/video.js";
 import { mp4 } from "../test/mp4-fixture.js";
 import { withoutGitLocation } from "./git-env.mjs";
-import { captionsOf, chapterSeconds, filterFor, inThePause, keyFrom, layLines, readAnswer, readScript, runVoice, spoken, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
+import { captionsOf, chapterSeconds, filterFor, inThePause, keyFrom, layLines, reachesTheEnd, readAnswer, readScript, replaceFiles, runVoice, spoken, takeText, VoiceStop, withSeconds, type VoiceOptions, type VoiceScript } from "./voice-core.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BLOB = "a".repeat(40);
@@ -124,7 +124,16 @@ describe("ElevenLabs' answer", () => {
     assert.deepEqual(readAnswer(answer("😀a"), "😀a").letters.starts, [0, 0, 0.05]);
   });
 
-  it("is refused when its letter times don't match the script, or the sound is cut short", () => {
+  it("is refused when its sound ends before its last letter", () => {
+    const { letters } = readAnswer(answer("Hi there"), "Hi there"); // 0.4 s
+    const heard = (seconds: number): Int16Array => new Int16Array(Math.round(seconds * 16_000));
+    reachesTheEnd(heard(0.4), letters);
+    reachesTheEnd(heard(0.31), letters); // a tenth of a second is the coding's own
+    stops(() => reachesTheEnd(heard(0.29), letters), /the sound ends at 0\.29 s, and its last letter at 0\.40 s/);
+    stops(() => reachesTheEnd(heard(0), letters), /the sound ends at 0\.00 s/);
+  });
+
+  it("is refused when its letter times don't match the script", () => {
     const with_ = (change: (a: { characters: unknown[]; character_start_times_seconds: unknown[]; character_end_times_seconds: unknown[] }) => void): string => {
       const v = JSON.parse(answer("Hi there")) as { alignment: Parameters<typeof change>[0] };
       change(v.alignment);
@@ -138,7 +147,6 @@ describe("ElevenLabs' answer", () => {
     stops(() => readAnswer(with_((a) => (a.character_end_times_seconds[3] = 0)), "Hi there"), /letter 4 has no good time/);
     stops(() => readAnswer(`{"audio_base64":"AAAA"}`, "Hi there"), /no letter times/);
     stops(() => readAnswer("<html>", "Hi there"), /isn't JSON/);
-    stops(() => readAnswer(answer("Hi there", 0.05, Buffer.alloc(3000)), "Hi there"), /shorter than its letter times/);
   });
 });
 
@@ -345,6 +353,42 @@ describe("a run", () => {
     await refuses(two, /at b-guide/, 0);
   });
 
+  it("stops at 40 requests, or at --max-requests, before the first one", async () => {
+    const many = Array.from({ length: 41 }, (_, i) => `guide-${i + 1}`);
+    await refuses(setup(many, { maxCharacters: 100_000 }), /41 requests are more than --max-requests 40/, 0);
+    // 40 may go: the first one is sent.
+    await refuses(setup(many.slice(1), { maxCharacters: 100_000, reply: () => new Response("busy", { status: 429 }) }), /answered 429/, 1);
+    await refuses(setup(["a-guide", "b-guide"], { maxRequests: 1 }), /2 requests are more than --max-requests 1/, 0);
+    await refuses(setup(undefined, { maxRequests: 0 }), /1 requests are more than --max-requests 0/, 0);
+  });
+
+  it("looks at both limits, and at the key, again before each request", async () => {
+    // Both answers are kept when the run is planned, and one is gone when its turn comes.
+    const gone = async (o: Partial<VoiceOptions>, why: RegExp): Promise<void> => {
+      const s = setup(undefined, { reply: () => new Response(answer("Other words."), { status: 200 }) });
+      await runVoice(s.opts);
+      const kept = readdirSync(join(s.work, "a-guide")).find((f) => f.startsWith("take-")) ?? assert.fail("nothing kept");
+      s.lines.length = s.asked.length = 0;
+      Object.assign(s.opts, o, { say: (l: string) => (s.lines.push(l), l.startsWith("VOICE app") && rmSync(join(s.work, "a-guide", kept))) });
+      await refuses(s, why, 0);
+      assert.match(s.lines.join("\n"), /0 letters to buy in 0 requests, 1 kept from before/);
+    };
+    await gone({ maxRequests: 0 }, /at a-guide: one more request is more than --max-requests 0/);
+    await gone({ maxCharacters: TEXT.length - 1 }, new RegExp(`at a-guide: ${TEXT.length} letters are more than --max-characters ${TEXT.length - 1}`));
+    await gone({ key: () => null }, /at a-guide: no key/);
+  });
+
+  it("never keeps an answer that holds the key", async () => {
+    const good = JSON.parse(answer(TEXT)) as object;
+    const written = [...KEY].map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");
+    for (const body of [`{"echo":"${KEY}"}`, JSON.stringify({ ...good, echo: `Bearer ${KEY}` }), `<p>${KEY}</p>`, `{"echo":"${written}"}`, `{"${written}":1}`]) {
+      const s = setup(undefined, { reply: () => new Response(body, { status: 200 }) });
+      await refuses(s, /at a-guide: ElevenLabs' answer holds the key, so it isn't kept/, 1);
+      const left = readdirSync(s.work, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
+      assert.deepEqual(left, [], "something of the answer is on the disk");
+    }
+  });
+
   it("stops at an answer that isn't 200, and hides the key if it is in it", async () => {
     const s = setup(undefined, { reply: () => new Response(`{"detail":"bad key ${KEY}"}`, { status: 401 }) });
     await refuses(s, /ElevenLabs answered 401: .*bad key \*\*\*/, 1);
@@ -379,6 +423,50 @@ describe("a run", () => {
     await refuses(setup(undefined, { ffmpeg: "/nowhere/ffmpeg" }), /ffmpeg .*ENOENT/, 1);
   });
 
+  it("stops at a take whose sound ends before its last letter, and the old video stays", { skip }, async () => {
+    // As audited: a 12 s film, 46 letters over 10 s, and 9.6 s of sound, 95 in 100 of what the letters need.
+    const text = "Open the page and look at each row, then stop.";
+    const take = join(dir, "short.mp3");
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=9.6", "-ar", "44100", "-b:a", "128k", take]);
+    const script = `film: ${BLOB}\nseconds: 12\nlines:\n  - at: 0\n    chapter: open-it\n    say: "${text}"\n`;
+    const s = setup(undefined, { script, reply: () => new Response(answer(text, 10 / text.length, readFileSync(take)), { status: 200 }) });
+    writeFileSync(join(s.root, "articles/app/a-guide.md"), ARTICLE.replace(/ {4}- id: look\n.*\n.*\n/, ""));
+    assert.equal(text.length, 46);
+    await refuses(s, /at a-guide: the sound ends at 9\.\d\d s, and its last letter at 10\.00 s.*The answer is kept in/, 1);
+  });
+
+  it("counts what the run has sent already against both limits", { skip }, async () => {
+    for (const [limit, why] of [
+      [{ maxCharacters: TEXT.length }, /at b-guide: 90 letters are more than --max-characters 45/],
+      [{ maxRequests: 1 }, /at b-guide: one more request is more than --max-requests 1/],
+    ] as const) {
+      const s = setup(["a-guide", "b-guide"]);
+      assert.equal((await runVoice({ ...s.opts, slugs: ["b-guide"] })).code, 0);
+      s.lines.length = s.asked.length = 0;
+      // b's answer is kept when the run is planned, and gone when a is made.
+      const drop = (l: string): void => (s.lines.push(l), l.startsWith("SPOKEN a-guide") ? rmSync(join(s.work, "b-guide"), { recursive: true }) : undefined);
+      Object.assign(s.opts, limit, { say: drop });
+      await refuses(s, why, 1);
+    }
+  });
+
+  it("puts the old files back when one can't be moved to its place, and says so", { skip }, async () => {
+    for (const nth of [1, 2, 3]) {
+      let n = 0;
+      const s = setup(undefined, { move: (from, to) => (++n === nth ? assert.fail("the disk is full") : renameSync(from, to)) });
+      await refuses(s, /something broke: the disk is full\. Nothing was written in the repository/, 1);
+      assert.ok(n >= nth, `${n} moves`);
+    }
+    // When the old film can't be put back either, the last sentence doesn't say that nothing was written.
+    let n = 0;
+    const s = setup(undefined, { move: (from, to) => (++n > 1 ? assert.fail("the disk is gone") : renameSync(from, to)) });
+    const r = await runVoice(s.opts);
+    const said = s.lines.join("\n");
+    assert.equal(r.code, 1);
+    assert.doesNotMatch(said, /Nothing was written/);
+    assert.match(said, /the disk is gone\. Not put back: \S+videos\/app\/a-guide\.mp4 \(the old one is beside it, \.old\)\. ElevenLabs: 1 requests/);
+  });
+
   it("reads the silent film from this repository's history, also when another file has its place", async () => {
     const s = setup();
     const git = (...a: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: s.root, env: withoutGitLocation(), encoding: "utf8" }).trim();
@@ -398,6 +486,54 @@ describe("a run", () => {
     writeFileSync(join(s.root, "voice/app/a-guide.yaml"), SCRIPT);
     await runVoice(opts);
     assert.match(s.lines.join("\n"), /isn't in this clone's history/);
+  });
+});
+
+describe("replacing files", () => {
+  const inFolder = (f: (dir: string, state: () => Record<string, string>) => void): void => {
+    const dir = mkdtempSync(join(tmpdir(), "help-voice-files-"));
+    try {
+      writeFileSync(join(dir, "one"), "old one");
+      writeFileSync(join(dir, "two"), "old two");
+      f(dir, () => Object.fromEntries(readdirSync(dir).sort().map((n) => [n, readFileSync(join(dir, n), "utf8")])));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const files = (dir: string) => ["one", "two", "three"].map((n) => ({ path: join(dir, n), bytes: `new ${n}` }));
+
+  it("writes every file, and leaves nothing beside them", () => {
+    inFolder((dir, state) => {
+      replaceFiles(files(dir));
+      assert.deepEqual(state(), { one: "new one", three: "new three", two: "new two" });
+    });
+  });
+
+  it("changes nothing when a file can't be written beside its place", () => {
+    inFolder((dir, state) => {
+      assert.throws(() => replaceFiles([...files(dir), { path: join(dir, "no", "four"), bytes: "x" }]), /ENOENT/);
+      assert.deepEqual(state(), { one: "old one", two: "old two" });
+    });
+  });
+
+  it("takes a file away again that wasn't there before", () => {
+    inFolder((dir, state) => {
+      const [one, two, three] = files(dir) as [{ path: string; bytes: string }, { path: string; bytes: string }, { path: string; bytes: string }];
+      assert.throws(() => replaceFiles([three, one, two], (from, to) => (to === two.path && from.endsWith(".new") ? assert.fail("full") : renameSync(from, to))), /full/);
+      assert.deepEqual(state(), { one: "old one", two: "old two" });
+    });
+  });
+
+  it("says which file it couldn't put back, and keeps the old one beside it", () => {
+    inFolder((dir, state) => {
+      let n = 0;
+      const once = (from: string, to: string): void => (++n > 1 ? assert.fail("the disk is gone") : renameSync(from, to));
+      assert.throws(() => replaceFiles(files(dir), once), (err: Error & { notBack?: string[] }) => {
+        assert.deepEqual(err.notBack, [join(dir, "one")]);
+        return /the disk is gone/.test(err.message);
+      });
+      assert.deepEqual(state(), { one: "new one", "one.old": "old one", two: "old two" });
+    });
   });
 });
 
@@ -423,7 +559,9 @@ it("the command refuses bad arguments, and a key among them isn't a way in", () 
   for (const [args, why] of [
     [[], /are required/],
     [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10"], /name at least one slug/],
-    [["--app", "rello", "--work", "/tmp/x", "--max-characters", "many", "a"], /whole number/],
+    [["--app", "rello", "--work", "/tmp/x", "--max-characters", "many", "a"], /--max-characters must be a whole number/],
+    [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10", "--max-requests", "-1", "a"], /max-requests/],
+    [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10", "--max-requests", "some", "a"], /--max-requests must be a whole number/],
     [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10", "a", "a"], /given twice/],
     [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10", "../a"], /lowercase words/],
     [["--app", "rello", "--work", "/tmp/x", "--max-characters", "10", "--key", "k", "a"], /Unknown option '--key'/],
@@ -431,5 +569,18 @@ it("the command refuses bad arguments, and a key among them isn't a way in", () 
     const r = run(...args);
     assert.equal(r.status, 2, r.stderr);
     assert.match(r.stderr, why);
+  }
+  // Both limits reach the tool. Nothing is kept in this work folder, so one video needs one request.
+  const work = mkdtempSync(join(tmpdir(), "help-voice-cli-"));
+  try {
+    const one = (...args: string[]) => run("--app", "rello", "--work", work, ...args, "add-your-photo");
+    const none = one("--max-characters", "5000", "--max-requests", "0");
+    assert.equal(none.status, 1, none.stderr);
+    assert.match(none.stdout, /1 requests are more than --max-requests 0\. Nothing was written/);
+    // Without --max-requests it goes on, to the key it doesn't have.
+    assert.match(one("--max-characters", "5000").stdout, /no key: ELEVENLABS_API_KEY is not set/);
+    assert.match(one("--max-characters", "9").stdout, /letters are more than --max-characters 9/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
   }
 });

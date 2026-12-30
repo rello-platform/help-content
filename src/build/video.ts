@@ -5,7 +5,8 @@
  * The MP4 is read box by box (ISO/IEC 14496-12): the build never trusts a typed running time. It must be
  *   - an MP4 (an `ftyp` box first),
  *   - H.264 video (an `avc1` or `avc3` sample entry), so Safari, Chrome and Firefox play it,
- *   - silent, or with one sound track, which is AAC (R-191: `mp4a`, and `esds` says AAC, because MP3 sits in an `mp4a` entry too),
+ *   - silent, or with one sound track, which is AAC-LC (R-191, R-195: an `mp4a` entry whose `esds` names the coding and holds the
+ *     audio configuration that says AAC-LC, because MP3 and other AACs sit in an `mp4a` entry too),
  *   - fast-start (`moov` before `mdat`), so a player can start before the whole file arrives,
  * and its running time is `mvhd` duration / timescale, rounded to whole seconds, at least 1.
  */
@@ -59,45 +60,67 @@ function boxes(b: Uint8Array, from: number, to: number): Box[] {
 const child = (b: Uint8Array, box: Box, type: string): Box | undefined => boxes(b, box.start, box.end).find((x) => x.type === type);
 const children = (b: Uint8Array, box: Box, type: string): Box[] => boxes(b, box.start, box.end).filter((x) => x.type === type);
 
-/** What `esds` calls AAC (ISO/IEC 14496-1): MPEG-4 audio, and the three MPEG-2 AAC profiles. */
-const AAC = new Set([0x40, 0x66, 0x67, 0x68]);
+/** The two codings in `esds` (ISO/IEC 14496-1) that can be AAC-LC: MPEG-4 audio, and MPEG-2 AAC-LC. */
+const MAY_BE_AAC_LC = new Set([0x40, 0x67]);
+/** The audio object type (ISO/IEC 14496-3) that is AAC-LC, and the names of others a file may well have. */
+const AAC_LC = 2;
+const AUDIO_TYPES: Readonly<Record<number, string>> = { 1: "AAC Main", 3: "AAC SSR", 4: "AAC LTP", 5: "HE-AAC", 29: "HE-AAC v2", 34: "MP3", 36: "ALS", 42: "xHE-AAC" };
 
-/** The coding an `mp4a` sample entry's `esds` box names, or null when it names none. */
-function soundCoding(b: Uint8Array, entry: Box): number | null {
+/** The first descriptor in [from, to), when it has this tag: where its body starts and ends. */
+function descriptor(b: Uint8Array, from: number, to: number, tag: number): { start: number; end: number } | null {
+  if (from >= to || b[from] !== tag) return null;
+  let at = from + 1;
+  let size = 0;
+  // The length takes 1 to 4 bytes, 7 bits in each, the last without the high bit.
+  for (let n = 0; n < 4 && at < to; n++) {
+    const byte = b[at++] ?? 0;
+    size = size * 128 + (byte & 0x7f);
+    if ((byte & 0x80) === 0) break;
+  }
+  return at + size > to ? null : { start: at, end: at + size };
+}
+
+/** What an `mp4a` sample entry's `esds` box says the sound is: its coding, and the object type in its audio configuration. */
+function soundIn(b: Uint8Array, entry: Box): { coding: number | null; type: number | null } {
+  const unknown = { coding: null, type: null };
   // A sound sample entry holds 28 fixed bytes, then boxes.
-  if (entry.end - entry.start < 28) return null;
+  if (entry.end - entry.start < 28) return unknown;
   const esds = boxes(b, entry.start + 28, entry.end).find((x) => x.type === "esds");
-  if (!esds) return null;
-  let at = esds.start + 4; // after version and flags
-  /** Steps into the descriptor at `at` when it has this tag. Its length takes 1 to 4 bytes, the last without the high bit. */
-  const into = (tag: number): boolean => {
-    if (b[at] !== tag) return false;
-    at += 1;
-    for (let n = 0; n < 3 && ((b[at] ?? 0) & 0x80) !== 0; n++) at += 1;
-    at += 1;
-    return at < esds.end;
-  };
-  if (!into(0x03)) return null;
-  const flags = b[at + 2] ?? 0; // after ES_ID (2)
-  at += 3;
+  const es = esds ? descriptor(b, esds.start + 4, esds.end, 0x03) : null; // after version and flags
+  if (!es) return unknown;
+  const flags = b[es.start + 2] ?? 0; // after ES_ID (2)
+  let at = es.start + 3;
   if (flags & 0x80) at += 2; // dependsOn_ES_ID
   if (flags & 0x40) at += 1 + (b[at] ?? 0); // a URL, behind its length
   if (flags & 0x20) at += 2; // OCR_ES_ID
-  return into(0x04) ? (b[at] ?? null) : null;
+  const decoder = descriptor(b, at, es.end, 0x04);
+  if (!decoder || decoder.end === decoder.start) return unknown;
+  const coding = b[decoder.start] ?? null;
+  // The coding (1), the stream's kind and buffer (4) and two bit rates (8), then the audio configuration.
+  const config = descriptor(b, decoder.start + 13, decoder.end, 0x05);
+  if (!config || config.end - config.start < 2) return { coding, type: null };
+  const two = ((b[config.start] ?? 0) << 8) | (b[config.start + 1] ?? 0);
+  // Five bits. All five set say that the type is 32 or more, and stands in the next six.
+  const short = two >> 11;
+  return { coding, type: short === 31 ? 32 + ((two >> 5) & 0x3f) : short };
 }
 
-/** Why a sound track's sample entries aren't AAC, or null when every one is. */
-function notAac(b: Uint8Array, entries: Box[]): string | null {
+/** Why a sound track's sample entries aren't AAC-LC, or null when every one is. */
+function notAacLc(b: Uint8Array, entries: Box[]): string | null {
   if (entries.length === 0) return "empty";
   for (const e of entries) {
     if (e.type !== "mp4a") return e.type;
-    const coding = soundCoding(b, e);
-    if (coding === null || !AAC.has(coding)) return `mp4a (coding ${coding === null ? "unknown" : `0x${coding.toString(16)}`})`;
+    const { coding, type } = soundIn(b, e);
+    if (coding === null) return "mp4a (coding unknown)";
+    const named = `coding 0x${coding.toString(16)}`;
+    if (!MAY_BE_AAC_LC.has(coding)) return `mp4a (${named})`;
+    if (type === null) return `mp4a (${named}, no audio configuration)`;
+    if (type !== AAC_LC) return `mp4a (${named}, audio type ${type}${AUDIO_TYPES[type] ? `, ${AUDIO_TYPES[type]}` : ""})`;
   }
   return null;
 }
 
-/** Reads an MP4's running time and checks it is H.264, fast-start, and silent or with one AAC track. Never throws. */
+/** Reads an MP4's running time and checks it is H.264, fast-start, and silent or with one AAC-LC track. Never throws. */
 export function readMp4(b: Uint8Array): Read<Mp4Facts> {
   if (b.byteLength < 8 || String.fromCharCode(...b.subarray(4, 8)) !== "ftyp") return { ok: false, reason: "is not an MP4 (it does not start with an ftyp box)" };
   try {
@@ -149,8 +172,8 @@ export function readMp4(b: Uint8Array): Read<Mp4Facts> {
     if (!video) return { ok: false, reason: "has no video track" };
     if (!h264) return { ok: false, reason: "is not H.264 (no avc1 sample entry); encode with libx264" };
     if (sound.length > 1) return { ok: false, reason: `has ${sound.length} sound tracks; a help video has one or none (R-191)` };
-    const other = sound[0] ? notAac(b, sound[0]) : null;
-    if (other !== null) return { ok: false, reason: `has a sound track that is ${other}, not AAC (R-191); encode with -c:a aac` };
+    const other = sound[0] ? notAacLc(b, sound[0]) : null;
+    if (other !== null) return { ok: false, reason: `has a sound track that is ${other}, not AAC-LC (R-191); encode with -c:a aac` };
     const durationSeconds = Math.round(duration / timescale);
     if (!Number.isFinite(durationSeconds) || durationSeconds < 1) return { ok: false, reason: `runs ${duration / timescale} s; a help video runs at least 1 s` };
     return { ok: true, value: { durationSeconds } };

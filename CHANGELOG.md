@@ -4,9 +4,12 @@
 
 - Every guide, caption, term, topic and picture text says it as an American would: check a box, click a button, press a key. No
   step means anything else. Chapter ids keep their old words, because people may have saved a link to one. The step headings that
-  changed have a new `#address`. A test fails when "tick" comes back.
-- A help video may have one AAC sound track. Two, or one that isn't AAC, are refused with the reason. A silent video is still fine.
-- `npm run voice` puts a voice on a silent film from a script in `voice/<app>/`, with captions and chapter times to match.
+  changed have a new `#address`. A test fails when the word tick, untick, or one with -s, -ed or -ing comes back in the text of a
+  built guide, term or topic, in a caption, or in a picture's description.
+- A help video may have one AAC-LC sound track. Two, or one that is anything else, are refused with the reason. A silent video is
+  still fine.
+- `npm run voice` puts a voice on a silent film from a script in `voice/<app>/`, with captions and chapter times to match. One run
+  sends at most 40 requests, or `--max-requests`. It writes all of its files, or puts the old ones back.
 
 ## Unreleased (prompt 497: one key for each plan name in an article)
 

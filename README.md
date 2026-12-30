@@ -428,8 +428,10 @@ from a laptop. **No R2 object is ever overwritten (R-30):** every key names its 
    `updatedAt` is its own last commit (on a depth-1 clone every file reads as HEAD); if it can't be, the run fails.
 1. Builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing. Each pointer must pass
    `worker/pointer.mjs` (the Worker's own validator) before anything is uploaded.
-2. Per app: the pictures R2 lacks, then `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
-   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. A key that already holds the same bytes
+2. Per app: the pictures and video files R2 lacks, at most 6 at a time (`FILES_AT_A_TIME`, R-204: Workers Builds stops a
+   run after 20 minutes); once every one is there, `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
+   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. After a failure no other file is started, the
+   ones under way are waited for, and neither the bundle nor the record is written. A key that already holds the same bytes
    (a re-run) is left alone; one that holds different bytes fails the app. An R2 read that fails is UNKNOWN and
    fails the app: only wrangler's "The specified key does not exist." means absent.
 3. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`.

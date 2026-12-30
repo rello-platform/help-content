@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (prompt 594: quicker publishing, and a small install)
+
+- Publishing asks for up to 6 pictures and video files at the same time instead of one after another. The bundle and then the
+  pointer record are still written only after every file of that app is there, nothing is overwritten, and an answer that can't
+  be read still fails the app. After a failure no other file is started, and those under way are waited for.
+- The help pictures and videos are left out of the archive that npm installs this package from (`.gitattributes`). Nothing an
+  app imports changed. Tags from before this one stay as they are.
+
 ## Unreleased (prompt 574: a voice on the PathfinderPro videos)
 
 - All 40 PathfinderPro videos have the same voice as the Rallyroo ones, captions that say the same words, and chapter and running

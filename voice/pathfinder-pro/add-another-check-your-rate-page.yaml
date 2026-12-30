@@ -1,0 +1,43 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 8659e3ff9078a8b9b91e4276df2a306f26837471
+seconds: 102
+lines:
+  - at: 1.3
+    chapter: open-your-list-of-pages
+    say: "Let's add another Check Your Rate page."
+  - at: 4.82
+    say: "Click your name at the top right, and choose Check Your Rate."
+  - at: 13.43
+    say: "Here's your list of pages."
+  - at: 18.3
+    chapter: make-the-new-page
+    say: "Now let's make the new one."
+  - at: 21.49
+    say: "For a blank page, click New page."
+  - at: 25.67
+    say: "Or copy one you have. Click the three dots on its row, and then Duplicate."
+  - at: 35.45
+    say: "Your new page opens in the editor."
+  - at: 41.3
+    chapter: set-it-up
+    say: "Next, set it up."
+  - at: 44.34
+    say: "Go through Titles & Paragraph, Style, and Loans, the same way you did for your main page."
+  - at: 57.13
+    say: "There's a guide for that, called Change how your Check Your Rate page looks."
+  - at: 63.3
+    chapter: give-it-a-page-address
+    say: "Now, give your page its own address."
+  - at: 66.82
+    say: "Click the Go Live step."
+  - at: 71.25
+    say: "Under Page address, type a short name for it."
+  - at: 77.19
+    say: "Stick to lowercase letters, numbers, and hyphens."
+  - at: 80.71
+    say: "Then click Save."
+  - at: 88.3
+    chapter: switch-it-on
+    say: "Last step. Let's turn it on."
+  - at: 91.34
+    say: "At the top, switch Page on. You'll find your new page in your list, under your main page."

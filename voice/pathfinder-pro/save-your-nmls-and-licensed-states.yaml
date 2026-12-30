@@ -1,0 +1,47 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: f838ad117d6590d22961aa61f07424fbb0997256
+seconds: 100
+lines:
+  - at: 1.3
+    chapter: add-your-licensing-info
+    say: "Let's save your license number and your states."
+  - at: 4.49
+    say: "Click your name at the top right, and choose Get Started."
+  - at: 9.09
+    say: "On Full PathfinderPro, choose Setup guide."
+  - at: 13.58
+    say: "Open Add your Licensing Info and Logo."
+  - at: 18.13
+    say: "On Full PathfinderPro, it opens Licensing & contact in Home Scout."
+  - at: 23.3
+    say: "Type your own license number in the first box."
+  - at: 27.81
+    say: "If you own the account, add your company's number and your logo, too."
+  - at: 35.21
+    say: "If you don't, ask the owner to add or correct them."
+  - at: 42.46
+    say: "Then click Save changes."
+  - at: 49.3
+    chapter: open-your-licensed-states
+    say: "Now, open your licensed states."
+  - at: 52.49
+    say: "Go back to your list of steps, and open Confirm your licensed states."
+  - at: 59.89
+    say: "The Compliance page opens."
+  - at: 64.3
+    chapter: type-your-nmls-id
+    say: "Here's your number again."
+  - at: 67.49
+    say: "Under Your licensing, type your own license number in the first box."
+  - at: 75.3
+    chapter: tick-your-states
+    say: "Next, check the boxes for your states."
+  - at: 79.18
+    say: "Under Licensed states, check the box for every state you're licensed in."
+  - at: 86.3
+    chapter: save
+    say: "And now, save it."
+  - at: 90.18
+    say: "Click Save your licensing."
+  - at: 93.92
+    say: "It says Saved. Your licensing is up to date."

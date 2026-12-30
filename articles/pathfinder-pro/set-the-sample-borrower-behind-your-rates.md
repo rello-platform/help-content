@@ -31,22 +31,22 @@ video:
       startSeconds: 0
     - id: find-your-sample-borrower
       title: "Find your sample borrower"
-      startSeconds: 14
+      startSeconds: 8
     - id: type-the-loan-amount
       title: "Type the loan amount"
-      startSeconds: 30
+      startSeconds: 17
     - id: type-the-down-payment
       title: "Type the down payment"
-      startSeconds: 45
+      startSeconds: 25
     - id: type-the-credit-score
       title: "Type the credit score"
-      startSeconds: 61
+      startSeconds: 33
     - id: check-the-other-details
       title: "Check the other details"
-      startSeconds: 74
+      startSeconds: 41
     - id: save-it
       title: "Save it"
-      startSeconds: 92
+      startSeconds: 54
 related:
   - turn-on-your-lenders-and-set-how-youre-paid
   - how-the-rates-your-clients-see-are-made

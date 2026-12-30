@@ -34,10 +34,10 @@ video:
   poster: turn-on-a-states-advertising-wording.webp
   chapters:
     - { id: open-your-licensing-page, title: "Open your licensing page", startSeconds: 0 }
-    - { id: tick-the-state, title: "Check the box for your state", startSeconds: 31 }
-    - { id: fill-in-what-it-asks-for, title: "Fill in what it asks for", startSeconds: 54 }
-    - { id: read-the-wording, title: "Read the wording", startSeconds: 73 }
-    - { id: save, title: "Save", startSeconds: 96 }
+    - { id: tick-the-state, title: "Check the box for your state", startSeconds: 19 }
+    - { id: fill-in-what-it-asks-for, title: "Fill in what it asks for", startSeconds: 36 }
+    - { id: read-the-wording, title: "Read the wording", startSeconds: 47 }
+    - { id: save, title: "Save", startSeconds: 60 }
 related:
   - save-your-nmls-and-licensed-states
   - can-i-show-rates-in-states-im-not-licensed-in

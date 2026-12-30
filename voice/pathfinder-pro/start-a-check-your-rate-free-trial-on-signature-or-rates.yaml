@@ -1,0 +1,56 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 2980ccf4ecf2bbca75b6c208e86d0b320cb13f42
+seconds: 110
+lines:
+  - at: 1.3
+    chapter: open-check-your-rate
+    say: "Let's start your free trial of Check Your Rate."
+  - at: 4.49
+    say: "Click your name at the top right."
+  - at: 9.37
+    say: "Choose Check Your Rate."
+  - at: 12.27
+    say: "On your plan, it shows a lock."
+  - at: 17.3
+    chapter: go-to-the-trial
+    say: "Next, go to the trial."
+  - at: 20.49
+    say: "Click Start your free 14-day trial."
+  - at: 23.87
+    say: "The plans page opens on the Check Your Rate card."
+  - at: 30.3
+    chapter: read-the-trial-terms
+    say: "Now read the trial terms."
+  - at: 33.49
+    say: "On the card, click Start your free 14-day trial."
+  - at: 38.7
+    say: "Read the terms under Start your free trial."
+  - at: 42.04
+    say: "If there's a box to check, check it."
+  - at: 48.3
+    chapter: start-the-trial
+    say: "Now, start the trial."
+  - at: 51.34
+    say: "Click Start your free 14-day trial again to confirm."
+  - at: 57.39
+    say: "If your account already has a card, it says Check Your Rate is on, and the day your free trial runs until."
+  - at: 64.99
+    say: "It also lists the price after the trial, your reminder, and how to cancel."
+  - at: 73.3
+    chapter: add-a-card-if-asked
+    say: "You may need to add a card."
+  - at: 76.82
+    say: "If your account has no card, the card page opens."
+  - at: 82.82
+    say: "Add your card there."
+  - at: 85.02
+    say: "Then you come back, and it says your free trial has started, and nothing is charged today."
+  - at: 94.3
+    chapter: set-up-your-page
+    say: "Last, set up your page."
+  - at: 97.49
+    say: "Choose Check Your Rate in your menu again."
+  - at: 102.77
+    say: "Now it opens."
+  - at: 104.97
+    say: "There's a guide called Put your Check Your Rate page live and share it."

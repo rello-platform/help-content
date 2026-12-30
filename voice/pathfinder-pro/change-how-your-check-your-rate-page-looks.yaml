@@ -1,0 +1,65 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: c7a1315274fcdeb21f7806078c28bbe60e794a29
+seconds: 163
+lines:
+  - at: 1.3
+    chapter: open-your-page
+    say: "Let's change how your page looks."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Check Your Rate."
+  - at: 12.95
+    say: "If you see a list of pages, click Edit on the one you want to change."
+  - at: 22.3
+    chapter: change-the-words
+    say: "First, the words."
+  - at: 25.34
+    say: "Click the Titles & Paragraph step."
+  - at: 30.1
+    say: "Change the Title, the Top paragraph, the Card title, or the Card wording."
+  - at: 38.67
+    say: "Under Progress bar, pick how borrowers see how far along they are."
+  - at: 48.3
+    chapter: add-your-logo
+    say: "Next, your logo."
+  - at: 52.18
+    say: "Click the Style step."
+  - at: 56.46
+    say: "Under Logo, type the web address of your logo."
+  - at: 62.96
+    say: "It has to be online already. This box doesn't take a file."
+  - at: 70.2
+    say: "If you leave it empty, the page uses the logo from your settings, if you have one."
+  - at: 77.01
+    say: "The box shows that address, and says From your settings."
+  - at: 81.84
+    say: "On Check Your Rate Team, the logo from the company look comes first."
+  - at: 86.67
+    say: "No logo anywhere? Then the page shows your company name."
+  - at: 93.3
+    chapter: pick-your-colors
+    say: "Now, your colors."
+  - at: 96.34
+    say: "Under Main color, click a color you like, or type a color code."
+  - at: 103.41
+    say: "Do the same for Accent color and Button color."
+  - at: 112.3
+    chapter: pick-your-fonts
+    say: "Then, your fonts."
+  - at: 115.34
+    say: "Choose a Heading font and a Body font."
+  - at: 124.3
+    chapter: add-header-links
+    say: "You can put links at the top, too."
+  - at: 128.18
+    say: "Under Header links, click Add link."
+  - at: 133.27
+    say: "Type a label, like About, and the web address it opens."
+  - at: 144.26
+    say: "You can add up to six."
+  - at: 149.3
+    chapter: check-how-it-looks
+    say: "And see how it looks."
+  - at: 153.33
+    say: "Keep an eye on Live preview as you work."
+  - at: 158.34
+    say: "Your changes reach your live page in about a minute."

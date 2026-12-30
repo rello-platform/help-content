@@ -31,13 +31,13 @@ video:
       startSeconds: 0
     - id: find-your-data
       title: "Find Your data"
-      startSeconds: 18
+      startSeconds: 9
     - id: download-it
       title: "Download it"
-      startSeconds: 28
+      startSeconds: 14
     - id: open-the-zip-file
       title: "Open the ZIP file"
-      startSeconds: 43
+      startSeconds: 22
 related:
   - cancel-or-manage-your-billing
   - change-your-plan

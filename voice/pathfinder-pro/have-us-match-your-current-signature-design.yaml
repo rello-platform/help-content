@@ -1,0 +1,51 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 402b90c4a10779bf6fd9fbbc77a78d3e55e897db
+seconds: 106
+lines:
+  - at: 1.3
+    chapter: open-your-signature
+    say: "Like the signature you use now? We can match it."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Email Signature."
+  - at: 10.79
+    say: "Then click Edit on a signature."
+  - at: 16.3
+    chapter: find-match-my-design
+    say: "Now find Match my design."
+  - at: 19.89
+    say: "On the Design step, scroll down below the design tiles."
+  - at: 25.9
+    say: "The price shows under its button."
+  - at: 31.3
+    chapter: open-the-form
+    say: "Next, open the form."
+  - at: 34.34
+    say: "Click Match my design."
+  - at: 39.3
+    chapter: add-your-screenshot
+    say: "Now add your screenshot."
+  - at: 42.34
+    say: "Under Screenshot, click Choose a screenshot, and pick your picture."
+  - at: 49.3
+    chapter: tell-us-what-to-keep
+    say: "Next, tell us what to keep."
+  - at: 52.82
+    say: "In Notes, tell us what to match, like the fonts, the colors, or the layout."
+  - at: 67.15
+    say: "You can't leave the notes empty."
+  - at: 71.3
+    chapter: agree-to-the-charge
+    say: "Then, agree to the charge."
+  - at: 74.49
+    say: "Read the price and the terms, and then check the box."
+  - at: 81.3
+    chapter: send-it
+    say: "Now send it."
+  - at: 84.34
+    say: "Click Send request."
+  - at: 89.04
+    say: "The price is right there on the button."
+  - at: 96.31
+    say: "When it's sent, the card says Request sent."
+  - at: 99.65
+    say: "It also says what we charged, or that we'll send you an invoice."

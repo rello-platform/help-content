@@ -30,14 +30,14 @@ video:
   poster: make-and-share-a-rates-page.webp
   chapters:
     - { id: open-rate-widget, title: "Open Rate Widget", startSeconds: 0 }
-    - { id: choose-your-address, title: "Choose your address", startSeconds: 20 }
-    - { id: set-the-look, title: "Set the look", startSeconds: 56 }
-    - { id: choose-the-rates-it-shows, title: "Choose the rates it shows", startSeconds: 81 }
-    - { id: save-it, title: "Save it", startSeconds: 109 }
-    - { id: share-it, title: "Share it", startSeconds: 123 }
-    - { id: open-the-widgets-last-step, title: "Open the widget's last step", startSeconds: 147 }
-    - { id: give-it-an-address, title: "Give it an address", startSeconds: 169 }
-    - { id: share-the-widgets-page, title: "Share the widget's page", startSeconds: 190 }
+    - { id: choose-your-address, title: "Choose your address", startSeconds: 11 }
+    - { id: set-the-look, title: "Set the look", startSeconds: 35 }
+    - { id: choose-the-rates-it-shows, title: "Choose the rates it shows", startSeconds: 48 }
+    - { id: save-it, title: "Save it", startSeconds: 65 }
+    - { id: share-it, title: "Share it", startSeconds: 72 }
+    - { id: open-the-widgets-last-step, title: "Open the widget's last step", startSeconds: 87 }
+    - { id: give-it-an-address, title: "Give it an address", startSeconds: 99 }
+    - { id: share-the-widgets-page, title: "Share the widget's page", startSeconds: 110 }
 related:
   - put-your-rates-on-your-website
   - copy-todays-rates-into-an-email

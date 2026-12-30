@@ -1,121 +1,125 @@
 WEBVTT
 
 1
-00:00:01.300 --> 00:00:04.820
-1. Open the Rate Widget page
+00:00:00.650 --> 00:00:02.572
+Let's put your rates on your website.
 
 2
-00:00:04.820 --> 00:00:09.700
-Click your name in the top right corner.
+00:00:02.572 --> 00:00:05.012
+Click your name at the top right.
 
 3
-00:00:09.700 --> 00:00:16.000
-In the menu that opens, choose Rate Widget.
+00:00:05.012 --> 00:00:08.812
+In the menu, choose Rate Widget.
 
 4
-00:00:17.300 --> 00:00:20.490
-2. Start a new widget
+00:00:08.812 --> 00:00:10.688
+Now start a new one.
 
 5
-00:00:20.490 --> 00:00:24.540
-Click + New rate widget.
+00:00:10.688 --> 00:00:12.713
+Click New rate widget.
 
 6
-00:00:24.540 --> 00:00:27.740
-Already have one?
+00:00:12.713 --> 00:00:14.490
+Do you already have one?
 
 7
-00:00:27.740 --> 00:00:31.090
-Click Edit on it instead.
+00:00:14.490 --> 00:00:16.440
+Then click Edit on it instead.
 
 8
-00:00:31.090 --> 00:00:36.000
+00:00:16.440 --> 00:00:19.631
 Every widget saves by itself while you work.
 
 9
-00:00:37.300 --> 00:00:40.820
-3. Pick the loans to show
+00:00:19.631 --> 00:00:22.044
+First, pick the loans to show.
 
 10
-00:00:40.820 --> 00:00:46.520
-Click a preset, such as Most Popular or First-Time Buyers.
+00:00:22.044 --> 00:00:26.031
+Click a preset, like Most Popular or First-Time Buyers.
 
 11
-00:00:46.520 --> 00:00:52.020
+00:00:26.031 --> 00:00:30.105
 If your widget already has other loans, click Replace to swap them.
 
 12
-00:00:52.020 --> 00:00:57.370
-Or pick your own with + Add a loan.
+00:00:30.105 --> 00:00:32.780
+Or pick your own with Add a loan.
 
 13
-00:00:57.370 --> 00:01:02.000
-Then click Next: Look ›.
+00:00:32.780 --> 00:00:35.745
+Then click Next: Look.
 
 14
-00:01:03.300 --> 00:01:06.340
-4. Pick a look
+00:00:35.745 --> 00:00:37.723
+Now, pick a look.
 
 15
-00:01:06.340 --> 00:01:13.930
-Choose how your rates sit on the page: Table, Tiles, Rounded, Stack, Strip or Ticker.
+00:00:37.723 --> 00:00:43.821
+For your rates, choose Table, Tiles, Rounded, Stack, Strip, or Ticker.
 
 16
-00:01:13.930 --> 00:01:18.290
+00:00:43.821 --> 00:00:46.489
 The preview changes as you click.
 
 17
-00:01:18.290 --> 00:01:29.000
-Then click Next: Colors ›, pick your colors, and click Next: Buttons ›.
+00:00:46.489 --> 00:00:52.494
+Then click Next: Colors, pick your colors, and click Next: Buttons.
 
 18
-00:01:30.300 --> 00:01:33.340
-5. Add your button
+00:00:52.494 --> 00:00:54.475
+Next, add your button.
 
 19
-00:01:33.340 --> 00:01:48.560
-Under Button under your rates, type the button words (for example, Apply now) and the web address where borrowers apply.
+00:00:54.475 --> 00:00:58.778
+Under Button under your rates, type what the button says, like Apply now.
 
 20
-00:01:48.560 --> 00:01:53.910
-The button stays off until you fill it in.
+00:00:58.778 --> 00:01:02.588
+Then type the web address where borrowers apply.
 
 21
-00:01:53.910 --> 00:01:58.490
-Click Next: Points ›.
+00:01:02.588 --> 00:01:05.263
+The button stays off until you fill it in.
 
 22
-00:01:58.490 --> 00:02:05.000
-Points is optional, so you can click Next: Add to Website ›.
+00:01:05.263 --> 00:01:08.131
+Then click Next: Points.
 
 23
-00:02:06.300 --> 00:02:10.180
-6. Copy the code
+00:01:08.131 --> 00:01:12.036
+Points is optional, so you can click Next: Add to Website.
 
 24
-00:02:10.180 --> 00:02:15.390
-On Add it to your website, click Copy code.
+00:01:12.036 --> 00:01:13.976
+Now, copy the code.
 
 25
-00:02:15.390 --> 00:02:22.000
-The button changes to Copy again, so you know it worked.
+00:01:13.976 --> 00:01:17.203
+On Add it to your website, click Copy code.
 
 26
-00:02:23.300 --> 00:02:26.980
-7. Paste it into your website
+00:01:17.203 --> 00:01:21.158
+The button changes to Copy again, so you know it worked.
 
 27
-00:02:26.980 --> 00:02:30.180
-Open your website builder.
+00:01:21.158 --> 00:01:23.621
+Last, put it on your website.
 
 28
-00:02:30.180 --> 00:02:36.170
-Add a block named HTML, Code or Embed where you want your rates.
+00:01:23.621 --> 00:01:25.516
+Open your website builder.
 
 29
-00:02:36.170 --> 00:02:40.020
-Paste the code, then publish the page.
+00:01:25.516 --> 00:01:29.284
+Where you want your rates, add a block named Code or Embed.
 
 30
-00:02:40.020 --> 00:02:45.000
+00:01:29.284 --> 00:01:32.175
+Paste the code, and then publish the page.
+
+31
+00:01:32.175 --> 00:01:35.088
 You only do this once.

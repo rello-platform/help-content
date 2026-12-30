@@ -41,22 +41,22 @@ video:
       startSeconds: 0
     - id: add-your-licensing-info-and-logo
       title: "Add your licensing info and logo"
-      startSeconds: 30
+      startSeconds: 18
     - id: set-your-sample-borrower
       title: "Set your sample borrower"
-      startSeconds: 63
+      startSeconds: 38
     - id: turn-on-your-lenders
       title: "Turn on your lenders"
-      startSeconds: 90
+      startSeconds: 55
     - id: set-how-youre-paid
       title: "Set how you're paid"
-      startSeconds: 105
+      startSeconds: 64
     - id: confirm-your-licensed-states
       title: "Confirm your licensed states"
-      startSeconds: 129
+      startSeconds: 79
     - id: make-your-signature-and-add-it-to-your-email
       title: "Make your signature and add it to your email"
-      startSeconds: 150
+      startSeconds: 91
 related:
   - set-the-sample-borrower-behind-your-rates
   - turn-on-your-lenders-and-set-how-youre-paid

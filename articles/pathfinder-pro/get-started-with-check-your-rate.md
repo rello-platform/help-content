@@ -43,28 +43,28 @@ video:
       startSeconds: 0
     - id: add-your-licensing-info-and-logo
       title: "Add your licensing info and logo"
-      startSeconds: 36
+      startSeconds: 23
     - id: set-your-sample-borrower
       title: "Set your sample borrower"
-      startSeconds: 73
+      startSeconds: 44
     - id: set-a-borrower-for-each-kind-of-loan
       title: "Set a borrower for each kind of loan"
-      startSeconds: 100
+      startSeconds: 61
     - id: turn-on-your-lenders
       title: "Turn on your lenders"
-      startSeconds: 157
+      startSeconds: 98
     - id: set-how-youre-paid
       title: "Set how you're paid"
-      startSeconds: 172
+      startSeconds: 107
     - id: confirm-your-licensed-states
       title: "Confirm your licensed states"
-      startSeconds: 196
+      startSeconds: 122
     - id: set-up-your-page-and-turn-it-on
       title: "Set up your page and turn it on"
-      startSeconds: 217
+      startSeconds: 135
     - id: send-yourself-a-test-quote
       title: "Send yourself a test quote"
-      startSeconds: 255
+      startSeconds: 157
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - find-the-borrowers-who-priced-a-loan-on-your-page

@@ -1,0 +1,43 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 25cff2a2e22c55f70208898f73d87fbc3710075a
+seconds: 95
+lines:
+  - at: 1.3
+    chapter: open-your-main-page
+    say: "Let's put your page on your own web address."
+  - at: 4.49
+    say: "Click your name at the top right, and choose Check Your Rate."
+  - at: 13.1
+    say: "If you see a list of pages, click Edit on your main page."
+  - at: 21.3
+    chapter: go-to-go-live
+    say: "Next, click the Go Live step."
+  - at: 29.76
+    say: "Under Share it, find Use your own domain."
+  - at: 35.3
+    chapter: add-your-domain
+    say: "Now, add your domain."
+  - at: 38.34
+    say: "Type a subdomain of your website, like rates.yourcompany.com."
+  - at: 45.38
+    say: "Then click Add domain."
+  - at: 52.3
+    chapter: add-the-cname-record
+    say: "The next part happens at your domain company."
+  - at: 56.33
+    say: "Sign in where you manage your domain's settings."
+  - at: 60.51
+    say: "Add a new record there. Copy the Type, the Name, and the Target from this box on Go Live."
+  - at: 69.84
+    say: "Then save it."
+  - at: 74.3
+    chapter: wait-for-live
+    say: "Now, wait for Live."
+  - at: 77.34
+    say: "Come back to Go Live, and watch the status."
+  - at: 80.85
+    say: "First it's waiting for your new record. Then it says Securing your domain, and then Live."
+  - at: 87.01
+    say: "We check for you."
+  - at: 90.05
+    say: "Want to check sooner? Click Check now."

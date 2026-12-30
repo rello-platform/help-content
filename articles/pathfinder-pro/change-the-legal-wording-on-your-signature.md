@@ -26,10 +26,10 @@ video:
   poster: change-the-legal-wording-on-your-signature.webp
   chapters:
     - { id: open-your-signature, title: "Open your signature", startSeconds: 0 }
-    - { id: find-legal-wording, title: "Find Legal wording", startSeconds: 17 }
-    - { id: change-the-words, title: "Change the words", startSeconds: 32 }
-    - { id: check-it, title: "Check it", startSeconds: 69 }
-    - { id: copy-your-signature-again, title: "Copy your signature again", startSeconds: 95 }
+    - { id: find-legal-wording, title: "Find Legal wording", startSeconds: 10 }
+    - { id: change-the-words, title: "Change the words", startSeconds: 18 }
+    - { id: check-it, title: "Check it", startSeconds: 41 }
+    - { id: copy-your-signature-again, title: "Copy your signature again", startSeconds: 55 }
 related:
   - when-to-copy-your-signature-again
   - create-and-design-your-email-signature

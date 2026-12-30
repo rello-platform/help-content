@@ -1,0 +1,51 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: 21610e0684d014f28bad5f1de25abdfa1cb08e84
+seconds: 121
+lines:
+  - at: 1.3
+    chapter: open-your-signature
+    say: "Let's change the legal wording on your signature."
+  - at: 4.34
+    say: "Click your name at the top right, and choose Email Signature."
+  - at: 11.78
+    say: "Then click Edit on the signature."
+  - at: 18.3
+    chapter: find-legal-wording
+    say: "Now find the legal wording."
+  - at: 21.34
+    say: "Choose the Wording step, and scroll all the way down."
+  - at: 27.39
+    say: "Legal wording is the last part."
+  - at: 33.3
+    chapter: change-the-words
+    say: "Now, change the words."
+  - at: 36.34
+    say: "There are three boxes: Words before, Words between, and Words after."
+  - at: 46.27
+    say: "Your license number and your company's number sit between those boxes."
+  - at: 50.61
+    say: "They stay in the wording. You can't type over them."
+  - at: 55.78
+    say: "There's a link to swap them, too. It trades only the two numbers."
+  - at: 60.45
+    say: "If you click it, retype the words around them, so each name sits by its own number."
+  - at: 70.3
+    chapter: check-it
+    say: "Next, check it."
+  - at: 74.18
+    say: "Read the whole line in Preview."
+  - at: 77.86
+    say: "Make sure your name is next to your number, and your company's name is next to its own."
+  - at: 85.17
+    say: "Check the spaces and the periods, too."
+  - at: 89.86
+    say: "Then wait until the top says All changes saved."
+  - at: 96.3
+    chapter: copy-your-signature-again
+    say: "Last, copy it again."
+  - at: 99.49
+    say: "Go to Add to Email, and click Copy again. If it's your first time, click Copy signature."
+  - at: 109.07
+    say: "Paste it into your mail app, in place of the old one."
+  - at: 114.73
+    say: "There's a guide for that, called Add your signature to Gmail, Outlook or Apple Mail."

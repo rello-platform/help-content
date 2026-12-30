@@ -1,0 +1,49 @@
+# What the voice says in the video, one line at a time. "at" is the second in the silent film a line belongs to.
+film: a511adc648b9c652c7f2d2d91eace86f58cb412e
+seconds: 109
+lines:
+  - at: 1.3
+    chapter: open-your-licensing-page
+    say: "Some states ask for extra wording in your ads."
+  - at: 4.49
+    say: "Click your name at the top right, and choose Get Started."
+  - at: 15.56
+    say: "Open Add your Licensing Info and Logo."
+  - at: 20.27
+    say: "On Full PathfinderPro, open Licensing & contact in Home Scout instead."
+  - at: 26.28
+    say: "Then scroll to State advertising disclosures."
+  - at: 32.3
+    chapter: tick-the-state
+    say: "Now check the box for your state."
+  - at: 36.18
+    say: "Check one for each state where you advertise to borrowers."
+  - at: 41.22
+    say: "Only Illinois, Texas, New York, Utah, and Idaho are listed."
+  - at: 46.22
+    say: "For New York, also choose Mortgage broker or Mortgage banker, under New York license type."
+  - at: 55.3
+    chapter: fill-in-what-it-asks-for
+    say: "Next, fill in what it asks for."
+  - at: 59.15
+    say: "Read the line under the state."
+  - at: 62.83
+    say: "If it says the state needs something, fill that in."
+  - at: 67.83
+    say: "Boxes marked optional can stay blank."
+  - at: 74.3
+    chapter: read-the-wording
+    say: "Now, read the wording."
+  - at: 77.34
+    say: "Click See the wording."
+  - at: 81.92
+    say: "It shows the words with your details in them."
+  - at: 86.59
+    say: "If you see a part in brackets, it's still missing."
+  - at: 90.6
+    say: "You can't change the legal words, only your details."
+  - at: 97.3
+    chapter: save
+    say: "Last, save it."
+  - at: 101.18
+    say: "When the state's line starts with Ready, click Save changes."

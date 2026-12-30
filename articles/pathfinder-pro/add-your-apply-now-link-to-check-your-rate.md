@@ -28,13 +28,13 @@ video:
       startSeconds: 0
     - id: go-to-go-live
       title: "Go to Go Live"
-      startSeconds: 21
+      startSeconds: 12
     - id: type-your-link
       title: "Type your link"
-      startSeconds: 36
+      startSeconds: 19
     - id: wait-for-done
       title: "Wait for Done"
-      startSeconds: 59
+      startSeconds: 32
 related:
   - put-your-check-your-rate-page-live-and-share-it
   - get-started-with-check-your-rate

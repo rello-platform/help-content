@@ -446,36 +446,42 @@ function can(what: string, f: () => void): void {
   }
 }
 
+/** Lets `f` work in a new folder of its own in the work folder `dir`, and deletes that folder, and nothing else. */
+function inOwnFolder(dir: string, f: (own: string) => void): void {
+  mkdirSync(dir, { recursive: true });
+  const own = mkdtempSync(join(dir, "proof-"));
+  try {
+    f(own);
+  } finally {
+    rmSync(own, { recursive: true, force: true });
+  }
+}
+
 /** Writes, moves and deletes a file as big as a take in this folder. */
 export const proveFolder = (dir: string): void =>
-  can(`write, move and delete a file in ${dir}`, () => {
-    mkdirSync(dir, { recursive: true });
-    const [one, two] = [join(dir, "proof.part"), join(dir, "proof")];
-    try {
+  can(`write, move and delete a file in ${dir}`, () =>
+    inOwnFolder(dir, (own) => {
+      const [one, two] = [join(own, "one"), join(own, "two")];
       writeFileSync(one, Buffer.alloc(ROOM));
       renameSync(one, two);
       rmSync(two); // Fails when it isn't there, so the move is proved too.
-    } finally {
-      rmSync(one, { force: true });
-    }
-  });
+    }),
+  );
 
 /** Reads a sound and makes a second of finished film with it, by the same code as the real ones. */
 function proveFfmpeg(machine: Machine, dir: string, film: Uint8Array): void {
   can("read an MP3", () => {
     if (samplesOf(HUM, machine).length < RATE) stop("two seconds of sound came out too short");
   });
-  can("make a film (H.264 and AAC)", () => {
-    const files = { mp3: join(dir, "proof.mp3"), film: join(dir, "proof-film.mp4"), mp4: join(dir, "proof.mp4") };
-    try {
+  can("make a film (H.264 and AAC)", () =>
+    inOwnFolder(dir, (own) => {
+      const files = { mp3: join(own, "take.mp3"), film: join(own, "film.mp4"), mp4: join(own, "voiced.mp4") };
       writeFileSync(files.mp3, HUM);
       writeFileSync(files.film, film);
       const half = { runs: 0.5, speed: 1 };
       encode(machine.ffmpeg, files, { opening: { filmTo: 0, runs: 0 }, pieces: [{ cutFrom: 0, cutTo: 0.5, filmFrom: 0, filmTo: 0.5, startsAt: 0, ...half }, { cutFrom: 0.5, cutTo: 1, filmFrom: 0.5, filmTo: 1, startsAt: 0.5, ...half }], seconds: 1 });
-    } finally {
-      for (const f of Object.values(files)) rmSync(f, { force: true });
-    }
-  });
+    }),
+  );
 }
 
 /** Keeps a take that was paid for. If that can't be done after all, the reason says where it is, or that it is lost. */
@@ -612,18 +618,16 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
     let key: string | null = null;
     const theKey = (): string => (key ??= o.key()) || stop("no key: ELEVENLABS_API_KEY is not set, in this program's environment or in the file --env-file names");
     const machine: Machine = { ffmpeg: o.ffmpeg ?? "ffmpeg", soundMs: o.soundMs ?? 120_000 };
-    let proved = false;
-    // The folder every time: it can be gone by now. ffmpeg once: a take outlives an ffmpeg that fails later.
-    const prove = (j: (typeof jobs)[number]): void => {
-      proveFolder(j.dir);
-      if (!proved) proveFfmpeg(machine, j.dir, j.film);
-      proved = true;
-    };
     if (toBuy.length > 0) theKey();
-    toBuy.forEach((j) => {
+    // Every folder first, then ffmpeg, once: a take outlives an ffmpeg that fails later.
+    for (const j of toBuy) {
       at = j.slug;
-      prove(j);
-    });
+      proveFolder(j.dir);
+    }
+    for (const j of toBuy.slice(0, 1)) {
+      at = j.slug;
+      proveFfmpeg(machine, j.dir, j.film);
+    }
 
     const done: { path: string; bytes: string | Uint8Array }[] = [];
     for (const j of jobs) {
@@ -634,7 +638,7 @@ export async function runVoice(o: VoiceOptions): Promise<VoiceResult> {
         if (spent.calls + 1 > maxRequests) stop(`one more request is more than --max-requests ${maxRequests}`);
         if (all > o.maxCharacters) stop(`${all} letters are more than --max-characters ${o.maxCharacters}`);
         const own = theKey();
-        prove(j);
+        proveFolder(j.dir); // Again: it can be gone by now.
         spent.calls += 1;
         spent.characters = all;
         let form: string;

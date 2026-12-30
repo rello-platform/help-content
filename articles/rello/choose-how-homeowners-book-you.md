@@ -22,6 +22,10 @@ video:
   src: choose-how-homeowners-book-you.mp4
   captions: choose-how-homeowners-book-you.vtt
   poster: choose-how-homeowners-book-you.webp
+  phone:
+    src: choose-how-homeowners-book-you-phone.mp4
+    poster: choose-how-homeowners-book-you-phone.webp
+    madeFrom: "671b41c2"
   chapters:
     - { id: open-booking-links, title: "Open Booking Links", startSeconds: 0 }
     - { id: switch-one-on, title: "Switch one on", startSeconds: 24 }

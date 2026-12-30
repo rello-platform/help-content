@@ -27,6 +27,10 @@ video:
   src: reply-to-a-rate-check.mp4
   captions: reply-to-a-rate-check.vtt
   poster: reply-to-a-rate-check.webp
+  phone:
+    src: reply-to-a-rate-check-phone.mp4
+    poster: reply-to-a-rate-check-phone.webp
+    madeFrom: "001328d7"
   chapters:
     - { id: open-rate-checks, title: "Open Rate Checks", startSeconds: 0 }
     - { id: find-one-that-needs-you, title: "Find one that needs you", startSeconds: 12 }

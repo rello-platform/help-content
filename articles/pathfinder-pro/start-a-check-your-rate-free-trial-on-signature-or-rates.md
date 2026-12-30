@@ -30,6 +30,10 @@ video:
   src: start-a-check-your-rate-free-trial-on-signature-or-rates.mp4
   captions: start-a-check-your-rate-free-trial-on-signature-or-rates.vtt
   poster: start-a-check-your-rate-free-trial-on-signature-or-rates.webp
+  phone:
+    src: start-a-check-your-rate-free-trial-on-signature-or-rates-phone.mp4
+    poster: start-a-check-your-rate-free-trial-on-signature-or-rates-phone.webp
+    madeFrom: "6b135573"
   chapters:
     - id: open-check-your-rate
       title: "Open Check Your Rate"

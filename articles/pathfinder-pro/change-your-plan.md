@@ -30,6 +30,10 @@ video:
   src: change-your-plan.mp4
   captions: change-your-plan.vtt
   poster: change-your-plan.webp
+  phone:
+    src: change-your-plan-phone.mp4
+    poster: change-your-plan-phone.webp
+    madeFrom: "10e78f6c"
   chapters:
     - id: open-the-plans-page
       title: "Open the plans page"

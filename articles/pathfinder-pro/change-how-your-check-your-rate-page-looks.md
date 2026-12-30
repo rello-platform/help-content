@@ -31,6 +31,10 @@ video:
   src: change-how-your-check-your-rate-page-looks.mp4
   captions: change-how-your-check-your-rate-page-looks.vtt
   poster: change-how-your-check-your-rate-page-looks.webp
+  phone:
+    src: change-how-your-check-your-rate-page-looks-phone.mp4
+    poster: change-how-your-check-your-rate-page-looks-phone.webp
+    madeFrom: "9673732f"
   chapters:
     - id: open-your-page
       title: "Open your page"

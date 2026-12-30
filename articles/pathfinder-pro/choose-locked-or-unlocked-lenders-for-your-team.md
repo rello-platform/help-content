@@ -23,6 +23,10 @@ video:
   src: choose-locked-or-unlocked-lenders-for-your-team.mp4
   captions: choose-locked-or-unlocked-lenders-for-your-team.vtt
   poster: choose-locked-or-unlocked-lenders-for-your-team.webp
+  phone:
+    src: choose-locked-or-unlocked-lenders-for-your-team-phone.mp4
+    poster: choose-locked-or-unlocked-lenders-for-your-team-phone.webp
+    madeFrom: "5cb75383"
   chapters:
     - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
     - { id: find-the-team-card, title: "Find the team card", startSeconds: 9 }

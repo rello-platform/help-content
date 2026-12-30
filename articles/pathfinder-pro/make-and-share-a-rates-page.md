@@ -28,6 +28,10 @@ video:
   src: make-and-share-a-rates-page.mp4
   captions: make-and-share-a-rates-page.vtt
   poster: make-and-share-a-rates-page.webp
+  phone:
+    src: make-and-share-a-rates-page-phone.mp4
+    poster: make-and-share-a-rates-page-phone.webp
+    madeFrom: "806bbfef"
   chapters:
     - { id: open-rate-widget, title: "Open Rate Widget", startSeconds: 0 }
     - { id: choose-your-address, title: "Choose your address", startSeconds: 11 }

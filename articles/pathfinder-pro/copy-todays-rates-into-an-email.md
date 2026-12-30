@@ -21,6 +21,10 @@ video:
   src: copy-todays-rates-into-an-email.mp4
   captions: copy-todays-rates-into-an-email.vtt
   poster: copy-todays-rates-into-an-email.webp
+  phone:
+    src: copy-todays-rates-into-an-email-phone.mp4
+    poster: copy-todays-rates-into-an-email-phone.webp
+    madeFrom: "189dcd14"
   chapters:
     - id: open-my-rates
       title: "Open My Rates"

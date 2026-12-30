@@ -21,6 +21,10 @@ video:
   src: set-your-company-look-for-every-officers-page.mp4
   captions: set-your-company-look-for-every-officers-page.vtt
   poster: set-your-company-look-for-every-officers-page.webp
+  phone:
+    src: set-your-company-look-for-every-officers-page-phone.mp4
+    poster: set-your-company-look-for-every-officers-page-phone.webp
+    madeFrom: "ae16145e"
   chapters:
     - id: open-billing
       title: "Open Billing"

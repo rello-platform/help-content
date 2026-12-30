@@ -35,6 +35,10 @@ video:
   src: get-started-with-signature.mp4
   captions: get-started-with-signature.vtt
   poster: get-started-with-signature.webp
+  phone:
+    src: get-started-with-signature-phone.mp4
+    poster: get-started-with-signature-phone.webp
+    madeFrom: "b519b183"
   chapters:
     - id: open-get-started
       title: "Open Get started"

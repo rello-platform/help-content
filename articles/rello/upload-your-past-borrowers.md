@@ -53,6 +53,10 @@ video:
   src: upload-your-past-borrowers.mp4
   captions: upload-your-past-borrowers.vtt
   poster: upload-your-past-borrowers.webp
+  phone:
+    src: upload-your-past-borrowers-phone.mp4
+    poster: upload-your-past-borrowers-phone.webp
+    madeFrom: "8da21919"
   chapters:
     - { id: press-upload-borrowers, title: "Click Upload borrowers", startSeconds: 0 }
     - { id: check-the-kind-of-list, title: "Check the kind of list", startSeconds: 11 }

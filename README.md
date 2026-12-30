@@ -246,12 +246,18 @@ lines:
   where a line is longer than its moment.
 - **It costs money.** `ELEVENLABS_API_KEY` is read from the environment or from `--env-file`; it is never an argument and never
   printed. A usable take is kept in the work folder, in a file this tool writes itself (the sound, the letters and their seconds):
-  the same words are never bought twice while that folder is there. Changing one word buys that whole script again. Nothing else of
+  a take that is saved there is not bought again. Changing one word buys that whole script again. A take in the older form (it
+  holds an `alignment`) stops the run. Don't delete it, or it is bought again: convert it, with `readAnswer` and then `keptForm` from
+  `scripts/voice-core.ts`. Nothing else of
   what ElevenLabs sends is kept or shown: an answer that can't be used leaves only the reason, and an error its number and, when
   there is one, ElevenLabs' own short code for it.
 - It stops, and writes nothing in the repository, with no key, more letters than `--max-characters`, more requests than
   `--max-requests` (40 when not given), an answer that isn't 200 or doesn't come in time, letter times for other words, sound that
   ends before the last letter, a line that doesn't fit its moment, or a missing film. It never asks twice by itself. No test calls ElevenLabs.
+- Before the first request it proves, by doing it, that this computer can do what comes after one: read an MP3, make H.264 and AAC
+  with the settings of the finished film, and write, move and delete a file in the work folder. If ffmpeg fails after a request all
+  the same (gone, stopped, out of time), the take is kept, its sound not yet checked: run the same command again. If the take
+  can't be written, the last line says that it was paid for and is lost.
 - Finished files are laid ready in a folder of the run's own, `.voice-files-…` in the repository's root, with a copy of the old ones,
   and then moved. When one can't be moved, the old ones are put back. If that fails too, the last line names the files and the folder
   with the old ones, and no other run starts until that folder is gone.

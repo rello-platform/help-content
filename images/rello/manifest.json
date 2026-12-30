@@ -688,7 +688,7 @@
     },
     "rallyroo.leads.invites": {
       "alt": "The Invites list searched by name. One homeowner isn't invited yet and has a Send button. The others have a Resend button, and each row says Signed in or Not yet.",
-      "shotAt": "2026-12-28T01:50:20.722Z",
+      "shotAt": "2026-12-30T13:36:29.255Z",
       "markers": [
         {
           "kind": "box",
@@ -720,12 +720,12 @@
         }
       ],
       "desktop": {
-        "file": "rallyroo.leads.invites.desktop.78c1824f.webp",
+        "file": "rallyroo.leads.invites.desktop.a4a083b8.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.invites.phone.85fe418b.webp",
+        "file": "rallyroo.leads.invites.phone.9751238f.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1302,37 +1302,37 @@
     },
     "rallyroo.upload.choose-file": {
       "alt": "Upload Your Leads with Past Client Book picked, Past Client as the relationship, and the place to drop your file.",
-      "shotAt": "2026-12-23T00:18:40.757Z",
+      "shotAt": "2026-12-30T13:36:07.108Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.309,
-          "y": 0.2414,
+          "y": 0.2003,
           "w": 0.1236,
           "h": 0.0989
         },
         {
           "kind": "box",
           "x": 0.309,
-          "y": 0.3533,
+          "y": 0.3169,
           "w": 0.3819,
-          "h": 0.0994
+          "h": 0.0967
         },
         {
           "kind": "box",
           "x": 0.309,
-          "y": 0.4725,
+          "y": 0.5136,
           "w": 0.3819,
           "h": 0.1644
         }
       ],
       "desktop": {
-        "file": "rallyroo.upload.choose-file.desktop.3ad44d99.webp",
+        "file": "rallyroo.upload.choose-file.desktop.2719feec.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.upload.choose-file.phone.f147ee26.webp",
+        "file": "rallyroo.upload.choose-file.phone.cd9a04ec.webp",
         "w": 1170,
         "h": 2532
       }

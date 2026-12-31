@@ -87,7 +87,7 @@ describe("validateShotList: a list that names a local run", () => {
     const other = clone(pfp) as Loose;
     other.shots[0].steps = [step];
     assert.equal(validateShotList(other, "pathfinder-pro").ok, true);
-    for (const bad of [{ ...step, top: { phone: -1 } }, { ...step, top: { phone: 4001 } }, { ...step, top: { phone: 1.5 } }, { ...step, top: {} }, { ...step, place: " " }]) {
+    for (const bad of [{ ...step, top: { phone: -1 } }, { ...step, top: { phone: 4001 } }, { ...step, top: { phone: 1.5 } }, { ...step, top: {} }, { ...step, top: { "desktop,phone": 5 } }, { ...step, place: " " }]) {
       other.shots[0].steps = [bad];
       assert.equal(validateShotList(other, "pathfinder-pro").ok, false, JSON.stringify(bad));
     }

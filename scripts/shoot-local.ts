@@ -144,8 +144,8 @@ export function placeStepOk(step: unknown): boolean {
   if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
   const { top } = step;
   if (!isObj(top)) return false;
-  const widths = Object.keys(top).sort().join(",");
-  return (widths === "desktop,phone" || widths === "phone") && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+  const widths = Object.keys(top); // one by one: joined, a single key spelled "desktop,phone" would read as both
+  return widths.includes("phone") && widths.every((k) => k === "phone" || k === "desktop") && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
 }
 
 /** Whether a step places something for the phone picture alone: the one form a list that isn't local may use. */

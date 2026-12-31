@@ -65,7 +65,7 @@ export const HOW_TO_VERBS = [
     "Pick", "Put", "Remove", "Rename", "Reply", "Request", "Reset", "Resubscribe", "Run", "Save", "See", "Send", "Set", "Share",
     "Show", "Sign", "Sponsor", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Upload", "Use", "Write",
 ];
-/** Who answers support in every app (R-15, Kelly 11-30): read from PLATFORM_BRAND, never typed. */
+/** Who answers support in every app (R-15): read from PLATFORM_BRAND, never typed. */
 export const HELP_SUPPORT = Object.freeze({
     supportName: `${PLATFORM_BRAND.name} Support`,
     supportEmail: PLATFORM_BRAND.supportEmail,

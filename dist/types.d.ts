@@ -540,7 +540,7 @@ export interface HelpRole {
 }
 /**
  * `apps/<app>.yaml`: the only place an app's own words live. There is no support name or address here on purpose:
- * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15, Kelly 11-30), so the build reads
+ * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15), so the build reads
  * them from `@rello-platform/slugs` (`HELP_SUPPORT`), and the schema refuses a `supportName`/`supportEmail` key.
  */
 export interface HelpAppConfig {

@@ -61,7 +61,7 @@ shortLink: state-wording
 ## Steps
 
 :::step{title="Open your licensing page" shot="pfp.setup.state-disclosures"}
-On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
+On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name, photo or initials in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
 :::
 
 :::step{title="Check the box for your state" shot="pfp.setup.state-disclosures-boxes"}

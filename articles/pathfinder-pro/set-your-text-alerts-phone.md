@@ -42,7 +42,7 @@ shortLink: text-alerts
 ## Steps
 
 :::step{title="Open My Profile" shot="pfp.settings.text-alerts-phone" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
+Click your name, photo or initials in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
 :::
 
 :::step{title="Type your cell number" shot="pfp.settings.text-alerts-phone" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}

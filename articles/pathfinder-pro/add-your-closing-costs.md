@@ -57,7 +57,7 @@ shortLink: closing-costs
 ## Steps
 
 :::step{title="Open Costs & Defaults" shot="pfp.settings.costs-defaults" goTo="/dashboard/settings?tab=closing" guide="tab:closing"}
-Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **Costs & Defaults** tab. Beside **Closing costs**, click **Open →**.
+Click your name, photo or initials in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **Costs & Defaults** tab. Beside **Closing costs**, click **Open →**.
 :::
 
 :::step{title="Fill in your company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}

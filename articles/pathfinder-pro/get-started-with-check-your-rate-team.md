@@ -53,7 +53,7 @@ shortLink: start-cyr-team
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr-team-owner"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. As the owner, you see ten steps. The first nine are the same as [[get-started-with-check-your-rate]]. Do those first.
+Click your name, photo or initials in the top right corner. In the menu, choose **Get Started**. As the owner, you see ten steps. The first nine are the same as [[get-started-with-check-your-rate]]. Do those first.
 :::
 
 :::step{title="Open People" shot="pfp.settings.people" goTo="/dashboard/settings?tab=billing" guide="section:team"}

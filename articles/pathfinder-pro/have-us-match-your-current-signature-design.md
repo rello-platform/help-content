@@ -62,7 +62,7 @@ shortLink: match-my-design
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Click **Edit** on a signature.
+Choose **Email Signature** from the menu under your name, photo or initials. Click **Edit** on a signature.
 :::
 
 :::step{title="Find Match my design" shot="pfp.email-signature.match-my-design" goTo="/dashboard/email-signature" guide="section:email-signature"}

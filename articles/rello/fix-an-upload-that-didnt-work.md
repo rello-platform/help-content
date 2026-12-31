@@ -70,7 +70,7 @@ The first row needs column names, like first name, last name, email, phone, addr
 :::
 
 :::step{title="Upload it again" shot="rallyroo.upload.choose-file"}
-Give each person an email or a phone number, so we can tell who is already in your list. Then go to **Leads**, open **Home Insight** and click **Upload borrowers**. Drop the file in.
+Give each person an email or a phone number, so we can tell who is already in your list. Then go to **Leads**, open **Home Insight** and click **Upload borrowers**. The upload screen opens. Drop your file in.
 :::
 
 ## What each message means

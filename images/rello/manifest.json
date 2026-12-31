@@ -1,8 +1,8 @@
 {
   "shots": {
     "rallyroo.apps.trusted-pros": {
-      "alt": "The Apps page, with the app that holds your trusted pros marked.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "alt": "The Apps page, with The Oven, the app that holds your trusted pros.",
+      "shotAt": "2026-12-31T01:03:50.011Z",
       "markers": [
         {
           "kind": "box",
@@ -18,7 +18,7 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.apps.trusted-pros.phone.70c314e8.webp",
+        "file": "rallyroo.apps.trusted-pros.phone.049b57f0.webp",
         "w": 1170,
         "h": 2532
       }
@@ -554,8 +554,8 @@
       }
     },
     "rallyroo.leads.add-one": {
-      "alt": "The Home Insight tab on Leads, with the Add one person button marked.",
-      "shotAt": "2026-12-28T01:51:26.153Z",
+      "alt": "The Home Insight tab on Leads, with the Add one person button.",
+      "shotAt": "2026-12-31T01:03:42.348Z",
       "markers": [
         {
           "kind": "box",
@@ -571,9 +571,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.leads.add-one.phone.43a77bbc.webp",
+        "file": "rallyroo.leads.add-one.phone.f8dff2c6.webp",
         "w": 1170,
-        "h": 2532
+        "h": 3000
       }
     },
     "rallyroo.leads.agents-clients": {
@@ -630,8 +630,8 @@
       }
     },
     "rallyroo.leads.home-insight-numbers": {
-      "alt": "The list of homeowners on the Home Insight tab, with the Value, Equity and Rate columns marked.",
-      "shotAt": "2026-12-28T01:51:01.106Z",
+      "alt": "The homeowners on the Home Insight tab, with each one’s Value, Equity and Rate.",
+      "shotAt": "2026-12-31T01:03:33.608Z",
       "markers": [
         {
           "kind": "box",
@@ -659,11 +659,16 @@
         "file": "rallyroo.leads.home-insight-numbers.desktop.f1d05b2f.webp",
         "w": 2880,
         "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.home-insight-numbers.phone.79f2b900.webp",
+        "w": 1170,
+        "h": 4800
       }
     },
     "rallyroo.leads.home-insight-status": {
-      "alt": "The list of homeowners on the Home Insight tab, with the Last opened and Status columns marked.",
-      "shotAt": "2026-12-28T01:51:10.067Z",
+      "alt": "The homeowners on the Home Insight tab, with each one’s status and when they last opened their page.",
+      "shotAt": "2026-12-31T01:03:23.871Z",
       "markers": [
         {
           "kind": "box",
@@ -684,6 +689,11 @@
         "file": "rallyroo.leads.home-insight-status.desktop.f1d05b2f.webp",
         "w": 2880,
         "h": 1800
+      },
+      "phone": {
+        "file": "rallyroo.leads.home-insight-status.phone.79f2b900.webp",
+        "w": 1170,
+        "h": 4800
       }
     },
     "rallyroo.leads.invites": {
@@ -956,7 +966,7 @@
     },
     "rallyroo.profile.photo": {
       "alt": "Profile Photo on the Profile tab, with the box where you choose or drop a photo.",
-      "shotAt": "2026-12-22T08:53:24.929Z",
+      "shotAt": "2026-12-31T01:04:17.581Z",
       "markers": [
         {
           "kind": "box",
@@ -972,9 +982,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.profile.photo.phone.17ac7413.webp",
+        "file": "rallyroo.profile.photo.phone.888e575e.webp",
         "w": 1170,
-        "h": 2532
+        "h": 3450
       }
     },
     "rallyroo.profile.photo-crop": {
@@ -1211,8 +1221,8 @@
       }
     },
     "rallyroo.today.why-these-five": {
-      "alt": "Today in Rallyroo, with the card that says why these five people are on the list and the first person to reach.",
-      "shotAt": "2026-12-23T01:39:38.536Z",
+      "alt": "Today in Rallyroo, with the card that says why these five people are on the list, and the people to reach.",
+      "shotAt": "2026-12-31T01:03:59.039Z",
       "markers": [
         {
           "kind": "box",
@@ -1228,9 +1238,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "rallyroo.today.why-these-five.phone.740fc4de.webp",
+        "file": "rallyroo.today.why-these-five.phone.917f9a98.webp",
         "w": 1170,
-        "h": 3846
+        "h": 5064
       }
     },
     "rallyroo.trusted-pros.add": {

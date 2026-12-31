@@ -148,7 +148,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. My Rates is near the top of the list.",
+      alt: "PathfinderPro's account menu, open in the top right corner. My Rates is near the top of the list.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/rates']" },
@@ -175,7 +175,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] [data-guide='nav:locked:check-your-rate']" },
@@ -452,7 +452,7 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [],
-      alt: "The top of the plans page: your current package, then the first of the plan cards. On a wide screen the Check Your Rate, Rates, Refi Radar and Full PathfinderPro cards show. The last says it comes with every Rallyroo plan, with a link to see the plans.",
+      alt: "The top of the plans page: your current package, then the first of the plan cards. On a wide screen the Check Your Rate, Rates, Refi Radar and Full PathfinderPro cards show. The last says which plans it comes with, with a link to see them.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -540,7 +540,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate is near the top of the list.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Check Your Rate is near the top of the list.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/check-your-rate']" },
@@ -553,7 +553,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/pipeline']" },
@@ -1576,7 +1576,7 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }, { place: "#upgrade-rates", top: { phone: 60 } }],
-      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Refi Radar card sits beside it, and the Full PathfinderPro card below says it comes with every Rallyroo plan, with a link to see the plans.",
+      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Refi Radar card sits beside it, and the Full PathfinderPro card below says which plans it comes with, with a link to see them.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-preview']" }],
       // R-100: each amount carries data-help-mask="price" and each line's date data-help-mask="date" (PlanSwitchPanel.tsx).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
@@ -1599,7 +1599,7 @@ export default {
         { click: "[data-help='upgrade-plan-review']" },
         { waitFor: "[data-help='upgrade-plan-confirm']" },
       ],
-      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Rates, Refi Radar and Full PathfinderPro cards are behind it. The last says it comes with every Rallyroo plan, with a link to see the plans.",
+      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Rates, Refi Radar and Full PathfinderPro cards are behind it. The last says which plans it comes with, with a link to see them.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-confirm']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],

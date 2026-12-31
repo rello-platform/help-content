@@ -62,7 +62,7 @@ shortLink: add-signature
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Click **Edit** on the signature you want.
+Click your name, photo or initials in the top right corner and choose **Email Signature**. Click **Edit** on the signature you want.
 :::
 
 :::step{title="Copy it" shot="pfp.email-signature.add-to-email" goTo="/dashboard/email-signature" guide="section:email-signature"}

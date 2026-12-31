@@ -2,6 +2,16 @@
   "app": "rello",
   "shots": [
     {
+      "id": "rallyroo.apps.trusted-pros",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.apps.trusted-pros.phone.049b57f0.webp",
+      "articles": [
+        "add-your-trusted-pros",
+        "get-started-with-home-insight"
+      ]
+    },
+    {
       "id": "rallyroo.availability.add-window",
       "width": "desktop",
       "changed": null,
@@ -254,8 +264,8 @@
     {
       "id": "rallyroo.leads.add-one",
       "width": "phone",
-      "changed": null,
-      "file": "rallyroo.leads.add-one.phone.43a77bbc.webp",
+      "changed": 1,
+      "file": "rallyroo.leads.add-one.phone.f8dff2c6.webp",
       "articles": [
         "add-one-homeowner-by-hand"
       ]
@@ -310,10 +320,29 @@
       ]
     },
     {
+      "id": "rallyroo.leads.home-insight-numbers",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.leads.home-insight-numbers.phone.79f2b900.webp",
+      "articles": [
+        "a-homeowners-page-shows-no-value-or-a-number-is-missing"
+      ]
+    },
+    {
       "id": "rallyroo.leads.home-insight-status",
       "width": "desktop",
       "changed": 0.0275,
       "file": "rallyroo.leads.home-insight-status.desktop.f1d05b2f.webp",
+      "articles": [
+        "see-what-happens-when-a-homeowner-books-you",
+        "see-whos-looking-and-what-to-do-next"
+      ]
+    },
+    {
+      "id": "rallyroo.leads.home-insight-status",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.leads.home-insight-status.phone.79f2b900.webp",
       "articles": [
         "see-what-happens-when-a-homeowner-books-you",
         "see-whos-looking-and-what-to-do-next"
@@ -395,6 +424,16 @@
       "articles": [
         "get-started-with-home-insight",
         "get-texts-when-a-homeowner-books"
+      ]
+    },
+    {
+      "id": "rallyroo.profile.photo",
+      "width": "phone",
+      "changed": 1,
+      "file": "rallyroo.profile.photo.phone.888e575e.webp",
+      "articles": [
+        "add-your-photo",
+        "get-started-with-home-insight"
       ]
     },
     {
@@ -555,8 +594,8 @@
     {
       "id": "rallyroo.today.why-these-five",
       "width": "phone",
-      "changed": null,
-      "file": "rallyroo.today.why-these-five.phone.740fc4de.webp",
+      "changed": 1,
+      "file": "rallyroo.today.why-these-five.phone.917f9a98.webp",
       "articles": [
         "see-whos-looking-and-what-to-do-next"
       ]

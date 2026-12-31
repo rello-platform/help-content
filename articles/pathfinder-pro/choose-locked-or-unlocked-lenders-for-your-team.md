@@ -47,7 +47,7 @@ shortLink: team-lenders
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates-team" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner and choose **My Rates**.
+Click your name, photo or initials in the top right corner and choose **My Rates**.
 :::
 
 :::step{title="Find the team card" shot="pfp.my-rates.team-choice" goTo="/dashboard/rates" guide="section:lenders"}

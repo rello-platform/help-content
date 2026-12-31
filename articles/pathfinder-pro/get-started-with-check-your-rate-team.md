@@ -26,6 +26,10 @@ video:
   src: get-started-with-check-your-rate-team.mp4
   captions: get-started-with-check-your-rate-team.vtt
   poster: get-started-with-check-your-rate-team.webp
+  phone:
+    src: get-started-with-check-your-rate-team-phone.mp4
+    poster: get-started-with-check-your-rate-team-phone.webp
+    madeFrom: "4db8804e"
   chapters:
     - { id: open-get-started, title: "Open Get started", startSeconds: 0 }
     - { id: open-people, title: "Open People", startSeconds: 16 }

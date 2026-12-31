@@ -22,6 +22,10 @@ video:
   src: add-a-call-text-or-booking-button.mp4
   captions: add-a-call-text-or-booking-button.vtt
   poster: add-a-call-text-or-booking-button.webp
+  phone:
+    src: add-a-call-text-or-booking-button-phone.mp4
+    poster: add-a-call-text-or-booking-button-phone.webp
+    madeFrom: "a323313f"
   chapters:
     - id: open-your-signature
       title: "Open your signature"

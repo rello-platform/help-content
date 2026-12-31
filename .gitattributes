@@ -1,0 +1,4 @@
+# npm installs this package from GitHub's archive of a tag, and an app needs only the code: the help pictures and videos
+# (more than 140 MB) reach readers from the content host. Workers Builds publishes from a clone, which has every file.
+/images export-ignore
+/videos export-ignore

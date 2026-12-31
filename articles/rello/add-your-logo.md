@@ -26,6 +26,10 @@ video:
   src: add-your-logo.mp4
   captions: add-your-logo.vtt
   poster: add-your-logo.webp
+  phone:
+    src: add-your-logo-phone.mp4
+    poster: add-your-logo-phone.webp
+    madeFrom: "f3f8db48"
   chapters:
     - { id: open-brand-white-label, title: "Open Brand & White-Label", startSeconds: 0 }
     - { id: choose-your-logo, title: "Choose your logo", startSeconds: 14 }

@@ -193,3 +193,112 @@ export function isWebP(b: Uint8Array): boolean {
   const ascii = (from: number, to: number): string => String.fromCharCode(...b.subarray(from, to));
   return b.byteLength >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
 }
+
+// ─── R-208: is a film for a phone the same film? ─────────────────────────────────────────────────────────────────
+
+export interface FilmFacts {
+  /** The picture, in px. */
+  width: number;
+  height: number;
+  /** How many pictures the film has. */
+  frames: number;
+  /** How long its picture track runs, in seconds, to the thousandth. */
+  seconds: number;
+  /** The sound as it lies in the file, piece by piece; null when the film is silent. Equal bytes are the same sound. */
+  sound: Uint8Array | null;
+}
+
+/** The box at the end of a path of boxes, or an error that names the one that isn't there. */
+function inside(b: Uint8Array, from: Box, ...path: string[]): Box {
+  return path.reduce((box, type) => {
+    const next = child(b, box, type);
+    if (!next) throw new Error(`no ${type} box in its ${box.type} box`);
+    return next;
+  }, from);
+}
+
+/** The bytes of a track's samples in playing order, from its three tables: how large each is, how many lie together, and where. */
+function samples(b: Uint8Array, stbl: Box): Uint8Array {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const stsz = inside(b, stbl, "stsz");
+  const same = view.getUint32(stsz.start + 4);
+  const count = view.getUint32(stsz.start + 8);
+  const size = (i: number): number => same || view.getUint32(stsz.start + 12 + 4 * i);
+  const stco = inside(b, stbl, "stco"); // its sibling co64 is for files over 4 GB; a help video is at most 10 MB
+  const chunks = view.getUint32(stco.start + 4);
+  const offset = (i: number): number => view.getUint32(stco.start + 8 + 4 * i);
+  // stsc: [first chunk (from 1), samples in each, …], each entry good until the next one's first chunk.
+  const stsc = inside(b, stbl, "stsc");
+  const runs = Array.from({ length: view.getUint32(stsc.start + 4) }, (_, i) => ({ first: view.getUint32(stsc.start + 8 + 12 * i), each: view.getUint32(stsc.start + 12 + 12 * i) }));
+  const parts: Uint8Array[] = [];
+  let next = 0;
+  let run = 0;
+  for (let c = 0; c < chunks; c++) {
+    while ((runs[run + 1]?.first ?? Infinity) <= c + 1) run++;
+    let at = offset(c);
+    for (let k = 0; k < (runs[run]?.each ?? 0) && next < count; k++, next++) {
+      const end = at + size(next);
+      if (end > b.byteLength) throw new Error("a sample lies past the end of the file");
+      parts.push(b.subarray(at, end));
+      at = end;
+    }
+  }
+  if (next !== count) throw new Error(`its tables place ${next} of ${count} samples`);
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0));
+  parts.reduce((at, p) => (out.set(p, at), at + p.byteLength), 0);
+  return out;
+}
+
+/** What two cuts of one film have in common, and the size of its picture. For a file {@link readMp4} accepts. Never throws. */
+export function readFilm(b: Uint8Array): Read<FilmFacts> {
+  try {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const moov = inside(b, { type: "file", start: 0, end: b.byteLength }, "moov");
+    let picture: Omit<FilmFacts, "sound"> | null = null;
+    let sound: Uint8Array | null = null;
+    for (const trak of children(b, moov, "trak")) {
+      const hdlr = inside(b, trak, "mdia", "hdlr");
+      const handler = String.fromCharCode(...b.subarray(hdlr.start + 8, hdlr.start + 12));
+      if (handler !== "vide" && handler !== "soun") continue;
+      const stbl = inside(b, trak, "mdia", "minf", "stbl");
+      if (handler === "soun") {
+        sound = samples(b, stbl);
+        continue;
+      }
+      const stsd = inside(b, stbl, "stsd");
+      const entry = boxes(b, stsd.start + 8, stsd.end)[0];
+      if (!entry || entry.end - entry.start < 28) throw new Error("no picture size");
+      const mdhd = inside(b, trak, "mdia", "mdhd");
+      if (b[mdhd.start] !== 0) throw new Error("an mdhd box of the long form, which only a film of days needs");
+      const timescale = view.getUint32(mdhd.start + 12);
+      const duration = view.getUint32(mdhd.start + 16);
+      if (timescale === 0) throw new Error("an mdhd timescale of 0");
+      picture = {
+        width: view.getUint16(entry.start + 24),
+        height: view.getUint16(entry.start + 26),
+        frames: view.getUint32(inside(b, stbl, "stsz").start + 8),
+        seconds: Math.round((duration / timescale) * 1000) / 1000,
+      };
+    }
+    if (!picture) throw new Error("no video track");
+    return { ok: true, value: { ...picture, sound } };
+  } catch (err) {
+    return { ok: false, reason: `has tables that can't be read: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
+/** How large a WebP picture is, from its first chunk: lossy (`VP8 `), lossless (`VP8L`) or extended (`VP8X`). */
+export function webpSize(b: Uint8Array): { width: number; height: number } | null {
+  if (!isWebP(b) || b.byteLength < 30) return null;
+  const at = (i: number, bytes: number): number => Array.from({ length: bytes }, (_, k) => (b[i + k] ?? 0) * 2 ** (8 * k)).reduce((x, y) => x + y, 0);
+  const form = String.fromCharCode(...b.subarray(12, 16));
+  const size =
+    form === "VP8 " && at(23, 3) === 0x2a019d
+      ? { width: at(26, 2) & 0x3fff, height: at(28, 2) & 0x3fff }
+      : form === "VP8L" && b[20] === 0x2f
+        ? { width: (at(21, 2) & 0x3fff) + 1, height: ((at(22, 3) >> 6) & 0x3fff) + 1 }
+        : form === "VP8X"
+          ? { width: at(24, 3) + 1, height: at(27, 3) + 1 }
+          : null;
+  return size && size.width > 0 && size.height > 0 ? size : null;
+}

@@ -24,6 +24,10 @@ video:
   src: set-your-own-price-adjustments-on-a-team.mp4
   captions: set-your-own-price-adjustments-on-a-team.vtt
   poster: set-your-own-price-adjustments-on-a-team.webp
+  phone:
+    src: set-your-own-price-adjustments-on-a-team-phone.mp4
+    poster: set-your-own-price-adjustments-on-a-team-phone.webp
+    madeFrom: "74604e62"
   chapters:
     - { id: open-my-rates, title: "Open My Rates", startSeconds: 0 }
     - { id: press-my-adjustments, title: "Click My adjustments", startSeconds: 9 }

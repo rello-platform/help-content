@@ -30,6 +30,10 @@ video:
   src: turn-on-rate-check-by-text.mp4
   captions: turn-on-rate-check-by-text.vtt
   poster: turn-on-rate-check-by-text.webp
+  phone:
+    src: turn-on-rate-check-by-text-phone.mp4
+    poster: turn-on-rate-check-by-text-phone.webp
+    madeFrom: "45cf2dc8"
   chapters:
     - id: open-rate-check-by-text
       title: "Open Rate Check by Text"

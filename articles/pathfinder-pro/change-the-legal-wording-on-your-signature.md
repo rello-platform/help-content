@@ -24,6 +24,10 @@ video:
   src: change-the-legal-wording-on-your-signature.mp4
   captions: change-the-legal-wording-on-your-signature.vtt
   poster: change-the-legal-wording-on-your-signature.webp
+  phone:
+    src: change-the-legal-wording-on-your-signature-phone.mp4
+    poster: change-the-legal-wording-on-your-signature-phone.webp
+    madeFrom: "43ff4c88"
   chapters:
     - { id: open-your-signature, title: "Open your signature", startSeconds: 0 }
     - { id: find-legal-wording, title: "Find Legal wording", startSeconds: 10 }

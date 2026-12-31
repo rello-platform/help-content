@@ -21,6 +21,10 @@ video:
   src: get-texts-when-a-homeowner-books.mp4
   captions: get-texts-when-a-homeowner-books.vtt
   poster: get-texts-when-a-homeowner-books.webp
+  phone:
+    src: get-texts-when-a-homeowner-books-phone.mp4
+    poster: get-texts-when-a-homeowner-books-phone.webp
+    madeFrom: "ebf37a90"
   chapters:
     - { id: save-your-mobile-number, title: "Save your mobile number", startSeconds: 0 }
     - { id: press-send-code, title: "Click Send code", startSeconds: 18 }

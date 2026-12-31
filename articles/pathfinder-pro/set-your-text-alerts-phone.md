@@ -24,6 +24,10 @@ video:
   src: set-your-text-alerts-phone.mp4
   captions: set-your-text-alerts-phone.vtt
   poster: set-your-text-alerts-phone.webp
+  phone:
+    src: set-your-text-alerts-phone-phone.mp4
+    poster: set-your-text-alerts-phone-phone.webp
+    madeFrom: "857109d8"
   chapters:
     - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
     - { id: type-your-cell-number, title: "Type your cell number", startSeconds: 12 }

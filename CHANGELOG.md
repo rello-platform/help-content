@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased (prompt 594: a film for a phone on all 56 videos)
+
+- A video may have a film of its own for a phone, upright, 4 to 5: `video.phone` with `src`, `poster`, `width` and `height`
+  (`HelpVideoPhone`). It is optional, and `schemaVersion` stays 1: an app that doesn't know it plays the film it played before. The
+  loader makes both addresses absolute, so an app needs this version of the package before its player uses the field.
+- The build refuses a phone film that isn't the same film as the computer's (pictures, length, sound) or was made from an
+  earlier take of it. Publishing uploads both files before the bundle.
+- All 56 videos have one. The tool that makes them is `tools/phone-films`.
+- Publishing: a wrangler that doesn't end is stopped with everything it started and can't hold up the run. Every file that failed is
+  named, with Cloudflare's status or error code instead of what wrangler printed. No name or password of a clone address is logged.
+
+## Unreleased (prompt 594: quicker publishing, and a small install)
+
+- Publishing asks for up to 6 pictures and video files at the same time instead of one after another. The bundle and then the
+  pointer record are still written only after every file of that app is there, nothing is overwritten, and an answer that can't
+  be read still fails the app. After a failure no other file is started, and those under way are waited for.
+- The help pictures and videos are left out of the archive that npm installs this package from (`.gitattributes`). Nothing an
+  app imports changed. Tags from before this one stay as they are.
+
 ## Unreleased (prompt 574: a voice on the PathfinderPro videos)
 
 - All 40 PathfinderPro videos have the same voice as the Rallyroo ones, captions that say the same words, and chapter and running

@@ -37,6 +37,10 @@ video:
   src: get-started-with-check-your-rate.mp4
   captions: get-started-with-check-your-rate.vtt
   poster: get-started-with-check-your-rate.webp
+  phone:
+    src: get-started-with-check-your-rate-phone.mp4
+    poster: get-started-with-check-your-rate-phone.webp
+    madeFrom: "ae0976fd"
   chapters:
     - id: open-get-started
       title: "Open Get started"

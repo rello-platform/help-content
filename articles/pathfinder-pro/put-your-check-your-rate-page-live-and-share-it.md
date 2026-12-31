@@ -26,6 +26,10 @@ video:
   src: put-your-check-your-rate-page-live-and-share-it.mp4
   captions: put-your-check-your-rate-page-live-and-share-it.vtt
   poster: put-your-check-your-rate-page-live-and-share-it.webp
+  phone:
+    src: put-your-check-your-rate-page-live-and-share-it-phone.mp4
+    poster: put-your-check-your-rate-page-live-and-share-it-phone.webp
+    madeFrom: "bc834a3e"
   chapters:
     - id: open-your-page
       title: "Open your page"

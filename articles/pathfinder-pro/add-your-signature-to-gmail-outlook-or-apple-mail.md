@@ -25,6 +25,10 @@ video:
   src: add-your-signature-to-gmail-outlook-or-apple-mail.mp4
   captions: add-your-signature-to-gmail-outlook-or-apple-mail.vtt
   poster: add-your-signature-to-gmail-outlook-or-apple-mail.webp
+  phone:
+    src: add-your-signature-to-gmail-outlook-or-apple-mail-phone.mp4
+    poster: add-your-signature-to-gmail-outlook-or-apple-mail-phone.webp
+    madeFrom: "7378641a"
   chapters:
     - id: open-your-signature
       title: "Open your signature"

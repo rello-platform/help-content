@@ -28,6 +28,10 @@ video:
   src: cancel-or-manage-your-billing.mp4
   captions: cancel-or-manage-your-billing.vtt
   poster: cancel-or-manage-your-billing.webp
+  phone:
+    src: cancel-or-manage-your-billing-phone.mp4
+    poster: cancel-or-manage-your-billing-phone.webp
+    madeFrom: "255248c4"
   chapters:
     - id: open-billing
       title: "Open Billing"

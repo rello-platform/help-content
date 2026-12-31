@@ -23,6 +23,10 @@ video:
   src: connect-your-own-domain-to-check-your-rate.mp4
   captions: connect-your-own-domain-to-check-your-rate.vtt
   poster: connect-your-own-domain-to-check-your-rate.webp
+  phone:
+    src: connect-your-own-domain-to-check-your-rate-phone.mp4
+    poster: connect-your-own-domain-to-check-your-rate-phone.webp
+    madeFrom: "68f57676"
   chapters:
     - id: open-your-main-page
       title: "Open your main page"

@@ -849,6 +849,7 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       status: "ready",
       src: "/pathfinder-pro/video/1a2b3c4d.mp4",
       captions: "/pathfinder-pro/video/5e6f7a8b.vtt",
+      phone: { src: "/pathfinder-pro/video/2b3c4d5e.mp4", poster: "/pathfinder-pro/video/3c4d5e6f.webp", width: 1080, height: 1350 },
       transcript: [{ t: "p", c: [text("Said.")] }],
       durationSeconds: 30,
       chapters: [{ id: "open-it", title: "Open it", startSeconds: 0 }, { id: "close-it", title: "Close it", startSeconds: 12 }],
@@ -933,6 +934,11 @@ describe("the build checks every block and inline it emits (R-31)", () => {
       ["video status", (a) => (a.video = { status: "soon" }), "video", /coming-soon/],
       ["body not a list", (a) => (a.body = {}), "body", /list/],
       ["video poster (HA-180)", (a) => (a.video.poster = 42), "video.poster", /42 where a string belongs/],
+      ["video phone (R-208)", (a) => (a.video.phone = "x"), "video.phone", /"x" where \{ src, poster, width, height \} belongs/],
+      ["video phone src", (a) => delete a.video.phone.src, "video.phone.src", /string/],
+      ["video phone poster", (a) => delete a.video.phone.poster, "video.phone.poster", /string/],
+      ["video phone width", (a) => (a.video.phone.width = 0), "video.phone.width", /whole number above 0/],
+      ["video phone height", (a) => (a.video.phone.height = "1350"), "video.phone.height", /whole number above 0/],
     ];
     for (const [name, mutate, path, message] of cases) {
       const a = everyKind() as Record<string, any>;

@@ -29,6 +29,10 @@ video:
   src: find-the-borrowers-who-priced-a-loan-on-your-page.mp4
   captions: find-the-borrowers-who-priced-a-loan-on-your-page.vtt
   poster: find-the-borrowers-who-priced-a-loan-on-your-page.webp
+  phone:
+    src: find-the-borrowers-who-priced-a-loan-on-your-page-phone.mp4
+    poster: find-the-borrowers-who-priced-a-loan-on-your-page-phone.webp
+    madeFrom: "4b221255"
   chapters:
     - id: open-pipeline
       title: "Open Pipeline"

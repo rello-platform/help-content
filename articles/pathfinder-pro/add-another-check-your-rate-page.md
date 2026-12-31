@@ -23,6 +23,10 @@ video:
   src: add-another-check-your-rate-page.mp4
   captions: add-another-check-your-rate-page.vtt
   poster: add-another-check-your-rate-page.webp
+  phone:
+    src: add-another-check-your-rate-page-phone.mp4
+    poster: add-another-check-your-rate-page-phone.webp
+    madeFrom: "e26bc7e8"
   chapters:
     - id: open-your-list-of-pages
       title: "Open your list of pages"

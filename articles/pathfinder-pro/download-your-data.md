@@ -25,6 +25,10 @@ video:
   captions: download-your-data.vtt
   poster: download-your-data.webp
   section: steps
+  phone:
+    src: download-your-data-phone.mp4
+    poster: download-your-data-phone.webp
+    madeFrom: "22f01af2"
   chapters:
     - id: open-billing
       title: "Open Billing"

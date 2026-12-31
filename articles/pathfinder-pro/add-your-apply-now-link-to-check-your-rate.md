@@ -22,6 +22,10 @@ video:
   src: add-your-apply-now-link-to-check-your-rate.mp4
   captions: add-your-apply-now-link-to-check-your-rate.vtt
   poster: add-your-apply-now-link-to-check-your-rate.webp
+  phone:
+    src: add-your-apply-now-link-to-check-your-rate-phone.mp4
+    poster: add-your-apply-now-link-to-check-your-rate-phone.webp
+    madeFrom: "e998b294"
   chapters:
     - id: open-your-page
       title: "Open your page"

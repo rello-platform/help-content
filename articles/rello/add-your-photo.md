@@ -21,6 +21,10 @@ video:
   src: add-your-photo.mp4
   captions: add-your-photo.vtt
   poster: add-your-photo.webp
+  phone:
+    src: add-your-photo-phone.mp4
+    poster: add-your-photo-phone.webp
+    madeFrom: "4b6f1268"
   chapters:
     - { id: open-your-profile, title: "Open your profile", startSeconds: 0 }
     - { id: choose-your-photo, title: "Choose your photo", startSeconds: 9 }

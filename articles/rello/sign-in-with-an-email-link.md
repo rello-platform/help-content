@@ -22,6 +22,10 @@ video:
   src: sign-in-with-an-email-link.mp4
   captions: sign-in-with-an-email-link.vtt
   poster: sign-in-with-an-email-link.webp
+  phone:
+    src: sign-in-with-an-email-link-phone.mp4
+    poster: sign-in-with-an-email-link-phone.webp
+    madeFrom: "6138532d"
   chapters:
     - { id: type-your-email, title: "Type your email", startSeconds: 0 }
     - { id: open-the-email, title: "Open the email", startSeconds: 12 }

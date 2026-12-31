@@ -36,6 +36,10 @@ video:
   src: see-the-agents-you-sponsor-and-their-clients.mp4
   captions: see-the-agents-you-sponsor-and-their-clients.vtt
   poster: see-the-agents-you-sponsor-and-their-clients.webp
+  phone:
+    src: see-the-agents-you-sponsor-and-their-clients-phone.mp4
+    poster: see-the-agents-you-sponsor-and-their-clients-phone.webp
+    madeFrom: "d113ce21"
   chapters:
     - { id: see-your-agents, title: "See your agents", startSeconds: 0 }
     - { id: find-one-agent, title: "Find one agent", startSeconds: 9 }

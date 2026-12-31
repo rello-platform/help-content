@@ -22,6 +22,10 @@ video:
   src: have-us-match-your-current-signature-design.mp4
   captions: have-us-match-your-current-signature-design.vtt
   poster: have-us-match-your-current-signature-design.webp
+  phone:
+    src: have-us-match-your-current-signature-design-phone.mp4
+    poster: have-us-match-your-current-signature-design-phone.webp
+    madeFrom: "73935574"
   chapters:
     - id: open-your-signature
       title: "Open your signature"

@@ -29,6 +29,10 @@ video:
   captions: ask-us-to-add-a-lender.vtt
   poster: ask-us-to-add-a-lender.webp
   section: steps
+  phone:
+    src: ask-us-to-add-a-lender-phone.mp4
+    poster: ask-us-to-add-a-lender-phone.webp
+    madeFrom: "16b3f613"
   chapters:
     - id: open-my-rates
       title: "Open My Rates"

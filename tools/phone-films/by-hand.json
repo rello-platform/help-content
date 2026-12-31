@@ -1,0 +1,8 @@
+{
+ "duplicate-rename-or-delete-a-signature": {"moves": [
+  {"was": 14.822, "at": 14.0, "for": 1.4, "why": "The film shows the Duplicate button for 0.7 s only, 1,100 px away from the three dots that open it. The frame leaves the dots before the click, so that the button is there to be read."}]},
+ "put-your-rates-on-your-website": {"moves": [
+  {"was": 48.867, "drop": true, "why": "The frame went to the preview and came back 4 s later; the click on Next: Buttons fell in between, out of the frame. It stays with the button."}]},
+ "save-your-nmls-and-licensed-states": {"moves": [
+  {"was": 1.3, "to": [780.0, 0.0, 660.0], "why": "The voice names two lines of one menu, the second and the last but one. The frame is wide enough for both."}]}
+}

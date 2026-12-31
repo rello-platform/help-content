@@ -61,6 +61,10 @@ video:
   src: sponsor-an-agent.mp4
   captions: sponsor-an-agent.vtt
   poster: sponsor-an-agent.webp
+  phone:
+    src: sponsor-an-agent-phone.mp4
+    poster: sponsor-an-agent-phone.webp
+    madeFrom: "0217dccd"
   chapters:
     - { id: open-realtor-prospects, title: "Open Realtor Prospects", startSeconds: 0 }
     - { id: fill-in-the-agents-details, title: "Fill in the agent's details", startSeconds: 10 }

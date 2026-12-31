@@ -116,6 +116,8 @@ describe("prompt 550: no answer is refused at once, and the refusal names the ca
     const nested = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
     assert.equal(await said(new Error("read ECONNRESET", { cause: nested })), "read ECONNRESET");
     assert.equal(await said(new Error("no app here")), "no app here");
+    const shorter = Object.assign(new Error("closed"), { code: "ERR_SOCKET_CLOSED" });
+    assert.equal(await said(new Error("ERR_SOCKET_CLOSED_BEFORE_CONNECTION", { cause: shorter })), "ERR_SOCKET_CLOSED_BEFORE_CONNECTION: ERR_SOCKET_CLOSED");
   });
 });
 

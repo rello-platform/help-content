@@ -45,7 +45,7 @@ import type { HelpFrameRole, HelpFrameTarget, HelpMarker, HelpShot, HelpShotList
 import { drawnPage, type DrawnWindow } from "./drawn-page.js";
 import { writeNeedsALook, type NeedsALookEntry } from "./needs-a-look.js";
 import type { Answers } from "./record-answers.js";
-import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
+import { checkLocalProbe, LOCAL_PERSONA, localProbeUrl, localRunErrors, localRunOf, madeUpAnswer, markRoleTargets, pickFile, placeInView, placeStep, placeStepOk, readSession, servedBy, shotForWidth, uploadStep, uploadStepOk, type SessionState } from "./shoot-local.js";
 
 // ─── Settings (spec §4.6) ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -361,7 +361,7 @@ function checkStep(step: unknown, path: string, errors: string[], local = false)
   // Prompt 345: a local run's shot may pick a made-up picture from shots/ (the crop window opens on one).
   if (local && uploadStep(step)) return void (uploadStepOk(step) ? null : errors.push(`${path}: must be { upload: <the control>, file: "shots/….png|jpg" }`));
   // Prompt 354: and may say where in the view something goes, so that a sticky header doesn't cover it.
-  if (local && placeStep(step)) return void (placeStepOk(step) ? null : errors.push(`${path}: must be { place: <the element>, top: { desktop: <px>, phone: <px> } }`));
+  if (local && placeStep(step)) return void (placeStepOk(step) ? null : errors.push(`${path}: must be { place: <the element>, top: { phone: <px>, desktop?: <px> } }`));
   const keys = Object.keys(step).sort().join(",");
   // R-95 A-2: a click or a wait inside the iframe whose title is `frame`, at a target the reader sees.
   if ("frame" in step) {
@@ -432,7 +432,7 @@ export function validateShotList(raw: unknown, app: string): Checked<HelpShotLis
     raw.shots.forEach((s: unknown, i: number) => {
       const p = `shots[${i}]`;
       if (!isObj(s)) return void errors.push(`${p}: must be { id, persona, path, steps, alt, markers, mask, widths, height?, allowRequest?, extraOrigin? }`);
-      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin", "hide", ...(local ? ["answer"] : [])], p, errors);
+      onlyKeys(s, ["id", "persona", "path", "steps", "alt", "markers", "mask", "widths", "height", "allowRequest", "extraOrigin", "hide", ...(local ? ["answer", "phoneMarks"] : [])], p, errors);
       // R-103: the shot's own hide list, checked as the list's is.
       if (s.hide !== undefined) {
         if (!Array.isArray(s.hide) || s.hide.length === 0) errors.push(`${p}.hide: must be a list of CSS selectors, or left out`);
@@ -1803,7 +1803,7 @@ async function readCovers(page: Page, frames: readonly Frame[], color: string, s
 }
 
 async function captureWidth(ctx: ShotContext & Pick<FenceContext, "session">, listed: HelpShot, width: HelpShotWidthName): Promise<{ png: Buffer; markers: HelpMarker[]; covers: Covers }> {
-  let shot = listed;
+  let shot = shotForWidth(ctx.list, listed, width);
   const local = localRunOf(ctx.list) !== null;
   const size = shotSize(ctx.list, shot, width);
   const { context, page, inFlight, stayOn } = await openFencedPage(ctx, shot, width, size, SHOT_SCALE[width]);

@@ -36,7 +36,7 @@ shortLink: my-profile
 ## Steps
 
 :::step{title="Open My Profile" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}
-Click your name in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
+Click your name or photo in the top right corner and choose **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}). Choose the **My Profile** tab.
 :::
 
 :::step{title="Change your details" shot="pfp.settings.my-profile" goTo="/dashboard/settings?tab=profile" guide="tab:profile"}

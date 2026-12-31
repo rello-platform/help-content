@@ -15,6 +15,8 @@
  *     shot: the app is not asked, so nothing is written there either.
  *   - A marker may name its target by role and name (`role=button[name="Add window"]`) where the app ships no mark, and
  *     every marker target must be on the phone picture too, not only on the desktop one.
+ *   - A screen a phone lays out differently (a table drawn as cards) may say `phoneMarks: false`: the markers are the
+ *     desktop picture's alone, and the phone picture does not look for them.
  *
  *   - Some of an app's screens are drawn by another app (a homeowner's page is Home Scout's). Those are a list of their own,
  *     `shots/<app>.<other app>.shots.ts`, run with `--from <other app>`: `servedBy` names the app whose demo runs, and the
@@ -39,17 +41,20 @@ export interface UploadStep {
   upload: string;
   file: string;
 }
-/** Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header. */
+/**
+ * Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header.
+ * `top` may name the phone picture alone: the desktop picture is then left where the page put it.
+ */
 export interface PlaceStep {
   place: string;
-  top: Record<HelpShotWidthName, number>;
+  top: { phone: number; desktop?: number };
 }
 /** The one POST a shot answers by itself, and what the page is told. The app never receives it. */
 export interface MadeUpAnswer {
   path: string;
   body: Record<string, unknown>;
 }
-export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer };
+export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer; phoneMarks?: false };
 /** What `shots/<app>.shots.ts` satisfies when the app is shot from a local run. */
 export type LocalShotList = Omit<HelpShotList, "shots"> & { localRun: LocalRun; shots: LocalShot[] };
 export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageState"]>, string>;
@@ -90,6 +95,7 @@ export function localRunErrors(list: Record<string, unknown>): string[] {
     for (const [i, s] of list.shots.entries()) {
       if (!isObj(s)) continue;
       if (s.allowRequest !== undefined) errors.push(`shots[${i}].allowRequest: a local run lets no write out`);
+      if (s.phoneMarks !== undefined && s.phoneMarks !== false) errors.push(`shots[${i}].phoneMarks: must be false, or left out`);
       const a = s.answer;
       if (a !== undefined && !(isObj(a) && Object.keys(a).sort().join(",") === "body,path" && typeof a.path === "string" && ANSWER_PATH.test(a.path) && isObj(a.body))) {
         errors.push(`shots[${i}].answer: must be { path: a plain /api/… or /apps/<app>/api/… path, body: { … } }`);
@@ -125,6 +131,11 @@ export async function markRoleTargets(page: Page, shot: HelpShot): Promise<HelpS
   return { ...shot, markers };
 }
 
+/** The shot as this width measures it: the phone picture of a `phoneMarks: false` shot has no marker to look for. */
+export function shotForWidth(list: unknown, shot: HelpShot, width: HelpShotWidthName): HelpShot {
+  return localRunOf(list) && width === "phone" && (shot as unknown as LocalShot).phoneMarks === false ? { ...shot, markers: [] } : shot;
+}
+
 /** A step that picks a file, or null when it is any other step. */
 export const uploadStep = (step: unknown): UploadStep | null => (isObj(step) && "upload" in step ? (step as unknown as UploadStep) : null);
 export function uploadStepOk(step: unknown): boolean {
@@ -137,7 +148,7 @@ export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "p
 export function placeStepOk(step: unknown): boolean {
   if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
   const { top } = step;
-  return isObj(top) && Object.keys(top).sort().join(",") === "desktop,phone" && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+  return isObj(top) && ["phone", "desktop,phone"].includes(Object.keys(top).sort().join(",")) && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
 }
 
 /** The demo's answer to the mode probe, checked. `branch` is what the mode line prints as `db=`. */
@@ -205,6 +216,7 @@ async function paintsAt(page: Page, selector: string, x: number, y: number): Pro
 /** Puts the element where the step says, and fails when the page can't scroll there or something covers its middle. */
 export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWidthName): Promise<void> {
   const wanted = step.top[width];
+  if (wanted === undefined) return;
   const r = await page.locator(step.place).evaluate(
     (el, [y, attr]) => {
       window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });

@@ -57,7 +57,7 @@ shortLink: signature-design
 ## Steps
 
 :::step{title="Open Email Signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner. In the menu, choose **Email Signature**.
+Click your name or photo in the top right corner. In the menu, choose **Email Signature**.
 :::
 
 :::step{title="Start a new signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}

@@ -184,8 +184,11 @@ Four things only a local list may use:
 - `{ upload: "<selector>", file: "shots/fixtures/….png" }`: a step that picks a made-up picture.
 - `{ place: "<selector>", top: { desktop: 560, phone: 480 } }`: a step that scrolls the element's top to that many px below the
   top of the view, for a page with a sticky header. It fails when the page can't scroll there or something
-  covers it, even a cover that lets clicks through.
+  covers it, even a cover that lets clicks through. `top: { phone: 16 }` alone scrolls the phone
+  picture and leaves the desktop one where the page put it.
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
+- `phoneMarks: false` on a shot whose screen a phone lays out differently (a table drawn as cards): the markers are the
+  desktop picture's alone, and the phone picture does not look for them.
 
 Every run, of either kind, puts each shot's `alt` from the list in the manifest, printed as `WORDS` when it changed and
 the picture wasn't retaken. `scripts/shoot-local.test.ts` fails when the two differ.

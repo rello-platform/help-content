@@ -48,7 +48,7 @@ shortLink: cyr-apply
 ## Steps
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on your main page.
+Click your name or photo in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on your main page.
 :::
 
 :::step{title="Go to Go Live" shot="pfp.cyr.ready-to-quote" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

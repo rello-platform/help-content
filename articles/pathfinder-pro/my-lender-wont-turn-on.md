@@ -53,7 +53,7 @@ Under **Your lenders**, a lender stays off. The line under its name says one of 
 These steps are for {{plan:signature}}, {{plan:rates}} and Check Your Rate, and for the account owner on {{plan:check-your-rate-team}}. A Team loan officer doesn't see **Your lenders**: skip to the next section.
 
 :::step{title="Read the line under the lender" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under the lender's name.
+Click your name or photo in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under the lender's name.
 :::
 
 :::step{title="Save your pay" shot="pfp.my-rates.lender-not-on" goTo="/dashboard/rates" guide="section:lenders"}

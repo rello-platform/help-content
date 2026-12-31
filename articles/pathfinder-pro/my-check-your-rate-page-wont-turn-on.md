@@ -53,7 +53,7 @@ Add your personal NMLS number. If you own the account and the company NMLS numbe
 :::
 
 :::step{title="Switch Page on again" shot="pfp.cyr.page-on-after-nmls" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Click **Edit** on your main page and switch **Page on**. The badge at the top says **Live**.
+Click your name or photo in the top right corner and choose **Check Your Rate**. Click **Edit** on your main page and switch **Page on**. The badge at the top says **Live**.
 :::
 
 ## More about this

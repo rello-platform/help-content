@@ -55,7 +55,7 @@ shortLink: signature-copy-delete
 ### Duplicate a signature
 
 :::step{title="Open your signatures" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. You see your list of signatures.
+Choose **Email Signature** from the menu under your name or photo. You see your list of signatures.
 :::
 
 :::step{title="Duplicate it" shot="pfp.email-signature.list-more" goTo="/dashboard/email-signature" guide="section:email-signature"}

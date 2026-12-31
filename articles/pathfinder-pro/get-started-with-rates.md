@@ -84,7 +84,7 @@ shortLink: start-rates
 
 :::step{title="Open Get started" shot="pfp.get-started.rates"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot.
+Click your name or photo in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot.
 :::
 
 :::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}

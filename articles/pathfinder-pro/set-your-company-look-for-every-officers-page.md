@@ -52,7 +52,7 @@ shortLink: company-look
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
+Click your name or photo in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Find Company look" shot="pfp.settings.company-look" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}

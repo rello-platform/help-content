@@ -53,7 +53,7 @@ shortLink: cyr-pages
 ## Steps
 
 :::step{title="Open your list of pages" shot="pfp.account-menu.check-your-rate" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. You see **Check Your Rate pages**.
+Click your name or photo in the top right corner and choose **Check Your Rate**. You see **Check Your Rate pages**.
 :::
 
 :::step{title="Make the new page" shot="pfp.cyr.page-more" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

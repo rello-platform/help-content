@@ -44,7 +44,7 @@ Your emails still show your signature, but the line with your rates is gone.
 ## Fix it
 
 :::step{title="Check your lenders" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under each lender. An old **Last sheet** date means that lender's rates are old.
+Click your name or photo in the top right corner and choose **My Rates**. Under **Your lenders**, read the line under each lender. An old **Last sheet** date means that lender's rates are old.
 :::
 
 :::step{title="Get current rates" shot="pfp.my-rates.lenders" goTo="/dashboard/rates" guide="section:lenders"}

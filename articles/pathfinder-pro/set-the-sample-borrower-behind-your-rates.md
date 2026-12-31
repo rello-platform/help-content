@@ -63,7 +63,7 @@ shortLink: sample-borrower
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:sample-borrower"}
-Click your name in the top right corner. In the menu, choose **My Rates**.
+Click your name or photo in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Find your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}

@@ -52,7 +52,7 @@ shortLink: signature-banner
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Choose **Email Signature** from the menu under your name. Click **Edit** on the signature you want to change.
+Choose **Email Signature** from the menu under your name or photo. Click **Edit** on the signature you want to change.
 :::
 
 :::step{title="Go to Banner" shot="pfp.email-signature.banner-step" goTo="/dashboard/email-signature" guide="section:email-signature"}

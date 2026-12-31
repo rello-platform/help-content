@@ -72,7 +72,7 @@ shortLink: loan-type-borrower
 ### Set one loan type
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Click your name in the top right corner. In the menu, choose **My Rates**.
+Click your name or photo in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Find Custom Assumptions" shot="pfp.my-rates.custom-assumptions" goTo="/dashboard/rates" guide="section:rate-assumptions"}

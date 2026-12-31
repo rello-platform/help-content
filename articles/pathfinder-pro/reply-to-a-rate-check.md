@@ -48,7 +48,7 @@ shortLink: rate-check-reply
 ## Steps
 
 :::step{title="Open Rate Checks" shot="pfp.pipeline.rate-checks" goTo="/dashboard/pipeline" guide="section:practice-quote"}
-Click your name in the top right corner and choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
+Click your name or photo in the top right corner and choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}. Then choose the **Rate Checks** tab. You see your own rate checks, newest first.
 :::
 
 :::step{title="Find one that needs you" shot="pfp.pipeline.rate-checks"}

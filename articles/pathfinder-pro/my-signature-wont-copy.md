@@ -45,7 +45,7 @@ You click **Copy signature** or **Copy again** on **Add to Email**, and your sig
 ## Fix it
 
 :::step{title="Open Add to Email" shot="pfp.email-signature.copy-line" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name in the top right corner and choose **Email Signature**. Click **Edit** on your signature, then the **Add to Email** step. Read the line beside or under the button.
+Click your name or photo in the top right corner and choose **Email Signature**. Click **Edit** on your signature, then the **Add to Email** step. Read the line beside or under the button.
 :::
 
 :::step{title="Fix a change that didn't save" goTo="/dashboard/email-signature" guide="section:email-signature"}

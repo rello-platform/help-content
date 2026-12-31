@@ -52,7 +52,7 @@ shortLink: quotes
 ## Steps
 
 :::step{title="Open Pipeline" shot="pfp.account-menu.pipeline" goTo="/dashboard/pipeline" guide="tab:quotes"}
-Click your name in the top right corner. Choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}.
+Click your name or photo in the top right corner. Choose **Pipeline (Quotes)**, or **Pipeline** on {{plan:signature}}, {{plan:rates}} and {{term:Full PathfinderPro}}.
 :::
 
 :::step{title="Open the Quotes tab" shot="pfp.pipeline.quotes" goTo="/dashboard/pipeline?tab=quotes" guide="tab:quotes"}

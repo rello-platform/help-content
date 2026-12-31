@@ -37,6 +37,10 @@ video:
   src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.mp4
   captions: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.vtt
   poster: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.webp
+  phone:
+    src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in-phone.mp4
+    poster: make-a-signature-for-a-loan-officer-who-doesnt-sign-in-phone.webp
+    madeFrom: "c2442c14"
   chapters:
     - { id: open-billing, title: "Open Billing", startSeconds: 0 }
     - { id: choose-the-kind-of-person, title: "Choose the kind of person", startSeconds: 10 }

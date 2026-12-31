@@ -32,6 +32,10 @@ video:
   src: save-your-nmls-and-licensed-states.mp4
   captions: save-your-nmls-and-licensed-states.vtt
   poster: save-your-nmls-and-licensed-states.webp
+  phone:
+    src: save-your-nmls-and-licensed-states-phone.mp4
+    poster: save-your-nmls-and-licensed-states-phone.webp
+    madeFrom: "7797ff50"
   chapters:
     - id: add-your-licensing-info
       title: "Add your licensing info"

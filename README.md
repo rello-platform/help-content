@@ -216,6 +216,28 @@ files to R2 under those content-addressed keys; the Worker serves them with thei
 for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't be read).
 Every answer on a video address carries `Access-Control-Allow-Origin: *`, so a page on another web address may read the file.
 
+**A film for a phone (R-203, R-208).** On a phone the computer's film is a small wide strip, so a video may have a second film, cut
+upright (4 to 5) out of the first. A computer or a tablet always plays the first one.
+
+```yaml
+video:
+  src: get-started-with-signature.mp4
+  captions: get-started-with-signature.vtt
+  poster: get-started-with-signature.webp
+  phone:
+    src: get-started-with-signature-phone.mp4
+    poster: get-started-with-signature-phone.webp
+    madeFrom: "0123abcd" # the first 8 of the computer film's sha256
+  chapters: …
+```
+
+`tools/phone-films` makes both files and writes the field (its README says how). The bundle then has `video.phone`: `src`, `poster`,
+and `width` and `height`, measured from the film. The captions, chapters and transcript are the video's own, so the build refuses a
+phone film that isn't the same film: another number of pictures, another length, or other sound. It also refuses one that isn't
+4 to 5, a poster of another shape, and a field without `src`, `poster` or `madeFrom`; the limits are those above. **When the
+computer's film is made again (a new recording, a new voice), `madeFrom` no longer fits and the build stops**: make the phone film
+again, or take the `phone` field out, and phones play the computer's film.
+
 `npm run record -- --app <app> --article <slug> --work <dir outside the repo> [--db-branch <br-…>] [--branch-expires
 <ISO>] [--https] [--step <n>]` records the article from `shots/<app>.videos.ts` (scripts/record-core.ts) on the app
 running locally on its demo branch, as for the pictures: the same mode probe, fenced browser and masks, painted before

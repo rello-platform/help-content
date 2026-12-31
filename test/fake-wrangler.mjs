@@ -8,8 +8,10 @@
 //   deploy ...                                     records the call; prints the workers.dev URL as wrangler does
 // Failure knobs (regexes over the key): $FAKE_R2_FAIL_GET makes a get fail as an API error would (exit 1, not the
 // missing-key message); $FAKE_R2_FAIL_PUT does the same for a put. $FAKE_DEPLOY_FAIL=1 fails the deploy.
-// Calls that run at the same time: $FAKE_R2_SLOW ({"<regex over the key>": ms, …}) makes a get or a put of that key take that
-// long, and $FAKE_R2_SPANS is a file that gets one line when such a call starts and one when it ends, whatever its answer.
+// $FAKE_R2_FAIL_STATUS is the status such an answer names (default 500), or any other words in its place.
+// Calls that run at the same time: $FAKE_R2_SPANS is a file that gets one line when a get or a put starts and one when it ends,
+// whatever its answer. $FAKE_R2_HOLD (a regex over the key) makes such a call wait, after its start line, until the file
+// $FAKE_R2_GATE exists, so a test decides what finishes after what and no clock does. A gate that isn't opened in 60 s ends it (exit 3).
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -31,7 +33,7 @@ const fails = (envName, key) => {
   return typeof re === "string" && re !== "" && new RegExp(re).test(key);
 };
 const apiError = (what) => {
-  process.stderr.write(`\n✘ [ERROR] A request to the Cloudflare API (${what}) failed.\n\n  Failed to fetch ${what} - 500: Internal Server Error;\n`);
+  process.stderr.write(`\n✘ [ERROR] A request to the Cloudflare API (${what}) failed.\n\n  Failed to fetch ${what} - ${process.env.FAKE_R2_FAIL_STATUS ?? 500}: words of the answer;\n`);
   process.exit(1);
 };
 
@@ -43,12 +45,18 @@ if (a === "r2" && b === "object" && (c === "get" || c === "put")) {
   const key = path.slice(slash + 1);
   const spans = process.env.FAKE_R2_SPANS;
   if (spans) {
-    const span = (at) => appendFileSync(spans, `${JSON.stringify({ at, op: c, key })}\n`);
+    const span = (at) => appendFileSync(spans, `${JSON.stringify({ at, op: c, key, pid: process.pid })}\n`);
     span("start");
     process.on("exit", () => span("end"));
   }
-  const slow = Object.entries(JSON.parse(process.env.FAKE_R2_SLOW || "{}")).find(([re]) => new RegExp(re).test(key));
-  if (slow) await new Promise((done) => setTimeout(done, slow[1]));
+  if (fails("FAKE_R2_HOLD", key)) {
+    for (const until = Date.now() + 60_000; !existsSync(process.env.FAKE_R2_GATE ?? ""); await new Promise((done) => setTimeout(done, 10))) {
+      if (Date.now() > until) {
+        process.stderr.write(`fake-wrangler: the gate for ${key} was never opened\n`);
+        process.exit(3);
+      }
+    }
+  }
   const remote = argv.includes("--remote");
   if (c === "get") {
     record({ op: "get", bucket, key, remote, pipe: argv.includes("--pipe") });
@@ -78,7 +86,7 @@ if (a === "r2" && b === "object" && (c === "get" || c === "put")) {
 if (a === "deploy") {
   record({ op: "deploy", args: argv.slice(1) });
   if (process.env.FAKE_DEPLOY_FAIL === "1") {
-    process.stderr.write("✘ [ERROR] deploy failed (fake)\n");
+    process.stderr.write(`✘ [ERROR] deploy failed (fake) ${process.env.FAKE_R2_FAIL_STATUS ?? ""}\n`);
     process.exit(1);
   }
   // wrangler 4.168.0 prints the Worker's URLs after "Deployed <name> triggers".

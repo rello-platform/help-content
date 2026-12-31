@@ -26,6 +26,10 @@ video:
   src: choose-which-loans-show-in-your-signature.mp4
   captions: choose-which-loans-show-in-your-signature.vtt
   poster: choose-which-loans-show-in-your-signature.webp
+  phone:
+    src: choose-which-loans-show-in-your-signature-phone.mp4
+    poster: choose-which-loans-show-in-your-signature-phone.webp
+    madeFrom: "e4d575c9"
   chapters:
     - id: open-your-signature
       title: "Open your signature"

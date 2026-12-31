@@ -25,5 +25,13 @@ export interface PublishOptions {
 export declare const READ_WAIT_MS: number;
 /** R-204: how many pictures and films of one app are asked for or written at the same time. */
 export declare const FILES_AT_A_TIME: number;
+/** Does every job, at most `limit` at a time; after the first failure starts no other, waits for those under way, and returns every failure. */
+export declare function eachAtMost(limit: number, jobs: (() => Promise<void>)[]): Promise<unknown[]>;
+/** Runs wrangler and everything it starts. Never rejects: `why` is null when it exited 0. */
+export declare function wranglerAsync(
+  ctx: { root: string; env: Record<string, string | undefined>; wrangler: PublishCommand },
+  args: string[],
+  limits?: { timeoutMs?: number; maxBytes?: number },
+): Promise<{ why: string | null; stdout: Buffer; stderr: Buffer }>;
 /** Runs the steps; resolves to the process exit code (0 or 1). */
 export declare function publishCi(opts: PublishOptions): Promise<number>;

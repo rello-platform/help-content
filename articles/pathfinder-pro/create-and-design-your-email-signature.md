@@ -29,6 +29,10 @@ video:
   src: create-and-design-your-email-signature.mp4
   captions: create-and-design-your-email-signature.vtt
   poster: create-and-design-your-email-signature.webp
+  phone:
+    src: create-and-design-your-email-signature-phone.mp4
+    poster: create-and-design-your-email-signature-phone.webp
+    madeFrom: "74d3a88b"
   chapters:
     - { id: open-email-signature, title: "Open Email Signature", startSeconds: 0 }
     - { id: start-a-new-signature, title: "Start a new signature", startSeconds: 8 }

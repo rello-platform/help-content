@@ -22,6 +22,10 @@ video:
   src: connect-your-calendar.mp4
   captions: connect-your-calendar.vtt
   poster: connect-your-calendar.webp
+  phone:
+    src: connect-your-calendar-phone.mp4
+    poster: connect-your-calendar-phone.webp
+    madeFrom: "ef06a52f"
   chapters:
     - { id: open-connected-accounts, title: "Open Connected Accounts", startSeconds: 0 }
     - { id: connect-your-calendar, title: "Connect your calendar", startSeconds: 11 }

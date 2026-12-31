@@ -23,6 +23,7 @@ import {
   type HelpRole,
   type HelpTopic,
   type HelpVideo,
+  type HelpVideoPhone,
 } from "../types.js";
 import { roleNameProblems } from "./app-roles.js";
 import { bannedHits, brandHits, brandRules, type BrandPlace } from "./brand.js";
@@ -70,7 +71,7 @@ export interface BuildInput {
   manifest: Record<string, ManifestShot>;
   manifestFile: string;
   /** R-111: slug → its ready video as measured from its files (scripts/video-files.ts); absent for coming-soon. */
-  videos?: Record<string, { durationSeconds: number; src: string; captions: string; poster?: string }>;
+  videos?: Record<string, { durationSeconds: number; src: string; captions: string; poster?: string; phone?: HelpVideoPhone }>;
   commit: string;
   /** ISO, UTC. Also `builtAt`, so the same commit always gives the same bytes. */
   commitTime: string;
@@ -281,6 +282,7 @@ export function buildBundle(input: BuildInput, compile: Compiler = COMPILER): Bu
           src: measured.src,
           captions: measured.captions,
           ...(measured.poster ? { poster: measured.poster } : {}),
+          ...(measured.phone ? { phone: measured.phone } : {}),
           transcript: transcriptOf(covered),
           durationSeconds: measured.durationSeconds,
           chapters,
@@ -525,6 +527,18 @@ export function checkEmittedArticle(article: unknown): Problem[] {
       str(video, "src", "video", out);
       str(video, "captions", "video", out);
       str(video, "poster", "video", out, true); // HA-180: optional, a string when present
+      const phone = video.phone; // R-208: optional, whole when present
+      if (phone !== undefined) {
+        if (!isNode(phone)) out.push({ path: "video.phone", problem: `${JSON.stringify(phone)} where { src, poster, width, height } belongs` });
+        else {
+          str(phone, "src", "video.phone", out);
+          str(phone, "poster", "video.phone", out);
+          for (const key of ["width", "height"]) {
+            const n = phone[key];
+            if (typeof n !== "number" || !Number.isInteger(n) || n <= 0) out.push({ path: `video.phone.${key}`, problem: `${JSON.stringify(n) ?? "missing"} where a whole number above 0 belongs` });
+          }
+        }
+      }
       blocks(video.transcript, "video.transcript", out);
       // R-111 point 3: a whole number of seconds > 0, and chapters in order, each before the end.
       const d = video.durationSeconds;

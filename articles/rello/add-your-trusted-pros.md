@@ -28,6 +28,10 @@ video:
   src: add-your-trusted-pros.mp4
   captions: add-your-trusted-pros.vtt
   poster: add-your-trusted-pros.webp
+  phone:
+    src: add-your-trusted-pros-phone.mp4
+    poster: add-your-trusted-pros-phone.webp
+    madeFrom: "77bf8726"
   chapters:
     - { id: open-service-providers, title: "Open Service Providers", startSeconds: 0 }
     - { id: press-add-provider, title: "Click Add provider", startSeconds: 11 }

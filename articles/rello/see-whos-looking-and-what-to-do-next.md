@@ -29,6 +29,10 @@ video:
   src: see-whos-looking-and-what-to-do-next.mp4
   captions: see-whos-looking-and-what-to-do-next.vtt
   poster: see-whos-looking-and-what-to-do-next.webp
+  phone:
+    src: see-whos-looking-and-what-to-do-next-phone.mp4
+    poster: see-whos-looking-and-what-to-do-next-phone.webp
+    madeFrom: "17a39aed"
   chapters:
     - { id: start-with-today, title: "Start with Today", startSeconds: 0 }
     - { id: open-the-person, title: "Open the person", startSeconds: 17 }

@@ -38,6 +38,10 @@ video:
   src: send-your-homeowners-their-pages.mp4
   captions: send-your-homeowners-their-pages.vtt
   poster: send-your-homeowners-their-pages.webp
+  phone:
+    src: send-your-homeowners-their-pages-phone.mp4
+    poster: send-your-homeowners-their-pages-phone.webp
+    madeFrom: "dcbedec9"
   chapters:
     - { id: open-send-page-invites, title: "Open Send page invites", startSeconds: 0 }
     - { id: find-the-homeowner, title: "Find the homeowner", startSeconds: 11 }

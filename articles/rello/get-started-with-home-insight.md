@@ -66,6 +66,10 @@ video:
   captions: get-started-with-home-insight.vtt
   poster: get-started-with-home-insight.webp
   section: steps
+  phone:
+    src: get-started-with-home-insight-phone.mp4
+    poster: get-started-with-home-insight-phone.webp
+    madeFrom: "7b214da6"
   chapters:
     - { id: open-the-setup-guide, title: "Open the Setup guide", startSeconds: 0 }
     - { id: add-your-nmls-and-company, title: "Add your NMLS and company", startSeconds: 18 }

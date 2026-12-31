@@ -21,14 +21,19 @@ cd tools/phone-films; py=<work>/venv/bin/python3
 $py read.py  <clone> <app> <slug> <work>        # looks at the film
 $py plan.py  <clone> <app> <slug> <work> -v     # decides where the frame stands, and prints it
 $py judge.py <clone> <work> <work>/plans -v     # what the plan doesn't manage
-$py make.py  <clone> <work> <out> 9             # makes the films without a proof yet; starts none after 9 minutes
+$py make.py  <clone> <work> <out> 9             # makes the films without a proof of their plan; starts none after 9 minutes
 $py proof.py <clone> <work> <out> <out>/films   # checks every film against its plan and its source
-$py put.py   <clone> <out> <slug>               # film, poster and the phone field into the repository
+$py put.py   <clone> <work> <out> <slug>        # film, poster and the phone field into the repository
 ```
 
 If the film was made before, first delete `<work>/all/<slug>.*`, `<work>/plans/<slug>.plan` and `<out>/proof/<slug>.json`: each step
 keeps what is already there. For every video at once: `all.py read <clone> <work>`, then
 `all.py plan <clone> <work>`. Run one `make.py` at a time.
+
+**A proof belongs to its plan**, the plan file's digest. Change a plan and its proof no longer counts: `make.py` makes that film
+again, and `proof.py` and `put.py` refuse the old proof. Each of the three ends with 1 when something is not in order: `make.py`
+when a film can't be made or its proof is not good, `proof.py` unless every plan has a proved film and every film a plan (so also
+when nothing is proved), `put.py` when it puts nothing in place. Go on to the next step only after a 0.
 
 **Look before you put it in place.** `<out>/sheets/<slug>.jpg` has a picture of every stop beside the words said there. The numbers of
 `judge.py` point at places to look at; they don't decide. `watch.py` gives the pictures of a stretch in the size of a phone, and

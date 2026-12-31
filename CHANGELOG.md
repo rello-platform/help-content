@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (prompt 607: a phone film has to play at the same times)
+
+- The build also compares when each film's pictures and sound play: where each starts, what is left out at its beginning, how
+  long it runs and at what pace, and how long the film lasts (edit lists counted). Before, a phone film whose sound started late
+  passed. A file whose timing the build doesn't understand is refused. All 56 phone films pass.
+- Publishing calls wrangler's messages for a host name it can't resolve and for a request that timed out "no connection".
+- `tools/phone-films`: a proof belongs to its plan's digest, and a step that isn't in order ends with 1. `put.py` now takes
+  `<work>` too.
+- Two comments say the same without a person's name.
+
 ## Unreleased (prompt 594: a film for a phone on all 56 videos)
 
 - A video may have a film of its own for a phone, upright, 4 to 5: `video.phone` with `src`, `poster`, `width` and `height`
@@ -8,7 +18,8 @@
 - The build refuses a phone film that isn't the same film as the computer's (pictures, length, sound) or was made from an
   earlier take of it. Publishing uploads both files before the bundle.
 - All 56 videos have one. The tool that makes them is `tools/phone-films`.
-- Publishing: a wrangler that doesn't end is stopped with everything it started and can't hold up the run. Every file that failed is
+- Publishing: a wrangler that doesn't end is stopped, with the processes in its group, and can't hold up the run: one that got
+  away from the group is no longer waited for. Every file that failed is
   named, with Cloudflare's status or error code instead of what wrangler printed. No name or password of a clone address is logged.
 
 ## Unreleased (prompt 594: quicker publishing, and a small install)

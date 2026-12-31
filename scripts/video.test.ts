@@ -9,7 +9,7 @@ import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { film, mp4, sha8, soundEntry, VIDEO_LIMITS, VTT, WEBP, webp, type FilmOpts } from "../test/mp4-fixture.js";
+import { box, edts, elst, film, mp4, sha8, soundEntry, VIDEO_LIMITS, VTT, WEBP, webp, type Edit, type FilmOpts } from "../test/mp4-fixture.js";
 import { buildApp, type AppBuild, type GitInfo } from "./build.js";
 import { loadApp } from "./load-content.js";
 import type { HelpInline } from "../src/types.js";
@@ -417,6 +417,105 @@ describe("R-208: a video's film for a phone", () => {
     const silent = film({ sound: null });
     assert.deepEqual(checked(repo(phone(sha8(silent)), files({ "intro.mp4": silent, "intro-phone.mp4": upright({ sound: null }) }))), [], "two silent films fit");
     assert.deepEqual(checked(repo(phone(), files({ "intro-phone.mp4": upright({ shortStart: true }) }))), [], "chunks of unequal length");
+  });
+
+  // ── HA-2409: the same film plays at the same times ─────────────────────────────────────────────────────────────
+  const ALL = 83_400;
+  const edit = (...rows: Edit[]): Buffer[] => [edts(elst(rows))];
+  const heard = (phoneFilm: FilmOpts, computerFilm: FilmOpts = {}): [string, string][] => {
+    const own = film(computerFilm);
+    return checked(repo(phone(sha8(own)), files({ "intro.mp4": own, "intro-phone.mp4": upright(phoneFilm) })));
+  };
+  /** The one issue's list of differences. */
+  const unlike = (phoneFilm: FilmOpts, computerFilm: FilmOpts = {}): string => {
+    const issues = heard(phoneFilm, computerFilm);
+    assert.equal(issues.length, 1, JSON.stringify(issues));
+    assert.equal(issues[0]?.[0], "video.phone.src");
+    return /doesn't play as \S+ does: (.*)\. The captions and chapters fit only the same film/.exec(issues[0]?.[1] ?? "")?.[1] ?? assert.fail(JSON.stringify(issues));
+  };
+
+  it("sound that starts a second late is refused, with what is wrong: the same pictures and the same sound (HA-2409)", () => {
+    const late: FilmOpts = { soundEdit: edit([1000, -1], [ALL, 1024]) };
+    refused(repo(phone(), files({ "intro-phone.mp4": upright(late) })), "video.phone.src", /intro-phone\.mp4 doesn't play as .*intro\.mp4 does: its sound starts at 1 s, the computer film's at 0 s/);
+    assert.equal(unlike(late), "its sound starts at 1 s, the computer film's at 0 s");
+  });
+
+  it("every other way of playing at another time is refused too, each by name", () => {
+    const cases: [FilmOpts, string][] = [
+      [{ lasts: ALL + 1000 }, "it lasts 84.4 s, the computer's film 83.4 s"],
+      [{ lasts: ALL + 5 }, "it lasts 83.405 s, the computer's film 83.4 s"],
+      [{ soundEdit: edit([ALL, 1024 + 44_100]) }, "its sound leaves out its first 1.023 s, the computer film's 0.023 s"],
+      [{ soundEdit: edit([ALL - 1000, 1024]) }, "its sound plays for 82.4 s, the computer film's for 83.4 s"],
+      [{ soundTimes: (n) => [[n - 1, 1024], [1, 2048]] }, "its sound doesn't run at the computer film's pace"],
+      [{ pictureEdit: edit([40, -1], [ALL, 1024]) }, "its picture starts at 0.04 s, the computer film's at 0 s"],
+      [{ holds: [[2502, 2048]] }, "its picture starts at 0.067 s, the computer film's at 0 s"],
+      [{ pictureEdit: edit([ALL, 1024 + 1536]) }, "its picture leaves out its first 0.1 s, the computer film's 0 s"],
+      [{ pictureEdit: edit([ALL - 2000, 1024]) }, "its picture plays for 81.4 s, the computer film's for 83.4 s"],
+      [{ pictureTimes: [[1251, 256], [1251, 768]] }, "its picture doesn't run at the computer film's pace"],
+      // A version 1 ctts holds a piece back by less than nothing: the second picture is seen first.
+      [{ holdsVersion: 1, holds: [[1, 1024], [1, -256], [2500, 1024]] }, "its picture leaves out its first 0.05 s, the computer film's 0 s"],
+      [{ soundEdit: [edts(elst([[1000, -1], [ALL, 1024]], 1))] }, "its sound starts at 1 s, the computer film's at 0 s"],
+      // No edit list at all: the sound runs as long as its own pieces do, and nothing of it is left out.
+      [{ soundEdit: [] }, "its sound leaves out its first 0 s, the computer film's 0.023 s; its sound plays for 0.139 s, the computer film's for 83.4 s"],
+    ];
+    for (const [o, words] of cases) assert.equal(unlike(o), words);
+  });
+
+  it("what plays alike passes, however it is written down", () => {
+    const plain: FilmOpts = { pictureEdit: [], soundEdit: [], holds: [] };
+    const cases: [string, FilmOpts, FilmOpts?][] = [
+      ["held back half as far, and left out half as much", { holds: [[2502, 512]], pictureEdit: edit([ALL, 512]) }],
+      ["no edit list and no ctts, in both", plain, plain],
+      ["version 1 edit lists", { pictureEdit: [edts(elst([[ALL, 1024]], 1))], soundEdit: [edts(elst([[ALL, 1024]], 1))] }],
+      ["a thousandth of a second apart", { lasts: ALL + 1 }],
+      ["one row of lengths written as two", { pictureTimes: [[100, 512], [2402, 512]] }],
+    ];
+    for (const [name, o, computerFilm] of cases) assert.deepEqual(heard(o, computerFilm), [], name);
+  });
+
+  it("a silent computer film beside a phone film with sound is refused for the sound, and nothing else is made of it", () => {
+    const issues = heard({}, { sound: null });
+    assert.equal(issues.length, 1, JSON.stringify(issues));
+    assert.match(issues[0]?.[1] ?? "", /its sound is not the computer film's/);
+  });
+
+  it("a film laid out in a way the build doesn't understand is its own refusal, never the same film", () => {
+    // Version 2, a clock of 1,000 a second, 83,400 long: readMp4 takes it for a short one, the comparison doesn't.
+    const mvhd2 = box("mvhd", Buffer.from([2, 0, 0, 0]), Buffer.alloc(8), Buffer.from([0, 0, 0x03, 0xe8, 0, 1, 0x45, 0xc8]), Buffer.alloc(80));
+    const cases: [FilmOpts, RegExp][] = [
+      [{ extra: [box("mvex")] }, /cut in fragments \(an mvex box\)/],
+      [{ mvhd: mvhd2 }, /an mvhd box whose running time can't be read/],
+      [{ soundEdit: [edts(elst([[ALL, 1024]], 2))] }, /an edit list of version 2/],
+      [{ soundEdit: edit([ALL / 2, 1024], [ALL / 2, 90_000]) }, /goes on after the part that plays/],
+      [{ soundEdit: edit([ALL, 1024], [1000, -1]) }, /goes on after the part that plays/],
+      [{ soundEdit: edit([ALL, 1024, 0x20000]) }, /another speed/],
+      [{ soundEdit: edit([ALL, -2]) }, /no start or no length/],
+      [{ soundEdit: edit([0, 1024]) }, /no start or no length/],
+      [{ soundEdit: edit([1000, -1]) }, /nothing plays/],
+      [{ soundEdit: edit() }, /nothing plays/],
+      [{ soundEdit: [edts(elst([[ALL, 1024]], 0, 2))] }, /an? elst box shorter than its 2 rows/],
+      [{ soundEdit: [...edit([ALL, 1024]), ...edit([ALL, 1024])] }, /not one in one edts box/],
+      [{ soundEdit: [edts(elst([[ALL, 1024]]), elst([[ALL, 1024]]))] }, /not one in one edts box/],
+      [{ pictureEdit: [edts()] }, /not one in one edts box/],
+      [{ soundEdit: [...edit([ALL, 1024]), edts()] }, /not one in one edts box/],
+      [{ twoPictures: true }, /two video tracks/],
+      [{ soundTimes: (n) => [[n - 1, 1024]] }, /its stts box counts \d+ of \d+ pieces/],
+      [{ holds: [[2501, 1024]] }, /its ctts box counts 2501 of 2502 pieces/],
+      [{ holdsVersion: 2 }, /a ctts box of version 2/],
+      [{ soundMdhdVersion: 1 }, /an mdhd box of the long form/],
+      [{ soundScale: 0 }, /an mdhd timescale of 0/],
+    ];
+    for (const [o, words] of cases) {
+      const issues = heard(o);
+      assert.equal(issues.length, 1, `${String(words)}: ${JSON.stringify(issues)}`);
+      assert.match(issues[0]?.[1] ?? "", /has tables that can't be read or aren't understood: /);
+      assert.match(issues[0]?.[1] ?? "", words);
+    }
+    // Both films written the same odd way: still not "the same".
+    const odd: FilmOpts = { soundEdit: edit([ALL, 1024, 0x20000]) };
+    const both = heard(odd, odd);
+    assert.equal(both.length, 2, JSON.stringify(both));
+    assert.match(both[1]?.[1] ?? "", /intro\.mp4 has tables that can't be read or aren't understood: an edit at another speed.*can't be compared with it/);
   });
 
   it("a computer film taken again refuses the old phone film, and the refusal names both ways out", () => {

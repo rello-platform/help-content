@@ -233,7 +233,10 @@ video:
 
 `tools/phone-films` makes both files and writes the field (its README says how). The bundle then has `video.phone`: `src`, `poster`,
 and `width` and `height`, measured from the film. The captions, chapters and transcript are the video's own, so the build refuses a
-phone film that isn't the same film: another number of pictures, another length, or other sound. It also refuses one that isn't
+phone film that isn't the same film: another number of pictures, another length, or other sound. The two must also play alike:
+pictures and sound each start, leave out their beginning and run for as long as the computer film's, at its pace, and the film
+lasts as long (edit lists counted, to 2 thousandths of a second). A file whose timing is laid out in a way the build doesn't
+understand is refused for that, and never passes as the same. It also refuses one that isn't
 4 to 5, a poster of another shape, and a field without `src`, `poster` or `madeFrom`; the limits are those above. **When the
 computer's film is made again (a new recording, a new voice), `madeFrom` no longer fits and the build stops**: make the phone film
 again, or take the `phone` field out, and phones play the computer's film.

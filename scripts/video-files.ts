@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { isWebP, isWebVtt, readFilm, readMp4, VIDEO_LIMITS, webpSize, type VideoFileKind } from "../src/build/video.js";
+import { isWebP, isWebVtt, playsUnlike, readFilm, readMp4, VIDEO_LIMITS, webpSize, type VideoFileKind } from "../src/build/video.js";
 import type { HelpVideoFrontMatter, HelpVideoPhone, HelpVideoPhoneFrontMatter } from "../src/types.js";
 
 /** What the build puts in the bundle for one ready video, measured from its files. */
@@ -62,7 +62,7 @@ function readFile(root: string, rel: string, kind: VideoFileKind, path: string, 
 
 /**
  * R-208: the film for a phone. It is the computer's film (`computer`, already read and good) cut upright: as many pictures, as
- * long, with the same sound, so the captions and chapters fit both. Made from another take, it would go on showing the old
+ * long, with the same sound, each starting and playing when the computer film's does, so the captions and chapters fit both. Made from another take, it would go on showing the old
  * screen on phones and nobody would see it, so that is refused first, and alone.
  */
 function checkPhone(root: string, app: string, phone: HelpVideoPhoneFrontMatter, computer: { rel: string; bytes: Uint8Array } | null, issues: VideoFileIssue[]): HelpVideoPhone | null {
@@ -95,6 +95,8 @@ function checkPhone(root: string, app: string, phone: HelpVideoPhoneFrontMatter,
   if (frames !== b.value.frames || seconds !== b.value.seconds) add("src", `${rel.src} has ${frames} pictures in ${seconds} s, ${computer.rel} has ${b.value.frames} in ${b.value.seconds} s; the captions and chapters fit only the same film`);
   const same = sound === null || b.value.sound === null ? sound === b.value.sound : Buffer.from(sound).equals(Buffer.from(b.value.sound));
   if (!same) add("src", `${rel.src}: its sound is not the computer film's; copy the sound, don't make it again`);
+  const unlike = playsUnlike(a.value, b.value);
+  if (unlike.length > 0) add("src", `${rel.src} doesn't play as ${computer.rel} does: ${unlike.join("; ")}. The captions and chapters fit only the same film`);
   if (issues.length > before || !poster) return null;
   return { src: `/${app}/video/${sha8(film.bytes)}.mp4`, poster: `/${app}/video/${sha8(poster.bytes)}.webp`, width, height };
 }

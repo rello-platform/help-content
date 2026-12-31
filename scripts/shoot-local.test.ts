@@ -89,6 +89,22 @@ describe("validateShotList: a list that names a local run", () => {
     await placeInView(untouched, step, "desktop");
   });
 
+  test("a step's `top` is read key by key: `phone` itself, `desktop` if wanted, nothing else", () => {
+    const refused = /steps\[0\]: must be \{ place/;
+    const inherited = (own: object): object => Object.assign(Object.create({ phone: 16 }) as object, own);
+    for (const [what, top] of [
+      ["both names in one key", { "desktop,phone": 16 }],
+      ["that key beside phone", { phone: 16, "desktop,phone": 16 }],
+      ["an inherited phone", inherited({})],
+      ["an inherited phone beside desktop", inherited({ desktop: 16 })],
+    ] as const) {
+      assert.match(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), refused, what);
+    }
+    for (const top of [{ phone: 16 }, { desktop: 560, phone: 480 }]) {
+      assert.equal(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), "", JSON.stringify(top));
+    }
+  });
+
   test("a shot may keep its markers to the desktop picture, and only in a local list", () => {
     assert.equal(errorsFor((l) => (l.shots[0].phoneMarks = false)), "");
     assert.match(errorsFor((l) => (l.shots[0].phoneMarks = true)), /phoneMarks: must be false, or left out/);

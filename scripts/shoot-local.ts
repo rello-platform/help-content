@@ -14,7 +14,8 @@
  *   - A screen drawn only from the answer to a POST gets a made-up one (`answer`), given inside the browser during that
  *     shot: the app is not asked, so nothing is written there either.
  *   - A marker may name its target by role and name (`role=button[name="Add window"]`) where the app ships no mark, and
- *     every marker target must be on the phone picture too, not only on the desktop one.
+ *     every marker target must be on the phone picture too, not only on the desktop one, unless its shot says
+ *     `phoneMarks: false` (next).
  *   - A screen a phone lays out differently (a table drawn as cards) may say `phoneMarks: false`: the markers are the
  *     desktop picture's alone, and the phone picture does not look for them.
  *
@@ -148,7 +149,8 @@ export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "p
 export function placeStepOk(step: unknown): boolean {
   if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
   const { top } = step;
-  return isObj(top) && ["phone", "desktop,phone"].includes(Object.keys(top).sort().join(",")) && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+  // Key by key: joined into one string, a single key spelled "desktop,phone" reads like the two.
+  return isObj(top) && Object.hasOwn(top, "phone") && Object.keys(top).every((k) => k === "phone" || k === "desktop") && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
 }
 
 /** The demo's answer to the mode probe, checked. `branch` is what the mode line prints as `db=`. */

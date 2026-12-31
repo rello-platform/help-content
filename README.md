@@ -176,7 +176,7 @@ a browser opens, the run is refused unless the demo's answer at `127.0.0.1:<answ
 refusal too. Every person's sign-in file must be there, in date and good for localhost only. Such a list can't name a
 second origin or let a write out, and the page must stay on `http://localhost:<port>` like any other shoot.
 
-Four things only a local list may use:
+Five things only a local list may use:
 
 - `answer: { path, body }`: the page's own POST to that path gets this made-up answer inside the browser, and the app
   never receives it. Each use is printed as `ANSWERED`. Give it the shape of the app's own type.

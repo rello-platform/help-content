@@ -277,10 +277,13 @@ const withCause = (err: unknown): string => {
   const cause = err instanceof Error ? err.cause : undefined;
   if (cause === undefined) return said;
   const code = (cause as { code?: unknown } | null)?.code;
-  if (typeof code !== "string") return `${said}: ${message(cause)}`;
+  if (typeof code !== "string" || code === "") {
+    const why = message(cause);
+    return why ? `${said}: ${why}` : said;
+  }
   // The whole name: a code that only stands inside a longer one (ERR_SOCKET_CLOSED in …_BEFORE_CONNECTION) is another code.
   const name = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return code !== "" && new RegExp(`(?<![A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(said) ? said : `${said}: ${code}`;
+  return new RegExp(`(?<![A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(said) ? said : `${said}: ${code}`;
 };
 const round4 = (v: number): number => Math.round(v * 10_000) / 10_000;
 

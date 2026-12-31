@@ -26,6 +26,8 @@ quickAnswer: >-
 path: [Confirm your licensed states, Compliance, Save your licensing]
 shots:
   - id: pfp.setup.identity
+  - id: pfp.setup.identity-nmls
+  - id: pfp.setup.identity-logo
   - id: pfp.settings.compliance
   - id: pfp.settings.compliance-save
 video:
@@ -66,8 +68,12 @@ shortLink: nmls
 
 ## Steps
 
-:::step{title="Add your licensing info" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then click **Save changes**.
+:::step{title="Add your licensing info" shot="pfp.setup.identity-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
+Click your name, photo or initials in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then click **Save changes**.
+
+::figure{image="pfp.setup.identity-logo"}
+
+::figure{image="pfp.setup.identity"}
 :::
 
 :::step{title="Open your licensed states" shot="pfp.settings.compliance" goTo="/dashboard/settings/compliance" guide="section:compliance"}

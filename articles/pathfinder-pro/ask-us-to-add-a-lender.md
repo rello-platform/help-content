@@ -70,7 +70,7 @@ shortLink: request-lender
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner. In the menu, choose **My Rates**.
+Click your name, photo or initials in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Open the request form" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}

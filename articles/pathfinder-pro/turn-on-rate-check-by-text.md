@@ -71,7 +71,7 @@ shortLink: rate-check-text
 ## Steps
 
 :::step{title="Open Rate Check by Text" shot="pfp.cyr.rate-check" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. Open your main page and click the last step, **Rate Check by Text**.
+Click your name, photo or initials in the top right corner and choose **Check Your Rate**. Open your main page and click the last step, **Rate Check by Text**.
 :::
 
 :::step{title="Start the setup" shot="pfp.cyr.rate-check" goTo="/dashboard/check-your-rate?tab=text" guide="section:check-your-rate"}

@@ -27,6 +27,7 @@ shots:
   - id: pfp.account-menu.cyr
   - id: pfp.account-menu.locked
   - id: pfp.upgrade.signature
+  - id: pfp.upgrade.change-your-plan
 related:
   - get-started-with-signature
   - get-started-with-rates
@@ -88,6 +89,8 @@ Check Your Rate for a team of loan officers.
 :::step{title="Open the plans page" shot="pfp.upgrade.signature"}
 <!-- No goTo: the Compare plans link (rates/my-rates-simple/FullOnlyNote.tsx:13-17) and the plans page (/dashboard/upgrade) carry no data-guide key @ 1fc4004b. -->
 Open **My Rates** from the menu. At the bottom, click **Compare plans**. Your current plan is at the top. Below it are the plans and add-ons you can add. Most show a price. For a plan under **Change your plan**, click **Switch to** to see the price before anything changes.
+
+::figure{image="pfp.upgrade.change-your-plan"}
 :::
 
 :::callout{kind="good-to-know"}

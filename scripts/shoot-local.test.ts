@@ -11,7 +11,7 @@ import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import { parseShootArgs, validateShotList } from "./shoot-core.js";
 import { loadShotLists } from "./shoot.js";
-import { checkLocalProbe, localDatabase, localProbeUrl, localRunErrors, madeUpAnswer, readSession, SIGNED_OUT } from "./shoot-local.js";
+import { checkLocalProbe, localDatabase, localProbeUrl, localRunErrors, madeUpAnswer, placeInView, readSession, shotForWidth, SIGNED_OUT, type PlacedShotList } from "./shoot-local.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 type Loose = Record<string, any>;
@@ -70,7 +70,7 @@ describe("validateShotList: a list that names a local run", () => {
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
   });
 
-  test("a step may say where something goes in the view, and only in a local list", () => {
+  test("a step may say where something goes in the view at both widths, and only in a local list", () => {
     const step = { place: "#link", top: { desktop: 560, phone: 480 } };
     assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
     for (const bad of [{ ...step, top: { desktop: 560 } }, { ...step, top: { desktop: 560, phone: -1 } }, { ...step, top: 560 }, { ...step, place: "" }, { ...step, click: "#x" }]) {
@@ -79,6 +79,74 @@ describe("validateShotList: a list that names a local run", () => {
     const other = clone(pfp) as Loose;
     other.shots[0].steps = [step];
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
+  });
+
+  test("in a list that isn't local, a desktop on a place step neither compiles nor validates", () => {
+    type Step = PlacedShotList["shots"][number]["steps"][number];
+    const phone: Step = { place: "#link", top: { phone: 120 } };
+    // @ts-expect-error `npm run typecheck` fails here if the type ever takes a desktop again
+    const both: Step = { place: "#link", top: { phone: 120, desktop: 560 } };
+    const allowed = [phone, both].map((step) => {
+      const other = clone(pfp) as unknown as Loose;
+      other.shots[0].steps = [step];
+      return validateShotList(other, "pathfinder-pro").ok;
+    });
+    assert.deepEqual(allowed, [true, false]);
+  });
+
+  test("placing for the phone picture alone is allowed in any list", () => {
+    const step = { place: "#link", top: { phone: 120 } };
+    assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
+    const other = clone(pfp) as Loose;
+    other.shots[0].steps = [step];
+    assert.equal(validateShotList(other, "pathfinder-pro").ok, true);
+    for (const bad of [{ ...step, top: { phone: -1 } }, { ...step, top: { phone: 4001 } }, { ...step, top: { phone: 1.5 } }, { ...step, top: {} }, { ...step, top: { "desktop,phone": 5 } }, { ...step, place: " " }]) {
+      other.shots[0].steps = [bad];
+      assert.equal(validateShotList(other, "pathfinder-pro").ok, false, JSON.stringify(bad));
+    }
+  });
+
+  test("a step may scroll the phone picture alone: the desktop picture's page is not touched", async () => {
+    const step = { place: "#link", top: { phone: 16 } };
+    assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
+    assert.match(errorsFor((l) => (l.shots[0].steps = [{ ...step, top: {} }])), /steps\[0\]: must be \{ place/);
+    const untouched = { locator: () => assert.fail("the desktop picture was scrolled") } as unknown as Parameters<typeof placeInView>[0];
+    await placeInView(untouched, step, "desktop");
+  });
+
+  test("a step's `top` is read key by key: `phone` itself, `desktop` if wanted, nothing else", () => {
+    const refused = /steps\[0\]: must be \{ place/;
+    const inherited = (own: object): object => Object.assign(Object.create({ phone: 16 }) as object, own);
+    for (const [what, top] of [
+      ["both names in one key", { "desktop,phone": 16 }],
+      ["that key beside phone", { phone: 16, "desktop,phone": 16 }],
+      ["an inherited phone", inherited({})],
+      ["an inherited phone beside desktop", inherited({ desktop: 16 })],
+      ["a hidden phone, undefined", Object.defineProperty({}, "phone", { value: undefined, enumerable: false })],
+      ["a hidden phone, -1", Object.defineProperty({}, "phone", { value: -1, enumerable: false })],
+      ["a hidden desktop, -1", Object.defineProperty({ phone: 16 }, "desktop", { value: -1, enumerable: false })],
+      ["a hidden desktop, 5", Object.defineProperty({ phone: 16 }, "desktop", { value: 5, enumerable: false })],
+      ["an inherited desktop", Object.assign(Object.create({ desktop: 1.5 }) as object, { phone: 16 })],
+      ["a getter for phone", { get phone() { return 16; } }],
+      ["a symbol key", { phone: 16, [Symbol("desktop")]: 5 }],
+    ] as const) {
+      assert.match(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), refused, what);
+    }
+    const plain = [{ phone: 16 }, { desktop: 560, phone: 480 }];
+    for (const top of [...plain, ...(JSON.parse(JSON.stringify(plain)) as object[])]) {
+      assert.equal(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), "", JSON.stringify(top));
+    }
+  });
+
+  test("a shot may keep its markers to the desktop picture, and only in a local list", () => {
+    assert.equal(errorsFor((l) => (l.shots[0].phoneMarks = false)), "");
+    assert.match(errorsFor((l) => (l.shots[0].phoneMarks = true)), /phoneMarks: must be false, or left out/);
+    assert.match(errorsFor((l) => ((l.shots[0].phoneMarks = false), delete l.localRun)), /phoneMarks/);
+    const shot = { ...clone(LIST.shots[0]), markers: [{ kind: "box", target: "th" }], phoneMarks: false };
+    assert.equal(shotForWidth(LIST, shot, "phone").markers.length, 0);
+    assert.equal(shotForWidth(LIST, shot, "desktop").markers.length, 1);
+    assert.equal(shotForWidth(LIST, { ...shot, phoneMarks: undefined }, "phone").markers.length, 1);
+    assert.equal(shotForWidth({ ...LIST, localRun: undefined }, shot, "phone").markers.length, 1);
   });
 
   test("a role name is a persona only in a local list", () => {

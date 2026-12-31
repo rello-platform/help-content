@@ -27,6 +27,7 @@ quickAnswer: >-
 path: [State advertising disclosures, Save changes]
 shots:
   - id: pfp.setup.state-disclosures
+  - id: pfp.setup.state-disclosures-boxes
   - id: pfp.setup.state-disclosure-open
 video:
   src: turn-on-a-states-advertising-wording.mp4
@@ -60,11 +61,13 @@ shortLink: state-wording
 ## Steps
 
 :::step{title="Open your licensing page" shot="pfp.setup.state-disclosures"}
-On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
+On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name, photo or initials in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
 :::
 
-:::step{title="Check the box for your state" shot="pfp.setup.state-disclosures"}
+:::step{title="Check the box for your state" shot="pfp.setup.state-disclosures-boxes"}
 Check the box for each state where you advertise to borrowers. Only Illinois, Texas, New York, Utah and Idaho are listed. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
+
+::figure{image="pfp.setup.state-disclosures"}
 :::
 
 :::step{title="Fill in what it asks for" shot="pfp.setup.state-disclosure-open"}

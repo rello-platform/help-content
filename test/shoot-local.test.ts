@@ -268,6 +268,19 @@ describe("what a local shot may point at", () => {
     assert.match((await at(10)).failed[0]?.reason ?? "", /#foot is covered at 10 px/);
     assert.match((await at(10, "/")).failed[0]?.reason ?? "", /can't scroll it to 10/);
   });
+  test("placed for the phone alone: the phone picture moves, the desktop picture is byte for byte the same", async () => {
+    const taken = async (steps: LocalShot["steps"]) => {
+      rmSync(join(root, "images"), { recursive: true, force: true });
+      const run = await shoot(list({}, [shot({ path: "/#long", markers: [], steps })]));
+      assert.equal(run.code, 0, run.lines.join("\n"));
+      const e = (JSON.parse(readFileSync(join(root, "images", "fixture", "manifest.json"), "utf8")) as { shots: Record<string, { desktop: { file: string }; phone: { file: string } }> }).shots[SHOT]!;
+      return { desktop: e.desktop.file, phone: e.phone.file };
+    };
+    const plain = await taken([]);
+    const placed = await taken([{ place: "#foot", top: { phone: 210 } }]);
+    assert.equal(placed.desktop, plain.desktop); // the name carries the picture's own hash
+    assert.notEqual(placed.phone, plain.phone);
+  });
   test("a bar that lets clicks through still covers it (HA-1291); one that paints nothing there doesn't (HA-1384)", async () => {
     const at = (kind: string) => shoot(list({}, [shot({ path: `/#through-${kind}`, markers: [{ n: 1, kind: "box", target: "#foot" }], steps: [{ place: "#foot", top: { desktop: 10, phone: 10 } }] })]));
     for (const kind of ["solid", "before", "border", "shadow"]) assert.match((await at(kind)).failed[0]?.reason ?? "", /#foot is covered at 10 px/, kind);

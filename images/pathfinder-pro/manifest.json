@@ -1,7 +1,7 @@
 {
   "shots": {
     "pfp.account-menu.check-your-rate": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate is near the top of the list.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Check Your Rate is near the top of the list.",
       "shotAt": "2026-12-23T07:28:47.967Z",
       "markers": [
         {
@@ -61,7 +61,7 @@
       }
     },
     "pfp.account-menu.locked": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
       "shotAt": "2026-12-23T07:42:49.187Z",
       "markers": [
         {
@@ -91,7 +91,7 @@
       }
     },
     "pfp.account-menu.my-rates": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. My Rates is near the top of the list.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. My Rates is near the top of the list.",
       "shotAt": "2026-12-23T07:42:31.211Z",
       "markers": [
         {
@@ -181,7 +181,7 @@
       }
     },
     "pfp.account-menu.pipeline": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
       "shotAt": "2026-12-23T07:29:04.550Z",
       "markers": [
         {
@@ -572,7 +572,7 @@
     },
     "pfp.cyr.page-address": {
       "alt": "A second Check Your Rate page on its Go Live step, with no page address yet: the box to type its address in.",
-      "shotAt": "2026-12-22T23:46:26.746Z",
+      "shotAt": "2026-12-31T10:30:55.429Z",
       "markers": [
         {
           "kind": "box",
@@ -588,9 +588,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.page-address.phone.1d31743e.webp",
+        "file": "pfp.cyr.page-address.phone.51032222.webp",
         "w": 1170,
-        "h": 2532
+        "h": 4110
       }
     },
     "pfp.cyr.page-more": {
@@ -985,7 +985,7 @@
     },
     "pfp.cyr.style-logo": {
       "alt": "The Check Your Rate editor on the Style step, with the Logo box.",
-      "shotAt": "2026-12-22T23:38:12.789Z",
+      "shotAt": "2026-12-31T10:23:06.955Z",
       "markers": [
         {
           "kind": "box",
@@ -1001,7 +1001,7 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.cyr.style-logo.phone.ce710e0e.webp",
+        "file": "pfp.cyr.style-logo.phone.0b62f52a.webp",
         "w": 1170,
         "h": 2532
       }
@@ -1328,6 +1328,29 @@
         "h": 2532
       }
     },
+    "pfp.email-signature.loan-officer-preview-name": {
+      "alt": "Preview of a loan officer's signature from the top: their photo, their name and their phone number.",
+      "shotAt": "2026-12-31T10:19:06.399Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.5997,
+          "y": 0.1244,
+          "w": 0.3037,
+          "h": 0.4667
+        }
+      ],
+      "desktop": {
+        "file": "pfp.email-signature.loan-officer-preview-name.desktop.01806183.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.email-signature.loan-officer-preview-name.phone.5663107b.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
     "pfp.email-signature.loan-officers": {
       "alt": "Email Signature with Your loan officers: Jordan Ellery chosen, with New signature for their signatures and My signatures to go back to your own.",
       "shotAt": "2026-12-22T23:48:53.839Z",
@@ -1529,7 +1552,7 @@
     },
     "pfp.email-signature.style-loans": {
       "alt": "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
-      "shotAt": "2026-12-23T00:42:40.605Z",
+      "shotAt": "2026-12-31T10:16:22.183Z",
       "markers": [
         {
           "kind": "box",
@@ -1545,9 +1568,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.email-signature.style-loans.phone.5e123722.webp",
+        "file": "pfp.email-signature.style-loans.phone.7866e89d.webp",
         "w": 1170,
-        "h": 2532
+        "h": 5064
       }
     },
     "pfp.email-signature.top-card": {
@@ -2246,8 +2269,8 @@
       }
     },
     "pfp.rate-widget.loans": {
-      "alt": "The rate widget's Loans step, step 1 of 6: the loans the widget shows, + Add a loan and Next: Look.",
-      "shotAt": "2026-12-11T17:08:29.195Z",
+      "alt": "The rate widget's Loans step, step 1 of 6: the presets, the loans the widget shows, + Add a loan and Next: Look.",
+      "shotAt": "2026-12-31T10:31:48.747Z",
       "markers": [],
       "desktop": {
         "file": "pfp.rate-widget.loans.desktop.13c78c46.webp",
@@ -2255,7 +2278,7 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.rate-widget.loans.phone.b2a11e3b.webp",
+        "file": "pfp.rate-widget.loans.phone.7d4707cb.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2271,6 +2294,21 @@
       },
       "phone": {
         "file": "pfp.rate-widget.look.phone.461d2ff3.webp",
+        "w": 1170,
+        "h": 2532
+      }
+    },
+    "pfp.rate-widget.look-first": {
+      "alt": "The rate widget's Look step, step 2 of 6: the layouts, starting with Table, Tiles and Rounded.",
+      "shotAt": "2026-12-31T10:29:02.371Z",
+      "markers": [],
+      "desktop": {
+        "file": "pfp.rate-widget.look-first.desktop.fcecaf0f.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.rate-widget.look-first.phone.c6a8c81b.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2336,62 +2374,62 @@
       }
     },
     "pfp.settings.billing": {
-      "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
-      "shotAt": "2026-12-22T23:44:51.332Z",
+      "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period. On a wide screen, Extras follows.",
+      "shotAt": "2026-12-31T10:29:35.004Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.billing.desktop.a2122d9c.webp",
+        "file": "pfp.settings.billing.desktop.85781fb6.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.billing.phone.57dc5556.webp",
+        "file": "pfp.settings.billing.phone.3aecbd8c.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.settings.billing-manage": {
       "alt": "The Billing tab, with Manage billing.",
-      "shotAt": "2026-12-23T07:27:35.458Z",
+      "shotAt": "2026-12-31T10:29:52.586Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.7011,
-          "y": 0.3589,
+          "y": 0.4122,
           "w": 0.1058,
           "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.settings.billing-manage.desktop.8f6ab03a.webp",
+        "file": "pfp.settings.billing-manage.desktop.85781fb6.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.billing-manage.phone.d89f66d5.webp",
+        "file": "pfp.settings.billing-manage.phone.3aecbd8c.webp",
         "w": 1170,
         "h": 2532
       }
     },
     "pfp.settings.billing-tab": {
       "alt": "Settings, with the Billing tab chosen in the row of tabs.",
-      "shotAt": "2026-12-23T07:27:25.158Z",
+      "shotAt": "2026-12-31T10:29:44.331Z",
       "markers": [
         {
           "kind": "box",
-          "x": 0.7942,
-          "y": 0.2278,
+          "x": 0.2357,
+          "y": 0.2811,
           "w": 0.0447,
           "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.settings.billing-tab.desktop.4ace40f5.webp",
+        "file": "pfp.settings.billing-tab.desktop.85781fb6.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.billing-tab.phone.a6556085.webp",
+        "file": "pfp.settings.billing-tab.phone.3aecbd8c.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2459,23 +2497,23 @@
     },
     "pfp.settings.costs-defaults": {
       "alt": "Settings & Billing on the Costs & Defaults tab. The Closing costs row at the top has the Open button.",
-      "shotAt": "2026-12-23T00:05:09.467Z",
+      "shotAt": "2026-12-31T10:17:11.315Z",
       "markers": [
         {
           "kind": "box",
           "x": 0.7495,
-          "y": 0.3544,
+          "y": 0.4078,
           "w": 0.0602,
           "h": 0.0489
         }
       ],
       "desktop": {
-        "file": "pfp.settings.costs-defaults.desktop.4f0eb898.webp",
+        "file": "pfp.settings.costs-defaults.desktop.d7bdb072.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.costs-defaults.phone.705b4251.webp",
+        "file": "pfp.settings.costs-defaults.phone.fc75c8e7.webp",
         "w": 1170,
         "h": 2532
       }
@@ -2528,17 +2566,17 @@
     },
     "pfp.settings.my-profile": {
       "alt": "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
-      "shotAt": "2026-12-23T00:07:20.037Z",
+      "shotAt": "2026-12-31T11:11:05.748Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.my-profile.desktop.aa4fc95d.webp",
+        "file": "pfp.settings.my-profile.desktop.394b4631.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.my-profile.phone.6eea0ed0.webp",
+        "file": "pfp.settings.my-profile.phone.a6235b67.webp",
         "w": 1170,
-        "h": 3240
+        "h": 3600
       }
     },
     "pfp.settings.people": {
@@ -2681,17 +2719,17 @@
     },
     "pfp.settings.text-alerts-phone": {
       "alt": "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
-      "shotAt": "2026-12-23T00:07:10.237Z",
+      "shotAt": "2026-12-31T11:11:15.812Z",
       "markers": [],
       "desktop": {
-        "file": "pfp.settings.text-alerts-phone.desktop.a70ebf98.webp",
+        "file": "pfp.settings.text-alerts-phone.desktop.b291b66e.webp",
         "w": 2880,
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.text-alerts-phone.phone.63689d05.webp",
+        "file": "pfp.settings.text-alerts-phone.phone.57357b5e.webp",
         "w": 1170,
-        "h": 3240
+        "h": 3600
       }
     },
     "pfp.setup.identity": {
@@ -2713,6 +2751,52 @@
       },
       "phone": {
         "file": "pfp.setup.identity.phone.b11f3558.webp",
+        "w": 1170,
+        "h": 3300
+      }
+    },
+    "pfp.setup.identity-logo": {
+      "alt": "The identity page with Home Scout's licensing editor at the Logo box, where you add your logo.",
+      "shotAt": "2026-12-31T10:31:14.858Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1444,
+          "y": 0.0809,
+          "w": 0.7111,
+          "h": 0.8073
+        }
+      ],
+      "desktop": {
+        "file": "pfp.setup.identity-logo.desktop.99f700fd.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "pfp.setup.identity-logo.phone.90d003d8.webp",
+        "w": 1170,
+        "h": 3300
+      }
+    },
+    "pfp.setup.identity-nmls": {
+      "alt": "The identity page with Home Scout's licensing editor at the top: the boxes for your NMLS number, your company's NMLS number and your legal entity name.",
+      "shotAt": "2026-12-31T10:31:25.506Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1444,
+          "y": 0.0809,
+          "w": 0.7111,
+          "h": 0.8073
+        }
+      ],
+      "desktop": {
+        "file": "pfp.setup.identity-nmls.desktop.9878d37a.webp",
+        "w": 2880,
+        "h": 2200
+      },
+      "phone": {
+        "file": "pfp.setup.identity-nmls.phone.4d0a4846.webp",
         "w": 1170,
         "h": 3300
       }
@@ -2793,6 +2877,29 @@
         "h": 2532
       }
     },
+    "pfp.setup.state-disclosures-boxes": {
+      "alt": "Home Scout's state advertising disclosures on the identity page: the boxes for Illinois, Texas and New York, and New York license type.",
+      "shotAt": "2026-12-31T11:10:53.584Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1444,
+          "y": 0.0133,
+          "w": 0.7111,
+          "h": 0.9867
+        }
+      ],
+      "desktop": {
+        "file": "pfp.setup.state-disclosures-boxes.desktop.d62b2ebe.webp",
+        "w": 2880,
+        "h": 1800
+      },
+      "phone": {
+        "file": "pfp.setup.state-disclosures-boxes.phone.a0999e5f.webp",
+        "w": 1170,
+        "h": 3300
+      }
+    },
     "pfp.setup.still-setting-up": {
       "alt": "Your licensing and logo, saying Still being set up: we're finishing your account, and there's nothing you need to do.",
       "shotAt": "2026-12-22T23:48:29.780Z",
@@ -2837,6 +2944,29 @@
         "file": "pfp.upgrade.change-your-plan.phone.2f98e89a.webp",
         "w": 1170,
         "h": 2532
+      }
+    },
+    "pfp.upgrade.cyr-card": {
+      "alt": "The Check Your Rate card on the plans page, with its price, what it does and Start your free 14-day trial.",
+      "shotAt": "2026-12-31T10:15:43.841Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1771,
+          "y": 0.527,
+          "w": 0.1434,
+          "h": 0.0176
+        }
+      ],
+      "desktop": {
+        "file": "pfp.upgrade.cyr-card.desktop.b55443c0.webp",
+        "w": 2880,
+        "h": 5440
+      },
+      "phone": {
+        "file": "pfp.upgrade.cyr-card.phone.9a506979.webp",
+        "w": 1170,
+        "h": 3750
       }
     },
     "pfp.upgrade.cyr-confirm": {
@@ -2886,8 +3016,8 @@
       }
     },
     "pfp.upgrade.plan-confirm": {
-      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. Behind it, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
-      "shotAt": "2026-12-11T19:39:41.334Z",
+      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Rates, Refi Radar and Full PathfinderPro cards are behind it. The last says which plans it comes with, with a link to see them.",
+      "shotAt": "2026-12-31T10:16:09.799Z",
       "markers": [
         {
           "kind": "box",
@@ -2903,14 +3033,14 @@
         "h": 3400
       },
       "phone": {
-        "file": "pfp.upgrade.plan-confirm.phone.b6809986.webp",
+        "file": "pfp.upgrade.plan-confirm.phone.0bf0bfd7.webp",
         "w": 1170,
-        "h": 7800
+        "h": 2532
       }
     },
     "pfp.upgrade.plan-preview": {
-      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. Below, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
-      "shotAt": "2026-12-11T19:36:52.366Z",
+      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Refi Radar card sits beside it, and the Full PathfinderPro card below says which plans it comes with, with a link to see them.",
+      "shotAt": "2026-12-31T10:23:46.627Z",
       "markers": [
         {
           "kind": "box",
@@ -2926,14 +3056,37 @@
         "h": 3400
       },
       "phone": {
-        "file": "pfp.upgrade.plan-preview.phone.cf4eb279.webp",
+        "file": "pfp.upgrade.plan-preview.phone.c434f672.webp",
         "w": 1170,
-        "h": 7800
+        "h": 2766
+      }
+    },
+    "pfp.upgrade.rates-card": {
+      "alt": "The Rates card on the plans page, with its price, what it includes, the Discount code box and Switch to Rates.",
+      "shotAt": "2026-12-31T10:30:31.989Z",
+      "markers": [
+        {
+          "kind": "box",
+          "x": 0.1771,
+          "y": 0.7391,
+          "w": 0.3014,
+          "h": 0.025
+        }
+      ],
+      "desktop": {
+        "file": "pfp.upgrade.rates-card.desktop.b55443c0.webp",
+        "w": 2880,
+        "h": 5440
+      },
+      "phone": {
+        "file": "pfp.upgrade.rates-card.phone.4f837f13.webp",
+        "w": 1170,
+        "h": 2478
       }
     },
     "pfp.upgrade.signature": {
-      "alt": "The plans page: your current package at the top, then a card for each plan and add-on you can move to. On a wide screen, the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
-      "shotAt": "2026-12-22T23:49:37.341Z",
+      "alt": "The top of the plans page: your current package, then the first of the plan cards. On a wide screen the Check Your Rate, Rates, Refi Radar and Full PathfinderPro cards show. The last says which plans it comes with, with a link to see them.",
+      "shotAt": "2026-12-31T10:15:31.170Z",
       "markers": [],
       "desktop": {
         "file": "pfp.upgrade.signature.desktop.b55443c0.webp",
@@ -2941,9 +3094,9 @@
         "h": 5440
       },
       "phone": {
-        "file": "pfp.upgrade.signature.phone.23bd0024.webp",
+        "file": "pfp.upgrade.signature.phone.e55048cf.webp",
         "w": 1170,
-        "h": 10950
+        "h": 3000
       }
     }
   }

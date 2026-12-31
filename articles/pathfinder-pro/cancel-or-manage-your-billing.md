@@ -60,7 +60,7 @@ shortLink: billing
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
+Click your name, photo or initials in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Open your billing page" shot="pfp.settings.billing-manage" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}

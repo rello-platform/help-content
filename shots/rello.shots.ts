@@ -45,12 +45,12 @@ export default {
       id: "rallyroo.today.why-these-five",
       persona: "owner",
       path: "/today",
-      steps: [{ waitFor: "[data-testid='why-these-five']:visible" }],
-      alt: "Today in Rallyroo, with the card that says why these five people are on the list and the first person to reach.",
+      steps: [{ waitFor: "[data-testid='why-these-five']:visible" }, { place: "[data-testid='why-these-five']:visible", top: { phone: 16 } }],
+      alt: "Today in Rallyroo, with the card that says why these five people are on the list, and the people to reach.",
       markers: [{ kind: "box", target: "role=region[name=\"Why these five\"]" }],
       mask: [],
       widths: BOTH,
-      height: { phone: 1282 }, // down to the end of the first person's row, above the bar at the foot
+      height: { phone: 1688 }, // two screens: the card, and the five names with their tags
     },
     {
       id: "rallyroo.today.person",
@@ -62,7 +62,7 @@ export default {
       markers: [{ kind: "box", target: "role=link[name=\"Open lead Priya Lindqvist\"]" }],
       mask: [],
       widths: BOTH,
-      height: { phone: 1282 }, // as in rallyroo.today.why-these-five: down to the end of the first person's row
+      height: { phone: 1282 }, // down to the end of the first person's row, above the bar at the foot
     },
     {
       id: "rallyroo.today.refinanced-tag",
@@ -114,30 +114,34 @@ export default {
       id: "rallyroo.leads.home-insight-numbers",
       persona: "owner",
       path: HOME_INSIGHT,
-      // Prompt 426, desktop only: these are columns of the table, and a phone draws a card for each person instead.
+      // The marked columns are the desktop table's. A phone draws a card for each person, with the same things on it.
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
-      alt: "The list of homeowners on the Home Insight tab, with the Value, Equity and Rate columns marked.",
+      alt: "The homeowners on the Home Insight tab, with each one’s Value, Equity and Rate.",
       markers: [
         { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(3)" },
         { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(4)" },
         { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(5)" },
       ],
       mask: [],
-      widths: ["desktop"],
+      widths: BOTH,
+      height: { phone: 1600 }, // the tabs, and the first two people's cards
+      phoneMarks: false,
     },
     {
       id: "rallyroo.leads.home-insight-status",
       persona: "owner",
       path: HOME_INSIGHT,
-      // Prompt 426, desktop only: these are columns of the table, and a phone draws a card for each person instead.
+      // The marked columns are the desktop table's. A phone draws a card for each person, with the same things on it.
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
-      alt: "The list of homeowners on the Home Insight tab, with the Last opened and Status columns marked.",
+      alt: "The homeowners on the Home Insight tab, with each one’s status and when they last opened their page.",
       markers: [
         { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(6)" },
         { kind: "box", target: "[data-testid='hi-homeowners-table'] th:nth-child(7)" },
       ],
       mask: [],
-      widths: ["desktop"],
+      widths: BOTH,
+      height: { phone: 1600 }, // the tabs, and the first two people's cards
+      phoneMarks: false,
     },
     {
       id: "rallyroo.leads.agents-clients",
@@ -188,10 +192,11 @@ export default {
       persona: "owner",
       path: HOME_INSIGHT,
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
-      alt: "The Home Insight tab on Leads, with the Add one person button marked.",
+      alt: "The Home Insight tab on Leads, with the Add one person button.",
       markers: [{ kind: "box", target: "[data-testid='hi-add-one']" }],
       mask: [],
       widths: BOTH,
+      height: { phone: 1000 }, // the button, above the bar at the foot
     },
     // Nothing is saved for this one: the form is opened and a "yes" is picked, which brings the address fields.
     {
@@ -236,8 +241,9 @@ export default {
       id: "rallyroo.apps.trusted-pros",
       persona: "owner",
       path: "/apps",
-      steps: [],
-      alt: "The Apps page, with the app that holds your trusted pros marked.",
+      // A phone: the section near the foot of the view, so the page's footer is out of it.
+      steps: [{ place: "[data-guide='section:apps-the-oven']", top: { phone: 500 } }],
+      alt: "The Apps page, with The Oven, the app that holds your trusted pros.",
       markers: [{ kind: "box", target: "[data-guide='section:apps-the-oven']" }],
       mask: [],
       widths: BOTH,
@@ -353,6 +359,7 @@ export default {
     },
     {
       id: "rallyroo.profile.photo",
+      // The box with no photo yet: seed the demo with `--no-photo A-part` for this one, and seed it again without it after.
       persona: "partway",
       path: "/settings/my-profile/profile",
       steps: [],
@@ -360,6 +367,7 @@ export default {
       markers: [{ kind: "box", target: "[data-guide='section:profile-photo']" }],
       mask: [],
       widths: BOTH,
+      height: { phone: 1150 }, // from the tabs down to the photo box
     },
     {
       id: "rallyroo.profile.photo-crop",

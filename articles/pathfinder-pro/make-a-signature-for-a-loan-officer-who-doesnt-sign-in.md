@@ -32,6 +32,7 @@ shots:
   - id: pfp.email-signature.loan-officers
   - id: pfp.email-signature.loan-officers-new
   - id: pfp.email-signature.loan-officer-preview
+  - id: pfp.email-signature.loan-officer-preview-name
   - id: pfp.email-signature.loan-officer-copy
 video:
   src: make-a-signature-for-a-loan-officer-who-doesnt-sign-in.mp4
@@ -67,7 +68,7 @@ shortLink: signature-for-officer
 ## Steps
 
 :::step{title="Open Billing" shot="pfp.settings.billing-tab" goTo="/dashboard/settings" guide="tab:billing"}
-Click your name in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
+Click your name, photo or initials in the top right corner and choose **Settings & Billing**. Click the **Billing** tab.
 :::
 
 :::step{title="Choose the kind of person" shot="pfp.settings.people-no-login" goTo="/dashboard/settings?tab=billing" guide="section:team"}
@@ -90,7 +91,7 @@ Choose **Email Signature** from the menu. Under **Your loan officers**, click th
 Click **New signature**. Don't copy it yet: the next step comes first. Design it the way you design your own. See [[create-and-design-your-email-signature]].
 :::
 
-:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officer-preview" goTo="/dashboard/email-signature" guide="section:email-signature"}
+:::step{title="Check the name, the phone and both NMLS numbers" shot="pfp.email-signature.loan-officer-preview-name" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Look at **Preview** and do every check here, even if the signature looks right.
 
 - **The name.** Read the name in two places: the signature itself and the small print at the bottom. Changing **Name** doesn't change the small print.
@@ -101,6 +102,8 @@ Look at **Preview** and do every check here, even if the signature looks right.
 - **A number is missing, or isn't theirs?** Stop. Don't copy or send the signature. **Preview** can show sample numbers, like 123456 and 654321, when none is saved. Contact us with the loan officer's name, their NMLS number and your company's NMLS number. We'll look into it and write back.
 
 When everything is right, look at **Preview** once more.
+
+::figure{image="pfp.email-signature.loan-officer-preview"}
 :::
 
 :::step{title="Copy it and send it" shot="pfp.email-signature.loan-officer-copy" goTo="/dashboard/email-signature" guide="section:email-signature"}

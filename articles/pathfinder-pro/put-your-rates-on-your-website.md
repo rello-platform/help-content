@@ -19,7 +19,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open your account menu (your name, top right) and choose **Rate Widget**. Click **+ New rate widget**, pick your
+  Open your account menu (your name, photo or initials at the top right) and choose **Rate Widget**. Click **+ New rate widget**, pick your
   loans, look, colors and buttons. On **Add to Website**, click **Copy code** and paste it into your website. Your
   rates update by themselves every day.
 path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
@@ -30,6 +30,7 @@ shots:
   - id: pfp.rate-widget.list
   - id: pfp.rate-widget.loans
   - id: pfp.rate-widget.look
+  - id: pfp.rate-widget.look-first
   - id: pfp.rate-widget.buttons
   - id: pfp.rate-widget.add-to-website
 video:
@@ -66,7 +67,7 @@ shortLink: rate-widget
 ## Steps
 
 :::step{title="Open the Rate Widget page" shot="pfp.account-menu.open" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Click your name in the top right corner. In the menu that opens, choose **Rate Widget**.
+Click your name, photo or initials in the top right corner. In the menu that opens, choose **Rate Widget**.
 :::
 
 :::step{title="Start a new widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
@@ -77,8 +78,10 @@ Click **+ New rate widget**. Already have one? Click **Edit** on it instead. Eve
 Click a preset, such as **Most Popular** or **First-Time Buyers**. If your widget already has other loans, click **Replace** to swap them. Or pick your own with **+ Add a loan**. Then click **Next: Look ›**.
 :::
 
-:::step{title="Pick a look" shot="pfp.rate-widget.look" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
+:::step{title="Pick a look" shot="pfp.rate-widget.look-first" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
 Choose how your rates sit on the page: **Table**, **Tiles**, **Rounded**, **Stack**, **Strip** or **Ticker**. The preview changes as you click. Then click **Next: Colors ›**, pick your colors, and click **Next: Buttons ›**.
+
+::figure{image="pfp.rate-widget.look"}
 :::
 
 :::step{title="Add your button" shot="pfp.rate-widget.buttons" goTo="/dashboard/rate-widget" guide="section:rate-widget"}

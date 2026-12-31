@@ -73,7 +73,7 @@ shortLink: cyr-look
 ## Steps
 
 :::step{title="Open your page" shot="pfp.cyr.pages-list" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on the page you want to change.
+Click your name, photo or initials in the top right corner and choose **Check Your Rate**. If you see your list of pages, click **Edit** on the page you want to change.
 :::
 
 :::step{title="Change the words" shot="pfp.cyr.editor-words" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}

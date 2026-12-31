@@ -26,6 +26,8 @@ path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.cyr
   - id: pfp.setup.identity
+  - id: pfp.setup.identity-nmls
+  - id: pfp.setup.identity-logo
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.add-lender
@@ -88,11 +90,15 @@ shortLink: start-cyr
 
 :::step{title="Open Get started" shot="pfp.get-started.cyr"}
 <!-- No goTo: PathfinderPro marks no data-guide on the Get started page itself; nav:setup exists only while the account menu is open (UserMenu.tsx:287 @ 3648dc36), so on arrival there is nothing to outline. -->
-Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
+Click your name, photo or initials in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your nine steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot. On {{term:Full PathfinderPro}}, choose **Setup guide** from that menu instead, which has its own list of steps.
 :::
 
-:::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Add your licensing info and logo" shot="pfp.setup.identity-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
 Open **Add your Licensing Info and Logo**. Type your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then save. Your page needs your personal NMLS to go live.
+
+::figure{image="pfp.setup.identity-logo"}
+
+::figure{image="pfp.setup.identity"}
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}

@@ -77,7 +77,7 @@ shortLink: lenders
 These steps are for the Signature, Rates and Check Your Rate plans, and for the owner of a Check Your Rate Team.
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner. In the menu, choose **My Rates**.
+Click your name, photo or initials in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Add a lender" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
@@ -105,7 +105,7 @@ Do the same for each lender you work with. To turn a lender off, click **×** ne
 Your company owner picks the lenders and pay. Your My Rates page shows **Your company's lenders** in place of **Add a lender** and **Your lenders**.
 
 :::step{title="Open My Rates" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name in the top right corner. In the menu, choose **My Rates**. Find **Your company's lenders**.
+Click your name, photo or initials in the top right corner. In the menu, choose **My Rates**. Find **Your company's lenders**.
 :::
 
 :::step{title="See if your team is locked" shot="pfp.my-rates.team-lenders" goTo="/dashboard/rates" guide="section:lenders"}

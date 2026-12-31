@@ -50,7 +50,7 @@ export default {
       markers: [{ kind: "box", target: "role=region[name=\"Why these five\"]" }],
       mask: [],
       widths: BOTH,
-      height: { phone: 1688 }, // two screens: the card and all five rows, with their tags
+      height: { phone: 1688 }, // two screens: the card, and the five names with their tags
     },
     {
       id: "rallyroo.today.person",
@@ -192,7 +192,7 @@ export default {
       persona: "owner",
       path: HOME_INSIGHT,
       steps: [{ waitFor: "text=Priya Lindqvist >> visible=true >> nth=0" }],
-      alt: "The Home Insight tab on Leads, with the Add one person button marked.",
+      alt: "The Home Insight tab on Leads, with the Add one person button.",
       markers: [{ kind: "box", target: "[data-testid='hi-add-one']" }],
       mask: [],
       widths: BOTH,
@@ -243,7 +243,7 @@ export default {
       path: "/apps",
       // A phone: the section near the foot of the view, so the page's footer is out of it.
       steps: [{ place: "[data-guide='section:apps-the-oven']", top: { phone: 500 } }],
-      alt: "The Apps page, with the app that holds your trusted pros marked.",
+      alt: "The Apps page, with The Oven, the app that holds your trusted pros.",
       markers: [{ kind: "box", target: "[data-guide='section:apps-the-oven']" }],
       mask: [],
       widths: BOTH,

@@ -1,7 +1,7 @@
 {
   "shots": {
     "rallyroo.apps.trusted-pros": {
-      "alt": "The Apps page, with the app that holds your trusted pros marked.",
+      "alt": "The Apps page, with The Oven, the app that holds your trusted pros.",
       "shotAt": "2026-12-31T01:03:50.011Z",
       "markers": [
         {
@@ -554,7 +554,7 @@
       }
     },
     "rallyroo.leads.add-one": {
-      "alt": "The Home Insight tab on Leads, with the Add one person button marked.",
+      "alt": "The Home Insight tab on Leads, with the Add one person button.",
       "shotAt": "2026-12-31T01:03:42.348Z",
       "markers": [
         {

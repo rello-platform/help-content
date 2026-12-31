@@ -57,7 +57,7 @@ shortLink: rates-page
 ## Steps
 
 :::step{title="Open Rate Widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Click your name or photo in the top right corner and choose **Rate Widget**. Click **+ Rates Page**. **Your main rates page** opens.
+Click your name, photo or initials in the top right corner and choose **Rate Widget**. Click **+ Rates Page**. **Your main rates page** opens.
 :::
 
 :::step{title="Choose your address" shot="pfp.rate-widget.rates-page" goTo="/dashboard/rate-widget" guide="section:rate-widget"}

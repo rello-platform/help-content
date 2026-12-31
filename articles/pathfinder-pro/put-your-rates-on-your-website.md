@@ -19,7 +19,7 @@ audience: everyone
 lastChecked: "2026-12-22"
 checkedAt: "2c7e09bb"
 quickAnswer: >-
-  Open your account menu (your name or photo, top right) and choose **Rate Widget**. Click **+ New rate widget**, pick your
+  Open your account menu (your name, photo or initials at the top right) and choose **Rate Widget**. Click **+ New rate widget**, pick your
   loans, look, colors and buttons. On **Add to Website**, click **Copy code** and paste it into your website. Your
   rates update by themselves every day.
 path: [Your name, Rate Widget, + New rate widget, Add to Website, Copy code]
@@ -66,7 +66,7 @@ shortLink: rate-widget
 ## Steps
 
 :::step{title="Open the Rate Widget page" shot="pfp.account-menu.open" goTo="/dashboard/rate-widget" guide="section:rate-widget"}
-Click your name or photo in the top right corner. In the menu that opens, choose **Rate Widget**.
+Click your name, photo or initials in the top right corner. In the menu that opens, choose **Rate Widget**.
 :::
 
 :::step{title="Start a new widget" shot="pfp.rate-widget.list" goTo="/dashboard/rate-widget" guide="section:rate-widget"}

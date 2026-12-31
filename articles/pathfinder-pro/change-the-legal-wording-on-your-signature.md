@@ -48,7 +48,7 @@ shortLink: legal-wording
 ## Steps
 
 :::step{title="Open your signature" shot="pfp.email-signature.page" goTo="/dashboard/email-signature" guide="section:email-signature"}
-Click your name or photo in the top right corner and choose **Email Signature**. Click **Edit** on the signature.
+Click your name, photo or initials in the top right corner and choose **Email Signature**. Click **Edit** on the signature.
 :::
 
 :::step{title="Find Legal wording" shot="pfp.email-signature.legal-wording" goTo="/dashboard/email-signature" guide="section:email-signature"}

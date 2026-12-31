@@ -70,7 +70,7 @@ shortLink: cyr-trial
 ## Steps
 
 :::step{title="Open Check Your Rate" shot="pfp.locked.check-your-rate"}
-Click your name or photo in the top right corner. Choose **Check Your Rate**. On your plan it shows a 🔒.
+Click your name, photo or initials in the top right corner. Choose **Check Your Rate**. On your plan it shows a 🔒.
 :::
 
 :::step{title="Go to the trial" shot="pfp.upgrade.signature"}

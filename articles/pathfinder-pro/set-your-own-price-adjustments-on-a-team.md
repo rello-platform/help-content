@@ -49,7 +49,7 @@ shortLink: my-adjustments
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}
-Click your name or photo in the top right corner and choose **My Rates**. Find **Your company's lenders**.
+Click your name, photo or initials in the top right corner and choose **My Rates**. Find **Your company's lenders**.
 :::
 
 :::step{title="Click My adjustments" shot="pfp.my-rates.team-lenders-member" goTo="/dashboard/rates" guide="section:lenders"}

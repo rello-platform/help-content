@@ -56,7 +56,7 @@ shortLink: copy-rates
 ## Steps
 
 :::step{title="Open My Rates" shot="pfp.account-menu.my-rates"}
-Click your name or photo in the top right corner. In the menu, choose **My Rates**.
+Click your name, photo or initials in the top right corner. In the menu, choose **My Rates**.
 :::
 
 :::step{title="Find Today's rates" shot="pfp.my-rates.todays-rates"}

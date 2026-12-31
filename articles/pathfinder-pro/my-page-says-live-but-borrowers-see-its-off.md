@@ -54,11 +54,11 @@ Wait about a minute, then ask the borrower to reload the page.
 :::
 
 :::step{title="Check which page is live" shot="pfp.cyr.pages-list-copy-link" goTo="/dashboard/check-your-rate" guide="section:check-your-rate"}
-Click your name or photo in the top right corner and choose **Check Your Rate**. On your list of pages, check that the page the borrower has says **Page on**. Click **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
+Click your name, photo or initials in the top right corner and choose **Check Your Rate**. On your list of pages, check that the page the borrower has says **Page on**. Click **Copy link** on that row and send them that link. For how extra pages work, see [[add-another-check-your-rate-page]].
 :::
 
 :::step{title="Check your plan" shot="pfp.account-menu.locked" goTo="/dashboard/settings?tab=billing" guide="tab:billing"}
-Click your name or photo in the top right corner and look at your menu. A 🔒 beside **Check Your Rate** means it isn't on for your account. **Resubscribe**, or a page that says **Your plan has ended**, means your plan has ended. If you see any of these, contact us.
+Click your name, photo or initials in the top right corner and look at your menu. A 🔒 beside **Check Your Rate** means it isn't on for your account. **Resubscribe**, or a page that says **Your plan has ended**, means your plan has ended. If you see any of these, contact us.
 :::
 
 ## On Check Your Rate Team, as a loan officer

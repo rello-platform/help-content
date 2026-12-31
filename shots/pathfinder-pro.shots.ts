@@ -147,7 +147,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. My Rates is near the top of the list.",
+      alt: "PathfinderPro's account menu, open in the top right corner. My Rates is near the top of the list.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/rates']" },
@@ -174,7 +174,7 @@ export default {
       persona: "rates",
       path: "/dashboard/rates",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] [data-guide='nav:locked:check-your-rate']" },
@@ -516,7 +516,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate is near the top of the list.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Check Your Rate is near the top of the list.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/check-your-rate']" },
@@ -529,7 +529,7 @@ export default {
       persona: "cyr",
       path: "/dashboard/check-your-rate",
       steps: [{ click: "[data-help='account-menu-button']" }, { waitFor: "[role='menu']" }],
-      alt: "PathfinderPro's menu, open under your name in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
+      alt: "PathfinderPro's account menu, open in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
       markers: [
         { kind: "box", target: "[data-help='account-menu-button']" },
         { kind: "box", target: "[role='menu'] a[href='/dashboard/pipeline']" },

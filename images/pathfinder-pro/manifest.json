@@ -1,7 +1,7 @@
 {
   "shots": {
     "pfp.account-menu.check-your-rate": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate is near the top of the list.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Check Your Rate is near the top of the list.",
       "shotAt": "2026-12-23T07:28:47.967Z",
       "markers": [
         {
@@ -61,7 +61,7 @@
       }
     },
     "pfp.account-menu.locked": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Check Your Rate has a lock because it isn't on this plan.",
       "shotAt": "2026-12-23T07:42:49.187Z",
       "markers": [
         {
@@ -91,7 +91,7 @@
       }
     },
     "pfp.account-menu.my-rates": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. My Rates is near the top of the list.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. My Rates is near the top of the list.",
       "shotAt": "2026-12-23T07:42:31.211Z",
       "markers": [
         {
@@ -181,7 +181,7 @@
       }
     },
     "pfp.account-menu.pipeline": {
-      "alt": "PathfinderPro's menu, open under your name in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
+      "alt": "PathfinderPro's account menu, open in the top right corner. Pipeline (Quotes) comes after Check Your Rate.",
       "shotAt": "2026-12-23T07:29:04.550Z",
       "markers": [
         {

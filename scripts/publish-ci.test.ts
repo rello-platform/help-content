@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { withoutGitLocation } from "./git-env.mjs";
-import { READ_WAIT_MS, publishCi } from "./publish-ci.mjs";
+import { FILES_AT_A_TIME, READ_WAIT_MS, publishCi } from "./publish-ci.mjs";
 import { recordKey } from "../worker/paths.mjs";
 import { workerFetch } from "../test/file-bucket.js";
 
@@ -235,6 +235,81 @@ describe("publish-ci: nothing is ever overwritten (R-30)", () => {
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual(recordPuts(r), []);
     assert.equal(r.object(rec(commit)), "{\"other\":true}");
+  });
+});
+
+describe("publish-ci: several files at a time (R-204)", () => {
+  interface Span {
+    at: "start" | "end";
+    op: "get" | "put";
+    key: string;
+  }
+  /** A run over `n` pictures that logs when each wrangler call starts and ends. */
+  async function spanned(n: number, env: Record<string, string> = {}, seed: Record<string, string> = {}) {
+    const { root, commit, sha8 } = repo(T, { [APP]: Array.from({ length: n }, (_, i) => `picture ${i}`) });
+    const file = join(tmp("spans"), "spans.jsonl");
+    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_SPANS: file, ...env }, seed });
+    const spans = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Span);
+    const keys = [...(sha8[APP] ?? [])].sort().map((s) => `${APP}/img/${s}.webp`);
+    return { r, commit, spans, keys };
+  }
+  /** The most calls that were under way at one moment. */
+  const most = (spans: Span[]) => {
+    let now = 0;
+    return spans.reduce((m, s) => Math.max(m, (now += s.at === "start" ? 1 : -1)), 0);
+  };
+  const first = (spans: Span[], match: (s: Span) => boolean) => spans.findIndex(match);
+
+  it("asks for several files at the same time, never for more than 6", async () => {
+    const { r, spans, keys } = await spanned(20, { FAKE_R2_SLOW: JSON.stringify({ "\\.webp$": 150 }) });
+    assert.equal(r.code, 0, r.out.join("\n"));
+    assert.equal(FILES_AT_A_TIME, 6);
+    assert.equal(most(spans), 6);
+    assert.deepEqual(puts(r).filter((k) => k.endsWith(".webp")).sort(), keys, "every picture is written once");
+  });
+
+  it("writes the bundle after EVERY picture, and the record after the bundle, when the first picture is the last to finish", async () => {
+    const keys = (await spanned(8)).keys;
+    const { r, commit, spans } = await spanned(8, { FAKE_R2_SLOW: JSON.stringify({ [keys[0] ?? ""]: 700 }) });
+    assert.equal(r.code, 0, r.out.join("\n"));
+    const ends = spans.filter((s) => s.at === "end" && s.op === "put").map((s) => s.key);
+    assert.ok(ends.indexOf(keys[0] ?? "") > ends.indexOf(keys[1] ?? ""), "the first picture finished after the second");
+    const lastPicture = spans.map((s) => s.key.endsWith(".webp")).lastIndexOf(true);
+    const bundle = first(spans, (s) => s.key === `${APP}/v/${commit}/bundle.json`);
+    const bundleEnd = spans.map((s) => s.key === `${APP}/v/${commit}/bundle.json`).lastIndexOf(true);
+    const record = first(spans, (s) => s.key === rec(commit));
+    assert.ok(lastPicture < bundle && bundleEnd < record, `picture ${lastPicture} < bundle ${bundle}..${bundleEnd} < record ${record}`);
+  });
+
+  for (const [what, knob] of [["can't be read", "FAKE_R2_FAIL_GET"], ["can't be written", "FAKE_R2_FAIL_PUT"]] as const) {
+    it(`one picture of many that ${what}: no bundle, no record, and the run is red`, async () => {
+      const keys = (await spanned(9)).keys;
+      const { r, commit } = await spanned(9, { [knob]: keys[4] ?? "" });
+      assert.equal(r.code, 1, r.out.join("\n"));
+      assert.equal(r.object(`${APP}/v/${commit}/bundle.json`), null);
+      assert.deepEqual(puts(r).filter((k) => !k.endsWith(".webp")), []);
+      assert.ok(r.out.some((l) => l.startsWith(`FAILED ${APP}:`) && l.includes(keys[4] ?? "") && (knob === "FAKE_R2_FAIL_PUT" || l.includes("UNKNOWN"))), r.out.join("\n"));
+    });
+  }
+
+  it("one picture of many that already holds different bytes: it is left as it was, no bundle, no record", async () => {
+    const keys = (await spanned(9)).keys;
+    const { r } = await spanned(9, {}, { [keys[4] ?? ""]: "other bytes" });
+    assert.equal(r.code, 1, r.out.join("\n"));
+    assert.equal(r.object(keys[4] ?? ""), "other bytes");
+    assert.deepEqual(puts(r).filter((k) => !k.endsWith(".webp") || k === keys[4]), []);
+  });
+
+  it("after a failure no other file is started, and those under way are waited for before the app is given up", async () => {
+    const keys = (await spanned(20)).keys;
+    const slow = Object.fromEntries(keys.slice(1, 6).map((k) => [k, 900]));
+    const { r, spans } = await spanned(20, { FAKE_R2_FAIL_GET: keys[0] ?? "", FAKE_R2_SLOW: JSON.stringify(slow) });
+    assert.equal(r.code, 1, r.out.join("\n"));
+    assert.deepEqual([...new Set(spans.map((s) => s.key))].sort(), keys.slice(0, 6), "only the six already started");
+    const deploy = r.calls.findIndex((c) => c.op === "deploy");
+    assert.deepEqual(r.calls.slice(0, deploy).filter((c) => c.op === "put").map((c) => c.key).sort(), keys.slice(1, 6), "the five under way were finished, before the deploy");
+    assert.equal(r.calls.length, deploy + 1, "nothing is still being written after it");
+    assert.equal(spans.filter((s) => s.at === "start").length, spans.filter((s) => s.at === "end").length);
   });
 });
 

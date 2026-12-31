@@ -23,5 +23,7 @@ export interface PublishOptions {
 }
 /** How long step 4 waits once before its read: the Worker's pointer cache + 1 s (11 s). */
 export declare const READ_WAIT_MS: number;
+/** R-204: how many pictures and films of one app are asked for or written at the same time. */
+export declare const FILES_AT_A_TIME: number;
 /** Runs the steps; resolves to the process exit code (0 or 1). */
 export declare function publishCi(opts: PublishOptions): Promise<number>;

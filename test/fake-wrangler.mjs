@@ -8,6 +8,8 @@
 //   deploy ...                                     records the call; prints the workers.dev URL as wrangler does
 // Failure knobs (regexes over the key): $FAKE_R2_FAIL_GET makes a get fail as an API error would (exit 1, not the
 // missing-key message); $FAKE_R2_FAIL_PUT does the same for a put. $FAKE_DEPLOY_FAIL=1 fails the deploy.
+// Calls that run at the same time: $FAKE_R2_SLOW ({"<regex over the key>": ms, …}) makes a get or a put of that key take that
+// long, and $FAKE_R2_SPANS is a file that gets one line when such a call starts and one when it ends, whatever its answer.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -39,6 +41,14 @@ if (a === "r2" && b === "object" && (c === "get" || c === "put")) {
   const slash = path.indexOf("/");
   const bucket = path.slice(0, slash);
   const key = path.slice(slash + 1);
+  const spans = process.env.FAKE_R2_SPANS;
+  if (spans) {
+    const span = (at) => appendFileSync(spans, `${JSON.stringify({ at, op: c, key })}\n`);
+    span("start");
+    process.on("exit", () => span("end"));
+  }
+  const slow = Object.entries(JSON.parse(process.env.FAKE_R2_SLOW || "{}")).find(([re]) => new RegExp(re).test(key));
+  if (slow) await new Promise((done) => setTimeout(done, slow[1]));
   const remote = argv.includes("--remote");
   if (c === "get") {
     record({ op: "get", bucket, key, remote, pipe: argv.includes("--pipe") });

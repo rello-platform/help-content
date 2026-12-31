@@ -10,8 +10,8 @@
  *   1. `npm run build -- --all --out <temp>`. A refusal exits 1 and nothing is uploaded. The output is checked before
  *      any upload: each pointer passes worker/pointer.mjs (the Worker's own validator) and names HEAD, its sha256
  *      matches the bundle, and every picture the bundle names is on disk.
- *   2. Per app, each written only if absent: the pictures and video files (R-111), then `<app>/v/<commit>/bundle.json`, then ONE immutable
- *      pointer record at `<app>/pointers/<newest-first key>.json` (R-30). Nothing is ever overwritten and nothing is
+ *   2. Per app, each written only if absent: the pictures and video files (R-111), at most FILES_AT_A_TIME at once (R-204);
+ *      when EVERY one is there, `<app>/v/<commit>/bundle.json`, then ONE immutable pointer record at `<app>/pointers/<newest-first key>.json` (R-30). Nothing is ever overwritten and nothing is
  *      read, compared and rewritten: which commit is current is decided by the Worker at read time (newest valid
  *      record), so two runs in any interleaving end serving the newer commit. A key that already holds different
  *      bytes fails the app; an R2 read that fails (anything but wrangler's missing-key answer) is UNKNOWN and fails it.
@@ -27,7 +27,7 @@
  * `wrangler r2 object put <bucket>/<key> --remote` with the §4.3 Cache-Control (worker/paths.mjs, shared with the
  * Worker). Every R2 read is `wrangler r2 object get … --remote --pipe`.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -40,7 +40,14 @@ import { validatePointer } from "../worker/pointer.mjs";
 /** What wrangler 4.168.0 prints when R2 answers 404 (wrangler-dist/cli.js, r2 object get). Any other failure is UNKNOWN. */
 export const MISSING_KEY = "The specified key does not exist.";
 
+/**
+ * R-204: how many pictures and video files of one app are asked for (and, where R2 has none, written) at the same time.
+ * Workers Builds stops a run after 20 minutes, and one after another the files alone came close to that.
+ */
+export const FILES_AT_A_TIME = 6;
+
 const WRANGLER_TIMEOUT_MS = 120_000;
+const WRANGLER_MAX_BYTES = 64 * 1024 * 1024;
 const BUILD_TIMEOUT_MS = 600_000;
 const READ_TIMEOUT_MS = 15_000;
 /** Step 4 waits this long once, so an isolate that cached the previous answer has let it go (HA-102, R-35: 11 s). */
@@ -115,7 +122,7 @@ async function publish(ctx) {
   const failures = new Map();
   for (const a of apps) {
     try {
-      writeApp(ctx, a);
+      await writeApp(ctx, a);
     } catch (err) {
       failures.set(a.app, err instanceof Error ? err.message : String(err));
     }
@@ -305,21 +312,44 @@ function filesOnDisk(/** @type {string} */ root, /** @type {string} */ dir, /** 
 }
 
 /**
- * Writes one app: each picture and video file, the bundle, then the pointer record, each only when absent. Throws on a failed read
- * or write, or a key that already holds different bytes. Never overwrites.
+ * Writes one app: its pictures and video files, several at a time (R-204); once every one of them is there, the bundle; then
+ * the pointer record. Each only when absent. Throws on a failed read or write, or a key that already holds different bytes, and
+ * then nothing after it is written. Never overwrites.
  * @param {Ctx} ctx
  * @param {{ app: string, commit: string, key: string, pointerFile: string, bundleFile: string, pictures: Map<string, string>,
  *   videos: Map<string, { file: string, ext: "mp4" | "vtt" | "webp" }> }} a
  */
-function writeApp(ctx, a) {
-  for (const [sha8, file] of [...a.pictures.entries()].sort()) putIfAbsent(ctx, imageKey(a.app, sha8), file, CONTENT_TYPE.webp, CACHE.image);
-  for (const [name, v] of [...a.videos.entries()].sort()) {
-    putIfAbsent(ctx, videoKey(a.app, name.split(".")[0] ?? "", v.ext), v.file, CONTENT_TYPE[v.ext], CACHE.video);
-  }
-  putIfAbsent(ctx, bundleKey(a.app, a.commit), a.bundleFile, CONTENT_TYPE.json, CACHE.bundle);
+async function writeApp(ctx, a) {
+  await eachAtMost(FILES_AT_A_TIME, [
+    ...[...a.pictures.entries()].sort().map(([sha8, file]) => () => putIfAbsent(ctx, imageKey(a.app, sha8), file, CONTENT_TYPE.webp, CACHE.image)),
+    ...[...a.videos.entries()].sort().map(([name, v]) => () => putIfAbsent(ctx, videoKey(a.app, name.split(".")[0] ?? "", v.ext), v.file, CONTENT_TYPE[v.ext], CACHE.video)),
+  ]);
+  await putIfAbsent(ctx, bundleKey(a.app, a.commit), a.bundleFile, CONTENT_TYPE.json, CACHE.bundle);
   // Last: the record that makes this commit servable. Its key sorts newest first (worker/paths.mjs recordKey).
   if (parseRecordKey(a.key)?.commit !== a.commit) throw new Error(`record key ${a.key} does not name ${a.commit}`);
-  putIfAbsent(ctx, a.key, a.pointerFile, CONTENT_TYPE.json, CACHE.record);
+  await putIfAbsent(ctx, a.key, a.pointerFile, CONTENT_TYPE.json, CACHE.record);
+}
+
+/**
+ * Does every job, at most `limit` at a time, in the order given. After the first failure no other job is started; the ones
+ * under way are waited for, and then that failure is thrown.
+ * @param {number} limit @param {(() => Promise<void>)[]} jobs
+ */
+async function eachAtMost(limit, jobs) {
+  let next = 0;
+  /** @type {{ err: unknown } | null} */
+  let first = null;
+  const lane = async () => {
+    for (let job = jobs[next++]; job !== undefined && first === null; job = jobs[next++]) {
+      try {
+        await job();
+      } catch (err) {
+        first ??= { err };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, jobs.length) }, lane));
+  if (first !== null) throw /** @type {{ err: unknown }} */ (first).err;
 }
 
 /**
@@ -327,40 +357,74 @@ function writeApp(ctx, a) {
  * Already there with different bytes → throws: nothing is ever overwritten. Unreadable → throws (UNKNOWN).
  * @param {Ctx} ctx @param {string} key @param {string} file @param {string} contentType @param {string} cacheControl
  */
-function putIfAbsent(ctx, key, file, contentType, cacheControl) {
-  const live = r2Get(ctx, key);
-  if (live.state === "unknown") throw new Error(`UNKNOWN ${live.reason}; nothing more written for this app`);
+async function putIfAbsent(ctx, key, file, contentType, cacheControl) {
+  const live = await r2Get(ctx, key);
+  if (live.state === "unknown") throw new Error(`UNKNOWN ${live.reason}; nothing more is started for this app`);
   if (live.state === "ok") {
     if (Buffer.compare(live.bytes, readFileSync(file)) === 0) return;
     throw new Error(`${key} already holds different bytes; it is never overwritten`);
   }
-  const r = wrangler(ctx, ["r2", "object", "put", `${BUCKET}/${key}`, "--file", file, "--content-type", contentType, "--cache-control", cacheControl, "--remote"]);
-  if (r.status !== 0) throw new Error(`writing ${key}: wrangler exited ${r.status ?? r.signal ?? r.error?.message}${tail(r.stderr)}`);
+  const r = await wranglerAsync(ctx, ["r2", "object", "put", `${BUCKET}/${key}`, "--file", file, "--content-type", contentType, "--cache-control", cacheControl, "--remote"]);
+  if (r.why !== null) throw new Error(`writing ${key}: wrangler exited ${r.why}${tail(r.stderr)}`);
 }
 
 /**
  * @param {Ctx} ctx @param {string} key
- * @returns {{ state: "ok", bytes: Buffer } | { state: "absent" } | { state: "unknown", reason: string }}
+ * @returns {Promise<{ state: "ok", bytes: Buffer } | { state: "absent" } | { state: "unknown", reason: string }>}
  */
-function r2Get(ctx, key) {
-  const r = wrangler(ctx, ["r2", "object", "get", `${BUCKET}/${key}`, "--remote", "--pipe"], "buffer");
-  if (r.status === 0) return { state: "ok", bytes: Buffer.isBuffer(r.stdout) ? r.stdout : Buffer.from(r.stdout ?? "") };
-  const stderr = Buffer.isBuffer(r.stderr) ? r.stderr.toString("utf8") : (r.stderr ?? "");
-  if (r.status === 1 && stderr.includes(MISSING_KEY)) return { state: "absent" };
-  return { state: "unknown", reason: `reading ${key}: wrangler exited ${r.status ?? r.signal ?? r.error?.message}${tail(stderr)}` };
+async function r2Get(ctx, key) {
+  const r = await wranglerAsync(ctx, ["r2", "object", "get", `${BUCKET}/${key}`, "--remote", "--pipe"]);
+  if (r.why === null) return { state: "ok", bytes: r.stdout };
+  if (r.why === "1" && r.stderr.toString("utf8").includes(MISSING_KEY)) return { state: "absent" };
+  return { state: "unknown", reason: `reading ${key}: wrangler exited ${r.why}${tail(r.stderr)}` };
 }
 
 /**
- * Runs wrangler in the repo root (where wrangler.jsonc is).
- * @param {{ root: string, env: Record<string, string | undefined>, wrangler: Command }} ctx @param {string[]} args
- * @param {"utf8" | "buffer"} [encoding]
+ * Runs wrangler as `wrangler` below does, without holding up the other files. Never rejects: `why` is null when it exited 0,
+ * and otherwise the exit code, the signal, or what went wrong (it didn't start, ran too long, or answered too much).
+ * @param {Ctx} ctx @param {string[]} args @returns {Promise<{ why: string | null, stdout: Buffer, stderr: Buffer }>}
  */
-function wrangler(ctx, args, encoding = "utf8") {
+function wranglerAsync(ctx, args) {
+  return new Promise((done) => {
+    const child = spawn(ctx.wrangler.cmd, [...ctx.wrangler.args, ...args], { cwd: ctx.root, env: ctx.env, stdio: ["ignore", "pipe", "pipe"] });
+    /** @type {Buffer[]} */
+    const out = [];
+    /** @type {Buffer[]} */
+    const err = [];
+    let bytes = 0;
+    /** @type {string | null} */
+    let stopped = null;
+    const stop = (/** @type {string} */ why) => {
+      stopped ??= why;
+      child.kill("SIGKILL");
+    };
+    const timer = setTimeout(() => stop(`after ${WRANGLER_TIMEOUT_MS} ms without an answer`), WRANGLER_TIMEOUT_MS);
+    const keep = (/** @type {Buffer[]} */ into) => (/** @type {Buffer} */ chunk) => {
+      bytes += chunk.length;
+      if (bytes > WRANGLER_MAX_BYTES) stop(`with more than ${WRANGLER_MAX_BYTES} bytes`);
+      else into.push(chunk);
+    };
+    child.stdout.on("data", keep(out));
+    child.stderr.on("data", keep(err));
+    const end = (/** @type {string | null} */ why) => {
+      clearTimeout(timer);
+      done({ why, stdout: Buffer.concat(out), stderr: Buffer.concat(err) });
+    };
+    child.on("error", (e) => end(e.message));
+    child.on("close", (code, signal) => end(stopped ?? (code === 0 ? null : String(code ?? signal))));
+  });
+}
+
+/**
+ * Runs wrangler in the repo root (where wrangler.jsonc is) and waits for it: the deploy.
+ * @param {{ root: string, env: Record<string, string | undefined>, wrangler: Command }} ctx @param {string[]} args
+ */
+function wrangler(ctx, args) {
   return spawnSync(ctx.wrangler.cmd, [...ctx.wrangler.args, ...args], {
     cwd: ctx.root,
     env: ctx.env,
-    encoding,
-    maxBuffer: 64 * 1024 * 1024,
+    encoding: "utf8",
+    maxBuffer: WRANGLER_MAX_BYTES,
     timeout: WRANGLER_TIMEOUT_MS,
     stdio: ["ignore", "pipe", "pipe"],
   });

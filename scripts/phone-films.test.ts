@@ -106,10 +106,12 @@ describe("phone-films: proof.py", () => {
     proved(f, "short", { sha256: undefined });
     proved(f, "nofilm");
     rmSync(join(f.out, "films/rello--nofilm-phone.mp4"));
+    proved(f, "list");
+    f.put("out/proof/list.json", "[]");
     const r = proof(f);
     assert.equal(r.code, 1, r.said);
-    assert.match(r.said, /6 plans, 1 proved; films without a plan: \[\];/);
-    for (const bad of [/\('failed', 'not good'\)/, /\('gone', 'no proof'\)/, /\('torn', "its proof or its plan can't be read"\)/, /\('short', "its proof or a film can't be read \(KeyError\)"\)/, /\('nofilm', 'no film'\)/]) {
+    assert.match(r.said, /7 plans, 1 proved; films without a plan: \[\];/);
+    for (const bad of [/\('failed', 'not good'\)/, /\('gone', 'no proof'\)/, /\('torn', "its proof or its plan can't be read"\)/, /\('short', "its proof or a film can't be read \(KeyError\)"\)/, /\('nofilm', 'no film'\)/, /\('list', 'a proof of another plan'\)/]) {
       assert.match(r.said, bad);
     }
   });

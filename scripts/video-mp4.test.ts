@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { readMp4, VIDEO_LIMITS } from "../src/build/video.js";
-import { mp4, soundEntry, VIDEO_LIMITS as TESTED, VTT } from "../test/mp4-fixture.js";
+import { box, mp4, soundEntry, VIDEO_LIMITS as TESTED, VTT } from "../test/mp4-fixture.js";
 
 describe("R-111: the MP4's running time is read from the file", () => {
   it("mvhd duration / timescale, rounded: 83.4 s is 83, 7 s is 7, a version-1 mvhd reads the same", () => {
@@ -24,6 +24,14 @@ describe("R-111: the MP4's running time is read from the file", () => {
     assert.match(why(VTT), /not an MP4|not a readable MP4/);
     assert.match(why(Buffer.from("x")), /not an MP4/);
     assert.match(why(Buffer.concat([mp4().subarray(0, 40)])), /not a readable MP4/);
+  });
+
+  it("refuses an mvhd box cut off before its running time, in its short and its long form", () => {
+    for (const [version, bytes] of [[0, 16], [1, 28]] as const) {
+      const header = box("mvhd", Buffer.from([version, 0, 0, 0]), Buffer.alloc(bytes - 4));
+      const film = Buffer.concat([box("ftyp", Buffer.from("isom", "latin1")), box("moov", header), box("mdat", Buffer.alloc(16))]);
+      assert.equal(why(film), "has a cut-off mvhd box", `version ${version}`);
+    }
   });
 
   it("R-191: takes a video with no sound, or with one AAC track", () => {

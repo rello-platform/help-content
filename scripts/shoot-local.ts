@@ -151,10 +151,18 @@ export function uploadStepOk(step: unknown): boolean {
 
 /** A step that places an element in the view, or null when it is any other step. */
 export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "place" in step ? (step as unknown as PlaceStep) : null);
+// Plain data only: an own, listed value under each name, so that what is checked here is what placeInView reads.
+const plainData = (v: unknown): v is Record<string, unknown> =>
+  isObj(v) &&
+  ([Object.prototype, null] as unknown[]).includes(Object.getPrototypeOf(v)) &&
+  Reflect.ownKeys(v).every((k) => {
+    const d = Object.getOwnPropertyDescriptor(v, k);
+    return typeof k === "string" && d !== undefined && d.enumerable === true && "value" in d;
+  });
 export function placeStepOk(step: unknown): boolean {
   if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
   const { top } = step;
-  if (!isObj(top)) return false;
+  if (!plainData(top)) return false;
   // Key by key: joined into one string, a single key spelled "desktop,phone" reads like the two. `phone` is looked for
   // among the listed keys, so a hidden or an inherited one doesn't count.
   const widths = Object.keys(top);

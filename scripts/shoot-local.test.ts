@@ -124,10 +124,16 @@ describe("validateShotList: a list that names a local run", () => {
       ["an inherited phone beside desktop", inherited({ desktop: 16 })],
       ["a hidden phone, undefined", Object.defineProperty({}, "phone", { value: undefined, enumerable: false })],
       ["a hidden phone, -1", Object.defineProperty({}, "phone", { value: -1, enumerable: false })],
+      ["a hidden desktop, -1", Object.defineProperty({ phone: 16 }, "desktop", { value: -1, enumerable: false })],
+      ["a hidden desktop, 5", Object.defineProperty({ phone: 16 }, "desktop", { value: 5, enumerable: false })],
+      ["an inherited desktop", Object.assign(Object.create({ desktop: 1.5 }) as object, { phone: 16 })],
+      ["a getter for phone", { get phone() { return 16; } }],
+      ["a symbol key", { phone: 16, [Symbol("desktop")]: 5 }],
     ] as const) {
       assert.match(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), refused, what);
     }
-    for (const top of [{ phone: 16 }, { desktop: 560, phone: 480 }]) {
+    const plain = [{ phone: 16 }, { desktop: 560, phone: 480 }];
+    for (const top of [...plain, ...(JSON.parse(JSON.stringify(plain)) as object[])]) {
       assert.equal(errorsFor((l) => (l.shots[0].steps = [{ place: "#link", top }])), "", JSON.stringify(top));
     }
   });

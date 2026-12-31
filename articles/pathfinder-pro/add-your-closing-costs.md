@@ -28,6 +28,10 @@ video:
   src: add-your-closing-costs.mp4
   captions: add-your-closing-costs.vtt
   poster: add-your-closing-costs.webp
+  phone:
+    src: add-your-closing-costs-phone.mp4
+    poster: add-your-closing-costs-phone.webp
+    madeFrom: "33e4e836"
   chapters:
     - { id: open-costs-defaults, title: "Open Costs & Defaults", startSeconds: 0 }
     - { id: fill-in-your-company-fees, title: "Fill in your company fees", startSeconds: 15 }

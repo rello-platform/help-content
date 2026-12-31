@@ -37,6 +37,10 @@ video:
   src: put-your-rates-on-your-website.mp4
   captions: put-your-rates-on-your-website.vtt
   poster: put-your-rates-on-your-website.webp
+  phone:
+    src: put-your-rates-on-your-website-phone.mp4
+    poster: put-your-rates-on-your-website-phone.webp
+    madeFrom: "3413d895"
   chapters:
     - { id: open-the-rate-widget-page, title: "Open the Rate Widget page", startSeconds: 0 }
     - { id: start-a-new-widget, title: "Start a new widget", startSeconds: 8 }

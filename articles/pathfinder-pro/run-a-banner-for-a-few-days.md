@@ -24,6 +24,10 @@ video:
   src: run-a-banner-for-a-few-days.mp4
   captions: run-a-banner-for-a-few-days.vtt
   poster: run-a-banner-for-a-few-days.webp
+  phone:
+    src: run-a-banner-for-a-few-days-phone.mp4
+    poster: run-a-banner-for-a-few-days-phone.webp
+    madeFrom: "e3e74939"
   chapters:
     - id: open-your-signature
       title: "Open your signature"

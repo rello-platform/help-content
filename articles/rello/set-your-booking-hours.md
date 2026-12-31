@@ -26,6 +26,10 @@ video:
   src: set-your-booking-hours.mp4
   captions: set-your-booking-hours.vtt
   poster: set-your-booking-hours.webp
+  phone:
+    src: set-your-booking-hours-phone.mp4
+    poster: set-your-booking-hours-phone.webp
+    madeFrom: "a63033c3"
   chapters:
     - { id: open-availability, title: "Open Availability", startSeconds: 0 }
     - { id: check-your-settings, title: "Check your settings", startSeconds: 17 }

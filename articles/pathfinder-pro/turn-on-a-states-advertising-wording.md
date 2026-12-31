@@ -33,6 +33,10 @@ video:
   src: turn-on-a-states-advertising-wording.mp4
   captions: turn-on-a-states-advertising-wording.vtt
   poster: turn-on-a-states-advertising-wording.webp
+  phone:
+    src: turn-on-a-states-advertising-wording-phone.mp4
+    poster: turn-on-a-states-advertising-wording-phone.webp
+    madeFrom: "f3c6c5b3"
   chapters:
     - { id: open-your-licensing-page, title: "Open your licensing page", startSeconds: 0 }
     - { id: tick-the-state, title: "Check the box for your state", startSeconds: 19 }

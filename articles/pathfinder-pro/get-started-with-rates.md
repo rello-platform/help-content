@@ -38,6 +38,10 @@ video:
   src: get-started-with-rates.mp4
   captions: get-started-with-rates.vtt
   poster: get-started-with-rates.webp
+  phone:
+    src: get-started-with-rates-phone.mp4
+    poster: get-started-with-rates-phone.webp
+    madeFrom: "f04c300f"
   chapters:
     - id: open-get-started
       title: "Open Get started"

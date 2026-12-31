@@ -25,6 +25,10 @@ video:
   src: duplicate-rename-or-delete-a-signature.mp4
   captions: duplicate-rename-or-delete-a-signature.vtt
   poster: duplicate-rename-or-delete-a-signature.webp
+  phone:
+    src: duplicate-rename-or-delete-a-signature-phone.mp4
+    poster: duplicate-rename-or-delete-a-signature-phone.webp
+    madeFrom: "ee7d49cd"
   chapters:
     - id: open-your-signatures
       title: "Open your signatures"

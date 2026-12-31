@@ -221,6 +221,31 @@ files to R2 under those content-addressed keys; the Worker serves them with thei
 for the MP4, byte ranges (206; 416 for a range past the end; 503 when R2 can't be read).
 Every answer on a video address carries `Access-Control-Allow-Origin: *`, so a page on another web address may read the file.
 
+**A film for a phone (R-203, R-208).** On a phone the computer's film is a small wide strip, so a video may have a second film, cut
+upright (4 to 5) out of the first. A computer or a tablet always plays the first one.
+
+```yaml
+video:
+  src: get-started-with-signature.mp4
+  captions: get-started-with-signature.vtt
+  poster: get-started-with-signature.webp
+  phone:
+    src: get-started-with-signature-phone.mp4
+    poster: get-started-with-signature-phone.webp
+    madeFrom: "0123abcd" # the first 8 of the computer film's sha256
+  chapters: …
+```
+
+`tools/phone-films` makes both files and writes the field (its README says how). The bundle then has `video.phone`: `src`, `poster`,
+and `width` and `height`, measured from the film. The captions, chapters and transcript are the video's own, so the build refuses a
+phone film that isn't the same film: another number of pictures, another length, or other sound. The two must also play alike:
+pictures and sound each start, leave out their beginning and run for as long as the computer film's, at its pace, and the film
+lasts as long (edit lists counted, to 2 thousandths of a second). A file whose timing is laid out in a way the build doesn't
+understand is refused for that, and never passes as the same. It also refuses one that isn't
+4 to 5, a poster of another shape, and a field without `src`, `poster` or `madeFrom`; the limits are those above. **When the
+computer's film is made again (a new recording, a new voice), `madeFrom` no longer fits and the build stops**: make the phone film
+again, or take the `phone` field out, and phones play the computer's film.
+
 `npm run record -- --app <app> --article <slug> --work <dir outside the repo> [--db-branch <br-…>] [--branch-expires
 <ISO>] [--https] [--step <n>]` records the article from `shots/<app>.videos.ts` (scripts/record-core.ts) on the app
 running locally on its demo branch, as for the pictures: the same mode probe, fenced browser and masks, painted before
@@ -433,8 +458,10 @@ from a laptop. **No R2 object is ever overwritten (R-30):** every key names its 
    `updatedAt` is its own last commit (on a depth-1 clone every file reads as HEAD); if it can't be, the run fails.
 1. Builds every app (`npm run build -- --all`); a refusal exits 1 and uploads nothing. Each pointer must pass
    `worker/pointer.mjs` (the Worker's own validator) before anything is uploaded.
-2. Per app: the pictures R2 lacks, then `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
-   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. A key that already holds the same bytes
+2. Per app: the pictures and video files R2 lacks, at most 6 at a time (`FILES_AT_A_TIME`, R-204: Workers Builds stops a
+   run after 20 minutes); once every one is there, `<app>/v/<commit>/bundle.json`, then one immutable **pointer record** at
+   `<app>/pointers/<13 digits: 9999999999999 − commitTime ms>-<commit>.json`. After a failure no other file is started, the
+   ones under way are waited for, and neither the bundle nor the record is written. A key that already holds the same bytes
    (a re-run) is left alone; one that holds different bytes fails the app. An R2 read that fails is UNKNOWN and
    fails the app: only wrangler's "The specified key does not exist." means absent.
 3. `wrangler deploy --var WORKER_COMMIT:<commit> --var HELP_APPS:<apps>`.

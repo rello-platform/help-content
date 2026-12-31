@@ -24,6 +24,10 @@ video:
   src: add-your-nmls-and-company.mp4
   captions: add-your-nmls-and-company.vtt
   poster: add-your-nmls-and-company.webp
+  phone:
+    src: add-your-nmls-and-company-phone.mp4
+    poster: add-your-nmls-and-company-phone.webp
+    madeFrom: "ad22c97e"
   chapters:
     - { id: open-the-business-tab, title: "Open the Business tab", startSeconds: 0 }
     - { id: make-sure-your-license-is-ticked, title: "Make sure your license is checked", startSeconds: 8 }

@@ -21,8 +21,8 @@
  *
  * Asset addresses (R-96): the bundle names its pictures as paths on the content host (`/<app>/img/<sha8>.webp`), which
  * an app's page would ask its own host for. A loaded bundle carries them absolute (`<base><path>`): every
- * `images[*].desktop.src` and `.phone.src`, and a video's `src`, `captions` and `poster`. Only a path starting with one
- * `/` is changed. Routes, `goTo` paths and link hrefs are the app's own pages and are left alone. The sha256 is checked
+ * `images[*].desktop.src` and `.phone.src`, and a video's `src`, `captions` and `poster`, with the `src` and
+ * `poster` of its film for a phone (R-208). Only a path starting with one `/` is changed. Routes, `goTo` paths and link hrefs are the app's own pages and are left alone. The sha256 is checked
  * on the bytes as published, before this.
  *
  * Outcomes (R-4, never an empty bundle for a failure):
@@ -168,6 +168,8 @@ function resolveAssets(bundle: HelpBundle, base: string): void {
   }
   for (const article of bundle.articles) {
     for (const key of ["src", "captions", "poster"]) onContentHost(article.video, key, base);
+    const video: unknown = article.video;
+    if (isObject(video)) for (const key of ["src", "poster"]) onContentHost(video.phone, key, base);
   }
 }
 

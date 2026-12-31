@@ -103,7 +103,9 @@ describe("a script", () => {
     it(`${app}: every script fits its article, and says nothing a colleague wouldn't`, () => {
       const folder = join(ROOT, "voice", app);
       const files = readdirSync(folder);
-      const voiced = readdirSync(join(ROOT, "videos", app)).filter((f) => f.endsWith(".mp4")).map((f) => f.replace(/mp4$/, "yaml"));
+      // R-208: a film for a phone has its sibling's sound, and so its sibling's script. A guide's own name may end -phone too.
+      const films = readdirSync(join(ROOT, "videos", app)).filter((f) => f.endsWith(".mp4"));
+      const voiced = films.filter((f) => !(f.endsWith("-phone.mp4") && films.includes(f.replace("-phone.mp4", ".mp4")))).map((f) => f.replace(/mp4$/, "yaml"));
       assert.deepEqual(files.sort(), voiced.sort(), "one script for each video");
       for (const f of files) {
         const slug = f.replace(/\.yaml$/, "");

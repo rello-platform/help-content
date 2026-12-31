@@ -22,6 +22,10 @@ video:
   src: update-your-profile.mp4
   captions: update-your-profile.vtt
   poster: update-your-profile.webp
+  phone:
+    src: update-your-profile-phone.mp4
+    poster: update-your-profile-phone.webp
+    madeFrom: "b86f07a8"
   chapters:
     - { id: open-my-profile, title: "Open My Profile", startSeconds: 0 }
     - { id: change-your-details, title: "Change your details", startSeconds: 12 }

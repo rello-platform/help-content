@@ -25,6 +25,10 @@ video:
   src: set-the-sample-borrower-behind-your-rates.mp4
   captions: set-the-sample-borrower-behind-your-rates.vtt
   poster: set-the-sample-borrower-behind-your-rates.webp
+  phone:
+    src: set-the-sample-borrower-behind-your-rates-phone.mp4
+    poster: set-the-sample-borrower-behind-your-rates-phone.webp
+    madeFrom: "9d19b28c"
   chapters:
     - id: open-my-rates
       title: "Open My Rates"

@@ -60,6 +60,16 @@ function boxes(b: Uint8Array, from: number, to: number): Box[] {
 const child = (b: Uint8Array, box: Box, type: string): Box | undefined => boxes(b, box.start, box.end).find((x) => x.type === type);
 const children = (b: Uint8Array, box: Box, type: string): Box[] => boxes(b, box.start, box.end).filter((x) => x.type === type);
 
+/** An mvhd box's clock and running time, in its own units. Null when the box is cut off. */
+function movieTimes(b: Uint8Array, mvhd: Box): { timescale: number; duration: number } | null {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const wide = b[mvhd.start] === 1;
+  if (mvhd.end - mvhd.start < (wide ? 32 : 20)) return null;
+  return wide
+    ? { timescale: view.getUint32(mvhd.start + 20), duration: Number(view.getBigUint64(mvhd.start + 24)) }
+    : { timescale: view.getUint32(mvhd.start + 12), duration: view.getUint32(mvhd.start + 16) };
+}
+
 /** The two codings in `esds` (ISO/IEC 14496-1) that can be AAC-LC: MPEG-4 audio, and MPEG-2 AAC-LC. */
 const MAY_BE_AAC_LC = new Set([0x40, 0x67]);
 /** The audio object type (ISO/IEC 14496-3) that is AAC-LC, and the names of others a file may well have. */
@@ -134,19 +144,9 @@ export function readMp4(b: Uint8Array): Read<Mp4Facts> {
     if (mdatAt < moovAt) return { ok: false, reason: "is not fast-start (its moov box comes after mdat); encode with -movflags +faststart" };
     const mvhd = child(b, moov, "mvhd");
     if (!mvhd) return { ok: false, reason: "has no mvhd box, so its running time can't be read" };
-    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
-    const version = b[mvhd.start] ?? 0;
-    let timescale: number;
-    let duration: number;
-    if (version === 1) {
-      if (mvhd.end - mvhd.start < 32) return { ok: false, reason: "has a cut-off mvhd box" };
-      timescale = view.getUint32(mvhd.start + 20);
-      duration = Number(view.getBigUint64(mvhd.start + 24));
-    } else {
-      if (mvhd.end - mvhd.start < 20) return { ok: false, reason: "has a cut-off mvhd box" };
-      timescale = view.getUint32(mvhd.start + 12);
-      duration = view.getUint32(mvhd.start + 16);
-    }
+    const movie = movieTimes(b, mvhd);
+    if (!movie) return { ok: false, reason: "has a cut-off mvhd box" };
+    const { timescale, duration } = movie;
     if (timescale === 0) return { ok: false, reason: "has an mvhd timescale of 0" };
     let h264 = false;
     let video = false;
@@ -192,4 +192,242 @@ export function isWebVtt(b: Uint8Array): boolean {
 export function isWebP(b: Uint8Array): boolean {
   const ascii = (from: number, to: number): string => String.fromCharCode(...b.subarray(from, to));
   return b.byteLength >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+}
+
+// ─── R-208: is a film for a phone the same film? ─────────────────────────────────────────────────────────────────
+
+/** How one track plays, in seconds, its edit list counted. */
+export interface TrackPlay {
+  /** The second of the film at which it begins. */
+  starts: number;
+  /** How much of its own beginning is left out: an encoder's run-in, or a cut. */
+  skips: number;
+  /** How long it plays. */
+  plays: number;
+  /** Its pieces one after another, as [how many, seconds each]. */
+  pace: [number, number][];
+}
+
+export interface FilmFacts {
+  /** The picture, in px. */
+  width: number;
+  height: number;
+  /** How many pictures the film has. */
+  frames: number;
+  /** How long its picture track runs, in seconds, to the thousandth. */
+  seconds: number;
+  /** The sound as it lies in the file, piece by piece; null when the film is silent. Equal bytes are the same sound. */
+  sound: Uint8Array | null;
+  /** How long the film lasts as played, in seconds (mvhd). */
+  lasts: number;
+  pictureTrack: TrackPlay;
+  soundTrack: TrackPlay | null;
+}
+
+/** The box at the end of a path of boxes, or an error that names the one that isn't there. */
+function inside(b: Uint8Array, from: Box, ...path: string[]): Box {
+  return path.reduce((box, type) => {
+    const next = child(b, box, type);
+    if (!next) throw new Error(`no ${type} box in its ${box.type} box`);
+    return next;
+  }, from);
+}
+
+/** The bytes of a track's samples in playing order, from its three tables: how large each is, how many lie together, and where. */
+function samples(b: Uint8Array, stbl: Box): Uint8Array {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const stsz = inside(b, stbl, "stsz");
+  const same = view.getUint32(stsz.start + 4);
+  const count = view.getUint32(stsz.start + 8);
+  const size = (i: number): number => same || view.getUint32(stsz.start + 12 + 4 * i);
+  const stco = inside(b, stbl, "stco"); // its sibling co64 is for files over 4 GB; a help video is at most 10 MB
+  const chunks = view.getUint32(stco.start + 4);
+  const offset = (i: number): number => view.getUint32(stco.start + 8 + 4 * i);
+  // stsc: [first chunk (from 1), samples in each, …], each entry good until the next one's first chunk.
+  const stsc = inside(b, stbl, "stsc");
+  const runs = Array.from({ length: view.getUint32(stsc.start + 4) }, (_, i) => ({ first: view.getUint32(stsc.start + 8 + 12 * i), each: view.getUint32(stsc.start + 12 + 12 * i) }));
+  const parts: Uint8Array[] = [];
+  let next = 0;
+  let run = 0;
+  for (let c = 0; c < chunks; c++) {
+    while ((runs[run + 1]?.first ?? Infinity) <= c + 1) run++;
+    let at = offset(c);
+    for (let k = 0; k < (runs[run]?.each ?? 0) && next < count; k++, next++) {
+      const end = at + size(next);
+      if (end > b.byteLength) throw new Error("a sample lies past the end of the file");
+      parts.push(b.subarray(at, end));
+      at = end;
+    }
+  }
+  if (next !== count) throw new Error(`its tables place ${next} of ${count} samples`);
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0));
+  parts.reduce((at, p) => (out.set(p, at), at + p.byteLength), 0);
+  return out;
+}
+
+/** The rows of a box's table: version and flags, how many, then rows of `width` bytes. An error when the box doesn't hold them all. */
+function rows(b: Uint8Array, box: Box, width: number): number[] {
+  const n = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(box.start + 4);
+  if (box.start + 8 + n * width > box.end) throw new Error(`a ${box.type} box shorter than its ${n} rows`);
+  return Array.from({ length: n }, (_, i) => box.start + 8 + i * width);
+}
+
+/**
+ * A track's edit list, as far as the build understands one: empty stretches (the track starts late), then one stretch of
+ * its own that plays, at the film's speed. Null without a list. Any other list is an error: what such a file plays when
+ * isn't known here. `empty` and `length` are in the film's units, `from` in the track's.
+ */
+function editList(b: Uint8Array, trak: Box): { empty: number; from: number; length: number } | null {
+  const edits = children(b, trak, "edts");
+  if (edits.length === 0) return null;
+  const lists = edits.flatMap((e) => children(b, e, "elst"));
+  const list = lists[0];
+  if (edits.length !== 1 || lists.length !== 1 || !list) throw new Error("its edit lists are not one in one edts box");
+  const version = b[list.start];
+  if (version !== 0 && version !== 1) throw new Error(`an edit list of version ${version}`);
+  const wide = version === 1;
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let empty = 0;
+  let played: { from: number; length: number } | null = null;
+  for (const at of rows(b, list, wide ? 20 : 12)) {
+    const length = wide ? Number(view.getBigUint64(at)) : view.getUint32(at);
+    const from = wide ? Number(view.getBigInt64(at + 8)) : view.getInt32(at + 4);
+    if (played) throw new Error("an edit list that goes on after the part that plays");
+    if (view.getUint32(at + (wide ? 16 : 8)) !== 0x10000) throw new Error("an edit at another speed than the film's");
+    if (from === -1) empty += length;
+    else if (from < 0 || length === 0) throw new Error("an edit with no start or no length that is known here");
+    else played = { from, length };
+  }
+  if (!played) throw new Error("an edit list in which nothing plays");
+  return { empty, ...played };
+}
+
+/** How one track plays: from its edit list, its pieces' lengths (stts) and how far each is held back (ctts). */
+function trackPlay(b: Uint8Array, trak: Box, movieScale: number): TrackPlay {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const mdhd = inside(b, trak, "mdia", "mdhd");
+  if (b[mdhd.start] !== 0) throw new Error("an mdhd box of the long form, which only a film of days needs");
+  const timescale = view.getUint32(mdhd.start + 12);
+  if (timescale === 0) throw new Error("an mdhd timescale of 0");
+  const stbl = inside(b, trak, "mdia", "minf", "stbl");
+  const pieces = view.getUint32(inside(b, stbl, "stsz").start + 8);
+  /** A table of [how many pieces, a number for each of them], which has to count every piece. */
+  const table = (box: Box, signed: boolean): [number, number][] => {
+    const out = rows(b, box, 8).map((at): [number, number] => [view.getUint32(at), signed ? view.getInt32(at + 4) : view.getUint32(at + 4)]);
+    const counted = out.reduce((n, [many]) => n + many, 0);
+    if (counted !== pieces) throw new Error(`its ${box.type} box counts ${counted} of ${pieces} pieces`);
+    return out;
+  };
+  const lengths = table(inside(b, stbl, "stts"), false);
+  const holds = children(b, stbl, "ctts")[0];
+  // The first piece to be seen or heard: the least of each piece's place plus how long it is held back.
+  let first = 0;
+  if (holds) {
+    const version = b[holds.start];
+    if (version !== 0 && version !== 1) throw new Error(`a ctts box of version ${version}`);
+    const each = lengths.flatMap(([many, length]) => Array<number>(many).fill(length));
+    const held = table(holds, version === 1).flatMap(([many, hold]) => Array<number>(many).fill(hold));
+    let at = 0;
+    first = Infinity;
+    held.forEach((hold, i) => {
+      first = Math.min(first, at + hold);
+      at += each[i] ?? 0;
+    });
+  }
+  const edit = editList(b, trak);
+  const from = edit?.from ?? 0;
+  const pace: [number, number][] = [];
+  for (const [many, length] of lengths) {
+    const last = pace.at(-1);
+    if (last && last[1] === length / timescale) last[0] += many;
+    else pace.push([many, length / timescale]);
+  }
+  return {
+    starts: (edit?.empty ?? 0) / movieScale + Math.max(0, first - from) / timescale,
+    skips: Math.max(0, from - first) / timescale,
+    plays: edit ? edit.length / movieScale : view.getUint32(mdhd.start + 16) / timescale,
+    pace,
+  };
+}
+
+/** What two cuts of one film have in common, and the size of its picture. For a file {@link readMp4} accepts. Never throws. */
+export function readFilm(b: Uint8Array): Read<FilmFacts> {
+  try {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const moov = inside(b, { type: "file", start: 0, end: b.byteLength }, "moov");
+    if (child(b, moov, "mvex")) throw new Error("it is cut in fragments (an mvex box), whose times are not in these tables");
+    const mvhd = inside(b, moov, "mvhd");
+    const movie = b[mvhd.start] === 0 || b[mvhd.start] === 1 ? movieTimes(b, mvhd) : null;
+    if (!movie) throw new Error("an mvhd box whose running time can't be read");
+    let picture: Pick<FilmFacts, "width" | "height" | "frames" | "seconds" | "pictureTrack"> | null = null;
+    let sound: Uint8Array | null = null;
+    let soundTrack: TrackPlay | null = null;
+    for (const trak of children(b, moov, "trak")) {
+      const hdlr = inside(b, trak, "mdia", "hdlr");
+      const handler = String.fromCharCode(...b.subarray(hdlr.start + 8, hdlr.start + 12));
+      if (handler !== "vide" && handler !== "soun") continue;
+      const stbl = inside(b, trak, "mdia", "minf", "stbl");
+      if (handler === "soun") {
+        sound = samples(b, stbl);
+        soundTrack = trackPlay(b, trak, movie.timescale);
+        continue;
+      }
+      if (picture) throw new Error("two video tracks");
+      const stsd = inside(b, stbl, "stsd");
+      const entry = boxes(b, stsd.start + 8, stsd.end)[0];
+      if (!entry || entry.end - entry.start < 28) throw new Error("no picture size");
+      const pictureTrack = trackPlay(b, trak, movie.timescale);
+      const mdhd = inside(b, trak, "mdia", "mdhd");
+      const timescale = view.getUint32(mdhd.start + 12);
+      const duration = view.getUint32(mdhd.start + 16);
+      picture = {
+        pictureTrack,
+        width: view.getUint16(entry.start + 24),
+        height: view.getUint16(entry.start + 26),
+        frames: view.getUint32(inside(b, stbl, "stsz").start + 8),
+        seconds: Math.round((duration / timescale) * 1000) / 1000,
+      };
+    }
+    if (!picture) throw new Error("no video track");
+    return { ok: true, value: { ...picture, sound, soundTrack, lasts: movie.duration / movie.timescale } };
+  } catch (err) {
+    return { ok: false, reason: `has tables that can't be read or aren't understood: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
+/** Two times this close are the same: 2 thousandths of a second, which nobody hears. */
+const TOGETHER = 0.002;
+const apart = (a: number, b: number): boolean => Math.abs(a - b) > TOGETHER;
+const secs = (n: number): string => `${Number(n.toFixed(3))} s`;
+const paceOf = (rows: TrackPlay["pace"]): string => JSON.stringify(rows.map(([many, each]) => [many, each.toFixed(6)]));
+
+/** What a phone's film plays at another time than the computer's: one line for each thing. Empty when the two play alike. */
+export function playsUnlike(phone: FilmFacts, computer: FilmFacts): string[] {
+  const out: string[] = [];
+  if (apart(phone.lasts, computer.lasts)) out.push(`it lasts ${secs(phone.lasts)}, the computer's film ${secs(computer.lasts)}`);
+  const tracks = [["picture", phone.pictureTrack, computer.pictureTrack], ["sound", phone.soundTrack, computer.soundTrack]] as const;
+  for (const [name, a, b] of tracks) {
+    if (!a || !b) continue; // one is silent and the other isn't: the sound itself is compared, and says so
+    if (apart(a.starts, b.starts)) out.push(`its ${name} starts at ${secs(a.starts)}, the computer film's at ${secs(b.starts)}`);
+    if (apart(a.skips, b.skips)) out.push(`its ${name} leaves out its first ${secs(a.skips)}, the computer film's ${secs(b.skips)}`);
+    if (apart(a.plays, b.plays)) out.push(`its ${name} plays for ${secs(a.plays)}, the computer film's for ${secs(b.plays)}`);
+    if (paceOf(a.pace) !== paceOf(b.pace)) out.push(`its ${name} doesn't run at the computer film's pace`);
+  }
+  return out;
+}
+
+/** How large a WebP picture is, from its first chunk: lossy (`VP8 `), lossless (`VP8L`) or extended (`VP8X`). */
+export function webpSize(b: Uint8Array): { width: number; height: number } | null {
+  if (!isWebP(b) || b.byteLength < 30) return null;
+  const at = (i: number, bytes: number): number => Array.from({ length: bytes }, (_, k) => (b[i + k] ?? 0) * 2 ** (8 * k)).reduce((x, y) => x + y, 0);
+  const form = String.fromCharCode(...b.subarray(12, 16));
+  const size =
+    form === "VP8 " && at(23, 3) === 0x2a019d
+      ? { width: at(26, 2) & 0x3fff, height: at(28, 2) & 0x3fff }
+      : form === "VP8L" && b[20] === 0x2f
+        ? { width: (at(21, 2) & 0x3fff) + 1, height: ((at(22, 3) >> 6) & 0x3fff) + 1 }
+        : form === "VP8X"
+          ? { width: at(24, 3) + 1, height: at(27, 3) + 1 }
+          : null;
+  return size && size.width > 0 && size.height > 0 ? size : null;
 }

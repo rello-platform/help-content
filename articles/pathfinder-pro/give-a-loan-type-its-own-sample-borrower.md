@@ -29,6 +29,10 @@ video:
   src: give-a-loan-type-its-own-sample-borrower.mp4
   captions: give-a-loan-type-its-own-sample-borrower.vtt
   poster: give-a-loan-type-its-own-sample-borrower.webp
+  phone:
+    src: give-a-loan-type-its-own-sample-borrower-phone.mp4
+    poster: give-a-loan-type-its-own-sample-borrower-phone.webp
+    madeFrom: "b25b5a7d"
   chapters:
     - id: open-my-rates
       title: "Open My Rates"

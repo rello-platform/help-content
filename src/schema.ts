@@ -24,6 +24,7 @@ import type {
   HelpTopicsFile,
   HelpVideoChapter,
   HelpVideoFrontMatter,
+  HelpVideoPhoneFrontMatter,
 } from "./types.js";
 
 // ─── Constants (exported: the build, the loader and apps read the same rules) ────────────────────────────────────
@@ -89,7 +90,7 @@ export const HOW_TO_VERBS: readonly string[] = [
   "Show", "Sign", "Sponsor", "Start", "Switch", "Track", "Turn", "Update", "Upgrade", "Upload", "Use", "Write",
 ];
 
-/** Who answers support in every app (R-15, Kelly 11-30): read from PLATFORM_BRAND, never typed. */
+/** Who answers support in every app (R-15): read from PLATFORM_BRAND, never typed. */
 export const HELP_SUPPORT = Object.freeze({
   supportName: `${PLATFORM_BRAND.name} Support`,
   supportEmail: PLATFORM_BRAND.supportEmail,
@@ -607,6 +608,8 @@ const VIDEO_FILE_PATTERN = {
   captions: /^[a-z0-9]+(?:-[a-z0-9]+)*\.vtt$/,
   poster: /^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/,
 } as const;
+/** R-208: the phone's film and poster end -phone, so nobody takes one for its sibling. */
+const PHONE_FILE_PATTERN = { src: /^[a-z0-9]+(?:-[a-z0-9]+)*-phone\.mp4$/, poster: /^[a-z0-9]+(?:-[a-z0-9]+)*-phone\.webp$/ } as const;
 /** R-111: the article types a video belongs to. */
 const VIDEO_ARTICLE_TYPES: readonly HelpArticleType[] = ["how-to", "getting-started"];
 /** R-111: a chapter id (the player's anchor is `video-<id>`). */
@@ -669,6 +672,31 @@ function chapterList(v: unknown, out: Issues): HelpVideoChapter[] | undefined {
   return ok ? chapters : undefined;
 }
 
+/** R-208: a video's film for a phone. Whole or not there: every key is required. */
+function validatePhone(v: unknown, out: Issues): HelpVideoPhoneFrontMatter | null {
+  const p = "video.phone";
+  if (!isObj(v)) {
+    out.add(p, "must be { src, poster, madeFrom }");
+    return null;
+  }
+  onlyKeys(v, ["src", "poster", "madeFrom"], p, out);
+  const src = str(v, "src", p, out);
+  const poster = str(v, "poster", p, out);
+  const madeFrom = str(v, "madeFrom", p, out);
+  let ok = true;
+  for (const [k, val, ending] of [["src", src, "-phone.mp4"], ["poster", poster, "-phone.webp"]] as const) {
+    if (val !== undefined && !PHONE_FILE_PATTERN[k].test(val)) {
+      out.add(join(p, k), `must be a file name in videos/<app>/ ending ${ending}: lowercase words joined by hyphens (got ${JSON.stringify(val)})`);
+      ok = false;
+    }
+  }
+  if (madeFrom !== undefined && !/^[0-9a-f]{8}$/.test(madeFrom)) {
+    out.add(join(p, "madeFrom"), `must be the first 8 of the sha256 of the computer's film, in quotes (got ${JSON.stringify(madeFrom)})`);
+    ok = false;
+  }
+  return ok && src !== undefined && poster !== undefined && madeFrom !== undefined ? { src, poster, madeFrom } : null;
+}
+
 function validateVideo(v: unknown, type: HelpArticleType | undefined, out: Issues): HelpVideoFrontMatter | null {
   if (v === undefined || v === null) {
     if (type === "how-to") out.add("video", "every how-to has a video slot: set video: coming-soon (PLAN line 33)");
@@ -680,10 +708,10 @@ function validateVideo(v: unknown, type: HelpArticleType | undefined, out: Issue
   }
   if (v === "coming-soon") return "coming-soon";
   if (!isObj(v)) {
-    out.add("video", "must be coming-soon or { src, captions, poster?, section?, chapters }");
+    out.add("video", "must be coming-soon or { src, captions, poster?, phone?, section?, chapters }");
     return null;
   }
-  onlyKeys(v, ["src", "captions", "poster", "section", "chapters"], "video", out);
+  onlyKeys(v, ["src", "captions", "poster", "phone", "section", "chapters"], "video", out);
   const src = str(v, "src", "video", out);
   const captions = str(v, "captions", "video", out);
   const poster = v.poster === undefined ? undefined : str(v, "poster", "video", out);
@@ -702,9 +730,10 @@ function validateVideo(v: unknown, type: HelpArticleType | undefined, out: Issue
     out.add(join("video", "section"), `must be the id of a ## heading: lowercase words joined by hyphens (got ${JSON.stringify(section)})`);
     named = false;
   }
+  const phone = v.phone === undefined ? undefined : validatePhone(v.phone, out);
   const chapters = chapterList(v.chapters, out);
-  if (src === undefined || captions === undefined || chapters === undefined || !named || (v.section !== undefined && section === undefined)) return null;
-  return { src, captions, ...(poster !== undefined ? { poster } : {}), ...(section !== undefined ? { section } : {}), chapters };
+  if (phone === null || src === undefined || captions === undefined || chapters === undefined || !named || (v.section !== undefined && section === undefined)) return null;
+  return { src, captions, ...(poster !== undefined ? { poster } : {}), ...(phone !== undefined ? { phone } : {}), ...(section !== undefined ? { section } : {}), chapters };
 }
 
 /** One article's front matter. Fills defaults: routes/path/shots/related → [], video → null, shortLink → null. */

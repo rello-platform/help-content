@@ -30,6 +30,10 @@ video:
   src: see-what-happens-when-a-homeowner-books-you.mp4
   captions: see-what-happens-when-a-homeowner-books-you.vtt
   poster: see-what-happens-when-a-homeowner-books-you.webp
+  phone:
+    src: see-what-happens-when-a-homeowner-books-you-phone.mp4
+    poster: see-what-happens-when-a-homeowner-books-you-phone.webp
+    madeFrom: "f61202ce"
   chapters:
     - { id: switch-on-a-meeting-type, title: "Switch on a meeting type", startSeconds: 0 }
     - { id: your-homeowner-asks-for-a-call, title: "Your homeowner asks for a call", startSeconds: 18 }

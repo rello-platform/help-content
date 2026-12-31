@@ -132,11 +132,13 @@ test("every start of git or npm in scripts/ and test/ takes its environment from
 // what it may start, and a new one is added on purpose.
 type Starts = "helper" | "own folder" | "no git";
 const STARTERS: Record<string, Starts> = {
+  "scripts/archive.test.ts": "helper",
   "scripts/build.ts": "helper",
   "scripts/consumer-test.mjs": "helper",
   "scripts/content.test.ts": "own folder", // reads this repository's core.hooksPath
   "scripts/git-env.mjs": "helper",
   "scripts/git-env.test.ts": "helper",
+  "scripts/phone-films.test.ts": "no git", // python3
   "scripts/publish-ci.mjs": "helper",
   "scripts/publish-ci.test.ts": "helper",
   "scripts/publish-race.test.ts": "helper",

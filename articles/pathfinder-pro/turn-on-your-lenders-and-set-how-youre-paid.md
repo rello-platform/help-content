@@ -33,6 +33,10 @@ video:
   captions: turn-on-your-lenders-and-set-how-youre-paid.vtt
   poster: turn-on-your-lenders-and-set-how-youre-paid.webp
   section: steps-on-your-own-plan-or-as-a-team-s-owner
+  phone:
+    src: turn-on-your-lenders-and-set-how-youre-paid-phone.mp4
+    poster: turn-on-your-lenders-and-set-how-youre-paid-phone.webp
+    madeFrom: "8e6b7f00"
   chapters:
     - id: open-my-rates
       title: "Open My Rates"

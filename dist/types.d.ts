@@ -139,6 +139,17 @@ export interface HelpVideoChapter {
     startSeconds: number;
 }
 /**
+ * R-203, R-208: the same film cut for a phone held upright (4 to 5): the same pictures, sound and running time, so the captions,
+ * chapters and transcript of its sibling fit it. `src` and `poster` are addresses as in {@link HelpVideo}. `width` and
+ * `height` are measured from the film, so a page can keep its place before it loads. A computer or a tablet plays `HelpVideo.src`.
+ */
+export interface HelpVideoPhone {
+    src: string;
+    poster: string;
+    width: number;
+    height: number;
+}
+/**
  * R-111 point 3, the bundle contract rello-ui reads. `src` (H.264 MP4), `captions` (WebVTT) and `poster` (WebP) are
  * paths on the content host (`/<app>/video/<sha8>.<mp4|vtt|webp>`) in the published bundle and absolute URLs in a
  * bundle from `createHelpLoader` (R-96). `durationSeconds` is measured from the MP4 by the build, never typed.
@@ -151,6 +162,8 @@ export type HelpVideo = {
     src: string;
     captions: string;
     poster?: string;
+    /** R-203: absent when the video has no film of its own for a phone; a phone then plays `src`. */
+    phone?: HelpVideoPhone;
     transcript: HelpBlock[];
     durationSeconds: number;
     chapters: HelpVideoChapter[];
@@ -527,7 +540,7 @@ export interface HelpRole {
 }
 /**
  * `apps/<app>.yaml`: the only place an app's own words live. There is no support name or address here on purpose:
- * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15, Kelly 11-30), so the build reads
+ * support is "Rallyroo Support" at PLATFORM_BRAND.supportEmail in every app (R-15), so the build reads
  * them from `@rello-platform/slugs` (`HELP_SUPPORT`), and the schema refuses a `supportName`/`supportEmail` key.
  */
 export interface HelpAppConfig {
@@ -562,9 +575,20 @@ export type HelpVideoFrontMatter = "coming-soon" | {
     src: string;
     captions: string;
     poster?: string;
+    phone?: HelpVideoPhoneFrontMatter;
     section?: string;
     chapters: HelpVideoChapter[];
 };
+/**
+ * R-203, R-208: the film for a phone, made from the computer's by tools/phone-films. `src` and `poster` are file names in
+ * `videos/<app>/` that end `-phone.mp4` and `-phone.webp`. `madeFrom` is the first 8 of the sha256 of the computer's film it
+ * was made from: when that film is taken again, the build refuses the old phone film.
+ */
+export interface HelpVideoPhoneFrontMatter {
+    src: string;
+    poster: string;
+    madeFrom: string;
+}
 /** An article's front matter, as authored (platform spec §4.1). */
 export interface HelpArticleFrontMatter {
     title: string;

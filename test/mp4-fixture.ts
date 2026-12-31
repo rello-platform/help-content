@@ -9,7 +9,7 @@ const u32 = (n: number): Buffer => {
   b.writeUInt32BE(n);
   return b;
 };
-const box = (type: string, ...payload: Buffer[]): Buffer => {
+export const box = (type: string, ...payload: Buffer[]): Buffer => {
   const body = Buffer.concat(payload);
   return Buffer.concat([u32(8 + body.length), Buffer.from(type, "latin1"), body]);
 };
@@ -83,14 +83,52 @@ export interface FilmOpts {
   perChunk?: number;
   /** The first chunk holds one piece only, whatever `perChunk` says. */
   shortStart?: boolean;
+  /** How long the film lasts (mvhd), in thousandths of a second. */
+  lasts?: number;
+  /** The picture track's edit boxes; by default the one list ffmpeg writes. `[]` is a track without one. */
+  pictureEdit?: Buffer[];
+  soundEdit?: Buffer[];
+  /** The picture track's ctts rows, [how many, held back by]; `[]` leaves the box out. */
+  holds?: [number, number][];
+  holdsVersion?: number;
+  /** The picture track's stts rows, [how many, each this long]; by default every picture stands `tick` long. */
+  pictureTimes?: [number, number][];
+  soundTimes?: (pieces: number) => [number, number][];
+  /** The sound track's clock, and its mdhd box's version. */
+  soundScale?: number;
+  soundMdhdVersion?: number;
+  /** A whole mvhd box in place of the made one, further boxes in moov, and the picture track laid down twice. */
+  mvhd?: Buffer;
+  extra?: Buffer[];
+  twoPictures?: boolean;
 }
+/** One row of an edit list: how long (thousandths of a second), where in the track it starts (-1: nothing plays yet), its speed. */
+export type Edit = [length: number, from: number, rate?: number];
+const wide = (n: number): Buffer => {
+  const b = Buffer.alloc(8);
+  b.writeBigInt64BE(BigInt(n));
+  return b;
+};
+const i32 = (n: number): Buffer => {
+  const b = Buffer.alloc(4);
+  b.writeInt32BE(n);
+  return b;
+};
+/** An elst box. `count` lies about how many rows it holds. */
+export const elst = (rows: Edit[], version = 0, count = rows.length): Buffer =>
+  box("elst", Buffer.from([version, 0, 0, 0]), u32(count), ...rows.flatMap(([length, from, rate = 0x10000]) => (version === 1 ? [wide(length), wide(from), u32(rate)] : [u32(length), i32(from), u32(rate)])));
+export const edts = (...boxesInside: Buffer[]): Buffer => box("edts", ...boxesInside);
 /** R-208: a made-up film whose tables say how large its picture is, how many pictures it has, and where its sound lies. */
 export function film(o: FilmOpts = {}): Buffer {
   const frames = o.frames ?? 2502;
   const sound = o.sound === undefined ? "the voice of this film, word for word" : o.sound;
   const table = (type: string, ...n: number[]): Buffer => box(type, u32(0), ...n.map(u32));
-  const trak = (handler: string, duration: number, timescale: number, ...tables: Buffer[]): Buffer =>
-    box("trak", box("mdia", box("mdhd", u32(0), u32(0), u32(0), u32(timescale), u32(duration), u32(0)), hdlr(handler), box("minf", box("stbl", ...tables))));
+  const lasts = o.lasts ?? Math.round((frames * 1000) / 30);
+  const ffmpegs = [edts(elst([[Math.round((frames * 1000) / 30), 1024]]))];
+  const timed = (type: string, rows: [number, number][], version = 0): Buffer => box(type, Buffer.from([version, 0, 0, 0]), u32(rows.length), ...rows.flatMap(([many, n]) => [u32(many), i32(n)]));
+  const length = (rows: [number, number][]): number => rows.reduce((n, [many, each]) => n + many * each, 0);
+  const trak = (handler: string, timescale: number, version: number, times: [number, number][], edit: Buffer[], ...tables: Buffer[]): Buffer =>
+    box("trak", ...edit, box("mdia", box("mdhd", Buffer.from([version, 0, 0, 0]), u32(0), u32(0), u32(timescale), u32(length(times)), u32(0)), hdlr(handler), box("minf", box("stbl", timed("stts", times), ...tables))));
   const entry = box("avc1", Buffer.alloc(24), u16(o.width ?? 1440), u16(o.height ?? 900), Buffer.alloc(50));
   // The sound in pieces of 7 bytes, `perChunk` pieces together, with a picture's bytes between two such chunks.
   const bytes = Buffer.from(sound ?? "", "utf8");
@@ -109,13 +147,16 @@ export function film(o: FilmOpts = {}): Buffer {
       here += c.reduce((n, x) => n + x.length, 0);
       return start;
     });
+    const holds = o.holds ?? [[frames, 1024]];
+    const picture = trak("vide", 15_360, 0, o.pictureTimes ?? [[frames, o.tick ?? 512]], o.pictureEdit ?? ffmpegs, box("stsd", u32(0), u32(1), entry), table("stsz", 9, frames), ...(holds.length === 0 ? [] : [timed("ctts", holds, o.holdsVersion)]));
     const tracks = [
-      trak("vide", frames * (o.tick ?? 512), 15_360, box("stsd", u32(0), u32(1), entry), table("stsz", 9, frames)),
+      picture,
+      ...(o.twoPictures ? [picture] : []),
       ...(sound === null
         ? []
-        : [trak("soun", 1, 1, box("stsd", u32(0), u32(1), soundEntry()), table("stsc", ...stsc), table("stsz", 0, pieces.length, ...pieces.map((x) => x.length)), table("stco", offsets.length, ...offsets))]),
+        : [trak("soun", o.soundScale ?? 44_100, o.soundMdhdVersion ?? 0, o.soundTimes?.(pieces.length) ?? [[pieces.length, 1024]], o.soundEdit ?? ffmpegs, box("stsd", u32(0), u32(1), soundEntry()), table("stsc", ...stsc), table("stsz", 0, pieces.length, ...pieces.map((x) => x.length)), table("stco", offsets.length, ...offsets))]),
     ];
-    return box("moov", box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(Math.round((frames * 1000) / 30)), Buffer.alloc(80)), ...tracks);
+    return box("moov", o.mvhd ?? box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(lasts), Buffer.alloc(80)), ...tracks, ...(o.extra ?? []));
   };
   const ftyp = box("ftyp", Buffer.from("isom", "latin1"), u32(512), Buffer.from("isomavc1", "latin1"));
   const moov = build(ftyp.length + build(0).length);

@@ -138,6 +138,7 @@ const STARTERS: Record<string, Starts> = {
   "scripts/content.test.ts": "own folder", // reads this repository's core.hooksPath
   "scripts/git-env.mjs": "helper",
   "scripts/git-env.test.ts": "helper",
+  "scripts/phone-films.test.ts": "no git", // python3
   "scripts/publish-ci.mjs": "helper",
   "scripts/publish-ci.test.ts": "helper",
   "scripts/publish-race.test.ts": "helper",

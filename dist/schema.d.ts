@@ -49,7 +49,7 @@ export declare const LIMITS: {
  * same PR as the article that needs a new verb; the refusal message names this constant.
  */
 export declare const HOW_TO_VERBS: readonly string[];
-/** Who answers support in every app (R-15, Kelly 11-30): read from PLATFORM_BRAND, never typed. */
+/** Who answers support in every app (R-15): read from PLATFORM_BRAND, never typed. */
 export declare const HELP_SUPPORT: Readonly<{
     supportName: "Rallyroo Support";
     supportEmail: "support@hellorallyroo.com";

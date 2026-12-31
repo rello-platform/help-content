@@ -452,7 +452,7 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [],
-      alt: "The top of the plans page: your current package, then the first of the plan cards. On a wide screen every card shows, and the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
+      alt: "The top of the plans page: your current package, then the first of the plan cards. On a wide screen the Check Your Rate, Rates, Refi Radar and Full PathfinderPro cards show. The last says it comes with every Rallyroo plan, with a link to see the plans.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -463,9 +463,9 @@ export default {
       // R-106 point 1 (Rallyroo KA): an upgrade screen may name Rallyroo, so HA-864's refusal is withdrawn and the frame is
       // tall enough for the plan choices (sixth shoot, prompt 269).
       // Prompt 272 (PathfinderPro #1289 @ 7f27f118, measured on br-solitary-moon-afsb0e2v): the Full PathfinderPro card now
-      // ends with "Full PathfinderPro comes with every Rallyroo plan" and its link (desktop 2572-2640 px, phone 4271-4359 px;
-      // the card's heading 2216 / 3688). Desktop is tall enough to hold that line. Phone can't (the runner's cap is 4000), so it
-      // stops above the card: a cut card would show the offer without its words. Switch to Rates (3566-3610) stays in view.
+      // ends with "Full PathfinderPro comes with every Rallyroo plan" and its link (desktop 2572-2640 px; the card's heading
+      // 2216). Desktop is tall enough to hold that line. The phone picture is the top of the page alone: it ends partway
+      // through the first card, well above that offer, and a card a step names has a picture of its own.
       height: { desktop: 2720, phone: 1000 },
     },
     {
@@ -506,7 +506,7 @@ export default {
       persona: "rates",
       path: "/dashboard/settings?tab=billing",
       steps: [],
-      alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
+      alt: "Settings and Billing: Usage & spend at the top, with nothing used yet this period. On a wide screen, Extras follows.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "h3:text-is('Usage & spend') + p", EXTRA_PRICE],
       widths: ["desktop", "phone"],
@@ -1576,15 +1576,15 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }, { place: "#upgrade-rates", top: { phone: 60 } }],
-      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Full PathfinderPro card below says it comes with every plan, with a link to see the plans.",
+      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Refi Radar card sits beside it, and the Full PathfinderPro card below says it comes with every Rallyroo plan, with a link to see the plans.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-preview']" }],
       // R-100: each amount carries data-help-mask="price" and each line's date data-help-mask="date" (PlanSwitchPanel.tsx).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
-      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 / 844 px view. The view
-      // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
-      // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
-      // still cut it), so the offer is never drawn without its words.
+      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 px desktop view. That
+      // view is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line:
+      // 356 px, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 still cut it), so the
+      // offer is never drawn without its words. The phone view is at the Rates card's preview and ends above that card.
       height: { desktop: 1700, phone: 922 },
     },
     {
@@ -1599,14 +1599,14 @@ export default {
         { click: "[data-help='upgrade-plan-review']" },
         { waitFor: "[data-help='upgrade-plan-confirm']" },
       ],
-      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Full PathfinderPro card behind it says it comes with every plan, with a link to see the plans.",
+      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Rates, Refi Radar and Full PathfinderPro cards are behind it. The last says it comes with every Rallyroo plan, with a link to see the plans.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-confirm']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
-      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 / 844 px view. The view
-      // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
-      // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
-      // still cut it), so the offer is never drawn without its words.
+      // Prompt 272 (PathfinderPro #1289): the Full PathfinderPro card starts near the foot of the 900 px desktop view. That
+      // view is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line:
+      // 356 px, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 still cut it), so the
+      // offer is never drawn without its words. The phone view is at the Rates card's preview and ends above that card.
       height: { desktop: 1700 },
     },
     {

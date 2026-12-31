@@ -21,6 +21,7 @@ shots:
   - id: pfp.email-signature.design
   - id: pfp.email-signature.style-colors
   - id: pfp.email-signature.style-loans
+  - id: pfp.email-signature.rate-view
   - id: pfp.email-signature.buttons
   - id: pfp.email-signature.wording
   - id: pfp.email-signature.banner
@@ -82,6 +83,8 @@ Under **Colors**, set **Name and text**, **Buttons and links**, **Details** and 
 
 :::step{title="Choose your loans" shot="pfp.email-signature.style-loans" goTo="/dashboard/email-signature" guide="section:email-signature"}
 Under **Loans in the rate line (up to 4)**, pick your loans. Then pick **How the rate line shows**. See [[choose-which-loans-show-in-your-signature]].
+
+::figure{image="pfp.email-signature.rate-view"}
 :::
 
 :::step{title="Add your buttons" shot="pfp.email-signature.buttons" goTo="/dashboard/email-signature" guide="section:email-signature"}

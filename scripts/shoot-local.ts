@@ -48,6 +48,8 @@ export interface PlaceStep {
   place: string;
   top: { phone: number; desktop?: number };
 }
+/** The one form a list that isn't local may use: the phone picture alone. */
+export type PhonePlaceStep = PlaceStep & { top: { desktop?: never } };
 /** The one POST a shot answers by itself, and what the page is told. The app never receives it. */
 export interface MadeUpAnswer {
   path: string;
@@ -55,7 +57,7 @@ export interface MadeUpAnswer {
 }
 export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer };
 /** A list that isn't local and places something in its phone picture. */
-export type PlacedShotList = Omit<HelpShotList, "shots"> & { shots: (Omit<HelpShot, "steps"> & { steps: (HelpShotStep | PlaceStep)[] })[] };
+export type PlacedShotList = Omit<HelpShotList, "shots"> & { shots: (Omit<HelpShot, "steps"> & { steps: (HelpShotStep | PhonePlaceStep)[] })[] };
 /** What `shots/<app>.shots.ts` satisfies when the app is shot from a local run. */
 export type LocalShotList = Omit<HelpShotList, "shots"> & { localRun: LocalRun; shots: LocalShot[] };
 export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageState"]>, string>;

@@ -2374,7 +2374,7 @@
       }
     },
     "pfp.settings.billing": {
-      "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period, then Extras.",
+      "alt": "Settings and Billing: Usage & spend at the top, with nothing used yet this period. On a wide screen, Extras follows.",
       "shotAt": "2026-12-31T10:29:35.004Z",
       "markers": [],
       "desktop": {
@@ -3016,7 +3016,7 @@
       }
     },
     "pfp.upgrade.plan-confirm": {
-      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Full PathfinderPro card behind it says it comes with every plan, with a link to see the plans.",
+      "alt": "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Rates, Refi Radar and Full PathfinderPro cards are behind it. The last says it comes with every Rallyroo plan, with a link to see the plans.",
       "shotAt": "2026-12-31T10:16:09.799Z",
       "markers": [
         {
@@ -3039,7 +3039,7 @@
       }
     },
     "pfp.upgrade.plan-preview": {
-      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Full PathfinderPro card below says it comes with every plan, with a link to see the plans.",
+      "alt": "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Refi Radar card sits beside it, and the Full PathfinderPro card below says it comes with every Rallyroo plan, with a link to see the plans.",
       "shotAt": "2026-12-31T10:23:46.627Z",
       "markers": [
         {
@@ -3085,7 +3085,7 @@
       }
     },
     "pfp.upgrade.signature": {
-      "alt": "The top of the plans page: your current package, then the first of the plan cards. On a wide screen every card shows, and the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
+      "alt": "The top of the plans page: your current package, then the first of the plan cards. On a wide screen the Check Your Rate, Rates, Refi Radar and Full PathfinderPro cards show. The last says it comes with every Rallyroo plan, with a link to see the plans.",
       "shotAt": "2026-12-31T10:15:31.170Z",
       "markers": [],
       "desktop": {

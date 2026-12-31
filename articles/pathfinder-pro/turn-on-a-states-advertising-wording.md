@@ -66,6 +66,8 @@ On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check
 
 :::step{title="Check the box for your state" shot="pfp.setup.state-disclosures-boxes"}
 Check the box for each state where you advertise to borrowers. Only Illinois, Texas, New York, Utah and Idaho are listed. For New York, also choose **Mortgage broker** or **Mortgage banker** under **New York license type**.
+
+::figure{image="pfp.setup.state-disclosures"}
 :::
 
 :::step{title="Fill in what it asks for" shot="pfp.setup.state-disclosure-open"}

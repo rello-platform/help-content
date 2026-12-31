@@ -11,7 +11,7 @@ import { after, before, describe, test } from "node:test";
 import pfp from "../shots/pathfinder-pro.shots.js";
 import { parseShootArgs, validateShotList } from "./shoot-core.js";
 import { loadShotLists } from "./shoot.js";
-import { checkLocalProbe, localDatabase, localProbeUrl, localRunErrors, madeUpAnswer, readSession, SIGNED_OUT } from "./shoot-local.js";
+import { checkLocalProbe, localDatabase, localProbeUrl, localRunErrors, madeUpAnswer, readSession, SIGNED_OUT, type PlacedShotList } from "./shoot-local.js";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 type Loose = Record<string, any>;
@@ -70,7 +70,7 @@ describe("validateShotList: a list that names a local run", () => {
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
   });
 
-  test("a step may say where something goes in the view, and only in a local list", () => {
+  test("a step may say where something goes in the view at both widths, and only in a local list", () => {
     const step = { place: "#link", top: { desktop: 560, phone: 480 } };
     assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
     for (const bad of [{ ...step, top: { desktop: 560 } }, { ...step, top: { desktop: 560, phone: -1 } }, { ...step, top: 560 }, { ...step, place: "" }, { ...step, click: "#x" }]) {
@@ -79,6 +79,19 @@ describe("validateShotList: a list that names a local run", () => {
     const other = clone(pfp) as Loose;
     other.shots[0].steps = [step];
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
+  });
+
+  test("in a list that isn't local, a desktop on a place step neither compiles nor validates", () => {
+    type Step = PlacedShotList["shots"][number]["steps"][number];
+    const phone: Step = { place: "#link", top: { phone: 120 } };
+    // @ts-expect-error `npm run typecheck` fails here if the type ever takes a desktop again
+    const both: Step = { place: "#link", top: { phone: 120, desktop: 560 } };
+    const allowed = [phone, both].map((step) => {
+      const other = clone(pfp) as unknown as Loose;
+      other.shots[0].steps = [step];
+      return validateShotList(other, "pathfinder-pro").ok;
+    });
+    assert.deepEqual(allowed, [true, false]);
   });
 
   test("placing for the phone picture alone is allowed in any list", () => {

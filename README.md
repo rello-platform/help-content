@@ -188,7 +188,8 @@ Four things only a local list may use:
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
 
 Any list, local or not, may place something for the phone picture alone: `{ place: "<selector>", top: { phone: 120 } }`.
-The desktop picture is taken as if the step weren't there. Such a list `satisfies PlacedShotList`. Use it where a phone
+The desktop picture is taken as if the step weren't there. A list that isn't local and does so `satisfies
+PlacedShotList`; a local list stays a `LocalShotList`. Use it where a phone
 picture would otherwise miss the tab, box or card its step names; a marker still scrolls into view after it, so the marks
 must fit the phone's view from where the element is placed.
 

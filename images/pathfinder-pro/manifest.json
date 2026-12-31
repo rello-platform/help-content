@@ -2566,7 +2566,7 @@
     },
     "pfp.settings.my-profile": {
       "alt": "The My Profile tab with First Name, Last Name, Title and Phone filled in, and Saved at the top.",
-      "shotAt": "2026-12-31T10:30:02.137Z",
+      "shotAt": "2026-12-31T11:11:05.748Z",
       "markers": [],
       "desktop": {
         "file": "pfp.settings.my-profile.desktop.394b4631.webp",
@@ -2574,9 +2574,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.my-profile.phone.a9a90c37.webp",
+        "file": "pfp.settings.my-profile.phone.a6235b67.webp",
         "w": 1170,
-        "h": 3240
+        "h": 3600
       }
     },
     "pfp.settings.people": {
@@ -2719,7 +2719,7 @@
     },
     "pfp.settings.text-alerts-phone": {
       "alt": "The Text alerts phone box on the My Profile tab, with a cell number typed in and Save under it.",
-      "shotAt": "2026-12-31T10:30:11.095Z",
+      "shotAt": "2026-12-31T11:11:15.812Z",
       "markers": [],
       "desktop": {
         "file": "pfp.settings.text-alerts-phone.desktop.b291b66e.webp",
@@ -2727,9 +2727,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.settings.text-alerts-phone.phone.81fcda9f.webp",
+        "file": "pfp.settings.text-alerts-phone.phone.57357b5e.webp",
         "w": 1170,
-        "h": 3240
+        "h": 3600
       }
     },
     "pfp.setup.identity": {
@@ -2879,7 +2879,7 @@
     },
     "pfp.setup.state-disclosures-boxes": {
       "alt": "Home Scout's state advertising disclosures on the identity page: the boxes for Illinois, Texas and New York, and New York license type.",
-      "shotAt": "2026-12-31T10:29:13.741Z",
+      "shotAt": "2026-12-31T11:10:53.584Z",
       "markers": [
         {
           "kind": "box",
@@ -2895,9 +2895,9 @@
         "h": 1800
       },
       "phone": {
-        "file": "pfp.setup.state-disclosures-boxes.phone.252999c7.webp",
+        "file": "pfp.setup.state-disclosures-boxes.phone.a0999e5f.webp",
         "w": 1170,
-        "h": 2532
+        "h": 3300
       }
     },
     "pfp.setup.still-setting-up": {

@@ -1987,7 +1987,7 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      height: { phone: 1080 },
+      height: { phone: 1200 },
     },
     // 361: the My Profile tab.
     {
@@ -1999,7 +1999,7 @@ export default {
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
-      height: { phone: 1080 },
+      height: { phone: 1200 },
     },
     // 361: the state boxes in Home Scout's licensing editor, none ticked.
     {
@@ -2029,6 +2029,7 @@ export default {
       markers: [{ kind: "box", target: "[data-help='setup-identity']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      height: { phone: 1100 },
     },
     // 361: Utah ticked (not saved), its line and its wording. It starts with no state ticked: the seed ticks Utah, so untick it and save first.
     {

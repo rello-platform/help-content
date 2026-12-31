@@ -8,6 +8,8 @@
 - The build refuses a phone film that isn't the same film as the computer's (pictures, length, sound) or was made from an
   earlier take of it. Publishing uploads both files before the bundle.
 - All 56 videos have one. The tool that makes them is `tools/phone-films`.
+- Publishing: a wrangler that doesn't end is stopped with everything it started and can't hold up the run. Every file that failed is
+  named, with Cloudflare's status or error code instead of what wrangler printed. No name or password of a clone address is logged.
 
 ## Unreleased (prompt 594: quicker publishing, and a small install)
 

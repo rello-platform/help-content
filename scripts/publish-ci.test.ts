@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { withoutGitLocation } from "./git-env.mjs";
-import { FILES_AT_A_TIME, READ_WAIT_MS, publishCi } from "./publish-ci.mjs";
+import { FILES_AT_A_TIME, READ_WAIT_MS, eachAtMost, publishCi, wranglerAsync } from "./publish-ci.mjs";
 import { recordKey } from "../worker/paths.mjs";
 import { workerFetch } from "../test/file-bucket.js";
 
@@ -243,37 +243,111 @@ describe("publish-ci: several files at a time (R-204)", () => {
     at: "start" | "end";
     op: "get" | "put";
     key: string;
+    pid: number;
   }
-  /** A run over `n` pictures that logs when each wrangler call starts and ends. */
-  async function spanned(n: number, env: Record<string, string> = {}, seed: Record<string, string> = {}) {
+  const lines = (file: string): Span[] => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.endsWith("}")).map((l) => JSON.parse(l) as Span) : []);
+  /** Waits for something to have happened; a minute is a fault in the code or the test, never a slow computer. */
+  async function until(what: string, happened: () => boolean): Promise<void> {
+    for (const end = Date.now() + 60_000; !happened(); await new Promise((done) => setTimeout(done, 10))) {
+      if (Date.now() > end) throw new Error(`a minute went by and this hadn't happened: ${what}`);
+    }
+  }
+  const over = (pid: number): boolean => {
+    try {
+      return !process.kill(pid, 0);
+    } catch {
+      return true;
+    }
+  };
+  /**
+   * A run over `n` pictures that logs when each wrangler call starts and ends (HA-2384: what finishes after what is decided
+   * here, not by a delay). `hold`: calls for these keys wait at a gate, which opens when `open` has resolved.
+   */
+  async function spanned(n: number, env: Record<string, string> = {}, seed: Record<string, string> = {}, hold: { keys: RegExp; open: (spans: () => Span[]) => Promise<void> } | null = null) {
     const { root, commit, sha8 } = repo(T, { [APP]: Array.from({ length: n }, (_, i) => `picture ${i}`) });
     const file = join(tmp("spans"), "spans.jsonl");
-    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_SPANS: file, ...env }, seed });
-    const spans = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Span);
-    const keys = [...(sha8[APP] ?? [])].sort().map((s) => `${APP}/img/${s}.webp`);
-    return { r, commit, spans, keys };
+    const gate = join(tmp("gate"), "open");
+    const running = run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_SPANS: file, ...(hold ? { FAKE_R2_HOLD: hold.keys.source, FAKE_R2_GATE: gate } : {}), ...env }, seed });
+    let late: unknown = null;
+    try {
+      await hold?.open(() => lines(file));
+    } catch (err) {
+      late = err;
+    }
+    writeFileSync(gate, "");
+    const r = await running;
+    if (late !== null) throw late;
+    return { r, commit, spans: lines(file), keys: pictureKeys(sha8[APP]) };
   }
+  const pictureKeys = (sha8: string[] | undefined) => [...(sha8 ?? [])].sort().map((s) => `${APP}/img/${s}.webp`);
+  /** The keys of `n` pictures, in the order they are asked for. */
+  const keysOf = (n: number) => pictureKeys(Array.from({ length: n }, (_, i) => createHash("sha256").update(`picture ${i}`).digest("hex").slice(0, 8)));
+  const any = (keys: string[]) => new RegExp(`^(${keys.map((k) => k.replaceAll(".", "\\.")).join("|")})$`);
   /** The most calls that were under way at one moment. */
   const most = (spans: Span[]) => {
     let now = 0;
     return spans.reduce((m, s) => Math.max(m, (now += s.at === "start" ? 1 : -1)), 0);
   };
   const first = (spans: Span[], match: (s: Span) => boolean) => spans.findIndex(match);
+  const started = (spans: Span[]) => spans.filter((s) => s.at === "start").length;
 
   it("asks for several files at the same time, never for more than 6", async () => {
-    const { r, spans, keys } = await spanned(20, { FAKE_R2_SLOW: JSON.stringify({ "\\.webp$": 150 }) });
-    assert.equal(r.code, 0, r.out.join("\n"));
     assert.equal(FILES_AT_A_TIME, 6);
+    const hold = { keys: /\.webp$/, open: (spans: () => Span[]) => until("six calls under way", () => started(spans()) >= 6) };
+    const { r, spans, keys } = await spanned(20, {}, {}, hold);
+    assert.equal(r.code, 0, r.out.join("\n"));
     assert.equal(most(spans), 6);
     assert.deepEqual(puts(r).filter((k) => k.endsWith(".webp")).sort(), keys, "every picture is written once");
   });
 
+  it("at most as many jobs as the limit at one moment, each one once, for 0, 1, 6 and 25 jobs", async () => {
+    for (const n of [0, 1, 6, 25]) {
+      const done: number[] = [];
+      let now = 0;
+      let peak = 0;
+      const errors = await eachAtMost(6, Array.from({ length: n }, (_, i) => async () => {
+        peak = Math.max(peak, ++now);
+        await new Promise((next) => setImmediate(next));
+        now--;
+        done.push(i);
+      }));
+      assert.deepEqual(errors, []);
+      assert.equal(peak, Math.min(6, n), `${n} jobs`);
+      assert.deepEqual(done.sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+    }
+  });
+
+  it("after the first failure no other job is started, those under way are waited for, and every failure is kept, the first first", async () => {
+    const release: (() => void)[] = [];
+    const seen: number[] = [];
+    const over: number[] = [];
+    const all = eachAtMost(3, Array.from({ length: 9 }, (_, i) => async () => {
+      seen.push(i);
+      await new Promise<void>((go) => (release[i] = go));
+      over.push(i);
+      if (i !== 2) throw new Error(`job ${i}`);
+    }));
+    let settled = false;
+    void all.then(() => (settled = true));
+    const turn = () => new Promise((next) => setImmediate(next));
+    release[1]?.();
+    await turn();
+    assert.deepEqual([seen, over, settled], [[0, 1, 2], [1], false]);
+    release[0]?.();
+    await turn();
+    assert.deepEqual([seen, over, settled], [[0, 1, 2], [1, 0], false]);
+    release[2]?.();
+    assert.deepEqual((await all).map((e) => (e as Error).message), ["job 1", "job 0"]);
+    assert.deepEqual(seen, [0, 1, 2]);
+  });
+
   it("writes the bundle after EVERY picture, and the record after the bundle, when the first picture is the last to finish", async () => {
-    const keys = (await spanned(8)).keys;
-    const { r, commit, spans } = await spanned(8, { FAKE_R2_SLOW: JSON.stringify({ [keys[0] ?? ""]: 700 }) });
+    const keys = keysOf(8);
+    const written = (spans: Span[]) => spans.filter((s) => s.at === "end" && s.op === "put").map((s) => s.key);
+    const hold = { keys: any(keys.slice(0, 1)), open: (spans: () => Span[]) => until("the seven others are written", () => written(spans()).length === 7) };
+    const { r, commit, spans } = await spanned(8, {}, {}, hold);
     assert.equal(r.code, 0, r.out.join("\n"));
-    const ends = spans.filter((s) => s.at === "end" && s.op === "put").map((s) => s.key);
-    assert.ok(ends.indexOf(keys[0] ?? "") > ends.indexOf(keys[1] ?? ""), "the first picture finished after the second");
+    assert.equal(written(spans).indexOf(keys[0] ?? ""), 7, "the first picture finished after the seven others");
     const lastPicture = spans.map((s) => s.key.endsWith(".webp")).lastIndexOf(true);
     const bundle = first(spans, (s) => s.key === `${APP}/v/${commit}/bundle.json`);
     const bundleEnd = spans.map((s) => s.key === `${APP}/v/${commit}/bundle.json`).lastIndexOf(true);
@@ -283,7 +357,7 @@ describe("publish-ci: several files at a time (R-204)", () => {
 
   for (const [what, knob] of [["can't be read", "FAKE_R2_FAIL_GET"], ["can't be written", "FAKE_R2_FAIL_PUT"]] as const) {
     it(`one picture of many that ${what}: no bundle, no record, and the run is red`, async () => {
-      const keys = (await spanned(9)).keys;
+      const keys = keysOf(9);
       const { r, commit } = await spanned(9, { [knob]: keys[4] ?? "" });
       assert.equal(r.code, 1, r.out.join("\n"));
       assert.equal(r.object(`${APP}/v/${commit}/bundle.json`), null);
@@ -293,7 +367,7 @@ describe("publish-ci: several files at a time (R-204)", () => {
   }
 
   it("one picture of many that already holds different bytes: it is left as it was, no bundle, no record", async () => {
-    const keys = (await spanned(9)).keys;
+    const keys = keysOf(9);
     const { r } = await spanned(9, {}, { [keys[4] ?? ""]: "other bytes" });
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.equal(r.object(keys[4] ?? ""), "other bytes");
@@ -301,15 +375,99 @@ describe("publish-ci: several files at a time (R-204)", () => {
   });
 
   it("after a failure no other file is started, and those under way are waited for before the app is given up", async () => {
-    const keys = (await spanned(20)).keys;
-    const slow = Object.fromEntries(keys.slice(1, 6).map((k) => [k, 900]));
-    const { r, spans } = await spanned(20, { FAKE_R2_FAIL_GET: keys[0] ?? "", FAKE_R2_SLOW: JSON.stringify(slow) });
+    const keys = keysOf(20);
+    const hold = {
+      keys: any(keys.slice(1, 6)),
+      open: async (spans: () => Span[]) => {
+        await until("six calls under way", () => started(spans()) >= 6);
+        // The failed read is over for the publish run too once its process is gone and this process has had its turns.
+        const failed = () => spans().find((s) => s.at === "end" && s.key === keys[0]);
+        await until("the first read has failed", () => over(failed()?.pid ?? process.pid));
+        for (let i = 0; i < 5; i++) await new Promise((next) => setImmediate(next));
+      },
+    };
+    const { r, spans } = await spanned(20, { FAKE_R2_FAIL_GET: keys[0] ?? "" }, {}, hold);
     assert.equal(r.code, 1, r.out.join("\n"));
     assert.deepEqual([...new Set(spans.map((s) => s.key))].sort(), keys.slice(0, 6), "only the six already started");
     const deploy = r.calls.findIndex((c) => c.op === "deploy");
     assert.deepEqual(r.calls.slice(0, deploy).filter((c) => c.op === "put").map((c) => c.key).sort(), keys.slice(1, 6), "the five under way were finished, before the deploy");
     assert.equal(r.calls.length, deploy + 1, "nothing is still being written after it");
-    assert.equal(spans.filter((s) => s.at === "start").length, spans.filter((s) => s.at === "end").length);
+    assert.equal(started(spans), spans.filter((s) => s.at === "end").length);
+  });
+
+  it("names every file that failed, the first one as the reason, each with a word for why and nothing else of what wrangler said (HA-2383)", async () => {
+    const keys = keysOf(9);
+    const hold = { keys: any(keys.slice(0, 6)), open: (spans: () => Span[]) => until("six calls under way", () => started(spans()) >= 6) };
+    const { r } = await spanned(9, { FAKE_R2_FAIL_GET: any([keys[1] ?? "", keys[4] ?? ""]).source, FAKE_R2_FAIL_STATUS: "429" }, {}, hold);
+    assert.equal(r.code, 1);
+    const said = r.out.filter((l) => l.startsWith("FAILED"));
+    assert.equal(said.length, 2, r.out.join("\n"));
+    assert.equal(said.filter((l) => l.startsWith(`FAILED ${APP}: `)).length, 1, "one reason");
+    assert.match(said[1] ?? "", new RegExp(`^FAILED ${APP}, too: `));
+    for (const k of [keys[1], keys[4]]) assert.equal(said.filter((l) => l.includes(k ?? "?")).length, 1, `${k} is named once`);
+    for (const l of said) assert.match(l, /: wrangler exited 1 \(answer 429: too many requests\)/);
+    assert.doesNotMatch(r.out.join("\n"), /Failed to fetch|Cloudflare API/);
+  });
+
+  it("what wrangler says on its way out is never repeated in the log, not for a file and not for the deploy (HA-2383)", async () => {
+    const { root, sha8 } = repo(T, { [APP]: ["picture one"] });
+    for (const [knob, value] of [["FAKE_R2_FAIL_GET", "\\.webp$"], ["FAKE_R2_FAIL_PUT", "\\.webp$"], ["FAKE_DEPLOY_FAIL", "1"]] as const) {
+      const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { [knob]: value, FAKE_R2_FAIL_STATUS: "no status, but s3cret-word" } });
+      assert.equal(r.code, 1);
+      assert.ok(r.out.some((l) => l.startsWith("FAILED") && l.includes("(no reason that is known here)")), r.out.join("\n"));
+      assert.doesNotMatch(r.out.join("\n"), /s3cret-word/);
+    }
+  });
+});
+
+describe("publish-ci: a wrangler that doesn't end (HA-2381)", () => {
+  // node_modules/.bin/wrangler starts the real CLI as a process of its own, which holds the same output pipes. These end by
+  // themselves after a minute, so a fault here is a red test and not a run that never ends.
+  const wrapper = (inner: string, options = "") => ({
+    cmd: process.execPath,
+    args: ["-e", `require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(inner)}], { stdio: "inherit"${options} }); setTimeout(() => {}, 60_000);`],
+  });
+  const LOUD_THEN_SILENT = `require("node:fs").writeFileSync(process.env.PID_FILE, String(process.pid)); process.stdout.write("x".repeat(5000)); setTimeout(() => {}, 60_000);`;
+  const alive = (pid: number): boolean => {
+    try {
+      return process.kill(pid, 0);
+    } catch {
+      return false;
+    }
+  };
+  /** Settles, or fails after half a minute: the fault this is about is a call that never comes back. */
+  const inTime = <T,>(p: Promise<T>): Promise<T> => {
+    let timer: NodeJS.Timeout | undefined;
+    return Promise.race([p, new Promise<T>((_, no) => (timer = setTimeout(() => no(new Error("the call never came back")), 30_000)))]).finally(() => clearTimeout(timer));
+  };
+  /** Stops a wrapper whose inner program is loud and then silent: what the call said, and whether that inner program went too. */
+  async function stopped(options = ""): Promise<{ why: string | null; gone: () => Promise<boolean> }> {
+    const file = join(tmp("pid"), "pid");
+    const inner = () => (existsSync(file) ? Number(readFileSync(file, "utf8")) : 0);
+    after(() => void (inner() > 0 && alive(inner()) && process.kill(inner(), "SIGKILL")));
+    const { why } = await inTime(wranglerAsync({ root: ROOT, env: { ...process.env, PID_FILE: file }, wrangler: wrapper(LOUD_THEN_SILENT, options) }, [], { maxBytes: 1000 }));
+    const gone = async () => {
+      for (const end = Date.now() + 10_000; alive(inner()) && Date.now() < end; ) await new Promise((next) => setTimeout(next, 10));
+      return !alive(inner());
+    };
+    return { why, gone };
+  }
+
+  it("is stopped with everything it started", async () => {
+    const r = await stopped();
+    assert.equal(r.why, "with more than 1000 bytes");
+    assert.equal(await r.gone(), true, "the program behind the wrapper is gone too");
+  });
+
+  it("comes back even when something it started got away and holds the pipes", async () => {
+    assert.equal((await stopped(", detached: true")).why, "with more than 1000 bytes");
+  });
+
+  it("without an answer in time it is stopped, and one that can't be started says so", async () => {
+    const env = { ...process.env };
+    const silent = { cmd: process.execPath, args: ["-e", "setTimeout(() => {}, 60_000)"] };
+    assert.equal((await inTime(wranglerAsync({ root: ROOT, env, wrangler: silent }, [], { timeoutMs: 300 }))).why, "after 300 ms without an answer");
+    assert.match((await inTime(wranglerAsync({ root: ROOT, env, wrangler: { cmd: "./no-such-command", args: [] } }, []))).why ?? "", /ENOENT/);
   });
 });
 
@@ -559,6 +717,22 @@ describe("publish-ci: video files (R-111)", () => {
 });
 
 describe("publish-ci: shallow clones (Workers Builds)", () => {
+  it("a clone address with a name and a password in it is never logged (HA-2383)", async () => {
+    const { root: origin } = repo(T);
+    writeFileSync(join(origin, "README.md"), "second\n");
+    git(origin, ["commit", "-q", "-am", "second"], "2026-12-10T02:00:00Z");
+    const clone = tmp("shallow");
+    execFileSync("git", ["clone", "-q", "--depth", "1", `file://${origin}`, clone], { env: gitEnv("2026-12-10T02:00:00Z") });
+    // git leaves both out of its own messages today; this one, first on the run's PATH, doesn't.
+    const bin = tmp("bin");
+    const says = "fatal: unable to access 'https://someone:s3cret-word@example.test/x.git/': no answer";
+    writeFileSync(join(bin, "git"), `#!/bin/sh\nif [ "$1" = fetch ]; then echo "${says}" >&2; exit 128; fi\nPATH='${process.env.PATH ?? ""}' exec git "$@"\n`, { mode: 0o755 });
+    const r = await run(clone, { apps: [{ app: APP }] }, { env: { PATH: `${bin}:${process.env.PATH ?? ""}` } });
+    assert.equal(r.code, 1);
+    assert.match(r.out.join("\n"), /origin \(exit 128: fatal: unable to access 'https:\/\/example\.test\/x\.git\/': no answer\)/);
+    assert.doesNotMatch(r.out.join("\n"), /s3cret-word|someone/);
+  });
+
   it("deepens a shallow clone before building, so per-file git dates are the files' own", async () => {
     const { root: origin } = repo(T);
     writeFileSync(join(origin, "README.md"), "second\n");

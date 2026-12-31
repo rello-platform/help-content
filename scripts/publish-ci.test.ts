@@ -420,6 +420,31 @@ describe("publish-ci: several files at a time (R-204)", () => {
   });
 });
 
+describe("publish-ci: what a failure is called (HA-2410)", () => {
+  /** The reason on each FAILED line of a run in which wrangler's answer for a picture says `said`. */
+  const reasons = async (said: string): Promise<string[]> => {
+    const { root, sha8 } = repo(T, { [APP]: ["picture one"] });
+    const r = await run(root, { apps: [{ app: APP, images: sha8[APP] }] }, { env: { FAKE_R2_FAIL_GET: "\\.webp$", FAKE_R2_FAIL_STATUS: said } });
+    assert.equal(r.code, 1, r.out.join("\n"));
+    return r.out.filter((l) => l.startsWith("FAILED")).map((l) => /wrangler exited 1 \((.*)\)/.exec(l)?.[1] ?? l);
+  };
+
+  it("wrangler's own words for a host name it can't resolve and a request that timed out are no connection", async () => {
+    // As the installed wrangler has them: an upgrade that words them differently turns this red.
+    const installed = readFileSync(join(ROOT, "node_modules", "wrangler", "wrangler-dist", "cli.js"), "utf8");
+    for (const words of ["Unable to resolve Cloudflare's API hostname", "The request to Cloudflare's API timed out"]) {
+      assert.ok(installed.includes(words), `the installed wrangler no longer says: ${words}`);
+      assert.deepEqual(await reasons(words), ["no connection"], words);
+    }
+  });
+
+  it("an answer with a status is still called by its number", async () => {
+    for (const [status, words] of [["429", "too many requests"], ["503", "a fault at Cloudflare"], ["401", "not allowed"], ["403", "not allowed"]] as const) {
+      assert.deepEqual(await reasons(status), [`answer ${status}: ${words}`]);
+    }
+  });
+});
+
 describe("publish-ci: a wrangler that doesn't end (HA-2381)", () => {
   // node_modules/.bin/wrangler starts the real CLI as a process of its own, which holds the same output pipes. These end by
   // themselves after a minute, so a fault here is a red test and not a run that never ends.

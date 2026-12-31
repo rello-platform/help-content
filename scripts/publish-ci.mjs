@@ -460,7 +460,8 @@ function category(/** @type {Buffer} */ stderr) {
   const meaning = status === "429" ? ": too many requests" : status === "401" || status === "403" ? ": not allowed" : status?.startsWith("5") ? ": a fault at Cloudflare" : "";
   if (status) return ` (answer ${status}${meaning})`;
   if (code) return ` (Cloudflare's error ${code})`;
-  if (/fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|EAI_AGAIN/.test(text)) return " (no connection)";
+  // The last two are wrangler's own words for a host name it can't resolve and for a request that timed out (HA-2410).
+  if (/fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|Unable to resolve Cloudflare's API hostname|The request to Cloudflare's API timed out/.test(text)) return " (no connection)";
   return " (no reason that is known here)";
 }
 

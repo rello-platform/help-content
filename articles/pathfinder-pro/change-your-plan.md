@@ -23,6 +23,7 @@ quickAnswer: >-
 path: [Upgrade, Switch to]
 shots:
   - id: pfp.upgrade.signature
+  - id: pfp.upgrade.rates-card
   - id: pfp.upgrade.change-your-plan
   - id: pfp.upgrade.plan-preview
   - id: pfp.upgrade.plan-confirm
@@ -72,7 +73,7 @@ Click **Upgrade** at the top of the screen. If you don't see it, open **My Rates
 **Rates** and **Email signature** have their own cards if they aren't in your plan yet. Every other plan is under **Change your plan**, lower on the page.
 :::
 
-:::step{title="Add a discount code" shot="pfp.upgrade.signature"}
+:::step{title="Add a discount code" shot="pfp.upgrade.rates-card"}
 If you have a code, type it in **Discount code**. You can skip this.
 :::
 

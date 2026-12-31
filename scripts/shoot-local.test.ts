@@ -81,6 +81,18 @@ describe("validateShotList: a list that names a local run", () => {
     assert.equal(validateShotList(other, "pathfinder-pro").ok, false);
   });
 
+  test("placing for the phone picture alone is allowed in any list", () => {
+    const step = { place: "#link", top: { phone: 120 } };
+    assert.equal(errorsFor((l) => (l.shots[0].steps = [step])), "");
+    const other = clone(pfp) as Loose;
+    other.shots[0].steps = [step];
+    assert.equal(validateShotList(other, "pathfinder-pro").ok, true);
+    for (const bad of [{ ...step, top: { phone: -1 } }, { ...step, top: { phone: 4001 } }, { ...step, top: { phone: 1.5 } }, { ...step, top: {} }, { ...step, place: " " }]) {
+      other.shots[0].steps = [bad];
+      assert.equal(validateShotList(other, "pathfinder-pro").ok, false, JSON.stringify(bad));
+    }
+  });
+
   test("a role name is a persona only in a local list", () => {
     const other = clone(pfp) as Loose;
     other.personas.owner = "A";

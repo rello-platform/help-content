@@ -187,6 +187,11 @@ Four things only a local list may use:
   covers it, even a cover that lets clicks through.
 - a marker target by role and name, `role=button[name="Add window"]`, for a control with no stable hook.
 
+Any list, local or not, may place something for the phone picture alone: `{ place: "<selector>", top: { phone: 120 } }`.
+The desktop picture is taken as if the step weren't there. Such a list `satisfies PlacedShotList`. Use it where a phone
+picture would otherwise miss the tab, box or card its step names; a marker still scrolls into view after it, so the marks
+must fit the phone's view from where the element is placed.
+
 Every run, of either kind, puts each shot's `alt` from the list in the manifest, printed as `WORDS` when it changed and
 the picture wasn't retaken. `scripts/shoot-local.test.ts` fails when the two differ.
 

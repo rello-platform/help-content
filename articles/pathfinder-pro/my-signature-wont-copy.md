@@ -23,6 +23,7 @@ shots:
   - id: pfp.email-signature.copy-line
   - id: pfp.email-signature.copy-panel
   - id: pfp.setup.identity
+  - id: pfp.setup.identity-nmls
 related:
   - add-your-signature-to-gmail-outlook-or-apple-mail
   - get-started-with-signature
@@ -54,10 +55,12 @@ If it says **Save your changes first, then copy.**, wait until the top says **Al
 If a change was refused, click the **Go to** button in that message. It opens the box to fix. Fix it and wait until it says **All changes saved**. For what each box does, see [[create-and-design-your-email-signature]].
 :::
 
-:::step{title="Add a missing NMLS" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Add a missing NMLS" shot="pfp.setup.identity-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
 Is it a signature for a loan officer without a login? Stop here. Your own identity settings don't change theirs. See [[make-a-signature-for-a-loan-officer-who-doesnt-sign-in]].
 
 Is it your own? If your NMLS number or your company's NMLS number is missing, click **Add it in your identity settings**, or **Add them** if both are missing. Save there, then come back.
+
+::figure{image="pfp.setup.identity"}
 :::
 
 :::step{title="Copy by hand" goTo="/dashboard/email-signature" guide="section:email-signature"}

@@ -39,10 +39,14 @@ export interface UploadStep {
   upload: string;
   file: string;
 }
-/** Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header. */
+/**
+ * Scrolls the page so that this element's top is so many CSS px below the top of the view: clear of a sticky header.
+ * `top: { phone }` alone places it for the phone picture and leaves the desktop picture as it is; only that form is
+ * allowed in a list that isn't local.
+ */
 export interface PlaceStep {
   place: string;
-  top: Record<HelpShotWidthName, number>;
+  top: { phone: number; desktop?: number };
 }
 /** The one POST a shot answers by itself, and what the page is told. The app never receives it. */
 export interface MadeUpAnswer {
@@ -50,6 +54,8 @@ export interface MadeUpAnswer {
   body: Record<string, unknown>;
 }
 export type LocalShot = Omit<HelpShot, "steps"> & { steps: (HelpShotStep | UploadStep | PlaceStep)[]; answer?: MadeUpAnswer };
+/** A list that isn't local and places something in its phone picture. */
+export type PlacedShotList = Omit<HelpShotList, "shots"> & { shots: (Omit<HelpShot, "steps"> & { steps: (HelpShotStep | PlaceStep)[] })[] };
 /** What `shots/<app>.shots.ts` satisfies when the app is shot from a local run. */
 export type LocalShotList = Omit<HelpShotList, "shots"> & { localRun: LocalRun; shots: LocalShot[] };
 export type SessionState = Exclude<NonNullable<BrowserContextOptions["storageState"]>, string>;
@@ -137,8 +143,13 @@ export const placeStep = (step: unknown): PlaceStep | null => (isObj(step) && "p
 export function placeStepOk(step: unknown): boolean {
   if (!isObj(step) || Object.keys(step).sort().join(",") !== "place,top" || typeof step.place !== "string" || step.place.trim() === "") return false;
   const { top } = step;
-  return isObj(top) && Object.keys(top).sort().join(",") === "desktop,phone" && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
+  if (!isObj(top)) return false;
+  const widths = Object.keys(top).sort().join(",");
+  return (widths === "desktop,phone" || widths === "phone") && Object.values(top).every((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4000);
 }
+
+/** Whether a step places something for the phone picture alone: the one form a list that isn't local may use. */
+export const phoneOnlyPlace = (step: unknown): boolean => placeStep(step) !== null && isObj((step as PlaceStep).top) && !("desktop" in (step as PlaceStep).top);
 
 /** The demo's answer to the mode probe, checked. `branch` is what the mode line prints as `db=`. */
 export function checkLocalProbe(url: string, status: number, body: unknown, run: { app: string; port: number }): Probe {
@@ -205,6 +216,7 @@ async function paintsAt(page: Page, selector: string, x: number, y: number): Pro
 /** Puts the element where the step says, and fails when the page can't scroll there or something covers its middle. */
 export async function placeInView(page: Page, step: PlaceStep, width: HelpShotWidthName): Promise<void> {
   const wanted = step.top[width];
+  if (wanted === undefined) return;
   const r = await page.locator(step.place).evaluate(
     (el, [y, attr]) => {
       window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });

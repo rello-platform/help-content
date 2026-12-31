@@ -167,7 +167,7 @@ describe("HA-160: the mode probe's 5 s deadline covers the whole answer, body in
     const started = Date.now();
     let timer: NodeJS.Timeout | undefined;
     const outcome = await Promise.race([
-      runShoot({ root, list: clone(pfp), fetch: stalled, log: (l) => lines.push(l) }),
+      runShoot({ root, list: clone(pfp) as unknown as HelpShotList, fetch: stalled, log: (l) => lines.push(l) }),
       new Promise<"pending">((resolve) => (timer = setTimeout(() => resolve("pending"), 7_000))),
     ]).finally(() => clearTimeout(timer));
     assert.notEqual(outcome, "pending", "runShoot was still pending 7 s after the probe started");

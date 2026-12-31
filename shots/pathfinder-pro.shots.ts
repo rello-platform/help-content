@@ -71,7 +71,8 @@
  * Persona keys map to PathfinderPro's made-up help-demo personas; the runner shoots one persona per server start
  * (signInPath null), so a run skips every other persona's shots.
  */
-import type { HelpShotList, HelpShotStep } from "../src/types.js";
+import type { PlacedShotList } from "../scripts/shoot-local.js";
+import type { HelpShotStep } from "../src/types.js";
 
 /**
  * Prompt 387: the signature editor's Preview is a frame that draws a rate line (rate, APR, points). The runner covers a frame's
@@ -451,7 +452,7 @@ export default {
       persona: "signature",
       path: "/dashboard/upgrade",
       steps: [],
-      alt: "The plans page: your current package at the top, then a card for each plan and add-on you can move to. On a wide screen, the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
+      alt: "The top of the plans page: your current package, then the first of the plan cards. On a wide screen every card shows, and the Full PathfinderPro card follows: it comes with every plan, with a link to see the plans.",
       markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -465,7 +466,30 @@ export default {
       // ends with "Full PathfinderPro comes with every Rallyroo plan" and its link (desktop 2572-2640 px, phone 4271-4359 px;
       // the card's heading 2216 / 3688). Desktop is tall enough to hold that line. Phone can't (the runner's cap is 4000), so it
       // stops above the card: a cut card would show the offer without its words. Switch to Rates (3566-3610) stays in view.
-      height: { desktop: 2720, phone: 3650 },
+      height: { desktop: 2720, phone: 1000 },
+    },
+    {
+      // A phone picture of one card: pfp.upgrade.signature's page, placed at the Check Your Rate card.
+      id: "pfp.upgrade.cyr-card",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      steps: [{ waitFor: "[data-help='upgrade-cyr-start']" }, { place: "#upgrade-cyr", top: { phone: 130 } }],
+      alt: "The Check Your Rate card on the plans page, with its price, what it does and Start your free 14-day trial.",
+      markers: [{ kind: "box", target: "[data-help='upgrade-cyr-start']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 2720, phone: 1250 },
+    },
+    {
+      id: "pfp.upgrade.rates-card",
+      persona: "signature",
+      path: "/dashboard/upgrade",
+      steps: [{ waitFor: "[data-help='upgrade-plan-switch-rates']" }, { place: "#upgrade-rates", top: { phone: 140 } }],
+      alt: "The Rates card on the plans page, with its price, what it includes, the Discount code box and Switch to Rates.",
+      markers: [{ kind: "box", target: "article[data-product='widget'] [data-plan-switch-code]" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 2720, phone: 826 },
     },
     {
       id: "pfp.upgrade.change-your-plan",
@@ -613,7 +637,7 @@ export default {
       id: "pfp.cyr.style-logo",
       persona: "cyr",
       path: "/dashboard/check-your-rate",
-      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-style']" }, { waitFor: "[data-help='cyr-style-logo']" }],
+      steps: [{ click: "[data-help='cyr-main-page-edit']" }, { click: "[data-help='cyr-step-style']" }, { waitFor: "[data-help='cyr-style-logo']" }, { place: "[data-help='cyr-step-style']", top: { phone: 120 } }],
       alt: "The Check Your Rate editor on the Style step, with the Logo box.",
       markers: [{ kind: "box", target: "[data-help='cyr-style-logo']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
@@ -807,11 +831,12 @@ export default {
       id: "pfp.email-signature.style-loans",
       persona: "signature",
       path: "/dashboard/email-signature",
-      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }, PREVIEW_RATE_LINE],
+      steps: [{ click: "[data-help='email-signature-row-edit']" }, { click: "[data-help='email-signature-tab-style']" }, { waitFor: "[data-help='email-signature-loans']" }, PREVIEW_RATE_LINE, { place: "[data-help='email-signature-tab-style']", top: { phone: 120 } }],
       alt: "Loans in the rate line (up to 4) on the Style step, Loan 1 to Loan 4.",
       markers: [{ kind: "box", target: "[data-help='email-signature-loans']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      height: { phone: 1688 },
     },
     {
       id: "pfp.email-signature.rate-view",
@@ -1119,6 +1144,37 @@ export default {
       height: { desktop: 1100, phone: 1100 },
     },
     {
+      // The top of the same editor: the frame can't hold the NMLS numbers and Save changes at once.
+      id: "pfp.setup.identity-nmls",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "textbox", name: "Your NMLS number" } },
+      ],
+      alt: "The identity page with Home Scout's licensing editor at the top: the boxes for your NMLS number, your company's NMLS number and your legal entity name.",
+      markers: [{ kind: "box", target: "[data-help='setup-identity']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1100, phone: 1100 },
+    },
+    {
+      id: "pfp.setup.identity-logo",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } },
+        { frame: "Licensing and logo editor", scrollTo: { role: "heading", name: "Logo" } },
+      ],
+      alt: "The identity page with Home Scout's licensing editor at the Logo box, where you add your logo.",
+      markers: [{ kind: "box", target: "[data-help='setup-identity']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+      height: { desktop: 1100, phone: 1100 },
+    },
+    {
       // HA-1852: pfp.setup.identity on the account of pfp.cyr.nmls-required, for the guide that starts there.
       // R-95 A-2: Home Scout's licensing editor in PathfinderPro's frame (a real local Home Scout; see the note above).
       id: "pfp.setup.identity-no-nmls",
@@ -1176,12 +1232,15 @@ export default {
         { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
         // R-104 (HA-943): Next: Look at the foot of the frame's view. On desktop the whole step fits above it; on phone the
         // step is 1050 px, so the picture keeps the loans, + Add a loan and Next: Look.
+        // Two sample loans taken off in the editor (nothing is saved), so the presets fit above Next on a phone.
+        { frame: "Rate widget designer", click: { role: "button", name: "Remove 15-Year Fixed card" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Remove FHA 30-Year card" } },
         { frame: "Rate widget designer", scrollTo: { role: "button", name: "Next: Look ›" }, align: "end" },
       ],
-      alt: "The rate widget's Loans step, step 1 of 6: the loans the widget shows, + Add a loan and Next: Look.",
+      alt: "The rate widget's Loans step, step 1 of 6: the presets, the loans the widget shows, + Add a loan and Next: Look.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
-      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /", "text=/^[0-9]+[.][0-9]{3}%$/"],
       widths: ["desktop", "phone"],
     },
     {
@@ -1203,6 +1262,24 @@ export default {
       alt: "The rate widget's Look step, step 2 of 6: layouts such as Stack, Strip and Ticker, and Next: Colors.",
       markers: [],
       // The live preview's "Updated: <today>" (inside Home Scout's preview frame) changes every day (R-27).
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      // The first layouts: on a phone the six don't fit the frame at once, so pfp.rate-widget.look shows the rest.
+      id: "pfp.rate-widget.look-first",
+      persona: "rates",
+      path: "/dashboard/rate-widget",
+      extraOrigin: "https://localhost:3004",
+      hide: ["[data-builder-save-status][data-kind='error']", "[data-builder-save-status][data-kind='error'] ~ button"],
+      steps: [
+        { frame: "Rate widget designer", waitFor: { text: "Website rates" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Edit" } },
+        { frame: "Rate widget designer", click: { role: "button", name: "Look" } },
+        { frame: "Rate widget designer", scrollTo: { text: "Table" } },
+      ],
+      alt: "The rate widget's Look step, step 2 of 6: the layouts, starting with Table, Tiles and Rounded.",
+      markers: [],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "text=/^Updated: /"],
       widths: ["desktop", "phone"],
     },
@@ -1498,8 +1575,8 @@ export default {
       id: "pfp.upgrade.plan-preview",
       persona: "signature",
       path: "/dashboard/upgrade",
-      steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }],
-      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. Below, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
+      steps: [{ click: "[data-help='upgrade-plan-switch-rates']" }, { waitFor: "[data-help='upgrade-plan-preview']" }, { place: "#upgrade-rates", top: { phone: 60 } }],
+      alt: "The plans page after Switch to Rates: each line of the change, the Total and Due now, a discount code box, and Review and confirm. On a wide screen, the Full PathfinderPro card below says it comes with every plan, with a link to see the plans.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-preview']" }],
       // R-100: each amount carries data-help-mask="price" and each line's date data-help-mask="date" (PlanSwitchPanel.tsx).
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
@@ -1508,7 +1585,7 @@ export default {
       // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
       // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
       // still cut it), so the offer is never drawn without its words.
-      height: { desktop: 1700, phone: 2600 },
+      height: { desktop: 1700, phone: 922 },
     },
     {
       id: "pfp.upgrade.plan-confirm",
@@ -1518,10 +1595,11 @@ export default {
       steps: [
         { click: "[data-help='upgrade-plan-switch-rates']" },
         { waitFor: "[data-help='upgrade-plan-preview']" },
+        { place: "[data-help='upgrade-plan-review']", top: { phone: 760 } },
         { click: "[data-help='upgrade-plan-review']" },
         { waitFor: "[data-help='upgrade-plan-confirm']" },
       ],
-      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. Behind it, the Full PathfinderPro card says it comes with every plan, with a link to see the plans.",
+      alt: "Confirm your plan change: you're moving from Signature to Rates, the lines, Total and Due now again, with Cancel and Confirm the change. On a wide screen, the Full PathfinderPro card behind it says it comes with every plan, with a link to see the plans.",
       markers: [{ kind: "box", target: "[data-help='upgrade-plan-confirm']", inside: true }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']", "[data-help-mask='price']"],
       widths: ["desktop", "phone"],
@@ -1529,7 +1607,7 @@ export default {
       // is tall enough to reach its "Full PathfinderPro comes with every Rallyroo plan" line (card heading to line: 356 px
       // desktop, 583 px phone, measured on br-solitary-moon-afsb0e2v; the card sits lower in a taller view, so 1150 / 1480
       // still cut it), so the offer is never drawn without its words.
-      height: { desktop: 1700, phone: 2600 },
+      height: { desktop: 1700 },
     },
     {
       id: "pfp.cyr.page-address",
@@ -1540,6 +1618,7 @@ export default {
       markers: [{ kind: "box", target: "[data-help='cyr-page-address']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
+      height: { phone: 1370 },
     },
     {
       id: "pfp.cyr.rate-check-status",
@@ -1594,6 +1673,22 @@ export default {
         { frame: "Your signature, as it will look in an email", scrollTo: { text: "Jordan Ellery, NMLS #9900203. Bear Lake Ridge Mortgage, NMLS #9950201. Equal Housing Opportunity." }, align: "end" },
       ],
       alt: "Preview of a loan officer's signature: their photo and phone number, then the legal line with their name and both NMLS numbers.",
+      markers: [{ kind: "box", target: "[data-testid='signature-preview']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
+    {
+      id: "pfp.email-signature.loan-officer-preview-name",
+      persona: "signatureOfficers",
+      path: "/dashboard/email-signature",
+      // As pfp.email-signature.loan-officer-preview, with the Preview left at its top: the whole photo and the name.
+      steps: [
+        { click: "[data-help='email-signature-loan-officers'] button:has-text('Jordan Ellery')" },
+        { waitFor: "[data-help='email-signature-loan-officers'] button[aria-pressed='true']:has-text('Jordan Ellery')" },
+        { click: "[data-help='email-signature-row-edit']" },
+        PREVIEW_RATE_LINE,
+      ],
+      alt: "Preview of a loan officer's signature from the top: their photo, their name and their phone number.",
       markers: [{ kind: "box", target: "[data-testid='signature-preview']" }],
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
@@ -1921,6 +2016,20 @@ export default {
       mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
       widths: ["desktop", "phone"],
     },
+    {
+      id: "pfp.setup.state-disclosures-boxes",
+      persona: "rates",
+      path: "/dashboard/setup/identity",
+      extraOrigin: "https://localhost:3004",
+      steps: [
+        { frame: "Licensing and logo editor", waitFor: { role: "textbox", name: "Your NMLS number" } },
+        { frame: "Licensing and logo editor", scrollTo: { text: "Illinois" } },
+      ],
+      alt: "Home Scout's state advertising disclosures on the identity page: the boxes for Illinois, Texas and New York, and New York license type.",
+      markers: [{ kind: "box", target: "[data-help='setup-identity']" }],
+      mask: ["[data-help-mask='rate']", "[data-help-mask='date']", "[data-help-mask='count']", "[data-help-mask='time']"],
+      widths: ["desktop", "phone"],
+    },
     // 361: Utah ticked (not saved), its line and its wording. It starts with no state ticked: the seed ticks Utah, so untick it and save first.
     {
       id: "pfp.setup.state-disclosure-open",
@@ -1939,4 +2048,4 @@ export default {
       widths: ["desktop", "phone"],
     },
   ],
-} satisfies HelpShotList;
+} satisfies PlacedShotList;

@@ -25,6 +25,8 @@ path: [Your name, Get Started, Get set up]
 shots:
   - id: pfp.get-started.rates
   - id: pfp.setup.identity
+  - id: pfp.setup.identity-nmls
+  - id: pfp.setup.identity-logo
   - id: pfp.my-rates.sample-borrower
   - id: pfp.my-rates.assumptions-open
   - id: pfp.my-rates.add-lender
@@ -87,8 +89,12 @@ shortLink: start-rates
 Click your name in the top right corner. In the menu, choose **Get Started**. The card **Get set up** lists your eight steps. If the page says your steps are in the guide, click **Show the list here** to see the card. Click a step's name to go to that spot.
 :::
 
-:::step{title="Add your licensing info and logo" shot="pfp.setup.identity" goTo="/dashboard/setup/identity" guide="section:identity"}
+:::step{title="Add your licensing info and logo" shot="pfp.setup.identity-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
 Open **Add your Licensing Info and Logo**. Type your personal NMLS number and your company NMLS number. Add your logo, then save.
+
+::figure{image="pfp.setup.identity-logo"}
+
+::figure{image="pfp.setup.identity"}
 :::
 
 :::step{title="Set your sample borrower" shot="pfp.my-rates.sample-borrower" goTo="/dashboard/rates" guide="section:sample-borrower"}

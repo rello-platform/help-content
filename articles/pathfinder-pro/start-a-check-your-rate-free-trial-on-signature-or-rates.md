@@ -22,7 +22,7 @@ quickAnswer: >-
 path: [Your name, Check Your Rate, Start your free 14-day trial]
 shots:
   - id: pfp.locked.check-your-rate
-  - id: pfp.upgrade.signature
+  - id: pfp.upgrade.cyr-card
   - id: pfp.upgrade.cyr-confirm
   - id: pfp.upgrade.cyr-started
   - id: pfp.account-menu.check-your-rate
@@ -69,7 +69,7 @@ shortLink: cyr-trial
 Click your name in the top right corner. Choose **Check Your Rate**. On your plan it shows a 🔒.
 :::
 
-:::step{title="Go to the trial" shot="pfp.upgrade.signature"}
+:::step{title="Go to the trial" shot="pfp.upgrade.cyr-card"}
 Click **Start your free 14-day trial**. The plans page opens on the **Check Your Rate** card.
 :::
 

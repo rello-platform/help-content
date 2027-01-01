@@ -26,6 +26,8 @@
 # The rest was not re-read by 496.
 # Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
 # guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
+# Prompt 647: Excel files, Harvest Home src/components/CsvUploadZone.tsx:228, :469 and src/lib/excel-rows.ts:205 @ db58f6f5
+# (first sheet only). checkedAt stays a Rello version.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -37,11 +39,11 @@ audience: everyone
 # Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
 # lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
 # The rest was not re-read.
-lastChecked: "2026-12-27"
-checkedAt: "830d80452"
+lastChecked: "2027-01-01"
+checkedAt: "b48c40e71"
 quickAnswer: >-
-  Go to **Leads**, open **Home Insight** and click **Upload borrowers**. Drop in a .csv file of up to 10,000
-  people. Each homeowner gets their own page.
+  Go to **Leads**, open **Home Insight** and click **Upload borrowers**. Drop in a .csv or Excel file of up to
+  10,000 people. Each homeowner gets their own page.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
   - id: rallyroo.leads.home-insight
@@ -72,7 +74,7 @@ shortLink: upload-borrowers
 ---
 
 :::callout{kind="before-you-start"}
-- Save your list as a .csv file. It can hold up to 10,000 people and be up to 10 MB.
+- Save your list as a .csv or Excel file. It can hold up to 10,000 people and be up to 10 MB. In Excel, use the first sheet.
 - Put column names in the first row: first name, last name, email, phone, address, city, state, zip, county and parcel number.
 - Add the loan if you have it: loan amount, interest rate, closing date and loan term.
 - For every home, put in the street address, city, state and ZIP. Write the state as two letters, like UT. Include the direction and street type, like 123 S Maple St, and any unit number.
@@ -120,7 +122,7 @@ When it says **Import complete**, click **Back to {{app}}**. Your homeowners are
 
 :::callout{kind="troubleshooting"}
 ### It says "Please upload a .csv or .xlsx file".
-Open your list in your spreadsheet app and save it as a .csv file.
+Open your list in your spreadsheet app and save it as a .csv or .xlsx file.
 
 ### It says "File too large. Maximum 10MB."
 Split your list into smaller files, each 10 MB or less, and upload them one after the other.
@@ -129,7 +131,7 @@ Split your list into smaller files, each 10 MB or less, and upload them one afte
 Your file needs column names in the first row and at least one person under them.
 
 ### It says "No valid leads found."
-We couldn't find a name, email or phone column. Check the names in your first row. An .xlsx file can also give this message. Save it as .csv and try again.
+We couldn't find a name, email or phone column. Check the names in your first row. In an Excel file, we read only the first sheet.
 
 ### It says some columns were not recognized.
 Those columns are left out. To keep a column, click **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.

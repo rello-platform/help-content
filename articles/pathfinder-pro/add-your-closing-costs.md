@@ -2,23 +2,25 @@
 # Prompt 356. Read at PathfinderPro 6d75a9ae and Home Scout ba00ef20. Section D 1 of a1-328's FRESHNESS-LIST.
 # Way in: settings/page.tsx:596-614 (Closing costs row, Open →); settings/closing-costs/page.tsx:36 (the page's own h1).
 # Company fees: closing-costs/TenantFeesCard.tsx:392, :425, :450, :476, :502; by state: MarketFeesClient.tsx:143, :323, :351, :363, :413-420.
-# Standard fees off after one saved row: lib/fees/assemble-closing-costs.ts:762-763. Blank removes a figure; 0 is a real figure.
+# Blank removes a figure; 0 is a real figure.
 # Team: borrowers' estimates read the company's rows (Home Scout lib/fee-sheet/estimate-door.ts sends no agentId).
-# The screen says "No state can publish a total until these are entered" with nothing saved; standard fees still give one (APP WORDING).
 # Title: "Enter" isn't in HOW_TO_VERBS (src/schema.ts:85), so it starts with "Add".
 # AUDIT 40 HA-1253, HA-1255: states listed = licensed or already holding a row (lib/fees/market-fees.ts:258-278); the borrower's list of missing fees is one of four no-total states (check-your-rate src/ui/closing-costs.js:91-125).
+# Prompt 647: each fee is the saved figure, else the state's standard one: PathfinderPro src/lib/fees/assemble-closing-costs.ts:741-760 @ f4d7072e.
+# A partial total and its missing costs: check-your-rate src/content/copy.js:976-978 @ 665df922, The Home Scout src/lib/fee-sheet/estimate.ts:76-81 @ 4213e9c7.
+# Small lender fees sit inside underwriting, letters follow the state: assemble-closing-costs.ts:268-305, :389-402, :835-848 @ f4d7072e.
 title: Add your closing costs
 type: how-to
 topic: check-your-rate
 plans: [check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings/closing-costs, /dashboard/settings?tab=closing]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "6d75a9ae"
+lastChecked: "2027-01-01"
+checkedAt: "f4d7072e"
 quickAnswer: >-
   Open **Settings & Billing** (**Settings** on Full PathfinderPro), choose **Costs & Defaults**, and click **Open →**
-  beside **Closing costs**. Save your company fees, then the fees for each state. Until you save a fee, borrowers see
-  standard fees. Once you save one, the standard fees stop, so enter them all in one sitting.
+  beside **Closing costs**. Save your company fees, then the fees for each state. For any fee you leave blank, borrowers
+  see the standard fee, if there is one.
 path: [Costs & Defaults, Closing costs]
 shots:
   - id: pfp.settings.costs-defaults
@@ -49,7 +51,7 @@ shortLink: closing-costs
 
 :::callout{kind="before-you-start"}
 - This guide is for accounts with Check Your Rate: as your plan, as {{plan:check-your-rate-team}}, or added to Signature, Rates or {{term:Full PathfinderPro}}.
-- Have every fee ready before you save the first one. After your first saved fee, no standard fee fills a gap. In some states you can lose the total even with every fee entered. A cost you can't enter, such as recording, may have no price there yet.
+- You don't need every fee ready. Save the ones you know.
 - On {{plan:check-your-rate-team}}, the account owner does this. Borrowers see the owner's fees on every loan officer's page.
 - Save your licensed states first. The page lists each state where someone in your company is licensed. You also see states with fees already saved. See [[save-your-nmls-and-licensed-states]].
 :::
@@ -61,7 +63,7 @@ Click your name, photo or initials in the top right corner and choose **Settings
 :::
 
 :::step{title="Fill in your company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Company fees are the same in every state. Fill in the four marked **(required for a total)**:
+Company fees are the same in every state. Start with these four:
 
 - **Origination fee.** Type 0 if the lender pays you and your pay is already in the rate.
 - **Underwriting fee.**
@@ -76,19 +78,19 @@ Fill in **Processing fee**, **Flood certification**, **Tax service fee** and **M
 :::
 
 :::step{title="Save your company fees" shot="pfp.closing-costs.company-fees" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Click **Save** and wait for **Saved**. Your standard fees stop here, so do the next steps now.
+Click **Save** and wait for **Saved**.
 :::
 
 :::step{title="Fill in each state" shot="pfp.closing-costs.by-state" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
 Under **By state**, fill in each state's fees:
 
-- **Appraisal** and **Settlement fee.** Both are required for a total. In Idaho, the settlement fee is calculated for each quote, so you don't type it.
+- **Appraisal** and **Settlement fee.** In Idaho, the settlement fee is calculated for each quote, so you don't type it.
 - **Title endorsements.** Leave it blank if the settlement fee includes it. In Idaho, type 0 if you don't charge it.
-- **Closing protection letter.** Leave it blank if the lender's title insurance includes it.
+- **Closing protection letter.** Type 0 if you don't charge it as its own fee. If you leave it blank, borrowers in some states see a standard fee for it.
 :::
 
 :::step{title="Save each state" shot="pfp.closing-costs.by-state" goTo="/dashboard/settings/closing-costs" guide="section:closing-costs"}
-Each state has its own **Save**. Click it before you go to the next state. If a state says **Incomplete**, it names what is missing.
+Each state has its own **Save**. Click it before you go to the next state.
 :::
 
 :::step{title="Check what borrowers see"}
@@ -99,16 +101,16 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 
 :::callout{kind="good-to-know"}
 - **Blank and 0 are different.** 0 means you don't charge the fee. Blank takes your figure away.
-- **Before you save anything,** borrowers see standard fees. The screen can say no state can show a total until you enter your fees. In some states, standard fees do give a total. In others, a cost has no standard price, so there's no total. Entering your own fees can give one, unless the missing cost is one you can't enter.
-- **After you save one fee,** a borrower gets no total until every fee their quote needs has a price. They still see the fees that have one, and the names of those that don't. This is true in every state, even one that isn't on your list.
+- **Before you save anything,** borrowers see standard fees.
+- **After you save a fee,** borrowers see your figure for it, and standard fees for the rest. If a cost has no figure yet, the total leaves it out and the page names it.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
 - Does a fee change by loan type? Click **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and click **Add**. It saves right away.
-- To go back to standard fees, clear every fee you saved, for the company and for every state, and save each one. If you added an amount for a loan type, click **Remove** on it too. One saved fee left behind keeps standard fees off. If every box is blank and standard fees haven't come back, message us.
+- To go back to a standard fee, clear your figure and click **Save**. If you added an amount for a loan type, click **Remove** on it too.
 :::
 
 :::callout{kind="troubleshooting"}
-### Borrowers see no total, and a list of missing fees.
-A fee is missing. Look for **Incomplete** under your company fees and under that state. If both say **Complete**, a cost you don't enter, such as recording, may have no price in that state yet. If it lasts, message us with the state.
+### Borrowers see a list of costs that aren't in the total.
+We don't have a figure for those costs yet. If the **Closing costs** page has a box for one of them, type the fee and save. If not, message us with the state.
 
 ### It says "No states yet."
 Nobody in your company has a licensed state saved. See [[save-your-nmls-and-licensed-states]].

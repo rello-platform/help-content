@@ -9,14 +9,15 @@
 # Second read (328 amended), PathfinderPro 2c7e09bb: a loan type the default doesn't fit keeps the step open
 # (rate-assumption-coverage.ts:73-120); a new lender's pay form is already open (LenderChips.tsx:229, :250).
 # Home Scout 1faa1ddb rate-widget-points.ts:6-9, :27.
+# Prompt 647: step order, PathfinderPro src/lib/setup-guide/step-ids.ts:45-59 @ f4d7072e (the film keeps the order of the steps above).
 title: Get started with Rates
 type: getting-started
 topic: rates
 plans: [rates]
 routes: [/dashboard/setup, /dashboard/scenarios]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "2c7e09bb"
+lastChecked: "2027-01-01"
+checkedAt: "f4d7072e"
 quickAnswer: >-
   Rates puts your live rates on your website and in your email signature. After you buy, you land on **Get started**.
   It lists eight steps, and each one checks off by itself once it's done. Save your
@@ -106,7 +107,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and click **Save**. Or click **Set Default**, then **Match all to Default**. Read the warning, then click **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
+Your **Get set up** card lists your lenders and your pay before this step. So do the next two steps first, then come back here. Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type, fill in its boxes and click **Save**. Or click **Set Default**, then **Match all to Default**. Read the warning, then click **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}

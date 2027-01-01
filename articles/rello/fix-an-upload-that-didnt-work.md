@@ -16,6 +16,8 @@
 # checkedAt is that Harvest Home version, and the county sentences were read at Property Engine ae2de4bb (prompt 474, above).
 # Prompt 563, Rello d7a78c2a7: the brokerage's sentence only (src/lib/home-insight/dashboard-words.ts homeownerListWords;
 # guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
+# Prompt 647: Excel files and their messages, Harvest Home src/components/CsvUploadZone.tsx:174-177, :228-241, :300-335, :469 and
+# src/lib/excel-rows.ts:205 @ db58f6f5 (first sheet only).
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -26,11 +28,11 @@ audience: everyone
 # Prompt 570, 2026-12-29: the county sentences (Maryland's values loaded; by address at Property Engine e7eaa5f3
 # lib/parcel/found-number.ts: Utah, Florida, Texas and Maryland, not Idaho; which counties are loaded: Homeowner Data).
 # The rest was not re-read.
-lastChecked: "2026-12-24"
-checkedAt: "e7e93d7d"
+lastChecked: "2027-01-01"
+checkedAt: "db58f6f5"
 quickAnswer: >-
-  If you see **Retry**, click that first. If not, save your list as a .csv file with column names
-  in the first row. Give each person a name, and an email or a phone number. Then go to **Leads**, open **Home
+  If you see **Retry**, click that first. If not, check that your list is a .csv or Excel file with
+  column names in the first row. Give each person a name, and an email or a phone number. Then go to **Leads**, open **Home
   Insight**, click **Upload borrowers** and drop the file in.
 path: [Leads, Home Insight, Upload borrowers]
 shots:
@@ -48,7 +50,7 @@ A red message shows when you drop in your file, or the upload stops after you cl
 
 ## Likely causes, in order
 
-1. The file isn't a .csv file.
+1. The file isn't a .csv or Excel file.
 2. The first row has no column names.
 3. There's no column for a name, an email or a phone number.
 4. The file is over 10 MB, or has more than 10,000 people.
@@ -61,8 +63,8 @@ A red message shows when you drop in your file, or the upload stops after you cl
 If you see **Retry**, click that first. Nothing is saved twice. The line under **Import needs attention** or **Import didn't start** tells you how many people are saved, or that we couldn't check. Upload a new file only if you need to fix the file.
 :::
 
-:::step{title="Save your list as a .csv file" shot="rallyroo.upload.choose-file"}
-Open your list in your spreadsheet app and save it as a .csv file. Do this even if the screen says it takes .xlsx files.
+:::step{title="Check your file" shot="rallyroo.upload.choose-file"}
+Use a .csv or Excel file. In an Excel file, put your list on the first sheet. We don't read the others.
 :::
 
 :::step{title="Check the first row"}
@@ -78,12 +80,15 @@ Give each person an email or a phone number, so we can tell who is already in yo
 Find the message you see. What to do comes right after it.
 
 - **"Please select an upload type first."** Click **Past Client Book**, then drop the file in again.
-- **"Please upload a .csv or .xlsx file"** Save your list as a .csv file.
-- **"File too large. Maximum 10MB."** Split the list into smaller files, each 10 MB or less.
+- **"Please upload a .csv or .xlsx file"** Save your list as a .csv or .xlsx file.
+- **"File too large. Maximum 10MB."** or **"This file is larger than 10MB."** Split the list into smaller files, each 10 MB or less.
 - **"Error: Maximum 10,000 leads per upload"** Split the list into files of 10,000 people or fewer.
 - **"Could not read this CSV."** Save it as a .csv file again from your spreadsheet app.
-- **"No rows found."** Add column names in the first row, with people under them.
-- **"No valid leads found."** Name at least one column first name, email or phone. If the file is .xlsx, save it as .csv.
+- **"This Excel file couldn't be read."** Open it in Excel, choose **Save As**, pick CSV and upload that file.
+- **"Some cells hold a formula with no result yet."** Open the file in Excel, save it and upload it again.
+- **"The Excel reader didn't load."** Check your connection and try again, or save the file as CSV.
+- **"No rows found."** Add column names in the first row, with people under them. If it says **on the first sheet**, your list may be on another sheet. Move it to the first one.
+- **"No valid leads found."** Name at least one column first name, email or phone.
 - **"Failed to read file"** Drop the file in again.
 
 ## More about this

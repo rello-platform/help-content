@@ -12,17 +12,18 @@
 # Ready = the required details are filled in (IdentityEditorClient.tsx:598-606, as typed); quotes use the saved details, Home Scout 5fc6c4f8 rate-surface.ts:443-446; a state can be on and saved without it (IdentityEditorClient.tsx:468-483).
 # No goTo on any step: Full can read this guide, and /dashboard/setup/identity sends Full to Upgrade (route-map.ts:191). The button can't differ by plan (help/client/take-me-there.ts).
 # AUDIT 40 HA-1251: Full has no Get Started page (PathfinderPro gateway/route-map.ts:191-196); its editor is Home Scout's Licensing & contact (gateway/identity-editor-link.ts:9-16, Home Scout AdminShell.tsx:51).
+# Prompt 647: the link's words differ by where PathfinderPro is opened: src/lib/gateway/identity-editor-link.ts:61-67 @ f4d7072e.
 title: Turn on a state's advertising wording
 type: how-to
 topic: account-settings
 plans: [all]
 routes: [/dashboard/setup/identity]
 audience: everyone
-lastChecked: "2026-12-23"
-checkedAt: "03dafda1"
+lastChecked: "2027-01-01"
+checkedAt: "f4d7072e"
 quickAnswer: >-
   On Signature, Rates, Check Your Rate and Check Your Rate Team, open **Get Started**, then **Add your Licensing Info and
-  Logo**. On Full PathfinderPro, open **Licensing & contact** in Home Scout. Under **State advertising disclosures**,
+  Logo**. On Full PathfinderPro, open **Licensing & contact**. Under **State advertising disclosures**,
   check the box for the state and fill in what it asks for. When its line starts with **Ready**, click **Save changes**.
 path: [State advertising disclosures, Save changes]
 shots:
@@ -61,7 +62,7 @@ shortLink: state-wording
 ## Steps
 
 :::step{title="Open your licensing page" shot="pfp.setup.state-disclosures"}
-On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name, photo or initials in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** in Home Scout instead. Scroll to **State advertising disclosures**.
+On {{plan:signature}}, {{plan:rates}}, {{plan:check-your-rate}} and {{plan:check-your-rate-team}}, click your name, photo or initials in the top right corner and choose **Get Started**. Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, open **Licensing & contact** instead. Scroll to **State advertising disclosures**.
 :::
 
 :::step{title="Check the box for your state" shot="pfp.setup.state-disclosures-boxes"}

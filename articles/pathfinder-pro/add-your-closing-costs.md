@@ -5,10 +5,12 @@
 # Blank removes a figure; 0 is a real figure.
 # Team: borrowers' estimates read the company's rows (Home Scout lib/fee-sheet/estimate-door.ts sends no agentId).
 # Title: "Enter" isn't in HOW_TO_VERBS (src/schema.ts:85), so it starts with "Add".
-# AUDIT 40 HA-1253, HA-1255: states listed = licensed or already holding a row (lib/fees/market-fees.ts:258-278); the borrower's list of missing fees is one of four no-total states (check-your-rate src/ui/closing-costs.js:91-125).
+# AUDIT 40 HA-1253: states listed = licensed or already holding a row (lib/fees/market-fees.ts:258-278).
 # Prompt 647: each fee is the saved figure, else the state's standard one: PathfinderPro src/lib/fees/assemble-closing-costs.ts:741-760 @ f4d7072e.
 # A partial total and its missing costs: check-your-rate src/content/copy.js:976-978 @ 665df922, The Home Scout src/lib/fee-sheet/estimate.ts:76-81 @ 4213e9c7.
 # Small lender fees sit inside underwriting, letters follow the state: assemble-closing-costs.ts:268-305, :389-402, :835-848 @ f4d7072e.
+# Prompt 650: what a saved fee takes off a standard one (the quick answer, "After you save a fee"): savedOverStandardLines and standardHolder,
+# assemble-closing-costs.ts:762-848 @ f4d7072e; cases in src/lib/fees/__tests__/standard-under-saved-fees.test.ts:119-325.
 title: Add your closing costs
 type: how-to
 topic: check-your-rate
@@ -19,8 +21,8 @@ lastChecked: "2027-01-01"
 checkedAt: "f4d7072e"
 quickAnswer: >-
   Open **Settings & Billing** (**Settings** on Full PathfinderPro), choose **Costs & Defaults**, and click **Open →**
-  beside **Closing costs**. Save your company fees, then the fees for each state. For any fee you leave blank, borrowers
-  see the standard fee, if there is one.
+  beside **Closing costs**. Save your company fees, then the fees for each state. Borrowers see the fees you save. Standard
+  fees fill the gaps where we have them, and each cost is counted once.
 path: [Costs & Defaults, Closing costs]
 shots:
   - id: pfp.settings.costs-defaults
@@ -102,7 +104,7 @@ Open your Check Your Rate page and price a loan in one of your states. Look at *
 :::callout{kind="good-to-know"}
 - **Blank and 0 are different.** 0 means you don't charge the fee. Blank takes your figure away.
 - **Before you save anything,** borrowers see standard fees.
-- **After you save a fee,** borrowers see your figure for it, and standard fees for the rest. If a cost has no figure yet, the total leaves it out and the page names it.
+- **After you save a fee,** borrowers see your figure for it, and standard fees fill the gaps where we have them. If a standard fee includes a cost you enter separately, we subtract that cost. If nothing is left, the standard fee doesn't show. If a cost has no figure yet, the total leaves it out and the page names it.
 - You don't enter recording fees, Texas title insurance or Florida documentary stamps.
 - Does a fee change by loan type? Click **Differs by product? Add an FHA, VA … amount**. Pick the loan type, type the amount and click **Add**. It saves right away.
 - To go back to a standard fee, clear your figure and click **Save**. If you added an amount for a loan type, click **Remove** on it too.

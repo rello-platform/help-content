@@ -6,8 +6,7 @@
 # lib/execution-plan.ts (the rows; email rows start unchecked with no matching flow, lib/byol/plan-flows.ts:26-80), byol-commit-drain.ts:616-643 (every new person reaches the hub whatever
 # is checked), lib/los-columns.ts:30-69 and lib/column-mapper.ts (column names).
 # The value is read by county + parcel number, else by the full address (Property Engine ae2de4bb county-value.ts:681-707,
-# parcel/county-address.ts:221-257, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent); an
-# .xlsx is accepted but read as text (CsvUploadZone.tsx:218-248).
+# parcel/county-address.ts:221-257, parcel/found-number.ts; Harvest Home a3278b70 src/lib/property-unit.ts, the unit sent).
 # The upload screens belong to another app; its name is left out on purpose (brand check, prompt 333 A.5).
 # States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
 # parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
@@ -28,6 +27,8 @@
 # guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 # Prompt 647: Excel files, Harvest Home src/components/CsvUploadZone.tsx:228, :469 and src/lib/excel-rows.ts:205 @ db58f6f5
 # (first sheet only). checkedAt stays a Rello version.
+# Prompt 650: both forms of the two "no rows" and "no valid leads" messages, and that "no valid leads" also comes when the columns
+# are there and empty, Harvest Home src/components/CsvUploadZone.tsx:156-170, :244-275, :325-326 @ db58f6f5.
 title: Upload your past borrowers
 type: how-to
 topic: homeowner-pages
@@ -130,8 +131,14 @@ Split your list into smaller files, each 10 MB or less, and upload them one afte
 ### It says "No rows found."
 Your file needs column names in the first row and at least one person under them.
 
+### It says "No rows found on the first sheet."
+We read only the first sheet of an Excel file. Put your list there, with column names in the first row.
+
 ### It says "No valid leads found."
-We couldn't find a name, email or phone column. Check the names in your first row. In an Excel file, we read only the first sheet.
+We found no name, email or phone. Check the names in your first row. If the columns are there, check that they aren't empty.
+
+### It says "No valid leads found on the first sheet."
+Check the same things on the first sheet of your Excel file: the column names, and that they aren't empty.
 
 ### It says some columns were not recognized.
 Those columns are left out. To keep a column, click **Cancel** instead of **Execute**. Rename the column to one of the names above and upload the file again.

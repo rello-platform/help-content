@@ -12,6 +12,7 @@
 # (rate-assumption-coverage.ts:73-120); a new lender's pay form is already open (LenderChips.tsx:229, :250).
 # Prompt 647: step order, PathfinderPro src/lib/setup-guide/step-ids.ts:45-59 @ f4d7072e (the film keeps the order of the steps above);
 # standard fees under the saved ones, src/lib/fees/assemble-closing-costs.ts:741-760 @ f4d7072e.
+# Prompt 650: each cost counted once, src/lib/fees/assemble-closing-costs.ts:762-848 @ f4d7072e.
 title: Get started with Check Your Rate
 type: getting-started
 topic: check-your-rate
@@ -136,7 +137,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 :::callout{kind="good-to-know"}
 - A step checks off by itself when it's done. You never check it off yourself. **Set up Check Your Rate** checks off once your page is on.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
-- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in the fees you know and save. For the rest, your page uses standard fees, if there are any. See [[add-your-closing-costs]].
+- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in the fees you know and save. Your page uses them. Standard fees fill the gaps where we have them, and each cost is counted once. See [[add-your-closing-costs]].
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Click it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].

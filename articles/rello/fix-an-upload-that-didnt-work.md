@@ -2,7 +2,7 @@
 # FACTS-RELLO-HELP-261222 HI.5 and HI.6 35. Checked at Harvest Home 376b12bd: components/CsvUploadZone.tsx:199-250 (every message, in the
 # order it checks), components/ExecutionPlan.tsx:1015-1033 (the four headings), :1430-1436 (what was saved), :1210-1240 (Retry).
 # County value by number or address: Property Engine ae2de4bb lib/parcel/found-number.ts, county-address.ts:221-257.
-# .xlsx files are read as text (DISCOVERED), so this guide says .csv only. The upload screens belong to another app: no name.
+# The upload screens belong to another app: no name.
 # States (R-153, prompt 474): Property Engine ae2de4bb property-facts/county-value.ts:381 (which states), :342 (Texas) and
 # parcel/found-number.ts:117-199 (by address: Utah, Florida and Texas, not Idaho; :290 it needs the ZIP; :158, :288 a Texas
 # county we don't hold isn't looked up). That the values are loaded, Texas in many counties and not in all, rests on Home
@@ -18,6 +18,8 @@
 # guide-steps.ts GUIDE_ROLE_AUDIENCE and guide-role.ts homeownerListAudience). The rest was not re-read.
 # Prompt 647: Excel files and their messages, Harvest Home src/components/CsvUploadZone.tsx:174-177, :228-241, :300-335, :469 and
 # src/lib/excel-rows.ts:205 @ db58f6f5 (first sheet only).
+# Prompt 650: both forms of the two "no rows" and "no valid leads" messages, and that "no valid leads" also comes when the columns
+# are there and empty, Harvest Home src/components/CsvUploadZone.tsx:156-170, :244-275, :325-326 @ db58f6f5.
 title: Fix an upload that didn't work
 type: troubleshooting
 topic: homeowner-pages
@@ -87,8 +89,10 @@ Find the message you see. What to do comes right after it.
 - **"This Excel file couldn't be read."** Open it in Excel, choose **Save As**, pick CSV and upload that file.
 - **"Some cells hold a formula with no result yet."** Open the file in Excel, save it and upload it again.
 - **"The Excel reader didn't load."** Check your connection and try again, or save the file as CSV.
-- **"No rows found."** Add column names in the first row, with people under them. If it says **on the first sheet**, your list may be on another sheet. Move it to the first one.
-- **"No valid leads found."** Name at least one column first name, email or phone.
+- **"No rows found."** Add column names in the first row, with people under them.
+- **"No rows found on the first sheet."** Your list may be on another sheet. Move it to the first one, with column names in the first row.
+- **"No valid leads found."** Name at least one column first name, email or phone. If the columns are there, check that they aren't empty.
+- **"No valid leads found on the first sheet."** Check the same things on your first sheet: the column names, and that they aren't empty.
 - **"Failed to read file"** Drop the file in again.
 
 ## More about this

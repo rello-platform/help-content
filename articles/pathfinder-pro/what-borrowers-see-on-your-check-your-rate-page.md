@@ -9,12 +9,12 @@
 # what the page says when it is off. "No credit check" is quoted only as the editor's default paragraph.
 # Team member (R-47): company look settings/CompanyLookSection.tsx:1-10 (owner edits, others read-only); page field wins;
 # "Use company look" check-your-rate/CheckYourRateEditor.tsx:2146.
-# Checked again at c83804f2 (prompt 328): Estimated closing costs: fees/assemble-closing-costs.ts:755-764 (standard fees only when none are saved).
 # Second read (328 amended), PathfinderPro 2c7e09bb: Home Scout 1faa1ddb find-your-rate: intake.ts:281, :358, :366-380, programs.ts:40-50,
 # nonqm.ts:125-142; site-config.ts:297-298; check-your-rate f22c7230 pair-results.js:219-230 (one monthly figure).
 # Prompt 394, PathfinderPro 8e550d47: the state wording in a quote's small print, check-your-rate 359a09f6 src/ui/state-wording.js:48-54, pair-results.js:427.
 # Prompt 647: standard fees under the saved ones, PathfinderPro src/lib/fees/assemble-closing-costs.ts:741-760 @ f4d7072e; partial total,
 # check-your-rate src/content/copy.js:976-978 @ 665df922; the link's words, PathfinderPro src/lib/gateway/identity-editor-link.ts:61-67 @ f4d7072e.
+# Prompt 650: each cost counted once, PathfinderPro src/lib/fees/assemble-closing-costs.ts:762-848 @ f4d7072e.
 title: What borrowers see on your Check Your Rate page
 type: explainer
 topic: check-your-rate
@@ -70,7 +70,7 @@ A quote can show more than one option, such as a lower cost now or a lower month
 - what that rate costs at closing, or the lender credit it gives;
 - the loan term.
 
-Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It uses the fees you saved, and standard fees for the rest. If a cost has no figure yet, the total leaves it out and the page names it. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and click **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
+Under the options, the page also shows **Estimated closing costs**: fees like the appraisal, title and settlement. It uses the fees you saved. Standard fees fill the gaps where we have them, and each cost is counted once. If a cost has no figure yet, the total leaves it out and the page names it. To enter your own, open **Settings & Billing** (**Settings** on {{term:Full PathfinderPro}}), choose the **Costs & Defaults** tab, and click **Open →** beside **Closing costs**. On Check Your Rate Team, the account owner's fees are used on every page. See [[add-your-closing-costs]].
 
 Your page quotes in every state. The states you turn on under **State advertising disclosures**, in **Add your Licensing Info and Logo** (**Licensing & contact** on {{term:Full PathfinderPro}}), don't change that. They add the state's advertising wording to a quote, once, in the small print below the prices. To see which quotes show it, read [[turn-on-a-states-advertising-wording]].
 

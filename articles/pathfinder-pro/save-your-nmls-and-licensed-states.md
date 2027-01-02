@@ -12,14 +12,15 @@
 # (Home Scout 1faa1ddb IdentityEditorClient.tsx:437, :717-725).
 # HA-1320 (audit 40): the company NMLS is the account owner's on every plan (Home Scout IdentityEditorClient.tsx:437, :718-723;
 # identity-service.ts:399-404), and so is the company's logo (identity-caller.ts:65-69, identity-service.ts:534).
+# Prompt 647: the link's words differ by where PathfinderPro is opened: src/lib/gateway/identity-editor-link.ts:61-67 @ f4d7072e.
 title: Save your NMLS and licensed states
 type: how-to
 topic: account-settings
 plans: [signature, rates, check-your-rate, check-your-rate-team]
 routes: [/dashboard/settings/compliance, /dashboard/setup/identity]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "2c7e09bb"
+lastChecked: "2027-01-01"
+checkedAt: "f4d7072e"
 quickAnswer: >-
   On **Get Started** (**Setup guide** on Full PathfinderPro), open **Add your Licensing Info and Logo** to save your
   NMLS number. The account owner adds the company NMLS number and logo there too. Then open **Confirm your licensed states**, type your **Individual NMLS ID**, check the boxes for your states and click **Save your licensing**.
@@ -69,7 +70,7 @@ shortLink: nmls
 ## Steps
 
 :::step{title="Add your licensing info" shot="pfp.setup.identity-nmls" goTo="/dashboard/setup/identity" guide="section:identity"}
-Click your name, photo or initials in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact** in Home Scout. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then click **Save changes**.
+Click your name, photo or initials in the top right corner and choose **Get Started** (**Setup guide** on {{term:Full PathfinderPro}}). Open **Add your Licensing Info and Logo**. On {{term:Full PathfinderPro}}, it opens **Licensing & contact**. Add your personal NMLS number. If you own the account, add your company NMLS number and your logo too. If you don't, ask the owner to add or correct them. Then click **Save changes**.
 
 ::figure{image="pfp.setup.identity-logo"}
 

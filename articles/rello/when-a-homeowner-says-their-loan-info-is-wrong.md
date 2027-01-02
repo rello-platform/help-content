@@ -2,6 +2,8 @@
 # FACTS-RELLO-HELP-261222 HI.6 27. Checked at The Home Scout 1faa1ddb: lib/homeowner-hub/figures-words.ts:82-112,
 # components/homeowner-hub/LoanCorrection.tsx. Rello 7a14fc7d: lib/home-insight/loan-corrections.ts:1-24 (recorded, queued,
 # applied), homeowner-activity.ts:102-106, dashboard-words.ts (activity, status), today-words.ts:41-42,64-65.
+# Prompt 647: a typed monthly payment shows on the homeowner's page, The Home Scout src/lib/homeowner-hub/mortgage-card-slots.ts:14-19,
+# figures-words.ts:101 @ 4213e9c7; checkedAt is Rello's version.
 title: When a homeowner says their loan info is wrong
 type: explainer
 topic: daily-work
@@ -9,8 +11,8 @@ plans: [home-insight-250, home-insight-1000, home-insight-2500]
 roles: [lo-owner]
 routes: [/leads?tab=home-insight, /today]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "7a14fc7d"
+lastChecked: "2027-01-01"
+checkedAt: "b48c40e7"
 quickAnswer: >-
   They can fix it themselves. On their page, they click **Loan info not correct?**, fill in what they know and click **Save**.
   You see **Updated their loan** in **Page activity**. Ask what changed when you call.
@@ -36,7 +38,7 @@ Ask them to open their page and find their mortgage details. Then:
 
 ::figure{image="rallyroo.homeowner-page.loan-fix"}
 
-A saved change can take a short while to show. The monthly payment isn't shown on their page or on yours.
+A saved change usually shows right away. If they type a monthly payment, it shows on their page. It isn't shown on yours.
 
 ## How you find out
 

@@ -10,14 +10,17 @@
 # A saved page opens the list first (editor-pages.ts:36-49).
 # Second read (328 amended), PathfinderPro 2c7e09bb: a loan type the default doesn't fit keeps the step open
 # (rate-assumption-coverage.ts:73-120); a new lender's pay form is already open (LenderChips.tsx:229, :250).
+# Prompt 647: step order, PathfinderPro src/lib/setup-guide/step-ids.ts:45-59 @ f4d7072e (the film keeps the order of the steps above);
+# standard fees under the saved ones, src/lib/fees/assemble-closing-costs.ts:741-760 @ f4d7072e.
+# Prompt 650: each cost counted once, src/lib/fees/assemble-closing-costs.ts:762-848 @ f4d7072e.
 title: Get started with Check Your Rate
 type: getting-started
 topic: check-your-rate
 plans: [check-your-rate]
 routes: [/dashboard/setup, /dashboard/check-your-rate]
 audience: everyone
-lastChecked: "2026-12-22"
-checkedAt: "2c7e09bb"
+lastChecked: "2027-01-01"
+checkedAt: "f4d7072e"
 quickAnswer: >-
   Check Your Rate is your own web page. Borrowers answer a few questions, see a real rate from your lenders, and become
   your lead. After you buy, you land on **Get started**. It lists nine steps. Your page can't go live until your
@@ -106,7 +109,7 @@ Open **Help clients see your best rates**. On **My Rates**, fill in **Loan amoun
 :::
 
 :::step{title="Set a borrower for each kind of loan" shot="pfp.my-rates.assumptions-open" goTo="/dashboard/rates" guide="section:rate-assumptions"}
-Open **Set assumptions for any rate**. If it says **No lenders are on yet**, do the next two steps first, then come back. Under **Custom Assumptions**, open a loan type, fill in its boxes and click **Save**. Or click **Set Default**, then **Match all to Default**. Read the warning, then click **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
+Your **Get set up** card lists your lenders and your pay before this step. So do the next two steps first, then come back here. Open **Set assumptions for any rate**. Under **Custom Assumptions**, open a loan type, fill in its boxes and click **Save**. Or click **Set Default**, then **Match all to Default**. Read the warning, then click **Proceed**. Your sample borrower is copied to every loan type it fits, over any values you saved there. A loan type it doesn't fit, like jumbo, needs its own borrower before this step checks off.
 :::
 
 :::step{title="Turn on your lenders" shot="pfp.my-rates.add-lender" goTo="/dashboard/rates" guide="section:lenders"}
@@ -134,7 +137,7 @@ Open your page and price a loan the way a borrower would. Ask for the details. T
 :::callout{kind="good-to-know"}
 - A step checks off by itself when it's done. You never check it off yourself. **Set up Check Your Rate** checks off once your page is on.
 - The **Ready to quote** list on **Go Live** shows what is still missing. Only your personal NMLS stops your page from going live.
-- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in your fees and save. Once you save one fee, finish them all: your page can't show a total while a fee is missing. See [[add-your-closing-costs]].
+- **Enter your closing costs** is on your list too. It isn't required, so your page can go live without it. Open it, fill in the fees you know and save. Your page uses them. Standard fees fill the gaps where we have them, and each cost is counted once. See [[add-your-closing-costs]].
 - On this plan, **Email Signature** and **Rate Widget** show a lock. They come with the {{plan:rates}} plan.
 - Most changes in the page editor save as you go. Your web address, your apply-now link and an extra page's address each have their own **Save** button. Click it after you type.
 - A loan officer on a Check Your Rate Team doesn't see **Add a lender** or **Your lenders**. They see **Your company's lenders** instead. See [[turn-on-your-lenders-and-set-how-youre-paid]].
